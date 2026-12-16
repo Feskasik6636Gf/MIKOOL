@@ -1,0 +1,221 @@
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1 you_r seg1 -> head you d=0.228 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1 you_r seg2 -> head you d=0.198 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=0 you_r seg1 -> head you d=0.226 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=0 you_r seg2 -> head you d=0.196 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=2 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=2 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=3 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=4 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=5 you_r seg2 -> head you d=0.231 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=5 you_r seg2 -> head you d=0.233 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=17 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=17 you_r seg2 -> head you d=0.230 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=18 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=19 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=20 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=20 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=21 you_r seg2 -> head you d=0.222 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=22 you_r seg2 -> head you d=0.220 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=23 you_r seg2 -> head you d=0.217 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=23 you_r seg2 -> head you d=0.219 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=24 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=25 you_r seg2 -> head you d=0.214 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=26 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=26 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=27 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=28 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=29 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=29 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=30 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=31 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=32 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=32 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=33 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=34 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=35 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=35 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=36 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=37 you_r seg2 -> head you d=0.218 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=38 you_r seg2 -> head you d=0.219 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=38 you_r seg2 -> head you d=0.221 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=39 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=40 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=41 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=41 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=42 you_r seg2 -> head you d=0.231 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=43 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=54 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=55 you_r seg2 -> head you d=0.230 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=56 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=56 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "IQ 162" x=1420 y=360 size=253[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=499 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=499 you_r seg2 -> head you d=0.214 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=504 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=505 you_r seg2 -> head you d=0.230 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=506 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=506 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=507 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=508 you_r seg2 -> head you d=0.224 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=509 you_r seg2 -> head you d=0.222 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=509 you_r seg2 -> head you d=0.220 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=510 you_r seg2 -> head you d=0.219 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=511 you_r seg2 -> head you d=0.217 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=512 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=512 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=513 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=514 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=515 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=515 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=516 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=517 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=518 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=518 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=519 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=520 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=521 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=521 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=522 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=523 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=524 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=524 you_r seg2 -> head you d=0.218 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=525 you_r seg2 -> head you d=0.220 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=527 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=526 you_r seg2 -> head you d=0.222 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=527 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=528 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=529 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=530 you_r seg2 -> head you d=0.231 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=530 you_r seg2 -> head you d=0.233 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=542 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=542 you_r seg2 -> head you d=0.230 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=543 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=544 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=545 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=545 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=546 you_r seg2 -> head you d=0.222 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=547 you_r seg2 -> head you d=0.220 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=548 you_r seg2 -> head you d=0.219 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=548 you_r seg2 -> head you d=0.217 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=549 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=550 you_r seg2 -> head you d=0.214 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=551 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=551 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=552 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=553 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=554 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=554 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=555 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=556 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=557 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=557 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=558 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=559 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=560 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=560 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=561 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=562 you_r seg2 -> head you d=0.218 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=563 you_r seg2 -> head you d=0.219 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=563 you_r seg2 -> head you d=0.221 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=564 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=565 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=566 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=566 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=567 you_r seg2 -> head you d=0.231 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=568 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=579 you_r seg2 -> head you d=0.232 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=580 you_r seg2 -> head you d=0.230 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=581 you_r seg1 -> head you d=0.231 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=581 you_r seg2 -> head you d=0.203 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=581 you_r seg1 -> head you d=0.233 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=581 you_r seg2 -> head you d=0.205 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=582 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=583 you_r seg2 -> head you d=0.224 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=584 you_r seg2 -> head you d=0.222 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=584 you_r seg2 -> head you d=0.220 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=585 you_r seg2 -> head you d=0.219 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=586 you_r seg2 -> head you d=0.217 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=587 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=587 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=588 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=589 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=590 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=590 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=591 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=592 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=593 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=593 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=594 you_r seg2 -> head you d=0.210 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=595 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=596 you_r seg2 -> head you d=0.211 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=596 you_r seg2 -> head you d=0.212 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=597 you_r seg2 -> head you d=0.213 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=598 you_r seg2 -> head you d=0.215 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=599 you_r seg2 -> head you d=0.216 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=599 you_r seg2 -> head you d=0.218 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=600 you_r seg2 -> head you d=0.220 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=601 you_r seg2 -> head you d=0.222 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=602 you_r seg2 -> head you d=0.223 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=602 you_r seg2 -> head you d=0.225 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=603 you_r seg2 -> head you d=0.227 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=604 you_r seg2 -> head you d=0.229 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=605 you_r seg2 -> head you d=0.231 r=0.291[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=605 you_r seg2 -> head you d=0.233 r=0.291[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=830 fanC sole=-0.359[39m
+[40m Tab 1, src/tl/qa.ts:63 [49m [33mQA_SOLE f=830 fanB sole=-0.284[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=831 fanC sole=-0.359[39m
+[40m Tab 1, src/tl/qa.ts:63 [49m [33mQA_SOLE f=832 fanB sole=-0.284[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=833 fanB sole=-0.284[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=833 fanC sole=-0.359[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=836 fanB sole=-0.284[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=839 fanB sole=-0.284[39m
+[40m Tab 0, src/tl/qa.ts:63 [49m [33mQA_SOLE f=840 fanB sole=-0.284[39m
+[40m Tab 1, src/tl/qa.ts:63 [49m [33mQA_SOLE f=842 fanB sole=-0.284[39m
+[40m Tab 1, src/tl/qa.ts:63 [49m [33mQA_SOLE f=844 fanB sole=-0.284[39m
