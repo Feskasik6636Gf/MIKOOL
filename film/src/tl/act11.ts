@@ -49,10 +49,10 @@ const S: Shot[] = [
 		show(st, 'capT', [g.root.position.x - 0.3, 0.62, g.root.position.z], [0, 0.4, 0], 1.25); close(st, g, 1.3, u, {side: 0.3}); }},
 	// 2 · «ты всё равно резервируешь его место»: герой ставит табличку на кресло
 	{a: tw(726.3), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [SEAT[0], 1, SEAT[1]], {onair: 0, beams: 0.5}); RES(st, T, eOut(pr(T, 726.8, 0.6)));
-		stand(st, 'you', F(SEAT[0] + 0.7, 0, SEAT[1] - 0.6), PI + 0.5, T, 'idle', {pre: (c) => { c.arm('R', ry(-0.1, 0.4, 0.6, PI + 0.5), ry(-0.15, 0.6, 0.7, PI + 0.5)); }}); cam(st, F(SEAT[0] - 1.2, 1.2, SEAT[1] - 2.2), F(SEAT[0] + 0.2, 0.8, SEAT[1]), 40); }},
+		stand(st, 'you', F(SEAT[0] + 0.7, 0, SEAT[1] - 0.6), PI + 0.5, T, 'idle', {pre: (c) => { c.arm('R', ry(-0.1, 0.4, 0.6, PI + 0.5), ry(-0.15, 0.6, 0.7, PI + 0.5)); }}); cam(st, F(SEAT[0] - 1.4, 1.7, SEAT[1] - 2.8), F(SEAT[0] + 0.3, 0.95, SEAT[1] - 0.2), 44); }},
 	// 3 · «День 1000. Та же студия. Тот же свет. Тот же чемпион» — рифма с первым кадром фильма
 	{a: tw(728.2), f: ({st, u, T}) => { const L = fin(st, T, 'sunset_front_warm', [0, 2, 0]); hero(st, L, T, 'stand'); champ(st, L, T, 'smug'); host(st, L, T, 'desk'); dolly(st, F(0, 6, 14), F(0, 4.5, 10), F(0, 1.2, 0), F(0, 1.2, 0), u, 50); chalk(st, 'DAY 1000', 960, 160, 100, T, wAt(728.2)); }},
-	{a: tw(729.4), f: ({st, u, T}) => { const L = fin(st, T); cameraman(st, L, T); guard(st, L, T); orbit(st, F(0, 1, 2), 9, 3, -0.6, -0.3, u, 46, 1); chalk(st, 'SAME STUDIO', 960, 160, 80, T, wAt(729.4)); }},
+	{a: tw(729.4), f: ({st, u, T}) => { const L = fin(st, T); cameraman(st, L, T); guard(st, L, T); orbit(st, F(0, 1, 2), 9, 3, -0.6, -0.3, u, 46, 1); chalk(st, 'SAME STUDIO', 960, 900, 80, T, wAt(729.4)); }},
 	{a: tw(730.3), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 5, 0], {beams: 1.6}); cam(st, F(0, 1.2, 6), F(0, 6, -2), 46); chalk(st, 'SAME LIGHTS', 960, 900, 80, T, wAt(730.3)); }},
 	{a: tw(731.2), f: ({st, u, T}) => { const L = fin(st, T); const c = champ(st, L, T, 'polish'); close(st, c, 1.4, u, {side: -0.3}); chalk(st, 'SAME CHAMPION', 960, 900, 80, T, wAt(731.2)); }},
 	// 4 · «смотришь на первый ряд. Одно пустое кресло»
@@ -61,7 +61,7 @@ const S: Shot[] = [
 	// 5 · «смотришь на дверь. Ничего»
 	{a: tw(734.9), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12]); cam(st, F(0, 1.6, 4), F(0, 1.6, 13), 34); if (T > wAt(736.1)) chalk(st, '…', 960, 500, 140, T, wAt(736.1)); }},
 	// 6 · «чемпион первым. Пушка. Карты»
-	{a: tw(736.6), f: ({st, u, T}) => { const L = fin(st, T); champ(st, L, T, 'cuff'); host(st, L, T, 'present'); orbit(st, F(2.5, 1.2, 0.2), 5, 1.5, 0.4, 0.8, u, 44, 1.3); chalk(st, 'CHAMPION FIRST', 960, 160, 80, T, wAt(736.6)); }},
+	{a: tw(736.6), f: ({st, u, T}) => { const L = fin(st, T); champ(st, L, T, 'cuff'); host(st, L, T, 'present'); orbit(st, F(2.5, 1.2, 0.2), 5, 1.5, 0.4, 0.8, u, 44, 1.3); chalk(st, 'CHAMPION FIRST', 960, 900, 80, T, wAt(736.6)); }},
 	{a: tw(738.3), f: ({st, u, T}) => { const s = T - wAt(738.5); st.lightShot('sunset_low_back', {focus: vv(F(0, 1, CANNON[1]))}); const L = useStudio(st, T); studioState(st, T, {cannon: s, cards: s, screen: {mode: 'final'}, beams: s > 0 ? 1.8 : 1, heroCount: '1000', champCount: 'IQ 162'});
 		champ(st, L, T, 'smug'); cam(st, F(-3, 1.2, 5), F(0, 1.8, CANNON[1]), 40); }},
 	// 7 · «карта 1… 50… 200… 412»: чемпион выкрикивает, счётчик над подиумом
@@ -152,7 +152,7 @@ const S: Shot[] = [
 	// 40 · «ты протягиваешь билет 1000»
 	{a: tw(812.5), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [SEAT[0], 1, SEAT[1] - 0.4]); sit(st, 'grandpa', SEATP, PI, T, {face: {eye: 'happy', mouth: 'smile'}});
 		const k = stand(st, 'you', F(SEAT[0] + 0.1, 0, SEAT[1] - 0.7), 0, T, 'idle', {pre: (c) => { c.arm('R', ry(0.05, 0.5, 0.6, 0), ry(0, 0.95, 0.55, 0)); c.hand('R', 'grip'); }}); const t = inHand(st, 'ticket1000', k, 'R', {s: 1.4});
-		cam(st, [t.position.x + 0.6, t.position.y + 0.25, t.position.z - 0.5], [t.position.x, t.position.y, t.position.z], 28); chalk(st, '#1000', 1450, 220, 100, T, wAt(813.4), {color: '#ffd36a'}); }},
+		cam(st, [t.position.x - 0.25, t.position.y + 0.2, t.position.z + 0.95], [t.position.x, t.position.y, t.position.z - 0.1], 34); chalk(st, '#1000', 1450, 220, 100, T, wAt(813.4), {color: '#ffd36a'}); }},
 	// 41 · «Клик»
 	{a: tw(814.6), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [SEAT[0], 1, SEAT[1]]); const g = sit(st, 'grandpa', SEATP, PI, T, {face: {eye: 'dot', mouth: 'smile'}, pre: (c) => { c.arm('R', ry(-0.25, 0.6, 0.4, PI), ry(-0.1, 0.85, 0.45, PI)); c.hand('R', 'grip'); }});
 		const p = inHand(st, 'punch', g, 'R', {rot: [0, 0.3 * Math.max(0, Math.sin((T - 814.7) * 9)), 0]}); show(st, 'ticket1000', [p.position.x, p.position.y + 0.02, p.position.z - 0.05], [0, PI / 2, 0], 1.4);
@@ -198,8 +198,8 @@ const S: Shot[] = [
 		dolly(st, Tn(T_STOP[0] + 4, 1.4, T_STOP[1] + 5), Tn(T_STOP[0] + 6, 2.2, T_STOP[1] + 8), Tn(T_STOP[0], 1.2, T_STOP[1]), Tn(T_STOP[0] - 2, 1.4, T_STOP[1]), u, 46);
 		if (T > wAt(850.5)) chalk(st, 'NO SUPERPOWER', 960, 160, 80, T, wAt(850.5)); if (T > wAt(851.6)) chalk(st, '+1 A DAY', 960, 280, 90, T, wAt(852.4), {color: '#ffd36a'}); }},
 	// 54 · «так что ты запаркуешь сегодня?»: город в голове — пустая остановка с табличкой «?»
-	{a: tw(853.6), f: ({st, u, T}) => { st.lightShot('sunset_front_warm', {focus: vv(M(26, 1.5, -6)), expo: 1.05}); useMind(st, T); mindState(T, {freeze: 1, busX: lerp(10, 22, eOut(u)), growth: 3, harbor: 1, routes: 1});
-		dolly(st, M(18, 1.6, 4), M(21, 1.8, 2.5), M(26, 1.5, -6), M(26, 1.6, -6.2), u, 40); daySign(st, 'TODAY: ?', vv(M(23.6, 0.12, -5.0)), 0.3, 0.8, {prog: eOut(pr(T, 853.8, 0.5))}); chalk(st, 'WHAT WILL YOU PARK TODAY?', 960, 900, 70, T, wAt(853.9), {color: '#ffd36a'}); }},
+	{a: tw(853.6), f: ({st, u, T}) => { st.lightShot('sunset_front_warm', {focus: vv(M(26, 1.5, -6)), expo: 1.05}); useMind(st, T); mindState(T, {freeze: 1, busX: lerp(-6, 12, eOut(u)), growth: 3, harbor: 1, routes: 1});
+		dolly(st, M(30, 1.7, 5.5), M(28, 1.9, 4.5), M(25, 1.4, -5.5), M(25, 1.5, -5.8), u, 42); daySign(st, 'TODAY: ?', vv(M(23.6, 0.12, -5.0)), 0.3, 0.8, {prog: eOut(pr(T, 853.8, 0.5))}); chalk(st, 'WHAT WILL YOU PARK TODAY?', 960, 900, 70, T, wAt(853.9), {color: '#ffd36a'}); }},
 ];
 export const act11: Shot[] = S.map(driftWrap({})).map(qaWrap);
 void back; void ticketPos; void CHAMP_POD; void day; void I_HOSP; void DRIVER;

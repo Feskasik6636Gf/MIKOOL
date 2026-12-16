@@ -49,8 +49,7 @@ const S: Shot[] = [
 	// 3 · «внутри старого девятого»: фара светит сквозь пыль
 	{a: tw(508.7), f: ({st, u, T}) => { depot(st, T); gpa(st, T, {eye: 'dot', mouth: 'open', talk: talk(T, 0.5)}); dolly(st, Bu(-4.8, 1.7, 0.2), Bu(-3.0, 1.65, 0.1), Bu(4.5, 1.3, -0.4), Bu(4.5, 1.3, -0.4), u, 40); }},
 	// 4 · «списан. Весь в пыли»: палец по стеклу оставляет след, табличка RETIRED
-	{a: tw(510.6), f: ({st, u, T}) => { depot(st, T); cam(st, Bu(1.2, 1.1, 0.4), Bu(1.6, 0.6, 0.8), 36); show(st, 'note', Bu(1.6, 0.55, 0.85), [-PI / 2, 0, 0.3], 1.4);
-		chalk(st, 'RETIRED', 1400, 240, 90, T, wAt(510.6), {color: '#ff8a7a'}); if (T > wAt(511.3)) chalk(st, 'DUST ×41 YRS', 600, 900, 60, T, wAt(511.3)); }},
+	{a: tw(510.6), f: ({st, u, T}) => { depot(st, T); cam(st, Bu(1.2, 1.1, 0.4), Bu(1.6, 0.6, 0.8), 36); 		chalk(st, 'RETIRED', 1400, 240, 90, T, wAt(510.6), {color: '#ff8a7a'}); if (T > wAt(511.3)) chalk(st, 'DUST ×41 YRS', 600, 900, 60, T, wAt(511.3)); }},
 	// 5 · «он в кресле водителя, объявляет остановки»
 	{a: tw(512.5), f: ({st, u, T}) => { depot(st, T); const g = gpa(st, T, {eye: 'dot', mouth: 'open', talk: talk(T, 0.9)}); close(st, g, 1.4, u, {side: 0.6}); }},
 	// 6–8 · «Пекарня. Фонтан. Школа.» — каждое слово мгновенная вставка остановки в голове
@@ -82,7 +81,7 @@ const S: Shot[] = [
 	{a: tw(533.6), f: ({st, u, T}) => { st.lightShot('lab_dark', {focus: vv(Lb(L_BRAIN, 1.2, 0))}); useLab(st, T); labState(T, {spot: 1, spotGrow: 0.5 + 0.5 * eOut(pr(T, 534.0, 2.5)), brainSpin: T * 0.2}); st.skyMat.uniforms.tint.value.set(0.22, 0.25, 0.36);
 		cam(st, Lb(L_BRAIN + 1.2, 1.5, 1.4), Lb(L_BRAIN, 1.25, 0), 36); const y = Math.floor(lerp(1, 30, clamp((T - 534) / 2.5))); chalk(st, `${y} YRS`, 1450, 220, 90, T, 534.0); }},
 	// 16 · «41 год маршрута 9. Всё ещё там»: голова дедушки, внутри мелом — карта маршрута
-	{a: tw(536.7), f: ({st, u, T}) => { depot(st, T); const g = gpa(st, T, {eye: 'dot', mouth: 'smile'}); const h = g.headPos(); cam(st, [h.x - 0.2, h.y + 0.05, h.z + 0.9], [h.x, h.y, h.z], 28);
+	{a: tw(536.7), f: ({st, u, T}) => { depot(st, T); const g = gpa(st, T, {eye: 'dot', mouth: 'smile'}); const h = g.headPos(); cam(st, [h.x + 0.9, h.y + 0.05, h.z + 0.25], [h.x, h.y, h.z], 28);
 		const q = st.ov.P(h); const pts = Array.from({length: 12}, (_, i) => [q[0] - 120 + i * 22, q[1] - 30 + Math.sin(i * 1.3) * 40]); st.ov.chalk(pts as any, eOut(pr(T, 537.0, 1.6)), {w: 6, color: '#ffd36a'});
 		chalk(st, '41 YEARS', 1450, 200, 90, T, wAt(536.7)); if (T > wAt(538.9)) chalk(st, 'STILL IN THERE', 1450, 880, 70, T, wAt(538.9)); }},
 	// 17 · «ты заходишь»: шаг на ступеньку, пыль поднимается
@@ -127,9 +126,9 @@ const S: Shot[] = [
 	// 33 · «ты поставил автобус поперёк двух полос»: вид сверху, автобус по диагонали, машины сигналят
 	{a: tw(565.1), f: ({st, u, T}) => { memory(st, T, [58, 0, 1.6], {busX: 58, busYaw: 0.9}); cam(st, M(58, 22, 10), M(58, 0, 1), 40); chalk(st, '2 LANES', 600, 200, 80, T, wAt(566.4)); chalk(st, 'HONK!', 1500, 700, 70, T, 566.0, {color: '#ff8a7a'}); }},
 	// 34 · «он замолкает»
-	{a: tw(567.4), f: ({st, u, T}) => { ride(st, T, {speed: 0.3}); const g = gpa(st, T, {eye: 'dot', mouth: 'flat', blink: 0, look: [0, -0.2]}); const h = g.headPos(); cam(st, [h.x - 0.6, h.y, h.z + 0.7], [h.x, h.y, h.z], 30); }},
+	{a: tw(567.4), f: ({st, u, T}) => { ride(st, T, {speed: 0.3}); const g = gpa(st, T, {eye: 'dot', mouth: 'flat', blink: 0, look: [0, -0.2]}); const h = g.headPos(); cam(st, [h.x + 0.8, h.y, h.z + 0.45], [h.x, h.y, h.z], 30); }},
 	// 35 · «потом кивает»
-	{a: tw(568.7), f: ({st, u, T}) => { ride(st, T, {speed: 0.3}); const g = gpa(st, T, {eye: 'sad', mouth: 'smile'}, [0.2 * Math.max(0, Math.sin((T - 568.9) * 4)), 0, 0]); const h = g.headPos(); cam(st, [h.x - 0.5, h.y + 0.02, h.z + 0.6], [h.x, h.y, h.z], 28); }},
+	{a: tw(568.7), f: ({st, u, T}) => { ride(st, T, {speed: 0.3}); const g = gpa(st, T, {eye: 'sad', mouth: 'smile'}, [0.2 * Math.max(0, Math.sin((T - 568.9) * 4)), 0, 0]); const h = g.headPos(); cam(st, [h.x + 0.75, h.y + 0.02, h.z + 0.4], [h.x, h.y, h.z], 28); }},
 	// 36 · «500 дней ты парковал его истории»: стена билетов — каждый билет оказывается сценой (мел)
 	{a: tw(570.1), f: ({st, u, T}) => { st.lightShot('lamp_night', {focus: vv(Hm(-1, 1.5, -2.5))}); useHome(st, T); homeState(T, {tickets: 500, empty: 2, night: true});
 		dolly(st, Hm(-1, 1.5, 0.8), Hm(-1, 1.55, -0.6), Hm(-1, 1.5, H_WALL.z), Hm(-1, 1.5, H_WALL.z), u, 46); chalk(st, '500 DAYS = HIS STORIES', 960, 170, 80, T, wAt(570.6), {color: '#ffd36a'}); }},

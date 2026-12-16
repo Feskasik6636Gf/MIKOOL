@@ -50,7 +50,7 @@ const S: Shot[] = [
 	{a: tw(598.6), f: ({st, u, T}) => { st.lightShot('interior_day', {focus: vv(Hm(5.4, 1.2, -1.2))}); useHome(st, T); homeState(T, {tickets: 550}); const k = stand(st, 'you', Hm(5.4, 0, -1.2), -PI / 2 - 0.3, T, 'laugh', {...KID}); close(st, k, 1.2, u, {side: -0.4}); }},
 	// 4 · «теперь вы оба это делаете»: оба хохочут, вид из-за чайника
 	{a: tw(600.2), f: ({st, u, T}) => { st.lightShot('interior_day', {focus: vv(Hm(4.8, 1.2, -1.4))}); useHome(st, T); homeState(T, {tickets: 550}); stand(st, 'grandpa', Hm(4.2, 0, -1.6), PI / 2 + 0.4, T, 'laugh'); stand(st, 'you', Hm(5.4, 0, -1.2), -PI / 2 - 0.3, T, 'laugh', {...KID});
-		show(st, 'kettle', Hm(4.75, 0.93, -2.25), [0, 0.4, 0], 1.2); cam(st, Hm(4.7, 1.05, -2.1), Hm(4.8, 1.1, -1.4), 40); }},
+		show(st, 'kettle', Hm(4.75, 0.93, -2.25), [0, 0.4, 0], 1.2); cam(st, Hm(4.8, 1.35, 0.7), Hm(4.8, 1.15, -1.4), 44); }},
 	// 5 · «День 600. Парикмахер из Лиссабона»
 	{a: tw(601.7), f: ({st, u, T}) => wall(st, T, u, 600, wAt(601.7))},
 	{a: tw(602.8), f: ({st, u, T}) => { town(st, T, {}, 'interior_day', [T_BARBER[0], 1.2, T_BARBER[1]]); sit(st, 'you', BARB_CHAIR, 0, T, {...KID, seatH: 0.6, face: {eye: 'dot', mouth: 'smile'}});
@@ -66,7 +66,7 @@ const S: Shot[] = [
 	// 8 · «День 700. Шахматный жулик в парке не проигрывал всё лето»
 	{a: tw(609.4), f: ({st, u, T}) => wall(st, T, u, 700, wAt(609.4))},
 	{a: tw(611.0), f: ({st, u, T}) => { town(st, T, {}, 'sunset_side_long', [T_CHESS[0], 1, T_CHESS[1]]); const c = sit(st, 'chessGuy', Tn(T_CHESS[0] + 0.7, 0, T_CHESS[1]), -PI / 2, T, {face: {...FACES.smug}});
-		[['neighbor', -0.8], ['cashier', -0.4]].forEach(([id, dz], i) => stand(st, id as string, Tn(T_CHESS[0] - 0.4 + i * 0.6, 0.12, T_CHESS[1] + 1.6), PI, T, 'sad'));
+		[['neighbor', -0.8], ['cashier', -0.4]].forEach(([id, dz], i) => stand(st, id as string, Tn(T_CHESS[0] + 1.6 + i * 0.7, 0.12, T_CHESS[1] + 0.6 + i * 0.5), -PI / 2 - 0.4, T, 'sad'));
 		dolly(st, Tn(T_CHESS[0] - 2.5, 1.5, T_CHESS[1] + 3.5), Tn(T_CHESS[0] - 1.5, 1.4, T_CHESS[1] + 2.6), Tn(T_CHESS[0], 0.9, T_CHESS[1]), Tn(T_CHESS[0] + 0.3, 1.0, T_CHESS[1]), u, 44);
 		chalk(st, 'UNBEATEN ALL SUMMER', 960, 170, 80, T, wAt(612.3)); void c; }},
 	// 9 · «ты запарковал каждую его партию»: в голове — сотни досок на остановках
@@ -176,14 +176,14 @@ const S: Shot[] = [
 	// 40 · «ты поднимаешь каждую, кладёшь по порядку»
 	{a: tw(713.5), f: ({st, u, T}) => { bus(st, T, {speed: 0.8, night: true}, 'night_blue'); sit(st, 'champ', Bu(CSEAT[0], 0, CSEAT[1]), PI / 2, T, {seatH: 0.51, act: 'sleep'}); const left = Math.max(0, 14 - Math.floor((T - 713.5) * 6));
 		for (let i = 0; i < left; i++) { const a = i * 2.4; show(st, 'flashcards', Bu(CSEAT[0] + 0.2 + Math.cos(a) * 0.6, 0.02, CSEAT[1] + 0.4 + Math.sin(a) * 0.5), [-PI / 2, a, 0], 0.5); }
-		put(st, 'you', Bu(CSEAT[0] + 0.9, 0, CSEAT[1] + 0.7), {...KID, clip: 'PickUp_Table', ct: (T * 0.8) % 1.5, yaw: -PI / 2, face: {eye: 'dot', mouth: 'flat'}}); cam(st, Bu(CSEAT[0] + 2.4, 1.2, CSEAT[1] + 0.4), Bu(CSEAT[0] + 0.5, 0.5, CSEAT[1] + 0.5), 40);
+		put(st, 'you', Bu(CSEAT[0] + 0.9, 0, CSEAT[1] + 0.7), {...KID, clip: 'PickUp_Table', ct: (T * 0.8) % 1.5, yaw: -PI / 2, face: {eye: 'dot', mouth: 'flat'}}); cam(st, Bu(CSEAT[0] - 1.6, 1.5, CSEAT[1] + 1.0), Bu(CSEAT[0] + 0.6, 0.5, CSEAT[1] + 0.5), 44);
 		chalk(st, `${14 - left} / 14`, 1450, 200, 70, T, 713.6); }},
 	// 41 · «он так и не проснулся»: колода у него на коленях, ровная, перевязана резинкой
 	{a: tw(716.2), f: ({st, u, T}) => { bus(st, T, {speed: 0.8, night: true}, 'night_blue'); const c = sit(st, 'champ', Bu(CSEAT[0], 0, CSEAT[1]), PI / 2, T, {seatH: 0.51, act: 'sleep'}); show(st, 'flashcards', Bu(CSEAT[0] + 0.25, 0.62, CSEAT[1]), [0, PI / 2, 0], 1.3);
 		close(st, c, 1.0, u, {side: 0.5}); }},
 	// 42 · «День 990. Снова золотой конверт. Финал»
 	{a: tw(717.7), f: ({st, u, T}) => wall(st, T, u, 990, wAt(717.7))},
-	{a: tw(719.4), f: ({st, u, T}) => { st.lightShot('interior_day', {focus: vv(Hm(H_DOOR[0] - 0.6, 0.3, H_DOOR[1]))}); useHome(st, T); homeState(T, {tickets: 990}); show(st, 'envelope', Hm(H_DOOR[0] - 0.3 - eOut(pr(T, 719.6, 0.5)) * 0.5, 0.02, H_DOOR[1]), [-PI / 2, 0, 0.4], 1.6);
+	{a: tw(719.4), f: ({st, u, T}) => { st.lightShot('interior_day', {focus: vv(Hm(H_DOOR[0] - 0.6, 0.3, H_DOOR[1]))}); useHome(st, T); homeState(T, {tickets: 990}); show(st, 'envelope', Hm(H_DOOR[0] - 0.3 - eOut(pr(T, 719.6, 0.5)) * 0.5, 0.02, H_DOOR[1]), [0, 0.4, 0], 1.6);
 		cam(st, Hm(H_DOOR[0] - 1.4, 0.5, H_DOOR[1] + 0.5), Hm(H_DOOR[0] - 0.6, 0.05, H_DOOR[1]), 34); if (T > wAt(720.8)) chalk(st, 'THE FINAL', 960, 170, 110, T, wAt(720.8), {color: '#ffd36a'}); }},
 ];
 export const act10: Shot[] = S.map(driftWrap({})).map(qaWrap);

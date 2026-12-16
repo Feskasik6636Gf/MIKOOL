@@ -52,7 +52,7 @@ const S: Shot[] = [
 		NOTE(st, 'noteFridge', Hm(H_FRIDGE[0] - 0.36, 1.45, H_FRIDGE[1] + 0.31), [0, -PI / 2 + 0.3, 0.05]); close(st, g, 1.7, u, {side: -0.6}); chalk(st, 'NOTES', 1450, 200, 90, T, wAt(409.4)); }},
 	// 2 · «на холодильнике»
 	{a: tw(410.5), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [H_FRIDGE[0], 1.4, H_FRIDGE[1]]); NOTE(st, 'noteFridge', Hm(H_FRIDGE[0] - 0.36, 1.45, H_FRIDGE[1] + 0.31), [0, -PI / 2 + 0.3, 0.05]);
-		cam(st, Hm(H_FRIDGE[0] - 1.3, 1.5, H_FRIDGE[1] + 0.6), Hm(H_FRIDGE[0] - 0.36, 1.45, H_FRIDGE[1] + 0.3), 30); }},
+		cam(st, Hm(H_FRIDGE[0] - 1.6, 1.55, H_FRIDGE[1] + 1.4), Hm(H_FRIDGE[0] - 0.36, 1.45, H_FRIDGE[1] + 0.3), 34); }},
 	// 3 · «на чайнике»
 	{a: tw(411.5), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [4.6, 1.0, -2.3]); show(st, 'kettle', Hm(4.6, 0.93, -2.3), [0, 0.4, 0], 1.2); NOTE(st, 'noteKettle', Hm(4.6, 1.08, -2.18), [0, 0.4, 0], 0.8);
 		cam(st, Hm(4.2, 1.25, -1.6), Hm(4.6, 1.02, -2.3), 30); }},
@@ -63,11 +63,11 @@ const S: Shot[] = [
 	{a: tw(413.5), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [H_DOOR[0], 1.4, H_DOOR[1]]); show(st, 'key', Hm(H_DOOR[0] - 0.08, 1.3 + 0.02 * Math.sin(T * 3), H_DOOR[1] + 0.6), [0, -PI / 2, 0.2 * Math.sin(T * 3)], 2);
 		cam(st, Hm(H_DOOR[0] - 0.9, 1.35, H_DOOR[1] + 0.4), Hm(H_DOOR[0], 1.3, H_DOOR[1] + 0.6), 28); chalk(st, '"KEYS"', 1400, 260, 90, T, wAt(413.5)); }},
 	// 6 · «на коте» — кот гордо проходит со стикером на боку
-	{a: tw(414.3), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [3.6, 0.3, 0]); const x = lerp(5.0, 2.6, u); show(st, 'cat', Hm(x, 0, 0.2), [0, -PI / 2, 0], 1.6); NOTE(st, 'noteCat', Hm(x, 0.34, 0.31), [0, 0, 0.1], 0.9);
-		cam(st, Hm(x + 0.3, 0.5, 1.6), Hm(x, 0.25, 0.2), 38); }},
+	{a: tw(414.3), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [3.6, 0.3, 0]); const x = lerp(5.0, 2.6, u); show(st, 'cat', Hm(x, 0, -0.6), [0, -PI / 2, 0], 1.6); NOTE(st, 'noteCat', Hm(x, 0.34, -0.49), [0, 0, 0.1], 0.9);
+		cam(st, Hm(x + 0.3, 0.5, 0.7), Hm(x, 0.25, -0.6), 38); }},
 	// 7 · «Кот.» — крупно записка CAT, кот моргает
-	{a: tw(415.4), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [3.0, 0.3, 0]); show(st, 'cat', Hm(2.6, 0, 0.2), [0, -0.3, 0], 1.6); NOTE(st, 'noteCat', Hm(2.62, 0.34, 0.31), [0, 0, 0.1], 0.9);
-		cam(st, Hm(2.7, 0.42, 1.0), Hm(2.62, 0.34, 0.25), 26); }},
+	{a: tw(415.4), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [3.0, 0.3, 0]); show(st, 'cat', Hm(2.6, 0, -0.6), [0, -0.3, 0], 1.6); NOTE(st, 'noteCat', Hm(2.62, 0.34, -0.49), [0, 0, 0.1], 0.9);
+		cam(st, Hm(2.7, 0.42, 0.2), Hm(2.62, 0.34, -0.55), 26); }},
 	// 8 · «ты смеёшься»
 	{a: tw(416.2), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [3.0, 1.0, 0.6]); const k = stand(st, 'you', Hm(3.3, 0, 1.0), -0.6, T, 'laugh', {...KID}); close(st, k, 1.3, u, {side: 0.5}); }},
 	// 9 · «он — нет»: дедушка серьёзно, в очках, переклеивает записку
@@ -106,7 +106,7 @@ const S: Shot[] = [
 	// 21 · «Банан смотрит из аквариума» — с тем же выражением
 	{a: tw(437.0), f: ({st, u, T}) => { home(st, T, {tv: 'champ', fish: {mode: 'freeze'}}, 'interior_day', [H_BOWL[0], 1.0, H_BOWL[2]]); cam(st, Hm(H_BOWL[0] + 0.55, 1.0, H_BOWL[2] + 0.35), Hm(H_BOWL[0], 0.92, H_BOWL[2]), 30); }},
 	// 22 · «День 500. Золотой конверт»: конверт под дверью
-	{a: tw(438.8), f: ({st, u, T}) => { home(st, T, {tickets: 500}, 'interior_day', [H_DOOR[0], 0.4, H_DOOR[1]]); show(st, 'envelope', Hm(H_DOOR[0] - 0.3 - eOut(pr(T, 439.2, 0.5)) * 0.5, 0.02, H_DOOR[1]), [-PI / 2, 0, 0.4], 1.6);
+	{a: tw(438.8), f: ({st, u, T}) => { home(st, T, {tickets: 500}, 'interior_day', [H_DOOR[0], 0.4, H_DOOR[1]]); show(st, 'envelope', Hm(H_DOOR[0] - 0.3 - eOut(pr(T, 439.2, 0.5)) * 0.5, 0.02, H_DOOR[1]), [0, 0.4, 0], 1.6);
 		cam(st, Hm(H_DOOR[0] - 1.6, 0.6, H_DOOR[1] + 0.4), Hm(H_DOOR[0] - 0.6, 0.05, H_DOOR[1]), 34); chalk(st, 'DAY 500', 600, 200, 90, T, wAt(438.8)); }},
 	// 23 · «полуфинал»: конверт в руках, блестит
 	{a: tw(441.2), f: ({st, u, T}) => { home(st, T, {tickets: 500}, 'interior_day', [5, 1.2, 1]); const k = stand(st, 'you', Hm(5.4, 0, 1.0), -PI / 2, T, 'idle', {...KID, face: {eye: 'wide', mouth: 'o'}, pre: (c) => { c.arm('R', ry(-0.2, 0.7, 0.4, -PI / 2), ry(-0.1, 0.9, 0.35, -PI / 2)); c.arm('L', ry(0.2, 0.7, 0.4, -PI / 2), ry(0.1, 0.9, 0.35, -PI / 2)); c.hand('L', 'grip'); c.hand('R', 'grip'); }});
