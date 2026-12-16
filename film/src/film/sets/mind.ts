@@ -170,7 +170,7 @@ export const useMind = defineLocation('mind', [1400, 0, 0], (k) => {
 	const fo = fountain(sk, 37, -5.4); fo.scale.setScalar(0.62);
 	const umbrella = new THREE.Group(); { const cols = ['#d8423a', '#f4f0e8']; for (let i = 0; i < 8; i++) { const s2 = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.3, 3, 1, true, i * PI / 4, PI / 4), toon(cols[i % 2], {side: THREE.DoubleSide})); umbrella.add(s2); }
 		const wat = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), glassMat({tint: '#5ab0e8', base: 0.6})); wat.rotation.x = -PI / 2; wat.position.y = 0.05; wat.layers.set(1); umbrella.add(wat);
-		const h = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 6), toon('#2a2230')); h.position.y = 0.5; umbrella.add(h); umbrella.rotation.x = PI; umbrella.position.set(37, 1.45, -5.4); stops.add(umbrella); }
+		const h = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.0, 6), toon('#2a2230')); h.position.y = 0.5; umbrella.add(h); umbrella.rotation.x = PI; umbrella.position.set(37, 1.27, -5.4); stops.add(umbrella); }
 	const stt = statue(sk, 48, -5.9, 0.62);
 	const sock = new THREE.Group(); { const [c, x] = canvas(128, 128); x.fillStyle = '#f2f0e8'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 6; i++) { x.fillStyle = ['#d8423a', '#2f6fd0', '#f2c040'][i % 3]; x.fillRect(0, i * 22, 128, 10); }
 		const m = toon('#ffffff', {map: tex(c, {repeat: false})}); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.35, 14), m); c1.position.y = 0.17; sock.add(c1); const c2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.25, 6, 10), m); c2.rotation.z = PI / 2.6; c2.position.set(0.2, 0.36, 0); sock.add(c2);

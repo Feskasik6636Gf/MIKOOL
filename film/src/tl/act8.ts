@@ -60,7 +60,7 @@ const S: Shot[] = [
 	{a: tw(412.4), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [H_DOOR[0], 1.4, H_DOOR[1]]); NOTE(st, 'noteDoor', Hm(H_DOOR[0] - 0.05, 1.5, H_DOOR[1] - 0.2), [0, -PI / 2, 0]);
 		cam(st, Hm(H_DOOR[0] - 1.4, 1.5, H_DOOR[1] - 0.6), Hm(H_DOOR[0], 1.45, H_DOOR[1] - 0.2), 32); }},
 	// 5 · «ключи» — ключи на крючке, к ним записка KEYS
-	{a: tw(413.5), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [H_DOOR[0], 1.4, H_DOOR[1]]); show(st, 'key', Hm(H_DOOR[0] - 0.08, 1.3 + 0.02 * Math.sin(T * 3), H_DOOR[1] + 0.6), [0, -PI / 2, 0.2 * Math.sin(T * 3)], 2);
+	{a: tw(413.5), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [H_DOOR[0], 1.4, H_DOOR[1]]); show(st, 'key', Hm(H_DOOR[0] - 0.08, 1.3, H_DOOR[1] + 0.6), [0, -PI / 2, 0.2 * Math.sin(T * 3)], 2); show(st, 'hook', Hm(H_DOOR[0] - 0.02, 1.335, H_DOOR[1] + 0.6), [0, PI, 0], 1);   // ключ висит на крючке
 		cam(st, Hm(H_DOOR[0] - 0.9, 1.35, H_DOOR[1] + 0.4), Hm(H_DOOR[0], 1.3, H_DOOR[1] + 0.6), 28); chalk(st, '"KEYS"', 1400, 260, 90, T, wAt(413.5)); }},
 	// 6 · «на коте» — кот гордо проходит со стикером на боку
 	{a: tw(414.3), f: ({st, u, T}) => { home(st, T, {}, 'interior_day', [3.6, 0.3, 0]); const x = lerp(5.0, 2.6, u); show(st, 'cat', Hm(x, 0, -0.6), [0, -PI / 2, 0], 1.6); NOTE(st, 'noteCat', Hm(x, 0.34, -0.49), [0, 0, 0.1], 0.9);

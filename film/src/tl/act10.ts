@@ -27,7 +27,8 @@ const KID = {s: KS, head: KH};
 function wall(st: any, T: number, u: number, n: number, a: number) {
 	st.lightShot('interior_day', {focus: vv(Hm(-1, 1.5, -2.5))}); useHome(st, T); homeState(T, {tickets: n}); const tp = ticketPos(n - 1);
 	day(st, n, Hm(tp[0], 0.55, H_WALL.z + 0.05), 0, T, a, 0.5);
-	dolly(st, Hm(tp[0] + 0.5, tp[1], -1.2), Hm(tp[0] - 0.1, tp[1] + 0.1, -0.6), Hm(tp[0], tp[1], H_WALL.z), Hm(tp[0] - 0.3, tp[1], H_WALL.z), u, 44);
+	const cx = Math.min(tp[0], 0.1);   // у правого края стены камера упиралась в угол шкафа
+	dolly(st, Hm(cx + 0.5, tp[1], -1.2), Hm(cx - 0.1, tp[1] + 0.1, -0.6), Hm(cx, tp[1], H_WALL.z), Hm(cx - 0.3, tp[1], H_WALL.z), u, 44);
 }
 function town(st: any, T: number, o: any = {}, light: any = 'sunset_side_long', f = [0, 1, 0]) { st.lightShot(light, {focus: vv(Tn(f[0], f[1], f[2]))}); const L = useTown(st, T); townState(T, {busX: NaN, ...o}); return L; }
 function bus(st: any, T: number, o: any = {}, light: any = 'sunset_low_back') { st.lightShot(light, {focus: vv(Bu(1, 1.2, 0))}); const L = useBus9(st, T); bus9State(T, {speed: 1, ...o}); return L; }
@@ -42,7 +43,7 @@ const S: Shot[] = [
 	// 1 · «дедушка рассказывает про булочку»: кухня, у него в руках булочка (обугленная), рисует руками
 	{a: tw(594.9), f: ({st, u, T}) => { st.lightShot('interior_day', {focus: vv(Hm(4.4, 1.2, -1.6))}); useHome(st, T); homeState(T, {tickets: 550});
 		const g = stand(st, 'grandpa', Hm(4.2, 0, -1.6), PI / 2 + 0.4, T, 'talk', {face: {eye: 'happy', mouth: 'grin', talk: talk(T, 0.8)}}); const b = inHand(st, 'bun', g, 'L', {s: 1.3}); b.traverse((o: any) => { if (o.material?.color && !o.userData.dark) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.35); o.userData.dark = 1; } });
-		stand(st, 'you', Hm(5.4, 0, -1.2), -PI / 2 - 0.3, T, 'idle', {...KID, face: {eye: 'dot', mouth: 'smile'}}); orbit(st, Hm(4.8, 1.2, -1.4), 2.6, 0.3, 0.9, 1.3, u, 42, 0); }},
+		stand(st, 'you', Hm(5.4, 0, -1.2), -PI / 2 - 0.3, T, 'idle', {...KID, face: {eye: 'dot', mouth: 'smile'}}); orbit(st, Hm(4.8, 1.2, -1.4), 2.3, 0.3, -0.75, -1.1, u, 42, 0); }},   // камера в комнате (раньше уезжала в стену — пустой бледный кадр)
 	// 2 · «в 90-й раз»: счётчик мелом 88-89-90
 	{a: tw(597.1), f: ({st, u, T}) => { st.lightShot('interior_day', {focus: vv(Hm(4.2, 1.4, -1.6))}); useHome(st, T); homeState(T, {tickets: 550}); const g = stand(st, 'grandpa', Hm(4.2, 0, -1.6), PI / 2 + 0.4, T, 'talk', {face: {eye: 'happy', mouth: 'grin', talk: talk(T, 0.8)}});
 		close(st, g, 1.3, u, {side: 0.5}); const n = Math.min(90, 87 + Math.floor((T - 597.1) * 2.2)); chalk(st, `× ${n}`, 1450, 220, 110, T, wAt(597.1), {color: '#ffd36a'}); }},
@@ -102,7 +103,7 @@ const S: Shot[] = [
 		const h = k.headPos(); show(st, 'capT', [h.x, h.y + 0.2 - 0.3 * (1 - eOut(pr(T, 634.4, 0.5))), h.z], [0, 0.4, 0], 1.25); close(st, k, 1.2, u, {side: -0.3}); chalk(st, 'TOO', 1450, 240, 100, T, wAt(635.4)); }},
 	// 18 · «водитель 9-го перестаёт смотреть в приложение. Просто машет тебе»
 	{a: tw(636.1), f: ({st, u, T}) => { town(st, T, {busX: lerp(T_STOP[0] - 14, T_STOP[0] + 2, eOut(u))}, 'sunset_side_long', [T_STOP[0], 1.3, T_STOP[1]]); stand(st, 'you', Tn(T_STOP[0], 0.12, T_STOP[1]), PI / 2 + 0.3, T, T > 638.7 ? 'wave' : 'idle', {...KID});
-		cam(st, Tn(T_STOP[0] + 4, 1.5, T_STOP[1] + 4), Tn(T_STOP[0] - 3, 1.4, 1.6), 44); if (T > wAt(638.7)) chalk(st, 'WAVE', 1450, 260, 80, T, wAt(638.7)); }},
+		cam(st, Tn(T_STOP[0] + 5.5, 1.7, T_STOP[1] + 1.4), Tn(T_STOP[0] - 3, 1.4, -0.5), 44); if (T > wAt(638.7)) chalk(st, 'WAVE', 1450, 260, 80, T, wAt(638.7)); }},
 	// 19 · «День 850. Кто-то надевает носок на голову статуи у школы»
 	{a: tw(640.0), f: ({st, u, T}) => wall(st, T, u, 850, wAt(640.0))},
 	{a: tw(641.8), f: ({st, u, T}) => { town(st, T, {sock: true}, 'sunset_side_long', [T_STATUE[0], 3, T_STATUE[1]]); dolly(st, Tn(T_STATUE[0] + 1, 1.2, T_STATUE[1] + 4), Tn(T_STATUE[0] + 0.3, 1.6, T_STATUE[1] + 2.8), Tn(T_STATUE[0], 3.6, T_STATUE[1]), Tn(T_STATUE[0], 3.8, T_STATUE[1]), u, 40); }},
@@ -122,7 +123,7 @@ const S: Shot[] = [
 		['200 LINES', 'BRIDGES', 'TUNNELS', 'A HARBOR'].forEach((w, i) => chalk(st, w, 360 + i * 400, 170 + (i % 2) * 60, 64, T, wAt(651.6) + i * 1.0)); }},
 	// 24 · «а в центре — квартал, где свет всегда горит. Дедушкин»: сумерки, тёплые окна квартала
 	{a: tw(656.5), f: ({st, u, T}) => { st.lightShot('night_blue', {focus: vv(M(-48, 2, -16))}); useMind(st, T); mindState(T, {freeze: 1, busX: -60, growth: 3, harbor: 1, routes: 1, night: 1, lit: 0.02}); st.skyMat.uniforms.tint.value.set(0.25, 0.28, 0.55);
-		dolly(st, M(-30, 14, 10), M(-38, 9, 4), M(-48, 2, -16), M(-48, 2.4, -16), u, 44); if (T > wAt(659.7)) chalk(st, "GRANDPA'S", 960, 170, 100, T, wAt(659.7), {color: '#ffd36a'}); }},
+		dolly(st, M(-30, 26, 14), M(-37, 17, 6), M(-48, 2, -16), M(-48, 2.4, -16), u, 44); if (T > wAt(659.7)) chalk(st, "GRANDPA'S", 960, 170, 100, T, wAt(659.7), {color: '#ffd36a'}); }},
 	// 25 · «каждый вечер вы ездите по 9-му вместе. Он объявляет — ты рассказываешь, кто он»
 	{a: tw(661.2), f: ({st, u, T}) => { bus(st, T, {speed: 0.9}); gpaDrive(st, T, {eye: 'happy', mouth: 'open', talk: talk(T, 0.7)}); kidRide(st, T, {mouth: 'smile'}); dolly(st, Bu(-0.5, 1.6, 0.2), Bu(0.5, 1.6, 0.1), Bu(4.5, 1.2, -0.3), Bu(4.5, 1.2, -0.3), u, 44); }},
 	{a: tw(663.8), f: ({st, u, T}) => { bus(st, T, {speed: 0.9}); const g = gpaDrive(st, T, {eye: 'dot', mouth: 'open', talk: talk(T, 0.8)}); close(st, g, 1.2, u, {side: 0.7}); chalk(st, '"BAKERY!"', 960, 170, 90, T, wAt(663.8), {color: '#ffd36a'}); }},

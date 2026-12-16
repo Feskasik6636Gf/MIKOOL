@@ -72,6 +72,11 @@ const B: Record<string, () => THREE.Group> = {
 		for (const z of [-1, 1]) mesh(g, new THREE.SphereGeometry(0.008, 8, 6), DARK(), [0.093, 0.135, z * 0.022]);
 		mesh(g, new THREE.ConeGeometry(0.025, 0.05, 8), y, [-0.09, 0.09, 0], [0, 0, 0.9]);
 		return g; },
+	hook: () => { const g = new THREE.Group(); const m = BRASS();   // крючок на стене: пластина + штырь вдоль +X
+		mesh(g, new THREE.CylinderGeometry(0.018, 0.018, 0.006, 14), m, [0, 0, 0], [0, 0, PI / 2]);
+		mesh(g, new THREE.CylinderGeometry(0.005, 0.005, 0.06, 8), m, [0.03, 0, 0], [0, 0, PI / 2]);
+		mesh(g, new THREE.SphereGeometry(0.008, 8, 6), m, [0.06, 0.004, 0]);
+		return g; },
 	punch: () => { const g = new THREE.Group(); const m = STEEL();   // компостер-щипцы
 		for (const s of [-1, 1]) { const h = mesh(g, new THREE.BoxGeometry(0.2, 0.02, 0.03), m, [-0.06, s * 0.02, 0], [0, 0, s * 0.12]); void h; mesh(g, new THREE.BoxGeometry(0.1, 0.03, 0.036), M('#2a2a3a'), [-0.13, s * 0.032, 0], [0, 0, s * 0.12]); }
 		mesh(g, new THREE.CylinderGeometry(0.03, 0.03, 0.05, 16), m, [0.05, 0, 0], [PI / 2, 0, 0]);

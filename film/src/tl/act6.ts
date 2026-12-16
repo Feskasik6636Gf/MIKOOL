@@ -33,7 +33,7 @@ function baker(st: any, T: number, play = true) {
 	if (play) for (let i = 0; i < 4; i++) { const ph = (T * 1.2 + i / 4) % 1; const q = st.ov.P(V(h.x + 0.1 + ph * 0.6, h.y + 0.3 + ph * 0.5, h.z + 0.6 + ph * 0.6)); if (q[2] > 0) st.ov.text('♪', q[0], q[1], 50 + 20 * (i % 2), {color: '#ffd36a', stroke: '#17132a', sw: 6, prog: 1 - Math.max(0, ph - 0.7) * 3}); }
 	return c;
 }
-const gpaGlasses = (st: any, g: Char) => { const h = g.headPos(); show(st, 'glasses', [h.x, h.y + 0.2, h.z - 0.02], [-0.5, g.root.rotation.y, 0], 1.1); };
+const gpaGlasses = (st: any, g: Char) => { const h = g.headPos(); const y = g.root.rotation.y; show(st, 'glasses', [h.x + Math.sin(y) * 0.07, h.y + 0.13, h.z + Math.cos(y) * 0.07], [-0.45, y, 0], 1.1); };   // очки подняты на козырёк фуражки, не висят над ней
 /** дедушка за столом героя (вечер) */
 function gpaDesk(st: any, T: number, face: any = {}, pre?: (c: Char) => void) {
 	const g = sit(st, 'grandpa', Hm(H_DESK[0] + 0.4, 0, H_DESK[1] - 0.15), -PI / 2, T, {face: {eye: 'dot', mouth: 'smile', blink: blinkAt(T, 3), ...face}, pre}); gpaGlasses(st, g); return g; }
@@ -42,7 +42,8 @@ const kidBed = (st: any, T: number, face: any = {}) => sit(st, 'you', Hm(H_BED[0
 function wall(st: any, T: number, u: number, n: number, dayN: number | string, a: number, o: any = {}) {
 	home(st, T, {tickets: n, empty: 0, ...o}, o.light ?? 'interior_day'); const tp = ticketPos(Math.max(1, n));
 	day(st, dayN, Hm(-2.45, 1.45, H_WALL.z + 0.03), 0, T, a, 0.5);
-	dolly(st, Hm(tp[0] + 0.6, tp[1] - 0.25, tp[2] + 1.4), Hm(tp[0] + 0.4, tp[1] - 0.2, tp[2] + 1.0), Hm(tp[0] - 0.3, tp[1] - 0.3, tp[2]), Hm(tp[0], tp[1] - 0.15, tp[2]), u, 42);
+	dolly(st, Hm(Math.min(tp[0] + 0.6, 0.45), tp[1] - 0.25, tp[2] + 1.4), Hm(Math.min(tp[0] + 0.4, 0.35), tp[1] - 0.2, tp[2] + 1.0),   // камера не выходит за край стены (угол шкафа закрывал кадр)
+		 Hm(tp[0] - 0.3, tp[1] - 0.3, tp[2]), Hm(tp[0], tp[1] - 0.15, tp[2]), u, 42);
 }
 
 const S: Shot[] = [
@@ -105,7 +106,7 @@ const S: Shot[] = [
 		close(st, b, 2.2, u, {side: 0.5, fov: 38}); chalk(st, 'TRUMPET → BAKERY', 960, 180, 80, T, wAt(225.9)); }},
 	// 18 · «зонт — в фонтан, вверх ногами, полный воды»
 	{a: tw(228.2), f: ({st, u, T}) => { mind(st, T, {umbrella: T > 229.4}, 'break_close', [37, 1.2, -5.4]);
-		if (T <= 229.4) show(st, 'umbrella', [FOUNT[0], 3.2 - 1.8 * eIn(pr(T, 228.2, 1.2)), FOUNT[2]], [PI, T * 2, 0], 1.4);
+		if (T <= 229.4) show(st, 'umbrella', [FOUNT[0], 4.3 - 1.75 * eIn(pr(T, 228.2, 1.2)), FOUNT[2]], [PI, T * 2, 0], 1.1);
 		dolly(st, M(39.5, 2.6, -2.6), M(39.0, 2.2, -3.2), M(37, 1.5, -5.4), M(37, 1.4, -5.4), u, 40); chalk(st, 'UMBRELLA → FOUNTAIN', 960, 180, 80, T, wAt(228.7)); }},
 	// 19 · «носок — на голове статуи»
 	{a: tw(231.7), f: ({st, u, T}) => { mind(st, T, {sock: T > 232.7}, 'break_close', [48, 2.3, -5.9]);
@@ -154,7 +155,7 @@ const S: Shot[] = [
 	// 31 · «День 5»: труба, зонт, носок, ключ, уточка — вещи по очереди падают на кровать
 	{a: tw(265.0), f: ({st, u, T}) => { wall(st, T, u, 5, 5, wAt(265.0)); }},
 	...([[266.1, 'trumpet', 'TRUMPET'], [266.8, 'umbrella', 'UMBRELLA'], [267.6, 'sock', 'SOCK'], [268.3, 'key', 'KEY'], [268.9, 'duck', 'DUCK']] as [number, string, string][]).map(([t0, it, nm], i): Shot => ({a: tw(t0), f: ({st, u, T}) => {
-		home(st, T, {tickets: 5}); const p = Hm(H_BED[0] - 0.3 + i * 0.25, 0.62, H_BED[1] + 0.1); const k = eOut(clamp(u * 2.5));
+		home(st, T, {tickets: 5}); const p = Hm(H_BED[0] - 0.3 + i * 0.25, 0.62, H_BED[1] + 0.1); const k = clamp(u * 5);
 		ITEMS2(st, i, p, k); cam(st, [p[0] + 0.5 * (i % 2 ? 1 : -1), 1.25, p[2] - 1.0], [p[0], 0.65, p[2]], 36); chalk(st, nm, 960, 880, 90, T, wAt(t0), {color: '#ffd36a'}); void it; }})),
 	// 32 · «Банан пускает один пузырь»
 	{a: tw(269.9), f: ({st, u, T}) => { home(st, T, {fish: {mode: 'swim'}}); const bp = [2200 + H_BOWL[0], H_BOWL[1] + 0.2 + eOut(u) * 0.25, H_BOWL[2]];
@@ -195,9 +196,9 @@ const S: Shot[] = [
 	{a: tw(299.0), f: ({st, u, T}) => { mind(st, T, {}, 'overcast_break', [37, 1, -5]); orbit(st, FOUNT, 3.4, 1.4, 1.2, 0.6, u, 40, 1.0); chalk(st, "CAN'T FORGET", 960, 180, 100, T, wAt(299.8), {color: '#ffd36a'}); }},
 ];
 function ITEMS2(st: any, i: number, p: number[], k: number) {
-	const it = ['trumpet', 'umbrella', 'sock', 'key', 'duck'][i]; const y = p[1] + (1 - k) * 0.6;
-	show(st, it, [p[0], y, p[2]], it === 'umbrella' ? [0, 0, PI / 2] : [0, i, 0], it === 'umbrella' ? 0.5 : 1.2);
-	for (let j = 0; j < i; j++) { const jt = ['trumpet', 'umbrella', 'sock', 'key', 'duck'][j]; show(st, jt, [p[0] - (i - j) * 0.25, p[1], p[2]], jt === 'umbrella' ? [0, 0, PI / 2] : [0, j, 0], jt === 'umbrella' ? 0.5 : 1.2); }
+	const it = ['trumpet', 'umbrella', 'sock', 'key', 'duck'][i]; const y = p[1] + (1 - k * k) * 0.45;   // быстрое падение с ускорением, а не зависание
+	show(st, it, [p[0], y, p[2]], it === 'umbrella' ? [0, 0, PI / 2] : it === 'key' ? [-PI / 2, 0, i] : [0, i, 0], it === 'umbrella' ? 0.5 : 1.2);
+	for (let j = 0; j < i; j++) { const jt = ['trumpet', 'umbrella', 'sock', 'key', 'duck'][j]; show(st, jt, [p[0] - (i - j) * 0.25, p[1], p[2]], jt === 'umbrella' ? [0, 0, PI / 2] : jt === 'key' ? [-PI / 2, 0, j] : [0, j, 0], jt === 'umbrella' ? 0.5 : 1.2); }
 }
 export const act6: Shot[] = S.map(driftWrap({})).map(qaWrap);
 void lookAt; void yawTo; void eIn; void inHand; void FACES; void put;

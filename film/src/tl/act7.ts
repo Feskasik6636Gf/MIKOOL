@@ -27,9 +27,10 @@ function home(st: any, T: number, o: any = {}, light: any = 'interior_day', f = 
 function wall(st: any, T: number, u: number, n: number, dayN: number, a: number) {
 	home(st, T, {tickets: n}, 'interior_day', [-1, 1.5, -2.5]); const tp = ticketPos(n);
 	day(st, dayN, Hm(lerp(-2.45, 0.5, clamp(n / 1000)), 0.55, H_WALL.z + 0.05), 0, T, a, 0.5);
-	dolly(st, Hm(tp[0] + 0.3, 1.5, -0.4), Hm(tp[0] - 0.2, 1.5, 0.4), Hm(tp[0], tp[1], H_WALL.z), Hm(tp[0] - 0.4, 1.4, H_WALL.z), u, 50);
+	const cx = Math.min(tp[0], 0.1);   // у правого края стены камера упиралась в шкаф
+	dolly(st, Hm(cx + 0.3, 1.5, -0.4), Hm(cx - 0.2, 1.5, 0.4), Hm(cx, tp[1], H_WALL.z), Hm(cx - 0.4, 1.4, H_WALL.z), u, 50);
 }
-const gpaGlasses = (st: any, g: Char) => { const h = g.headPos(); show(st, 'glasses', [h.x, h.y + 0.2, h.z - 0.02], [-0.5, g.root.rotation.y, 0], 1.1); };
+const gpaGlasses = (st: any, g: Char) => { const h = g.headPos(); const y = g.root.rotation.y; show(st, 'glasses', [h.x + Math.sin(y) * 0.07, h.y + 0.13, h.z + Math.cos(y) * 0.07], [-0.45, y, 0], 1.1); };   // очки подняты на козырёк фуражки, не висят над ней
 function bus(st: any, T: number, o: any = {}, light: any = 'interior_day') { st.lightShot(light, {focus: vv(Bu(0, 1.2, 0))}); const L = useBus9(st, T); bus9State(T, o); return L; }
 const gpaDrive = (st: any, T: number, face: any = {}, turn?: number[]) => sit(st, 'grandpa', Bu(DRIVER[0] - 0.05, 0, DRIVER[1]), PI / 2, T, {clip: 'Driving_Loop', seatH: 0.57, turn, face: {eye: 'dot', mouth: 'smile', blink: blinkAt(T, 3), ...face}});
 const CH_SEAT = BSEATS[13];   // место чемпиона в автобусе

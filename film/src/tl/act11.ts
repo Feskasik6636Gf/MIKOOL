@@ -114,7 +114,7 @@ const S: Shot[] = [
 	{a: tw(782.0), f: ({st, u, T}) => { const L = fin(st, T, 'past_cold', [0, 1.2, HOST_POS[1]]); const h = host(st, L, T, 'mic'); micAt(st, h); close(st, h, 1.3, u, {side: -0.3}); chalk(st, '1000 DAYS AGO', 960, 160, 80, T, wAt(782.0)); if (T > wAt(783.4)) chalk(st, '5 THINGS?', 960, 900, 90, T, wAt(783.4), {color: '#ffd36a'}); }},
 	// 26–30 · труба, зонт, носок, ключ, уточка — каждый предмет подпрыгивает
 	...ITEMS.map((it, i) => ({a: tw([785.2, 786.0, 786.8, 787.6, 788.3][i]), f: ({st, u, T}: any) => { fin(st, T, 'sunset_front_warm', [0, 1.1, HOST_POS[1] + 0.35]); const t0 = [785.2, 786.0, 786.8, 787.6, 788.3][i];
-		ITEMS.forEach((k, j) => { const up = j === i ? Math.sin(clamp((T - t0) / 0.5) * PI) * 0.22 : 0; const p = F(-0.6 + j * 0.3, 1.05 + up, HOST_POS[1] + 0.35); show(st, k, p, k === 'umbrella' ? [0, 0, PI / 2] : [0, 0.3 + j * 0.4, 0], k === 'umbrella' ? 0.35 : 1); });
+		ITEMS.forEach((k, j) => { const up = j === i ? Math.sin(clamp((T - t0) / 0.4) * PI) * 0.12 : 0; const p = F(-0.6 + j * 0.3, 1.05 + up, HOST_POS[1] + 0.35); show(st, k, p, k === 'umbrella' ? [0, 0, PI / 2] : k === 'key' ? [-PI / 2, 0, 0.3 + j * 0.4] : [0, 0.3 + j * 0.4, 0], k === 'umbrella' ? 0.35 : 1); });
 		const x = -0.6 + i * 0.3; cam(st, F(x + 0.2, 1.4, HOST_POS[1] + 1.4), F(x, 1.1, HOST_POS[1] + 0.35), 32); chalk(st, ['TRUMPET', 'UMBRELLA', 'SOCK', 'KEY', 'RUBBER DUCK'][i], 960, 160, 90, T, t0, {color: '#ffd36a'}); }})),
 	// 31 · «и никакого банана»: перечёркнутый банан мелом, ведущий подмигивает
 	{a: tw(789.1), f: ({st, u, T}) => { const L = fin(st, T, 'sunset_front_warm', [0, 1.3, HOST_POS[1]]); const h = host(st, L, T, 'present', {face: {eye: 'happy', mouth: 'grin'}}); close(st, h, 1.5, u, {side: 0.4});
@@ -126,11 +126,11 @@ const S: Shot[] = [
 	{a: tw(792.4), f: ({st, u, T}) => { const L = fin(st, T, 'sunset_front_warm', [0, 1.5, 4], {beams: 1.6}); frontRow(st, L, T, 1); hero(st, L, T, 'stand', {face: {eye: 'happy', mouth: 'laugh', talk: 0.5 + 0.5 * Math.abs(Math.sin(T * 14))}}); host(st, L, T, 'present', {face: {eye: 'happy', mouth: 'laugh'}});
 		dolly(st, F(0, 5, 12), F(0, 6.5, 15), F(0, 1.2, 2), F(0, 1.2, 2), u, 52); chalk(st, '3,000,000', 960, 160, 90, T, wAt(792.4)); if (T > wAt(793.9)) chalk(st, 'WITH YOU', 960, 900, 90, T, wAt(793.9), {color: '#ffd36a'}); }},
 	// 34 · «двери студии открываются»: контровой свет из коридора
-	{a: tw(795.7), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12], {beams: 0.6}); walk(st, 'grandpa', F(0, 0, 14.5), F(0, 0, 13.2), clamp(u * 0.6), T, {face: {eye: 'dot', mouth: 'smile'}}); cam(st, F(0.6, 1.2, 6), F(0, 1.5, 13.5), 34);
+	{a: tw(795.7), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12], {beams: 0.6}); walk(st, 'grandpa', F(-5.0, 0, 9.3), F(-3.6, 0, 9.3), clamp(u * 0.6), T, {face: {eye: 'dot', mouth: 'smile'}}); cam(st, F(-0.6, 1.5, 4.6), F(-4.2, 1.4, 9.3), 34);
 		st.pipe.post.radial = 0.1; }},
 	// 35 · «человек в кепке водителя автобуса»
-	{a: tw(797.6), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12.5]); const g = walk(st, 'grandpa', F(0, 0, 13.2), F(0, 0, 12.0), u, T, {face: {eye: 'dot', mouth: 'smile'}}); const h = g.headPos(); show(st, 'capT', [h.x, h.y + 0.2, h.z], [0, PI, 0], 1.25);
-		dolly(st, F(-0.5, 0.4, 9.5), F(-0.4, 1.0, 10.0), F(0, 1.6, 12.5), F(0, 1.7, 12.2), u, 38); }},
+	{a: tw(797.6), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12.5]); const g = walk(st, 'grandpa', F(-3.6, 0, 9.3), F(-2.4, 0, 9.3), u, T, {face: {eye: 'dot', mouth: 'smile'}}); const h = g.headPos(); show(st, 'capT', [h.x, h.y + 0.2, h.z], [0, g.root.rotation.y, 0], 1.25);
+		dolly(st, F(-1.3, 0.5, 8.7), F(-1.4, 1.0, 8.8), F(-3.0, 1.5, 9.3), F(-2.4, 1.7, 9.3), u, 38); }},
 	// 36 · «Дедушка»: лицо героя
 	{a: tw(799.5), f: ({st, u, T}) => { const L = fin(st, T); const h = hero(st, L, T, 'look', {face: {eye: 'wide', mouth: 'o', look: [0, 0.1], blink: 0}, yaw: Math.PI}); close(st, h, 0.9, u, {side: 0.3}); chalk(st, 'GRANDPA', 960, 160, 100, T, wAt(799.5), {color: '#ffd36a'}); }},
 	// 37 · «он поехал на девятом. Один. 47 остановок. Не пропустил ни одной»: дедушка в автобусе один, 47 огоньков

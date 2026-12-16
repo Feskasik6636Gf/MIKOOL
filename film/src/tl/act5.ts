@@ -35,7 +35,7 @@ function audience(st: any, T: number, kidFace: any = {}, gpaFace: any = {}, o: {
 	const g = sit(st, 'grandpa', gpaSeat, PI, T, {act: o.gpaAct, face: {eye: 'happy', mouth: 'smile', ...gpaFace}});
 	return {k, g};
 }
-const gpaGlasses = (st: any, g: Char) => { const h = g.headPos(); show(st, 'glasses', [h.x, h.y + 0.2, h.z - 0.02], [-0.5, g.root.rotation.y, 0], 1.1); };
+const gpaGlasses = (st: any, g: Char) => { const h = g.headPos(); const y = g.root.rotation.y; show(st, 'glasses', [h.x + Math.sin(y) * 0.07, h.y + 0.13, h.z + Math.cos(y) * 0.07], [-0.45, y, 0], 1.1); };   // очки подняты на козырёк фуражки, не висят над ней
 /** 13-летний герой у подиума добровольца */
 function kidPodium(st: any, L: any, T: number, face: any = {}, pre?: (c: Char) => void) {
 	const p = behind(L, HERO_POD, HERO_YAW, 0.55); return put(st, 'you', [p.x, 0, p.z], {...KID, clip: 'Idle_Loop', ct: T, yaw: HERO_YAW, face: {eye: 'dot', mouth: 'flat', blink: blinkAt(T, 1), ...face}, pre});
@@ -52,8 +52,8 @@ function mom(st: any, T: number, k = 1) {
 /** пять вещей на столе ведущего (n — сколько видно) */
 const ITEMS = ['trumpet', 'umbrella', 'sock', 'key', 'duck'];
 function items(st: any, n = 5, lift = -1, k = 0) {
-	ITEMS.slice(0, n).forEach((it, i) => { const up = i === lift ? Math.sin(clamp(k) * PI) * 0.25 : 0;
-		const p = F(-0.6 + i * 0.3, 1.05 + up, HOST_POS[1] + 0.35); show(st, it, p, it === 'umbrella' ? [0, 0, PI / 2] : [0, 0.3 + i * 0.4, 0], it === 'umbrella' ? 0.35 : 1); });
+	ITEMS.slice(0, n).forEach((it, i) => { const up = 0;   // вещи лежат на столе (подъём без руки выглядел как левитация)
+		const p = F(-0.6 + i * 0.3, 1.05 + up, HOST_POS[1] + 0.35); show(st, it, p, it === 'umbrella' ? [0, 0, PI / 2] : it === 'key' ? [-PI / 2, 0, 0.3 + i * 0.4] : [0, 0.3 + i * 0.4, 0], it === 'umbrella' ? 0.35 : 1); });
 }
 function bus(st: any, T: number, o: any = {}, light: any = 'interior_day') { st.lightShot(light, {focus: vv(Bu(0, 1.2, 0))}); const L = useBus9(st, T); bus9State(T, o); return L; }
 function gpaDrive(st: any, T: number, face: any = {}) { return sit(st, 'grandpa', Bu(DRIVER[0] - 0.05, 0, DRIVER[1]), PI / 2, T, {clip: 'Driving_Loop', seatH: 0.57, face: {eye: 'dot', mouth: 'smile', blink: blinkAt(T, 3), ...face}}); }

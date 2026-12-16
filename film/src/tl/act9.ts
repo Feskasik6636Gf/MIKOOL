@@ -124,7 +124,7 @@ const S: Shot[] = [
 	// 32 · «там родилась твоя дочь»: город-голова, больничные часы, огонёк в окне
 	{a: tw(563.6), f: ({st, u, T}) => { memory(st, T, [58, 4, -7.4]); dolly(st, M(52, 1.4, 2), M(54, 2.2, 0), M(58, 5, -7.4), M(58, 6, -7.4), u, 40); chalk(st, 'IT’S A GIRL', 1450, 220, 80, T, wAt(564.4), {color: '#ffd36a'}); }},
 	// 33 · «ты поставил автобус поперёк двух полос»: вид сверху, автобус по диагонали, машины сигналят
-	{a: tw(565.1), f: ({st, u, T}) => { memory(st, T, [58, 0, 1.6], {busX: 58, busYaw: 0.9}); cam(st, M(58, 22, 10), M(58, 0, 1), 40); chalk(st, '2 LANES', 600, 200, 80, T, wAt(566.4)); chalk(st, 'HONK!', 1500, 700, 70, T, 566.0, {color: '#ff8a7a'}); }},
+	{a: tw(565.1), f: ({st, u, T}) => { memory(st, T, [58, 0, 1.6], {busX: 58, busYaw: 0.9}); cam(st, M(51.5 + u * 0.8, 7.5, 9.5), M(58, 0.6, 1.2), 42); chalk(st, '2 LANES', 600, 200, 80, T, wAt(566.4)); chalk(st, 'HONK!', 1500, 700, 70, T, 566.0, {color: '#ff8a7a'}); }},
 	// 34 · «он замолкает»
 	{a: tw(567.4), f: ({st, u, T}) => { ride(st, T, {speed: 0.3}); const g = gpa(st, T, {eye: 'dot', mouth: 'flat', blink: 0, look: [0, -0.2]}); const h = g.headPos(); cam(st, [h.x + 0.8, h.y, h.z + 0.45], [h.x, h.y, h.z], 30); }},
 	// 35 · «потом кивает»
@@ -136,7 +136,7 @@ const S: Shot[] = [
 	{a: tw(573.2), f: ({st, u, T}) => { ride(st, T, {speed: 0.8}); const k = kidRide(st, T, {eye: 'sad', mouth: 'smile'}); close(st, k, 1.0, u, {side: 0.5}); }},
 	// 38 · «остановка за остановкой ты их возвращаешь»: в голове автобус едет, фонари зажигаются следом
 	{a: tw(574.9), f: ({st, u, T}) => { const bx = -40 + (T - 574.9) * 16; st.lightShot('night_blue', {focus: vv(M(bx, 1, 0))}); useMind(st, T); mindState(T, {freeze: 1, busX: bx, night: 1, lit: clamp((bx + 64) / 130), growth: 3}); st.skyMat.uniforms.tint.value.set(0.25, 0.28, 0.55);
-		dolly(st, M(bx - 10, 4, 10), M(bx - 6, 4, 10), M(bx + 2, 1, 1.6), M(bx + 8, 1, 1.6), u, 50); }},
+		dolly(st, M(bx - 9, 3.2, 5.2), M(bx - 5, 3.2, 5.2), M(bx + 2, 1, 1.6), M(bx + 8, 1, 1.6), u, 50); }},   // камера над тротуаром, не в домах
 	// 39 · «к последней остановке он хохочет так, что трясётся весь автобус»: снаружи — автобус подпрыгивает на рессорах
 	{a: tw(577.1), f: ({st, u, T}) => { ride(st, T, {speed: 1}); gpa(st, T, {eye: 'closed', mouth: 'laugh', talk: 0.6 + 0.4 * Math.abs(Math.sin(T * 18)), tear: 1}, [-0.25, -0.3, 0]); kidRide(st, T, {eye: 'closed', mouth: 'laugh', talk: 0.6 + 0.4 * Math.abs(Math.sin(T * 15))});
 		dolly(st, Bu(-2.5, 1.7, 0.6), Bu(-1.5, 1.7, 0.4), Bu(4.5, 1.2, -0.3), Bu(4.5, 1.2, -0.3), u, 46); shake(st, 1.4, T); chalk(st, 'HA HA HA', 960, 170, 100, T, wAt(578.4), {color: '#ffd36a'}); }},
