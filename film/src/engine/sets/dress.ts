@@ -267,14 +267,14 @@ export function dressYard(st: Stage, x: X) {
 		b.box('#d8483a', sx0, 2.65, sz0 - 0.55, 3.6, 0.14, 1.5);
 		b.box('#6d7fa3', sx0, 1.4, sz0 - 1.1, 3.2, 2.2, 0.03);
 		b.box('#b5713c', sx0, 0.5, sz0 - 0.9, 2.6, 0.06, 0.4);
-		const ad = decal(poster(5, 'ВЫШЕ', 'СПОРТ-ШКОЛА', '#ffcf3f', '#1b1730', 360, 512), 1.0, 1.42);
+		const ad = decal(poster(5, 'HIGHER', 'SPORT SCHOOL', '#ffcf3f', '#1b1730', 360, 512), 1.0, 1.42);
 		ad.position.set(sx0 + 1.0, 1.4, sz0 - 1.07);
 		g.add(ad);
 	}
 	// newspaper kiosk on the far corner
 	{
 		b.box('#2f7d5b', 15.8, 1.3, -18.4, 2.8, 2.6, 2.0); b.box('#f2e6c8', 15.8, 2.75, -18.4, 3.2, 0.3, 2.4);
-		const s = decal(poster(9, 'ПРЕССА', 'журналы · вода', '#2f7d5b', '#fff3d6', 512, 160), 2.6, 0.5); s.position.set(15.8, 2.75, -17.18); g.add(s);
+		const s = decal(poster(9, 'NEWS', 'magazines · water', '#2f7d5b', '#fff3d6', 512, 160), 2.6, 0.5); s.position.set(15.8, 2.75, -17.18); g.add(s);
 	}
 
 	// --- power poles and sagging wires (over the streets and one span across the court end)
@@ -295,7 +295,7 @@ export function dressYard(st: Stage, x: X) {
 	catenary(g, V(20.9, 8.6, 18), V(9, 13, 24.6), 0.7, 0.02);
 
 	// --- dressing the near building faces that look at the court: graffiti, posters, AC units, laundry, awnings
-	const words = ['ВЫШЕ', 'ЛЕТИ', 'JUMP', 'ДВОР', '3×3', 'KING'];
+	const words = ['HIGHER', 'FLY', 'JUMP', 'YARD', '3×3', 'KING'];
 	let wi = 0;
 	for (const bld of st.nearBld) {
 		const bb = new THREE.Box3().setFromObject(bld);
@@ -324,7 +324,7 @@ export function dressYard(st: Stage, x: X) {
 		gr.position.copy(at((r() - 0.5) * 0.6, 1.1, 0.12)); gr.rotation.y = yaw; g.add(gr); wi++;
 		// a few posters
 		for (let k = 0; k < 3; k++) {
-			const pc = poster(wi * 7 + k, ['КОНЦЕРТ', 'СДАМ', '3×3', 'КРУЖОК'][k % 4], ['суббота 19:00', 'тел. 067…', 'турнир во дворе', 'робототехника'][k % 4], ['#f4e3c1', '#ffffff', '#ff7a4d', '#7fc8f8'][k % 4], '#1b1730');
+			const pc = poster(wi * 7 + k, ['CONCERT', 'FOR RENT', '3×3', 'CLUB'][k % 4], ['saturday 7pm', 'call 067…', 'yard tourney', 'robotics'][k % 4], ['#f4e3c1', '#ffffff', '#ff7a4d', '#7fc8f8'][k % 4], '#1b1730');
 			const p = decal(pc, 0.55, 0.78);
 			p.position.copy(at(-0.35 + k * 0.12 + (r() - 0.5) * 0.05, 1.5 + (r() - 0.5) * 0.3, 0.13)); p.rotation.set(0, yaw, (r() - 0.5) * 0.12); g.add(p);
 		}
@@ -548,7 +548,7 @@ export function dressRoom(st: Stage, x: X) {
 		for (const [h, oz] of [[2.15, -0.5], [2.15, 0.5]]) g.add(mesh(B(0.08, h, 0.08), trimM, [-2.94, h / 2, dz + oz]));
 		g.add(mesh(B(0.08, 0.08, 1.08), trimM, [-2.94, 2.12, dz]));
 		g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), toon('#e8c35a'), [-2.9, 1.0, dz + 0.32]));
-		const dp = decal(poster(3, 'НЕ ВХОДИТЬ', 'тренировка!', '#fff7e6', '#d8483a', 360, 260), 0.4, 0.29); dp.position.set(-2.92, 1.55, dz); dp.rotation.y = Math.PI / 2; g.add(dp);
+		const dp = decal(poster(3, 'KEEP OUT', 'practice!', '#fff7e6', '#d8483a', 360, 260), 0.4, 0.29); dp.position.set(-2.92, 1.55, dz); dp.rotation.y = Math.PI / 2; g.add(dp);
 	}
 	// window: upgrade frame, sill, curtains and an evening view
 	{
@@ -754,6 +754,6 @@ function pennant() {
 	const [c, x] = canvas(w, h);
 	x.fillStyle = '#d8483a'; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h / 2); x.lineTo(0, h); x.fill();
 	x.fillStyle = '#f4efe6'; x.fillRect(0, 0, 40, h);
-	x.fillStyle = '#fff3d6'; x.font = '900 64px Montserrat'; x.textBaseline = 'middle'; x.fillText('ДВОР', 60, h / 2 + 4);
+	x.fillStyle = '#fff3d6'; x.font = '900 64px Montserrat'; x.textBaseline = 'middle'; x.fillText('YARD', 60, h / 2 + 4);
 	return c;
 }

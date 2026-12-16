@@ -69,7 +69,7 @@ jobs:
         with: {path: parts, pattern: 'part-*'}
       - name: concat
         run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           for d in $(ls -d parts/part-* | sort -t- -k2 -n); do echo "file '$PWD/$d/part.mp4'"; done > list.txt
           cat list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy video.mp4
@@ -82,4 +82,4 @@ jobs:
           git config --global user.name "render-bot"; git config --global user.email "render-bot@users.noreply.github.com"
           git clone --depth 1 --branch render-output "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out 2>/dev/null || (mkdir out && cd out && git init -q -b render-output && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git")
           mkdir -p out/renders && cp video.mp4 "out/renders/${{ needs.plan.outputs.name }}.mp4" && cp qa.txt "out/renders/${{ needs.plan.outputs.name }}.qa.txt"
-          cd out && git add -A && git commit -qm "render ${{ needs.plan.outputs.name }} (${{ github.sha }})" && git push -q origin render-output
+          cd out && git add -A && git commit -qm "render ${{ needs.plan.outputs.name }} (${{ github.sha }})" && (git push -q origin render-output || echo "push failed (artifact still available)")
