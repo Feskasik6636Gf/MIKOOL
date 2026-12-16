@@ -489,6 +489,10 @@ export class Char {
 		act(name, t, 1 - w2);
 		if (name2 && w2 > 0) act(name2, t2, w2);
 		this.mixer.update(0);
+		// three.js PropertyMixer writes a bone only when its value differs from the previous update; the bind-pose reset above
+		// then leaves unchanged tracks (e.g. the seated pelvis) at the bind pose -> pose depended on the previously rendered frame
+		// (sit/stand popping, alternating frames with 2 render tabs). Write every active binding explicitly.
+		{ const m = this.mixer as any; const ai = m._accuIndex; for (let i = 0; i < m._nActiveBindings; i++) { const pm = m._bindings[i]; pm.binding.setValue(pm.buffer, ai * pm.valueSize + pm.valueSize); } }
 		this.pelvis.position.multiplyScalar(this.hipRatio);
 		this.snapped = false;
 	}
