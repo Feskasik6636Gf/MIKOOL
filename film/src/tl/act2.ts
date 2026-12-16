@@ -20,7 +20,7 @@ const chalkNum = (st: any, s: string, x: number, y: number, size: number, T: num
 	st.ov.chalkText(s, clamp(x, 260, 1660), clamp(y, size * 0.9, 1080 - size * 0.9), size, back(pr(T, a, 0.2)), {rot: -0.05, reveal: 'pop', ...o});
 /** сколько карт назвал герой к моменту T (растёт от 0 после выстрела до 1000 на слове «1,000» #2) */
 const count = (T: number) => { const k = [[FIRE, 0], [at('100'), 100], [at('300'), 300], [at('600'), 600], [at('800'), 800], [at('1000', 2), 1000]];
-	if (T < FIRE) return 0; for (let i = 1; i < k.length; i++) if (T < k[i][0]) return Math.round(lerp(k[i - 1][1], k[i][1], (T - k[i - 1][0]) / (k[i][0] - k[i - 1][0]))); return 1000; };
+	if (T < FIRE) return 0; for (let i = 1; i < k.length; i++) if (T < k[i][0]) { const a = Math.max(k[i - 1][0], k[i][0] - 0.45); return T < a ? k[i - 1][1] : Math.round(lerp(k[i - 1][1], k[i][1], (T - a) / (k[i][0] - a))); } return 1000; };
 const live = (T: number) => ({heroCount: String(count(T)), hot: T > at('1000', 2) ? 1 : 0, cards: T - FIRE, tower: count(T) / 1000, screen: {mode: T > FIRE ? 'count' : 'final', v: count(T)},
 	fish: {t: T, mode: (T > at('banana', 2) ? 'freeze' : 'swim') as any}});
 
@@ -128,7 +128,7 @@ const shots: Shot[] = [
 		const L = useStudio(st, T); studioState(st, T, live(T));
 		hero(st, L, T, 'recite'); champ(st, L, T, 'sweat'); host(st, L, T, 'desk', {face: {eye: 'wide', mouth: 'o', blink: 0}});
 		cam(st, [1000 + lerp(-0.6, 0.6, u), 2.1, 6.6], [1000, 1.4, 0], 42);
-		chalkNum(st, '600', 960, 220, 200, T, at('600'));
+		chalkNum(st, '600', 1480, 560, 200, T, at('600'));
 	}},
 	// 10 · кулак чемпиона: карандаш хрустит пополам (кадр-удар), половинки летят
 	{a: A10, f: ({st, t, d, T}) => {

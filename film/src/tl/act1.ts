@@ -191,7 +191,7 @@ const shots: Shot[] = [
 	}},
 	// 16 · пустое кресло между людьми: наезд
 	{a: S16, f: ({st, t, u, T}) => {
-		st.lightShot('sunset_side_long', {focus: F(SEAT[0], 0.6, SEAT[1])});
+		st.lightShot('sunset_front_warm', {focus: F(SEAT[0], 0.6, SEAT[1]), expo: 1.15});
 		const L = useStudio(st, T); studioState(st, T, {});
 		const r = frontRow(st, L, T); fanProps(st, r);
 		const d = lerp(3.4, 2.3, eOut(u, 2));
@@ -202,10 +202,10 @@ const shots: Shot[] = [
 		st.lightShot('sunset_rim_closeup', {focus: F(SEAT[0], 0.65, SEAT[1])}); st.gobo({on: false});
 		const L = useStudio(st, T); studioState(st, T, {});
 		frontRow(st, L, T);
-		const sp = V(1000 + SEAT[0] + 0.05, 0.66, SEAT[1] - 0.22);
+		const sp = V(1000 + SEAT[0] + 0.05, 0.66, SEAT[1] + 0.12);
 		cam(st, [sp.x - 0.12 + 0.08 * u, sp.y + 0.24, sp.z - 0.7 + 0.1 * u], [sp.x, sp.y, sp.z], 30);
 		st.pipe.post.dof = 7;
-		const q = P2(st, [1000 + SEAT[0] + 0.16, 0.7, SEAT[1] - 0.2]);
+		const q = P2(st, [1000 + SEAT[0] + 0.16, 0.66, SEAT[1] + 0.12]);
 		st.ov.circle(q[0], q[1], 150, 95, eOut(pr(t, 0.75, 0.35)), {w: 8, seed: 9});
 	}},
 	// 18 · герой смотрит на кресло со сцены: надежда гаснет

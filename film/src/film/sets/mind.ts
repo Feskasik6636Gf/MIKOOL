@@ -22,6 +22,48 @@ function waterTex() {
 	return tex(c);
 }
 
+// ---------- автобус №9: рисованные борта ----------
+function busSideTex(flip: boolean) {
+	const W = 1320, H = 456; const [c, x] = canvas(W, H); const r = rng(flip ? 3 : 4);
+	if (flip) { x.translate(W, 0); x.scale(-1, 1); }
+	x.fillStyle = '#f2b630'; x.fillRect(0, 0, W, H);
+	const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,0.18)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,60,0,0.25)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+	// окна: перед справа (x→W = +X борта для flip=false)
+	const win = (x0: number, w: number) => { x.fillStyle = '#2c3a5a'; x.fillRect(x0, 60, w, 170); const gg = x.createLinearGradient(x0, 60, x0 + w, 230); gg.addColorStop(0, 'rgba(140,190,240,0.55)'); gg.addColorStop(0.5, 'rgba(60,90,140,0.2)'); gg.addColorStop(1, 'rgba(150,200,240,0.4)'); x.fillStyle = gg; x.fillRect(x0, 60, w, 170);
+		x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 6; x.beginPath(); x.moveTo(x0 + w * 0.2, 70); x.lineTo(x0 + w * 0.05, 140); x.stroke(); x.lineWidth = 3; x.beginPath(); x.moveTo(x0 + w * 0.35, 70); x.lineTo(x0 + w * 0.2, 130); x.stroke();
+		x.strokeStyle = '#2a2230'; x.lineWidth = 8; x.strokeRect(x0, 60, w, 170); x.lineWidth = 4; x.beginPath(); x.moveTo(x0, 120); x.lineTo(x0 + w, 120); x.stroke(); };
+	for (let i = 0; i < 6; i++) win(40 + i * 170, 150);
+	// дверь-гармошка у переднего края
+	x.fillStyle = '#2c3a5a'; x.fillRect(1080, 50, 180, 380); x.strokeStyle = '#2a2230'; x.lineWidth = 8; x.strokeRect(1080, 50, 180, 380); x.beginPath(); x.moveTo(1170, 50); x.lineTo(1170, 430); x.stroke();
+	x.fillStyle = 'rgba(150,200,240,0.35)'; x.fillRect(1090, 60, 70, 360); x.fillRect(1180, 60, 70, 360);
+	// полоса и реклама
+	x.fillStyle = '#d8423a'; x.fillRect(0, 262, 1060, 24); x.fillStyle = '#2f4f8f'; x.fillRect(0, 290, 1060, 8);
+	x.fillStyle = '#fbf6ea'; x.fillRect(260, 318, 520, 96); x.strokeStyle = '#2a2230'; x.lineWidth = 6; x.strokeRect(260, 318, 520, 96);
+	x.fillStyle = '#2a1f2e'; x.font = '900 46px Montserrat'; x.textAlign = 'center'; x.fillText('MIND CITY TRANSIT', 520, 370); x.font = '700 24px Montserrat'; x.fillText('ROUTE 9 · EVERY 10 MIN', 520, 402);
+	// грязь и царапины снизу
+	for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(80,50,20,${0.05 + r() * 0.1})`; x.fillRect(r() * W, 400 + r() * 56, 4 + r() * 30, 2 + r() * 6); }
+	x.strokeStyle = '#2a2230'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+	return tex(c, {repeat: false});
+}
+function busFrontTex() {
+	const W = 480, H = 456; const [c, x] = canvas(W, H);
+	x.fillStyle = '#f2b630'; x.fillRect(0, 0, W, H);
+	x.fillStyle = '#2c3a5a'; x.fillRect(30, 40, 420, 210); const g = x.createLinearGradient(30, 40, 450, 250); g.addColorStop(0, 'rgba(160,210,250,0.6)'); g.addColorStop(1, 'rgba(60,90,140,0.15)'); x.fillStyle = g; x.fillRect(30, 40, 420, 210);
+	x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 9; x.beginPath(); x.moveTo(120, 50); x.lineTo(60, 170); x.stroke(); x.lineWidth = 4; x.beginPath(); x.moveTo(160, 50); x.lineTo(110, 150); x.stroke();
+	x.strokeStyle = '#2a2230'; x.lineWidth = 9; x.strokeRect(30, 40, 420, 210); x.beginPath(); x.moveTo(240, 40); x.lineTo(240, 250); x.stroke();
+	x.fillStyle = '#2a2230'; x.fillRect(140, 320, 200, 70); x.fillStyle = '#5a5a66'; for (let i = 0; i < 6; i++) x.fillRect(150, 328 + i * 10, 180, 4);
+	x.fillStyle = '#d8423a'; x.fillRect(0, 282, W, 22);
+	x.strokeStyle = '#2a2230'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+	return tex(c, {repeat: false});
+}
+function busBackTex() {
+	const W = 480, H = 456; const [c, x] = canvas(W, H); x.fillStyle = '#f2b630'; x.fillRect(0, 0, W, H);
+	x.fillStyle = '#2c3a5a'; x.fillRect(80, 50, 320, 150); x.strokeStyle = '#2a2230'; x.lineWidth = 8; x.strokeRect(80, 50, 320, 150);
+	for (const cx of [60, 420]) { x.fillStyle = '#d8302a'; x.fillRect(cx - 25, 300, 50, 70); x.strokeRect(cx - 25, 300, 50, 70); }
+	x.fillStyle = '#2a1f2e'; x.font = '900 70px Montserrat'; x.textAlign = 'center'; x.fillText('9', 240, 300); x.strokeStyle = '#2a2230'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+	return tex(c, {repeat: false});
+}
+
 export const useMind = defineLocation('mind', [1400, 0, 0], (k) => {
 	k.ground('#9a9a7a');
 	const asph = asphalt(9, 1024, '#6a6672'); const pav = pavers(4, 1024, '#c8b8a0');
@@ -57,29 +99,48 @@ export const useMind = defineLocation('mind', [1400, 0, 0], (k) => {
 	{ const sg = decalPlane(signTex('9', 0.6, 0.6, {bg: '#e2a52c', fg: '#2a1f2e', seed: 3}), 0.6, 0.6); sg.position.set(-6, 2.55, 4.62); k.add(sg);
 		const sb = decalPlane(signTex('9', 0.6, 0.6, {bg: '#e2a52c', fg: '#2a1f2e', seed: 4}), 0.6, 0.6); sb.position.set(-6, 2.55, 4.58); sb.rotation.y = PI; k.add(sb); }
 	k.prop('bench', 0.85, -4.6, 5.2, PI); k.prop('trash', 0.9, -3.4, 5.4);
+	// уличная жизнь: голуби, гидранты, урны, конусы, маркизы, кадки с цветами, светофор у моста
+	{ const r2 = rng(31);
+		for (let i = 0; i < 14; i++) { const x = -30 + r2() * 90; if (x > CANAL[0] - 1.5 && x < CANAL[1] + 1.5) continue; k.prop('pigeon', 0.28, x, (r2() < 0.5 ? -1 : 1) * (4.6 + r2() * 1.6), r2() * 6); }
+		for (const x of [-22, 4, 28, 44]) k.prop('hydrant', 0.7, x, -4.5, 0);
+		for (const x of [-14, 22, 52]) k.prop('trash', 0.9, x, 4.5, PI);
+		for (let i = 0; i < 4; i++) k.prop('cone', 0.6, 20 + i * 0.9, -3.6, i);
+		for (let x = -40; x < 60; x += 7.3) if (x < CANAL[0] - 3 || x > CANAL[1] + 3) for (const sd of [-1, 1]) { const aw = k.prop(((x * 3) | 0) % 2 ? 'awning' : 'awningWide', 0.8, x, sd * 7.4, sd > 0 ? PI : 0, {toon: {tint: ['#e86a5a', '#5aa0d8', '#f2c040', '#6ab86a'][((x + 40) / 7.3 | 0) % 4]}}); aw.position.y += 2.6; }
+		for (let x = -36; x < 60; x += 9) if (x < CANAL[0] - 3 || x > CANAL[1] + 3) for (const sd of [-1, 1]) { b.box('#8a6a4a', x, 0.35, sd * 6.9, 0.8, 0.5, 0.45);
+			for (let j = 0; j < 5; j++) b.box(['#e84a6a', '#f2c040', '#f4f0ff', '#c070c0'][j % 4], x - 0.3 + j * 0.15, 0.66, sd * 6.9 + (j % 2) * 0.1 - 0.05, 0.12, 0.12, 0.12); }
+		k.prop('trafficLight', 3.2, CANAL[0] - 1.5, 4.4, PI); k.prop('trafficLight', 3.2, CANAL[1] + 1.5, -4.4, 0); }
 	k.prop('car', 1.4, 28, -2.2, PI / 2); k.prop('car', 1.4, -30, 2.4, -PI / 2, {toon: {tint: '#8ab0d8'}});
 	k.horizon({keep: [[-70, -25, 80, 25]], seed: 8});
 	// автобус №9 (маленький: карты над ним огромные)
 	const bus = new THREE.Group(); k.add(bus);
-	{ // свой мультяшный автобус (кузов вдоль X, перед в +X)
-		const Lb = 6.6, Hb = 2.7, Wb = 2.4;
-		const box = (w: number, h: number, d: number, c: string, x: number, y: number, z: number, o: any = {}) => {
-			const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(c, {rim: 0.4, ...o})); m.position.set(x, y, z); m.castShadow = true; bus.add(m); return m; };
-		box(Lb, Hb - 0.45, Wb, '#f2b630', 0, 0.45 + (Hb - 0.45) / 2, 0);                       // кузов
-		box(Lb - 0.3, 0.18, Wb + 0.02, '#d8423a', 0, 1.05, 0);                                 // красная полоса
-		box(Lb - 0.9, 0.85, Wb + 0.04, '#2c3a5a', -0.25, 1.85, 0, {spec: 0.6});                // окна по бокам
-		for (let i = -2; i <= 2; i++) box(0.08, 0.86, Wb + 0.06, '#f2b630', -0.25 + i * 1.1, 1.85, 0); // стойки
-		box(0.06, 1.0, Wb - 0.3, '#3a5078', Lb / 2 + 0.01, 1.75, 0, {spec: 0.8});              // лобовое
-		box(0.08, 0.3, Wb - 0.2, '#2a2030', Lb / 2 + 0.02, 0.7, 0);                            // бампер
-		box(Lb + 0.04, 0.12, Wb - 0.4, '#e8e0d0', 0, Hb + 0.02, 0);                            // крыша
+	{ // свой мультяшный автобус (кузов вдоль X, перед в +X): рисованные борта, скругления, зеркала, дворники
+		const Lb = 6.6, Hb = 2.7, Wb = 2.4, y0 = 0.42, hb = Hb - y0;
+		const side = toon('#ffffff', {map: busSideTex(false), rim: 0.45}), side2 = toon('#ffffff', {map: busSideTex(true), rim: 0.45});
+		const frontM = toon('#ffffff', {map: busFrontTex(), rim: 0.45}), backM = toon('#ffffff', {map: busBackTex(), rim: 0.45}), roofM = toon('#efe6d6');
+		const body = new THREE.Mesh(new THREE.BoxGeometry(Lb, hb, Wb), [frontM, backM, roofM, toon('#2a2230'), side, side2]); body.position.y = y0 + hb / 2; body.castShadow = true; bus.add(body);
+		const yel = toon('#f2b630', {rim: 0.45}); const dark = toon('#1e1a22'); const chrome = toon('#d8dce4', {spec: 0.9});
+		const ac = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.2), toon('#d8d0c0')); ac.position.set(-0.8, Hb + 0.11, 0); bus.add(ac);
+		for (let i = 0; i < 4; i++) { const gr = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.02, 0.05), dark); gr.position.set(-0.8, Hb + 0.225, -0.45 + i * 0.3); bus.add(gr); }
+		// колёса с арками и колпаками
 		for (const fx of [-1, 1]) for (const zs of [-1, 1]) {
-			const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 20), toon('#1e1a22')); w.rotation.x = PI / 2;
-			w.position.set(fx * (Lb / 2 - 1.2), 0.42, zs * (Wb / 2 - 0.05)); bus.add(w);
-			const h = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.32, 14), toon('#c8c0b8')); h.rotation.x = PI / 2; h.position.copy(w.position); bus.add(h); }
-		for (const zs of [-1, 1]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshBasicMaterial({color: '#fff6c8'})); l.position.set(Lb / 2 + 0.02, 0.85, zs * 0.85); bus.add(l); }
+			const wx = fx * (Lb / 2 - 1.25);
+			const arch = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.06, 6, 20, PI), dark); arch.position.set(wx, 0.45, zs * (Wb / 2 + 0.005)); bus.add(arch);
+			const w = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.32, 24), toon('#1e1a22')); w.rotation.x = PI / 2; w.position.set(wx, 0.44, zs * (Wb / 2 - 0.12)); bus.add(w);
+			const hcap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.33, 16), chrome); hcap.rotation.x = PI / 2; hcap.position.copy(w.position); bus.add(hcap);
+			for (let n = 0; n < 5; n++) { const a = n / 5 * PI * 2; const nut = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), dark); nut.position.set(wx + Math.cos(a) * 0.12, 0.44 + Math.sin(a) * 0.12, zs * (Wb / 2 + 0.05)); bus.add(nut); } }
+		// фары, бампер, зеркала на кронштейнах, дворники
+		for (const zs of [-1, 1]) {
+			const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 18), new THREE.MeshBasicMaterial({color: '#fff6c8'})); hl.rotation.z = PI / 2; hl.position.set(Lb / 2 + 0.02, 0.85, zs * 0.82); bus.add(hl);
+			const rim = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 18), chrome); rim.rotation.y = PI / 2; rim.position.set(Lb / 2 + 0.04, 0.85, zs * 0.82); bus.add(rim);
+			const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 6), dark); arm.rotation.x = PI / 2; arm.position.set(Lb / 2 - 0.05, 2.15, zs * (Wb / 2 + 0.22)); bus.add(arm);
+			const mir = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.2), dark); mir.position.set(Lb / 2 + 0.05, 1.95, zs * (Wb / 2 + 0.45)); bus.add(mir);
+			const wip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.7, 0.03), dark); wip.position.set(Lb / 2 + 0.03, 1.55, zs * 0.4); wip.rotation.x = zs * 0.5; bus.add(wip); }
+		const bump = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, Wb + 0.08), dark); bump.position.set(Lb / 2 + 0.04, 0.55, 0); bus.add(bump);
+		const bumpB = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, Wb + 0.08), dark); bumpB.position.set(-Lb / 2 - 0.04, 0.55, 0); bus.add(bumpB);
+		void yel;
 		bus.userData.len = Lb; bus.userData.alongX = true;
 		const nine = decalPlane(signTex('9', 0.9, 0.5, {bg: '#1e1828', fg: '#ffd36a', seed: 5}), 0.9, 0.5);
-		nine.position.set(Lb / 2 + 0.05, Hb - 0.28, 0); nine.rotation.y = PI / 2;
+		nine.position.set(Lb / 2 + 0.03, Hb - 0.3, 0); nine.rotation.y = PI / 2;
 		bus.add(nine); bus.userData.nine = nine; }
 	// карты: ряды над улицей «по порядку»
 	const atlas = cardAtlas(); const cm = toon('#ffffff', {map: atlas, side: THREE.DoubleSide, rim: 0.2}); cm.userData.celPaint = 0;

@@ -8,9 +8,10 @@ export {SHOTS, DUR};
 export function runShot(st: Stage, T: number) {
 	let i = SHOTS.length - 1; while (i > 0 && SHOTS[i].a > T + 1e-6) i--;
 	const s = SHOTS[i]; const end = i + 1 < SHOTS.length ? SHOTS[i + 1].a : DUR; const d = end - s.a; const t = T - s.a;
-	st.pipe.post.sat = 1.15;
+	st.pipe.post.sat = 1.1;
 	s.f({st, t, d, u: clamp(t / d), T});
 	const p = st.pipe.post;
+	p.expo = (p.expo ?? 1) * 1.08;   // v2: общий кадр светлее (bright_mean был 0.456)
 	const fx = (k: Tr | undefined, a: number) => {
 		if (!k || a <= 0) return;
 		if (k === 'whipL') p.blur.x -= 300 * a; else if (k === 'whipR') p.blur.x += 300 * a; else if (k === 'whipU') p.blur.y += 240 * a; else if (k === 'whipD') p.blur.y -= 240 * a;

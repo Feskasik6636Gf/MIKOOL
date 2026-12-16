@@ -134,7 +134,7 @@ export function paintedWall(seed: number, wM: number, hM: number, o: {base?: str
 
 /** вывеска / табличка с русским текстом: рамка тушью, лёгкая потёртость. Размер в метрах -> правильные пропорции. */
 export function signTex(text: string, wM: number, hM: number, o: {bg?: string; fg?: string; font?: string; seed?: number; ppm?: number} = {}) {
-	const ppm = o.ppm ?? 220; const W = Math.round(wM * ppm), H = Math.round(hM * ppm); const [c, x] = canvas(W, H); const r = rng(o.seed ?? 7);
+	const ppm = o.ppm ?? Math.min(900, 2048 / Math.max(wM, hM)); const W = Math.round(wM * ppm), H = Math.round(hM * ppm); const [c, x] = canvas(W, H); const r = rng(o.seed ?? 7);
 	x.fillStyle = o.bg ?? '#2c6f9a'; x.fillRect(0, 0, W, H);
 	let fs = Math.round(H * 0.62); x.font = `900 ${fs}px ${o.font ?? 'Montserrat'}`; const tw = x.measureText(text).width; if (tw > W * 0.9) fs = Math.floor(fs * W * 0.9 / tw);
 	x.font = `900 ${fs}px ${o.font ?? 'Montserrat'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = o.fg ?? '#fff6e0'; x.fillText(text, W / 2, H / 2 + fs * 0.04);

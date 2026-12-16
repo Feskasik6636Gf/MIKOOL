@@ -24,7 +24,7 @@ const shots: Shot[] = [
 		const c = hero(st, L, T, 'stand', {face: {eye: 'closed', mouth: 'smile', blink: 0, browY: 0.2}}); champ(st, L, T, 'jaw', {k: 1});
 		const hp = c.headPos(); const k = eIn(u, 2.2); const off = ry(0.05, 0.05, lerp(1.6, 0.34, k), HERO_YAW);
 		cam(st, [hp.x + off.x, hp.y + off.y, hp.z + off.z], [hp.x, hp.y + 0.02, hp.z], lerp(32, 24, k));
-		if (u > 0.75) st.pipe.post.flash = Math.max(st.pipe.post.flash ?? 0, (u - 0.75) * 3.2);
+		if (u > 0.86) st.pipe.post.flash = Math.max(st.pipe.post.flash ?? 0, (u - 0.86) * 6);
 		st.pipe.post.radial = 0.08 * k;
 	}},
 	// 1 · город в голове: карты вихрем — и застывают в воздухе; камера снизу с улицы
@@ -39,7 +39,7 @@ const shots: Shot[] = [
 	{a: B2, f: ({st, t, u, T}) => {
 		st.lightShot('overcast_break', {focus: M(5, 4, 0), expo: 1.05});
 		const L = useMind(st, T); mindState(T, {freeze: fr(T), busX: busX(T)});
-		cam(st, [1400 - 20 + 4 * u, lerp(7, 13, eIO(u)), 9], [1400 + 6, 3.5, -1], 46);
+		cam(st, [1400 - 24 + 6 * u, lerp(5, 11, eIO(u)), 0.6], [1400 + 8, lerp(4.5, 3, u), -0.4], 48);
 		st.pipe.post.hazeNear = 12; st.pipe.post.hazeFar = 180;
 	}},
 	// 3 · «улицы, мосты»: мост над каналом, под картами вода; автобус въезжает в кадр
@@ -53,7 +53,7 @@ const shots: Shot[] = [
 	{a: B4, f: ({st, t, u, T}) => {
 		st.lightShot('overcast_break', {focus: M(busX(T), 1, BUS_Z), expo: 1.05});
 		const L = useMind(st, T); const bx = busX(T); mindState(T, {freeze: 1, busX: bx});
-		cam(st, [1400 + bx + 6.5, 0.9, BUS_Z + 6.0], [1400 + bx + 1.0, 2.4, BUS_Z - 0.5], 44);
+		cam(st, [1400 + bx + 6.5, 0.9, BUS_Z + 4.4], [1400 + bx + 1.0, 2.2, BUS_Z - 0.5], 46);
 	}},
 	// 5 · крупно: табличка «9» на лбу автобуса; мел обводит цифру. Обрыв.
 	{a: B5, f: ({st, t, u, T}) => {
