@@ -437,7 +437,7 @@ for ev in EVJ.get('sfx', []):
     LOG.append((t, name, cls, round(lvl + g - VREF, 1), int(spk.sum() >= 2), cap_note, round(float(pt[np.argmax(pe)]), 2)))
 
 # ---------- фоновая подложка (город, ветер, комната): одна ровная, на ~40 дБ ниже голоса, кроссфейды 0,6 с ----------
-AMB_REL = -40.0; XF = 0.6
+AMB_REL = float(EVJ.get('amb_rel', -40.0)); XF = float(EVJ.get('amb_xf', 0.6))
 LOC = [tuple(x) for x in EVJ.get('amb', [])]
 AMB_SRC = {k: tuple(v) for k, v in EVJ.get('amb_src', {}).items()}
 amb = np.zeros((2, N), np.float32); tt = np.arange(N) / SR
@@ -492,7 +492,7 @@ for i in range(6, len(am50)):
 MU = under_speech(voice, music) if HAS_MUSIC else None
 SIBR = rev_sib(out_mix); clicks = click_times(out_mix)
 L_MIX = lufs(out_mix); TP = 20 * np.log10(tpeak(out_mix))
-EV_MAX = max(6, int(round(16 * DUR / 60)))
+EV_MAX = max(6, int(round(float(EVJ.get('fx_per_min', 16)) * DUR / 60)))
 for x in LOG: print(f'{x[0]:6.2f}  {x[1]:<14} {x[2]:<4}  {x[3]:6.1f} дБ к голосу  на речи {x[4]}  пик {x[6]:6.2f}  {x[5]}')
 rep = {'lufs': round(L_MIX, 2), 'true_peak': round(TP, 2), 'voice_lufs': round(lufs(voice), 2),
        'music_under_voice_db': None if MU is None else round(MU, 1), 'fx_events': len(EV), 'fx_events_max': EV_MAX, 'fx_event_times': EV,
