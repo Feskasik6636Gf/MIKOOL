@@ -140,3 +140,56 @@ const fanC: Look = {
 };
 defineLook('champ', champ); defineLook('host', host); defineLook('cam1', cam1);
 defineLook('guard', guard); defineLook('fanA', fanA); defineLook('fanB', fanB); defineLook('fanC', fanC);
+
+// ================= Часть 2+: остальной фильм =================
+type HD = HeadDesign;
+const H2 = (base: HD, key: string, hair: HD['hair'], o: Partial<HD> = {}): HD => ({...base, ...o, key, hair});
+const GRANDPA_HEAD = H2(FANC_HEAD, 'grandpaHead', {style: 'crop'});
+const MOM_HEAD = H2(FANA_HEAD, 'momHead', {style: 'bob'} as any);
+const QUIZ_HEAD = H2(CAM_HEAD, 'quizHead', {style: 'swept'} as any);
+const LUNCH_HEAD = H2(FANA_HEAD, 'lunchHead', {style: 'bunback'});
+const CASH_HEAD = H2(CAM_HEAD, 'cashHead', {style: 'spiky'} as any);
+const BAKER_HEAD = H2(HOST_HEAD, 'bakerHead', {style: 'crop'}, {beard: {top: 0.05, bulk: 1}} as any);
+const BARBER_HEAD = H2(GUARD_HEAD, 'barberHead', {style: 'swept'} as any);
+const CHESS_HEAD = H2(FANC_HEAD, 'chessHead', {style: 'crop'}, {beard: {top: 0.05, bulk: 0.8}} as any);
+const GIRL_HEAD = H2(FANB_HEAD, 'girlHead', {style: 'bob'} as any);
+const BRO_HEAD = H2(FANB_HEAD, 'broHead', {style: 'spiky'} as any);
+const DOC_HEAD = H2(FANA_HEAD, 'docHead', {style: 'bob'} as any);
+const NEIGH_HEAD = H2(HOST_HEAD, 'neighHead', {style: 'crop'});
+const KIDN_HEAD = H2(FANB_HEAD, 'kidNHead', {style: 'spiky'} as any);
+const CKID_HEAD = H2(CHAMP_HEAD, 'champKidHead', {style: 'swept'} as any);
+for (const d of [GRANDPA_HEAD, MOM_HEAD, QUIZ_HEAD, LUNCH_HEAD, CASH_HEAD, BAKER_HEAD, BARBER_HEAD, CHESS_HEAD, GIRL_HEAD, BRO_HEAD, DOC_HEAD, NEIGH_HEAD, KIDN_HEAD, CKID_HEAD]) defineHead(d);
+
+const KIDSHAPE = fanB.shape;
+// Дедушка: водитель автобуса №9 — фуражка (тёмно-синяя с золотом), жилет-униформа, очки на лбу (ставит rig2)
+defineLook('grandpa', {...fanC, design: 'grandpaHead', top: '#2f4f8f', bottom: '#3a3f4e', hair: '#e8e8ee', hairHi: '#ffffff',
+	hat: {kind: 'cap', A: '#23305a', B: '#e8c050'},
+	face: {...fanC.face, browThick: 1.8, brow: '#e0e0e8', iris: '#4a6a8a', cheekLines: 0.6},
+	outfit: {top: 'cardigan', topA: '#2f4f8f', topB: '#23305a', topC: '#e8c050', under: '#cfe0f0', bottom: 'pants', botA: '#3a3f4e', shoes: 'flat', shoeA: '#2a2228'}});
+// Чемпион в 13 лет (s≈0.82): тот же типаж, галстук-бабочка и жилет
+defineLook('champKid', {...champ, design: 'champKidHead', shape: KIDSHAPE, face: {...KIDFACE, iris: '#3a4a6a', brow: '#2a1e24'},
+	outfit: {top: 'cardigan', topA: '#23305a', topB: '#c9a23a', topC: '#e8c860', under: '#ffffff', bottom: 'pants', botA: '#5a5a66', shoes: 'flat', shoeA: '#2a2228'}});
+defineLook('champMom', {...fanA, design: 'momHead', hair: '#2a1e24', top: '#d87aa0',
+	outfit: {top: 'cardigan', topA: '#d87aa0', topB: '#f4e0e8', topC: '#ffffff', under: '#ffffff', bottom: 'pants', botA: '#2a2a3a', shoes: 'flat', shoeA: '#2a2228'}});
+defineLook('quizMaster', {...cam1, design: 'quizHead', hat: undefined, hair: '#4a3020', top: '#7a3a2a',
+	outfit: {top: 'cardigan', topA: '#7a3a2a', topB: '#5a2a1a', topC: '#e8d8b8', under: '#f0ead8', bottom: 'pants', botA: '#3a3a40', shoes: 'flat', shoeA: '#2a2228'}});
+defineLook('lunchLady', {...fanA, design: 'lunchHead', hair: '#b8b8c0', top: '#e8e0d0', apron: {A: '#6ab0d8', B: '#ffffff'},
+	outfit: {top: 'tee', topA: '#e8e0d0', topB: '#ffffff', sleeve: 0.2, bottom: 'pants', botA: '#4a4a5a', shoes: 'flat', shoeA: '#e8e8ee'}});
+defineLook('cashier', {...cam1, design: 'cashHead', hat: undefined, hair: '#d8a040', top: '#3a8a5a', apron: {A: '#2a6a4a', B: '#f0e0a0'},
+	outfit: {top: 'tee', topA: '#f0ead8', topB: '#3a8a5a', sleeve: 0.2, bottom: 'jeans', botA: '#2e3440', shoes: 'sneaker', shoeA: '#3a3a40', shoeB: '#e8e4da'}});
+defineLook('baker', {...host, design: 'bakerHead', hair: '#2a1a14', top: '#f4f0e8', apron: {A: '#ffffff', B: '#e8d8b8'}, beard: '#2a1a14',
+	outfit: {top: 'tee', topA: '#f4f0e8', topB: '#d8c8a8', sleeve: 0.3, bottom: 'pants', botA: '#4a4a52', shoes: 'flat', shoeA: '#2a2228'}});
+defineLook('barber', {...guard, design: 'barberHead', hat: undefined, skin: '#d8a880', skinShade: '#a87a58', hair: '#141016', top: '#f0ead8', apron: {A: '#1e1e26', B: '#d8b048'},
+	outfit: {top: 'tee', topA: '#f0ead8', topB: '#d8b048', sleeve: 0.5, bottom: 'pants', botA: '#2a2a34', shoes: 'flat', shoeA: '#141418'}});
+defineLook('chessGuy', {...fanC, design: 'chessHead', hat: {kind: 'beanie', A: '#c23a3a', B: '#f0e0c0'}, skin: '#8a5a40', skinShade: '#64402e', hair: '#d8d8e0', beard: '#d8d8e0',
+	outfit: {top: 'hoodie', topA: '#5a6a3a', topB: '#e8e4da', topC: '#c23a3a', stripes: 0, bottom: 'jeans', botA: '#2e3440', shoes: 'sneaker', shoeA: '#3a3a40', shoeB: '#e8e4da'}});
+defineLook('girl', {...fanB, design: 'girlHead', base: 'female', hair: '#c87a3a', ponytail: 0.12,
+	outfit: {top: 'tee', topA: '#f08aa8', topB: '#ffffff', sleeve: 0.2, bottom: 'shorts', botA: '#6a8ad8', shoes: 'sneaker', shoeA: '#ffffff', shoeB: '#f08aa8', socks: '#ffffff'}});
+defineLook('brother', {...cam1, design: 'broHead', hat: undefined, hair: '#c87a3a', skin: '#f2c9a8', skinShade: '#c69878',
+	outfit: {top: 'hoodie', topA: '#3a8a8a', topB: '#e8e4da', topC: '#f2c040', stripes: 0, bottom: 'jeans', botA: '#2e3440', shoes: 'sneaker', shoeA: '#efe9dc', shoeB: '#3a8a8a'}});
+defineLook('doctor', {...fanA, design: 'docHead', hair: '#1e1a1a', skin: '#c08a68', skinShade: '#906048',
+	outfit: {top: 'cardigan', topA: '#f4f6f8', topB: '#d8e0e8', topC: '#6ab0d8', under: '#6ab0d8', bottom: 'pants', botA: '#3a4a6a', shoes: 'flat', shoeA: '#e8e8ee'}});
+defineLook('neighbor', {...host, design: 'neighHead', hair: '#8a8a90', top: '#8a5a8a',
+	outfit: {top: 'cardigan', topA: '#8a5a8a', topB: '#6a3a6a', topC: '#e8d8e8', under: '#f0e8f0', bottom: 'pants', botA: '#3a3448', shoes: 'flat', shoeA: '#5a2a3a'}});
+defineLook('kidNext', {...fanB, design: 'kidNHead', hair: '#e8c060',
+	outfit: {top: 'tee', topA: '#6ab84a', topB: '#ffffff', stripes: 0, bottom: 'shorts', botA: '#c23a3a', shoes: 'sneaker', shoeA: '#ffffff', shoeB: '#6ab84a', socks: '#ffffff'}});

@@ -203,7 +203,7 @@ export type StudioState = {
 	screen?: {mode: string; v?: number}; heroCount?: string; champCount?: string; hot?: number;
 	fish?: {t: number; mode: 'swim' | 'turn' | 'freeze' | 'startle'; k?: number};
 	bowlShake?: number; cannon?: number; dict?: number; pencil?: number; camDroop?: number; clock?: number;
-	cards?: number; tower?: number; onair?: number; beams?: number;
+	cards?: number; tower?: number; onair?: number; beams?: number; past?: boolean; items?: boolean;
 };
 type Rig = {
 	screenC: ReturnType<typeof screenCanvas>; screenT: THREE.Texture; heroC: ReturnType<typeof counterCanvas>; heroT: THREE.Texture; champC: ReturnType<typeof counterCanvas>; champT: THREE.Texture;
@@ -456,6 +456,7 @@ export function studioState(st: any, T: number, s: StudioState = {}) {
 	if (R.last.clock !== ck) { drawClock(R.clockC.x, s.clock ?? 10.1); R.clockT.needsUpdate = true; R.last.clock = ck; }
 	R.onair.color.setScalar(s.onair ?? 1);
 	for (let i = 0; i < R.beams.length; i++) R.beams[i].opacity = (s.beams ?? 1) * (0.055 + 0.02 * Math.sin(T * 1.3 + i * 1.7));
+	R.bowl.visible = !s.past;
 	const f = s.fish ?? {t: T, mode: 'swim'}; setFish(R.fish, f.t, f.mode, f.k ?? 1); updateBowl(R.bowl, T);
 	const sh = s.bowlShake ?? 0; R.bowl.rotation.set(Math.sin(T * 40) * 0.08 * sh, 0, Math.cos(T * 33) * 0.1 * sh);
 	// пушка: c = секунды после выстрела (<0 — до): сжатие, отдача

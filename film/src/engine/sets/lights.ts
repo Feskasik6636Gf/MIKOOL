@@ -61,6 +61,15 @@ export const SHOT_LIGHTS = {
 	/** r7: the thin warm sun break on a close-up (camera-relative 3/4 key so the face always models) */
 	break_close: {mood: 'day', az: -55, el: 26, expo: 1.48, key: '#ffe2b0', k: 3.4, amb: '#a9bde0', ambG: '#68748f', ambK: 1.65, rim: '#ffd8a0', rimK: 1.2,
 		gobo: 'leaves', goboK: 0.45, goboScale: 1.0, goboR: 10, goboFloor: 0.55, haze: 0.42, shafts: 0.35},
+	// --- film P2–P7 ---
+	night_blue: {mood: 'overcast', az: 40, el: 35, expo: 0.95, key: '#9ab0ff', k: 2.0, amb: '#3a4680', ambG: '#1a1e34', ambK: 1.3, rim: '#9ab8ff', rimK: 1.3, gobo: 'none', haze: 0.3, hazeColor: '#2a3460'},
+	lamp_night: {mood: 'overcast', az: 50, el: 30, expo: 1.0, key: '#ffc890', k: 2.8, amb: '#4a5a90', ambG: '#1e2236', ambK: 1.35, rim: '#ffb870', rimK: 1.0, gobo: 'none'},
+	interior_day: {mood: 'day', az: -40, el: 42, expo: 1.3, key: '#fff0d8', k: 3.2, amb: '#c8d0e8', ambG: '#7a7a90', ambK: 2.0, rim: '#ffe0b0', rimK: 0.9, gobo: 'blinds', goboK: 0.35},
+	cool_hosp: {mood: 'overcast', az: 30, el: 50, expo: 1.35, key: '#e8f8ff', k: 3.0, amb: '#c8e0e8', ambG: '#6a8088', ambK: 1.9, rim: '#bfefff', rimK: 0.9, gobo: 'none'},
+	depot: {mood: 'overcast', az: 120, el: 30, expo: 1.0, key: '#b8d0ff', k: 2.6, amb: '#4a4a70', ambG: '#20202e', ambK: 1.2, rim: '#c8dcff', rimK: 1.3, gobo: 'slats', goboK: 0.6, haze: 0.5, shafts: 0.8, motes: 0.9},
+	lab_dark: {mood: 'overcast', az: -30, el: 45, expo: 1.15, key: '#e8e0ff', k: 3.0, amb: '#5a6090', ambG: '#2a2c40', ambK: 1.5, rim: '#7ae8ff', rimK: 1.5, gobo: 'none'},
+	sea_blue: {mood: 'overcast', az: 20, el: 70, expo: 1.15, key: '#bfe8ff', k: 2.8, amb: '#3a7ab0', ambG: '#1a3a5a', ambK: 1.7, rim: '#bff0ff', rimK: 1.2, gobo: 'leaves', goboK: 0.5, haze: 0.75, hazeColor: '#2a6a9a', shafts: 0.9, motes: 1},
+	past_cold: {mood: 'overcast', az: -35, el: 22, expo: 1.3, key: '#d8e4ff', k: 3.3, amb: '#8a98c0', ambG: '#4a5070', ambK: 1.85, rim: '#c8d8ff', rimK: 1.0, gobo: 'none', setSat: 0.75},
 	// --- bedroom ---
 	/** desk-lamp evening: warm practical key low from the right, teal night fill, no blinds */
 	room_lamp_warm: {mood: 'room', az: 0, el: 0, key: '#ffcf9a', k: 2.4, amb: '#7f9ec0', ambG: '#2c3040', ambK: 0.9, rim: '#ffb870', rimK: 0.8, gobo: 'none', lamp: 11, spot: 30, expo: 1.02},
