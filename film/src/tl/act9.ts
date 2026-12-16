@@ -29,7 +29,7 @@ function gpa(st: any, T: number, face: any = {}, turn?: number[], wheelK = 0) {
 const KSEAT = BSEATS[24];   // ближнее к кабине место героя
 const kidRide = (st: any, T: number, face: any = {}, o: any = {}) => sit(st, 'you', Bu(KSEAT[0], 0, KSEAT[1]), PI / 2, T, {...KID, seatH: 0.51, face: {eye: 'dot', mouth: 'smile', blink: blinkAt(T, 1), ...face}, ...o});
 const call = (st: any, s: string, T: number, a: number) => chalk(st, s, 960, 170, 110, T, a, {color: '#ffd36a'});
-const shake = (st: any, k: number, T: number) => { const c = st.camera; c.position.x += Math.sin(T * 41) * 0.012 * k; c.position.y += Math.sin(T * 53) * 0.015 * k; };
+const shake = (st: any, k: number, T: number) => { const c = st.cam; c.position.x += Math.sin(T * 41) * 0.012 * k; c.position.y += Math.sin(T * 53) * 0.015 * k; };
 /** воспоминание в городе-голове: тёплый свет, виньетка */
 function memory(st: any, T: number, f: number[], o: any = {}) { st.lightShot('sunset_front_warm', {focus: vv(M(f[0], f[1], f[2])), expo: 1.08}); useMind(st, T); mindState(T, {freeze: 1, busX: -60, cards: false, ...o}); st.pipe.post.radial = 0.08; }
 
