@@ -123,7 +123,7 @@ const S: Shot[] = [
 		['200 LINES', 'BRIDGES', 'TUNNELS', 'A HARBOR'].forEach((w, i) => chalk(st, w, 360 + i * 400, 170 + (i % 2) * 60, 64, T, wAt(651.6) + i * 1.0)); }},
 	// 24 · «а в центре — квартал, где свет всегда горит. Дедушкин»: сумерки, тёплые окна квартала
 	{a: tw(656.5), f: ({st, u, T}) => { st.lightShot('night_blue', {focus: vv(M(-48, 2, -16))}); useMind(st, T); mindState(T, {freeze: 1, busX: -60, growth: 3, harbor: 1, routes: 1, night: 1, lit: 0.02}); st.skyMat.uniforms.tint.value.set(0.25, 0.28, 0.55);
-		dolly(st, M(-30, 26, 14), M(-37, 17, 6), M(-48, 2, -16), M(-48, 2.4, -16), u, 44); if (T > wAt(659.7)) chalk(st, "GRANDPA'S", 960, 170, 100, T, wAt(659.7), {color: '#ffd36a'}); }},
+		dolly(st, M(-34, 40, 18), M(-40, 24, 6), M(-48, 2, -16), M(-48, 2.4, -16), u, 44); if (T > wAt(659.7)) chalk(st, "GRANDPA'S", 960, 170, 100, T, wAt(659.7), {color: '#ffd36a'}); }},
 	// 25 · «каждый вечер вы ездите по 9-му вместе. Он объявляет — ты рассказываешь, кто он»
 	{a: tw(661.2), f: ({st, u, T}) => { bus(st, T, {speed: 0.9}); gpaDrive(st, T, {eye: 'happy', mouth: 'open', talk: talk(T, 0.7)}); kidRide(st, T, {mouth: 'smile'}); dolly(st, Bu(-0.5, 1.6, 0.2), Bu(0.5, 1.6, 0.1), Bu(4.5, 1.2, -0.3), Bu(4.5, 1.2, -0.3), u, 44); }},
 	{a: tw(663.8), f: ({st, u, T}) => { bus(st, T, {speed: 0.9}); const g = gpaDrive(st, T, {eye: 'dot', mouth: 'open', talk: talk(T, 0.8)}); close(st, g, 1.2, u, {side: 0.7}); chalk(st, '"BAKERY!"', 960, 170, 90, T, wAt(663.8), {color: '#ffd36a'}); }},

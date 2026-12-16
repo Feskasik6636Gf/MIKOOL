@@ -126,10 +126,10 @@ const S: Shot[] = [
 	{a: tw(792.4), f: ({st, u, T}) => { const L = fin(st, T, 'sunset_front_warm', [0, 1.5, 4], {beams: 1.6}); frontRow(st, L, T, 1); hero(st, L, T, 'stand', {face: {eye: 'happy', mouth: 'laugh', talk: 0.5 + 0.5 * Math.abs(Math.sin(T * 14))}}); host(st, L, T, 'present', {face: {eye: 'happy', mouth: 'laugh'}});
 		dolly(st, F(0, 5, 12), F(0, 6.5, 15), F(0, 1.2, 2), F(0, 1.2, 2), u, 52); chalk(st, '3,000,000', 960, 160, 90, T, wAt(792.4)); if (T > wAt(793.9)) chalk(st, 'WITH YOU', 960, 900, 90, T, wAt(793.9), {color: '#ffd36a'}); }},
 	// 34 · «двери студии открываются»: контровой свет из коридора
-	{a: tw(795.7), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12], {beams: 0.6}); walk(st, 'grandpa', F(-5.0, 0, 9.3), F(-3.6, 0, 9.3), clamp(u * 0.6), T, {face: {eye: 'dot', mouth: 'smile'}}); cam(st, F(-0.6, 1.5, 4.6), F(-4.2, 1.4, 9.3), 34);
-		st.pipe.post.radial = 0.1; }},
+	{a: tw(795.7), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [-4.2, 1.4, 9.3], {beams: 0.6}); walk(st, 'grandpa', F(-5.0, 0, 9.3), F(-3.6, 0, 9.3), clamp(u * 0.6), T, {face: {eye: 'dot', mouth: 'smile'}}); cam(st, F(-1.0, 2.3, 4.2), F(-4.2, 1.3, 9.3), 34);
+		st.pipe.post.radial = 0.04; }},
 	// 35 · «человек в кепке водителя автобуса»
-	{a: tw(797.6), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [0, 1.5, 12.5]); const g = walk(st, 'grandpa', F(-3.6, 0, 9.3), F(-2.4, 0, 9.3), u, T, {face: {eye: 'dot', mouth: 'smile'}}); const h = g.headPos(); show(st, 'capT', [h.x, h.y + 0.2, h.z], [0, g.root.rotation.y, 0], 1.25);
+	{a: tw(797.6), f: ({st, u, T}) => { fin(st, T, 'sunset_front_warm', [-2.8, 1.5, 9.3]); const g = walk(st, 'grandpa', F(-3.6, 0, 9.3), F(-2.4, 0, 9.3), u, T, {face: {eye: 'dot', mouth: 'smile'}});
 		dolly(st, F(-1.3, 0.5, 8.7), F(-1.4, 1.0, 8.8), F(-3.0, 1.5, 9.3), F(-2.4, 1.7, 9.3), u, 38); }},
 	// 36 · «Дедушка»: лицо героя
 	{a: tw(799.5), f: ({st, u, T}) => { const L = fin(st, T); const h = hero(st, L, T, 'look', {face: {eye: 'wide', mouth: 'o', look: [0, 0.1], blink: 0}, yaw: Math.PI}); close(st, h, 0.9, u, {side: 0.3}); chalk(st, 'GRANDPA', 960, 160, 100, T, wAt(799.5), {color: '#ffd36a'}); }},
@@ -194,7 +194,7 @@ const S: Shot[] = [
 		chalk(st, '1000 DAYS', 960, 160, 90, T, wAt(845.7)); if (T > wAt(847.2)) chalk(st, '1000 TICKETS', 960, 280, 80, T, wAt(847.2)); if (T > wAt(848.9)) chalk(st, '½ MILLION THINGS', 960, 900, 80, T, wAt(848.9), {color: '#ffd36a'}); }},
 	// 53 · «никакой суперсилы. Просто на один больше, чем вчера»: герой и дедушка на остановке №9, подходит автобус
 	{a: tw(850.5), f: ({st, u, T}) => { st.lightShot('sunset_low_back', {focus: vv(Tn(T_STOP[0], 1.2, T_STOP[1]))}); useTown(st, T); townState(T, {busX: lerp(T_STOP[0] - 16, T_STOP[0] + 1, eOut(clamp((T - 850.5) / 4)))});
-		stand(st, 'you', Tn(T_STOP[0] - 0.4, 0.12, T_STOP[1]), PI / 2 + 0.4, T, 'idle', {face: {eye: 'happy', mouth: 'smile'}}); const g = stand(st, 'grandpa', Tn(T_STOP[0] + 0.4, 0.12, T_STOP[1] - 0.1), PI / 2 + 0.2, T, 'talk', {face: {eye: 'happy', mouth: 'grin'}}); const h = g.headPos(); show(st, 'capT', [h.x, h.y + 0.2, h.z], [0, PI / 2, 0], 1.25);
+		stand(st, 'you', Tn(T_STOP[0] - 0.4, 0.12, T_STOP[1]), PI / 2 + 0.4, T, 'idle', {face: {eye: 'happy', mouth: 'smile'}}); const g = stand(st, 'grandpa', Tn(T_STOP[0] + 0.4, 0.12, T_STOP[1] - 0.1), PI / 2 + 0.2, T, 'talk', {face: {eye: 'happy', mouth: 'grin'}});
 		dolly(st, Tn(T_STOP[0] + 4, 1.4, T_STOP[1] + 5), Tn(T_STOP[0] + 6, 2.2, T_STOP[1] + 8), Tn(T_STOP[0], 1.2, T_STOP[1]), Tn(T_STOP[0] - 2, 1.4, T_STOP[1]), u, 46);
 		if (T > wAt(850.5)) chalk(st, 'NO SUPERPOWER', 960, 160, 80, T, wAt(850.5)); if (T > wAt(851.6)) chalk(st, '+1 A DAY', 960, 280, 90, T, wAt(852.4), {color: '#ffd36a'}); }},
 	// 54 · «так что ты запаркуешь сегодня?»: город в голове — пустая остановка с табличкой «?»
