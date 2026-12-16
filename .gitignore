@@ -1,0 +1,8 @@
+node_modules/
+film/out/
+film/audio/
+film/voice/
+film/review/
+film/tools/bar/
+__pycache__/
+*.log
