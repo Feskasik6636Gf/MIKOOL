@@ -206,8 +206,8 @@ const shots: Shot[] = [
 		const c = put(st, 'you2', tw(0.5, stepY, z), {clip: 'Walk_Loop', ct: T * 0.25, yaw: PI - 0.9, face: {...FACES.strain, eye: 'tiny', mouth: 'wavy', blink: 0}, pre: (cc) => { const yy = cc.root.rotation.y; cc.arm('L', ry(0.6, 0.1, 0.4, yy).normalize(), ry(0.7, 0.2, 0.2, yy).normalize()); cc.hand('L', 'grip'); }});
 		const hp = c.headPos();
 		{ const cz = z - 3.2; cam(st, tw(-0.5, ((cz - TUN.z1) / STAIR.run) * STAIR.rise + 1.6, cz), [hp.x, hp.y - 0.3, hp.z], 50, 0, 0, T); }
-		const m = Math.floor(lerp(0, 38, u)); stext(st, `${m} MIN`, 1540, 280, 120, {color: '#fffdf5'});
-		if (t > 1.5) stext(st, 'WORKOUT: 12 MIN', 1300, 430, 70 * back(pr(t, 1.5, 0.2)), {color: '#ffe08a'});
+		const m = Math.floor(lerp(0, 38, u)); stext(st, `${m} MIN`, 420, 280, 120, {color: '#fffdf5'});
+		if (t > 1.5) stext(st, 'WORKOUT: 12 MIN', 420, 410, 70 * back(pr(t, 1.5, 0.2)), {color: '#ffe08a'});
 	}},
 	// 215.4 — следующий месяц: календарь мелом на стене тоннеля, ты бежишь
 	{a: S.month, in: 'flash', f: ({st, t, T}) => {
@@ -309,7 +309,7 @@ const shots: Shot[] = [
 		const c = parkRun(st, L, 'you2', a, 0.3, T, {face: {mouth: 'smile', eye: 'dot', sweat: 1, blink: blink(T, 1)}, k: 1.15});
 		const hp = c.headPos(); const f = fwd(c.root.rotation.y), r = rgt(c.root.rotation.y);
 		cam(st, [hp.x + f.x * 3.6 - r.x * 2.2, 1.6, hp.z + f.z * 3.6 - r.z * 2.2], [hp.x, 1.25, hp.z], 44, 0, 0, T);
-		const ds = [hp.x + f.x * 0.6 - r.x * 2.2, 1.9, hp.z + f.z * 0.6 - r.z * 2.2];
+		const ds = [hp.x + f.x * 1.2 - r.x * 1.1, 2.3, hp.z + f.z * 1.2 - r.z * 1.1];
 		daySign(st, 'DAY 60', ds, Math.atan2(f.x * 3.0 - 0.0, f.z * 3.0), 0.75, {prog: eOut(pr(t, 0.02, 0.3))});
 		stext(st, '2 MILES', 1540, 300, 120 * back(pr(t, 0.8, 0.2)), {color: '#ffe08a'});
 	}},

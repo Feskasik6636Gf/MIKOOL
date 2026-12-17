@@ -127,7 +127,9 @@ export const useTunnel = defineLocation('tunnel', [15000, 0, 0], (k) => {
 		for (let i = 0; i < 6; i++) { const ri = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.02, 0.05), M('#5a5a66')); ri.position.set(0.8, 0.09, 0.2 + i * 0.4); panel.add(ri); }
 		const hd = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 12, PI), M('#c8a040')); hd.position.set(1.5, 0.1, 1.2); hd.rotation.set(-PI / 2, 0, PI / 2); panel.add(hd); }
 	// шахта под люком: тёмный колодец до сухожилия
-	const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.55, -TENDON_Y, 2.35), M('#3a2028', {side: THREE.BackSide})); shaft.position.set(PANEL.x, TENDON_Y / 2 - 0.3, PANEL.z); shaft.castShadow = false; k.add(shaft);
+	const shT = (() => { const [c, x] = canvas(128, 512); x.fillStyle = '#9a6458'; x.fillRect(0, 0, 128, 512); for (let y = 0; y < 512; y += 32) { x.fillStyle = '#6a3a38'; x.fillRect(0, y, 128, 4); x.fillStyle = 'rgba(255,220,200,0.18)'; x.fillRect(0, y + 4, 128, 3); } x.fillStyle = '#c8a040'; for (let y = 16; y < 512; y += 32) x.fillRect(54, y, 20, 5); return tex(c, {repeat: true}); })();
+	const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.55, -TENDON_Y, 2.35), M('#ffffff', {map: shT, side: THREE.BackSide, rim: 0})); shaft.position.set(PANEL.x, TENDON_Y / 2 - 0.3, PANEL.z); shaft.castShadow = false; k.add(shaft);
+	const shL = new THREE.PointLight('#ffd8b8', 8, 7, 1.2); shL.position.set(PANEL.x + 0.4, -1.2, PANEL.z + 0.6); k.add(shL); lamps.push(shL);
 	const tdT = tendonTex(9); tdT.repeat.set(1, 6);
 	const tendon = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 400, 32, 1, true), M('#ffffff', {map: tdT, rim: 0.4})); tendon.rotation.x = PI / 2; tendon.position.set(PANEL.x, TENDON_Y - 2.6, 0); tendon.receiveShadow = true; k.add(tendon);
 	const tl = new THREE.PointLight('#ffd0c0', 14, 12, 1.4); tl.position.set(PANEL.x + 0.5, TENDON_Y + 3.5, PANEL.z + 0.8); k.add(tl); lamps.push(tl);

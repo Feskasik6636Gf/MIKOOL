@@ -34,9 +34,9 @@ export function runner(st: Stage, T: number, face: any = {...FACES.determined, b
 	return c;
 }
 /** Dash на мотоцикле: таз на сиденье, руки на руле */
-export function rider(st: Stage, L: any, T: number, face: any, o: {reach?: number; point?: number; turn?: number[]} = {}) {
+export function rider(st: Stage, L: any, T: number, face: any, o: {reach?: number; point?: number; turn?: number[]; gap?: number; x?: number} = {}) {
 	const P = bayParts(L); const m = P.motos[0];
-	const z = hz(T) - gap(T); const x = DX;
+	const z = hz(T) - (o.gap ?? gap(T)); const x = o.x ?? DX;
 	m.g.position.set(x, Math.sin(T * 23) * 0.01, z); m.g.rotation.set(0, 0, Math.sin(T * 3.1) * 0.05 - (o.reach ?? 0) * 0.12); m.g.visible = true;
 	m.update(T, RUN_V);
 	const seat = m.g.localToWorld(m.seat.clone());
@@ -62,7 +62,7 @@ export function rider(st: Stage, L: any, T: number, face: any, o: {reach?: numbe
 	return {c, m};
 }
 /** Beans и малыши позади героя */
-function herd(st: Stage, L: any, T: number, o: {beansZ?: number; headUp?: number; look?: [number, number]; babies?: boolean} = {}) {
+export function herd(st: Stage, L: any, T: number, o: {beansZ?: number; headUp?: number; look?: [number, number]; babies?: boolean} = {}) {
 	const P = bayParts(L);
 	const bz = hz(T) - (o.beansZ ?? 520);
 	P.babies.forEach((b) => (b.g.visible = !!o.babies)); P.beans.g.visible = !!o.babies;
@@ -72,7 +72,7 @@ function herd(st: Stage, L: any, T: number, o: {beansZ?: number; headUp?: number
 		b.g.position.set(sx, -6 - i * 1.5, bz - dz); b.update(T + i * 0.37, {gait: 0.7, headUp: 0.2, look: [0, 0.2], blink: blinkAt(T, i, 2.9 + i * 0.3), stride: 50});
 	});
 }
-const dashFace = (T: number, k = 0) => ({brow: -0.6, eye: 'dot', mouth: k > 0.5 ? 'shout' : 'gritted', talk: k > 0.5 ? 0.6 + 0.4 * Math.sin(T * 20) : 0, sweat: 2 + Math.sin(T * 9), blink: blinkAt(T, 2), lines: 0.6});
+export const dashFace = (T: number, k = 0) => ({brow: -0.6, eye: 'dot', mouth: k > 0.5 ? 'shout' : 'gritted', talk: k > 0.5 ? 0.6 + 0.4 * Math.sin(T * 20) : 0, sweat: 2 + Math.sin(T * 9), blink: blinkAt(T, 2), lines: 0.6});
 
 const S_11 = cut('11'), S_THIRD = cut('third'), S_FOOT = cut('foot,'), S_PINK = cut('pink'), S_EVERY = cut('every'), S_FAST = Math.round(FASTER * 30) / 30;
 const S_KID = cut('Kid,'), S_KNOW = cut('know'), S_REVEAL = Math.round((at('there.') + 0.42) * 30) / 30;

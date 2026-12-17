@@ -211,7 +211,8 @@ function rings(st: Stage, t: number, T: number, mode: 'you' | 'you2' | 'dash' | 
 	const fl = c.bones['foot_l'].getWorldPosition(V(0, 0, 0)); const yaw = c.root.rotation.y; const f = fwd(yaw);
 	const heelP = fl.clone().sub(f.clone().multiplyScalar(0.06)); heelP.y += 0.03;
 	const back2 = f.clone().multiplyScalar(-1); const r = rgt(yaw);
-	cam(st, [heelP.x + back2.x * 0.7 + r.x * 0.25, heelP.y + 0.12, heelP.z + back2.z * 0.7 + r.z * 0.25], [heelP.x, heelP.y, heelP.z], 30, 0, 0, T);
+	if (who === 'you3') cam(st, [heelP.x + r.x * 0.9 + f.x * 0.25, heelP.y + 0.18, heelP.z + r.z * 0.9 + f.z * 0.25], [heelP.x, heelP.y, heelP.z], 32, 0, 0, T);
+	else cam(st, [heelP.x + back2.x * 0.7 + r.x * 0.25, heelP.y + 0.12, heelP.z + back2.z * 0.7 + r.z * 0.25], [heelP.x, heelP.y, heelP.z], 30, 0, 0, T);
 	const q = P2(st, W(heelP));
 	const n = mode === 'you' || mode === 'you2' ? 1 : mode === 'dash' ? Math.floor(lerp(4, 14, clamp(t))) : 18;
 	const scar = mode === 'scar';

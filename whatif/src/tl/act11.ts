@@ -63,7 +63,7 @@ const shots: Shot[] = [
 	{a: S.block, in: 'whipR', f: ({st, t, T}) => {
 		town(st, T, [OX - 3, 1, -30], 120, 'sunset_front_warm');
 		const c = put(st, 'you3', [OX - 3, 0, -26 - t * 3.6], {clip: 'Jog_Fwd_Loop', ct: runCt(T, 3.6), yaw: PI, face: {mouth: 'smile', eye: 'dot'}});
-		cam(st, [OX + 16, 7, -24], [OX - 14, 4, -40], 50, 0, 0, T);
+		cam(st, [OX - 18, 7, 2], [OX - 21, 7, -33], 56, 0, 0, T);
 		const arc = Array.from({length: 24}, (_, i) => { const u = i / 23; return P2(st, [OX - 3 - u * 40, Math.sin(u * PI) * 16, -28 - u * 10]); });
 		st.ov.chalk(arc, eOut(pr(t, 0.3, 1.2)), {w: 8, color: '#ffe08a', dash: [18, 14]} as any); void c;
 	}},
@@ -120,7 +120,7 @@ const shots: Shot[] = [
 		const go = clamp((t - 0.25) / 0.6); const z = HILL.z0 - 6 + eIn(go) * 14;
 		const c = put(st, 'you3', W(hp3(z, -0.4)), {clip: go > 0 ? 'Sprint_Loop' : 'Crouch_Idle_Loop', ct: T * 1.6, yaw: yawUp, rx: go > 0 ? 0.35 : 0, face: {...FACES.strain, eye: 'dot'}, pre: holdPre()}); chickens(st, c);
 		cam(st, [OX + 2.6, 0.7, HILL.z0 - 8], [OX - 0.4, 0.8, HILL.z0 - 5 + go * 4], 48, 0, go > 0 && go < 0.4 ? 0.025 : 0, T);
-		if (go > 0) st.ov.dust(V(OX - 0.4, 0.1, HILL.z0 - 6), (t - 0.25) * 1.5, {n: 18, size: 0.7, color: '#d8ccb8', seed: 4});
+		if (go > 0) st.ov.dust(V(OX - 0.4, 0.1, HILL.z0 - 6), (t - 0.25) * 1.5, {n: 12, size: 0.35, color: '#d8ccb8', seed: 4});
 	}},
 	// 383.8 — впервые чувствуешь разницу между «вверх» и «вперёд»: проводка сбоку, мел ↑ зачёркнута, → жирно
 	{a: S.feel, f: ({st, t, T}) => {
@@ -219,7 +219,7 @@ const shots: Shot[] = [
 		const yz = 92 + t * 4.5; put(st, 'you3', W(hp3(yz, -0.8)), {clip: 'Jog_Fwd_Loop', ct: runCt(T, 4.5), yaw: 0, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 1)}});
 		const kz = 86 + t * 1.8; placeDog(kevin(st), W(hp3(kz, 0.4)), 0, T * 2.2, {wag: 0.6}); kevin(st).g.rotation.x = -0.3;
 		put(st, 'granny', W(hp3(kz - 2, 1.0)), {clip: 'Walk_Loop', ct: T * 0.7, yaw: 0, s: 0.94, face: {mouth: 'smile', eye: 'happy'}});
-		const p = hp3(yz, -0.8); cam(st, [p.x - 6.5, p.y + 1.6, p.z - 3], [p.x + 0.5, p.y + 0.4, p.z - 4], 46, 0, 0, T);
+		const p = hp3(yz, -0.8); const mz = (yz + kz) / 2; const pm = hp3(mz, 0); cam(st, [pm.x - 11, pm.y + 2.4, mz + 1], [pm.x, pm.y + 0.6, mz], 50, 0, 0, T); void p;
 	}},
 	// 418.8 — наверху ты его ждёшь
 	{a: S.top, f: ({st, t, T}) => {

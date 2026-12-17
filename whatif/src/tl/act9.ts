@@ -43,7 +43,7 @@ function dashJog(st: Stage, P: any, T: number, along: number, face: any, pre?: (
 }
 // ---------- кухня (интерьер дома, крупные планы) ----------
 const KX = EDGE_X + 7, KZ = -60;
-const kLight = (st: Stage) => st.lightShot('room_lamp_warm', {focus: V(9000 + KX - 0.6, 1.3, KZ), az: -90});
+const kLight = (st: Stage) => st.lightShot('sunset_front_warm', {focus: V(9000 + KX - 0.6, 1.3, KZ), az: -90, expo: 1.0});
 function kitchen(st: Stage, T: number) {
 	kLight(st); const L = useStreet(st, T); const P = streetParts(L);
 	P.convoy.forEach((c) => (c.t.g.visible = false)); P.dogs.forEach((d) => (d.visible = false)); P.slush.visible = false;
@@ -203,7 +203,7 @@ const shots: Shot[] = [
 	// 291.8 — «Видите водонапорную башню?» — Dash показывает; башня вдали над крышами
 	{a: S.tower, f: ({st, t, T}) => {
 		townLight(st, 30); useTown(st, T);
-		cam(st, [TWX - 70, 6, TWZ + 90], [TWX, WT_H * 0.7, TWZ], 30 - t * 2, 0, 0, T);
+		cam(st, [TWX - 90, 24, TWZ + 120], [TWX, WT_H * 0.75, TWZ], 30 - t * 2, 0, 0, T);
 		const q = P2(st, [TWX, WT_H + 3.5, TWZ]); st.ov.circle(q[0], q[1], 120, 110, eOut(pr(t, 0.3, 0.5)), {w: 9, color: '#ffe08a'});
 	}},
 	// 293.2 — «Ага», — Dash делает один шаг: присел — и стрелой из кадра, пыль, ветер
@@ -244,7 +244,7 @@ const shots: Shot[] = [
 		const k = eIn(clamp(t / 1.2)); const p = V(lerp(TWX + 1, POOL.x, k), lerp(WT_H + 7, 1, k), lerp(TWZ + 2, POOL.z, k));
 		const d = put(st, 'dash', W(p), {clip: 'Jump_Loop', ct: T, yaw: 0.5, face: {...FACES.scared, mouth: 'o', blink: 0},
 			pre: (c) => { const y = c.root.rotation.y; const w = T * 14; c.arm('L', ry(0.8, Math.sin(w) * 0.8, Math.cos(w) * 0.8, y).normalize()); c.arm('R', ry(-0.8, Math.cos(w) * 0.8, Math.sin(w) * 0.8, y).normalize()); c.hand('L', 'open'); c.hand('R', 'open'); }});
-		cam(st, [POOL.x + 14, 4, POOL.z + 30], [p.x, p.y, p.z], 34, 0, 0, T);
+		cam(st, [(TWX + POOL.x) / 2, 14, TWZ + 46], [p.x, p.y, p.z], 40, 0, 0, T);
 		const q = P2(st, W(d.headPos())); stext(st, 'eeee!', q[0] + 150, q[1] - 40, 64, {color: '#fffdf5', rot: -0.1});
 	}},
 	// 303.8 — и очень дорогой всплеск
@@ -252,7 +252,7 @@ const shots: Shot[] = [
 		townLight(st, 30); const L = useTown(st, T); const TP = townParts(L);
 		const k = eOut(clamp(t / 0.6)); TP.splash.visible = true; TP.splash.scale.set(1 + k * 0.6, k * 1.6 * (1 - clamp((t - 1.3) / 1)), 1 + k * 0.6);
 		cam(st, [POOL.x + 9, 3.2, POOL.z + 14], [POOL.x, 2.2, POOL.z], 42, 0, t < 0.4 ? 0.03 : 0, T);
-		st.ov.splash(V(POOL.x, 0.4, POOL.z), t, {size: 60, n: 24, seed: 4});
+		st.ov.splash(V(POOL.x, 0.4, POOL.z), t, {size: 1.6, n: 24, seed: 4});
 		stext(st, '$$$', 1540, 300, 150 * back(pr(t, 0.6, 0.2)), {color: '#7ad87a'});
 	}},
 	// 306.7 — оказывается, приземляться надо учиться: Dash вылезает из бассейна мокрый, бортик треснул
