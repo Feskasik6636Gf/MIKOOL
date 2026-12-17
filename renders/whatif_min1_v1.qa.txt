@@ -1,0 +1,157 @@
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=792 y=1015 size=56[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=781 y=1041 size=56[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=766 y=1082 size=56[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=752 y=1125 size=56[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=738 y=1172 size=56[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=717 y=1239 size=56[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=679 y=1405 size=56[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=698 y=1320 size=56[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "▭" x=651 y=1506 size=56[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1276 y=900 size=173[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1268 y=900 size=173[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1300 y=900 size=173[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1291 y=900 size=173[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1283 y=900 size=173[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1308 y=900 size=173[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1316 y=900 size=173[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1324 y=900 size=173[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1350 y=900 size=173[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1333 y=900 size=173[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1341 y=900 size=173[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1359 y=900 size=173[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1368 y=900 size=173[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1377 y=900 size=173[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1387 y=900 size=173[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1397 y=900 size=173[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1400 y=900 size=173[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "999 DAYS AGO" x=1400 y=900 size=173[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=966 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=967 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=968 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=969 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=970 scif_r seg1 -> head scif d=0.039 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=971 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=972 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=973 scif_r seg1 -> head scif d=0.037 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=974 scif_r seg1 -> head scif d=0.035 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=975 scif_r seg1 -> head scif d=0.034 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=976 scif_r seg1 -> head scif d=0.033 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=977 scif_r seg1 -> head scif d=0.032 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=978 scif_r seg1 -> head scif d=0.031 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=979 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=980 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=981 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=982 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=983 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=984 scif_r seg1 -> head scif d=0.026 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=985 scif_r seg1 -> head scif d=0.026 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=986 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=987 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=988 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=989 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=990 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=991 scif_r seg1 -> head scif d=0.030 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=992 scif_r seg1 -> head scif d=0.031 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=993 scif_r seg1 -> head scif d=0.032 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=994 scif_r seg1 -> head scif d=0.033 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=995 scif_r seg1 -> head scif d=0.035 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=997 scif_r seg1 -> head scif d=0.037 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=996 scif_r seg1 -> head scif d=0.036 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=998 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=999 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1000 scif_r seg1 -> head scif d=0.039 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1001 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1002 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1003 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1004 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1005 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1006 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1007 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1008 scif_r seg1 -> head scif d=0.039 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1009 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1010 scif_r seg1 -> head scif d=0.037 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1011 scif_r seg1 -> head scif d=0.036 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1012 scif_r seg1 -> head scif d=0.035 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1013 scif_r seg1 -> head scif d=0.034 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1014 scif_r seg1 -> head scif d=0.032 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1015 scif_r seg1 -> head scif d=0.031 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1016 scif_r seg1 -> head scif d=0.030 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1017 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1018 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1019 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1020 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1021 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1022 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1023 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1024 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1025 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1026 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1027 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1028 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1029 scif_r seg1 -> head scif d=0.030 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1030 scif_r seg1 -> head scif d=0.031 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1031 scif_r seg1 -> head scif d=0.033 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1032 scif_r seg1 -> head scif d=0.034 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1033 scif_r seg1 -> head scif d=0.035 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1034 scif_r seg1 -> head scif d=0.036 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1035 scif_r seg1 -> head scif d=0.037 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1036 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1037 scif_r seg1 -> head scif d=0.039 r=0.148[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1038 scif_r seg1 -> head scif d=0.039 r=0.148[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1039 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=378 y=340 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1040 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=377 y=340 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1041 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=376 y=339 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1042 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=375 y=339 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1043 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=374 y=338 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1044 scif_r seg1 -> head scif d=0.040 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=373 y=338 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1045 scif_r seg1 -> head scif d=0.039 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=372 y=337 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1046 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=371 y=337 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1047 scif_r seg1 -> head scif d=0.038 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=370 y=336 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1048 scif_r seg1 -> head scif d=0.037 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=369 y=336 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1049 scif_r seg1 -> head scif d=0.035 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=368 y=335 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1050 scif_r seg1 -> head scif d=0.034 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=367 y=335 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1051 scif_r seg1 -> head scif d=0.033 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=366 y=334 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1052 scif_r seg1 -> head scif d=0.032 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=365 y=334 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1053 scif_r seg1 -> head scif d=0.031 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=364 y=333 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1054 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=362 y=333 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1055 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=361 y=332 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1056 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=359 y=331 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1057 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=357 y=330 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1058 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=355 y=329 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1059 scif_r seg1 -> head scif d=0.026 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=352 y=329 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1060 scif_r seg1 -> head scif d=0.026 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=350 y=328 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1061 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=347 y=327 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1062 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=345 y=326 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1063 scif_r seg1 -> head scif d=0.027 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=342 y=325 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1064 scif_r seg1 -> head scif d=0.028 r=0.148[39m
+[40m Tab 0, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=340 y=324 size=83[39m
+[40m Tab 0, src/tl/qa.ts:53 [49m [33mQA_HIT f=1065 scif_r seg1 -> head scif d=0.029 r=0.148[39m
+[40m Tab 1, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=338 y=323 size=83[39m
+[40m Tab 1, src/tl/qa.ts:53 [49m [33mQA_HIT f=1066 scif_r seg1 -> head scif d=0.030 r=0.148[39m
+[40m Tab 2, src/kit/guard.ts:14 [49m [33mQA_TEXT "ЗДРАВСТВУЙТЕ!" x=336 y=322 size=83[39m
+[40m Tab 2, src/tl/qa.ts:53 [49m [33mQA_HIT f=1067 scif_r seg1 -> head scif d=0.031 r=0.148[39m
