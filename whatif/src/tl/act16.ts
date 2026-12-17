@@ -306,7 +306,7 @@ const shots: Shot[] = [
 	{a: S.noon, f: ({st, t, T}) => {
 		st.lightShot('room_blinds', {focus: V(24000 + ROOM.bed.x, 0.8, ROOM.bed.z), az: 30}); useRoom(st, T);
 		const c = put(st, 'you', [24000 + ROOM.bed.x, 0.66, ROOM.bed.z + 0.55], {clip: 'Death01', ct: 2.3, yaw: 0, pre: slump, face: {mouth: 'flat', eye: t > 0.4 ? 'half' : 'closed', blink: 0}});
-		const hp = c.headPos(); cam(st, [hp.x + 0.9, hp.y + 0.5, hp.z + 0.5], [hp.x, hp.y, hp.z], 40, 0, 0, T);
+		const hp = c.headPos(); cam(st, [hp.x + 0.35, hp.y + 1.5, hp.z + 0.3], [hp.x, hp.y, hp.z], 40, 0, 0, T);
 		const cx = 1540, cy = 330; st.ov.circle(cx, cy, 100, 100, 1, {w: 7}); st.ov.chalk([[cx, cy], [cx, cy - 80]], 1, {w: 9, color: '#ffe08a'}); stext(st, 'NOON', cx, cy + 160, 80, {color: '#ffe08a'});
 	}},
 	// 777.9 — ноги будто залили мокрым бетоном
@@ -329,7 +329,7 @@ const shots: Shot[] = [
 	{a: S.statue, in: 'whipL', f: ({st, t, u, T}) => {
 		const {L, P} = town(st, T, [OX + PARK.x, 3, PARK.z], 60, 'sunset_front_warm'); P.statue.visible = true;
 		put(st, 'town', L.w(PARK.x + 3, 0, PARK.z + 3.4), {clip: 'Idle_FoldArms_Loop', ct: T, yaw: -2.4, face: {...FACES.happy}});
-		cam(st, L.w(PARK.x + 7 - u * 1.5, 2.2, PARK.z + 9), L.w(PARK.x, 2.6, PARK.z), 44, 0, 0, T); void t;
+		cam(st, L.w(PARK.x - 6 + u * 1.2, 1.7, PARK.z + 8), L.w(PARK.x, 2.0, PARK.z), 38, 0, 0, T); void t;
 	}},
 	// 785.6 — звонят из компании хлопьев: коробка с бегущим героем, телефон звенит
 	{a: S.cereal, f: ({st, t, T}) => {
@@ -387,7 +387,7 @@ const shots: Shot[] = [
 	{a: S.feetL, in: 'whipD', f: ({st, t, T}) => {
 		const {L} = town(st, T, [OX + DOOR.x, 0.3, DOOR.z - 3], 60, 'sunset_front_warm');
 		const c = put(st, 'you', L.w(DOOR.x + 0.2, 0, DOOR.z - 2.9), {clip: 'Idle_Loop', ct: T, yaw: 0.1, face: {mouth: 'small', eye: 'dot'}});
-		const hp = c.headPos(); cam(st, [hp.x + 0.15, hp.y + 0.15, hp.z - 0.2], [hp.x + 0.05, 0.1, hp.z + 0.5], 50, 0, 0, T); void t;
+		const hp = c.headPos(); cam(st, [hp.x + 0.7, hp.y + 0.2, hp.z + 0.6], [hp.x, 0.15, hp.z + 0.15], 46, 0, 0, T); void t;
 	}},
 	// 802.3 — 1000 дней, тысячи миль
 	{a: S.thousand, f: ({st, t, T}) => {
