@@ -80,7 +80,10 @@ export const useRoom = defineLocation('room', [24000, 0, 0], (k) => {
 	k.box(1.3, 1.9, 0.02, '#5a4a40', [W.x, 0.1, W.z + 0.31]);
 	const mkDoor = (s: number) => { const g = new THREE.Group(); g.position.set(W.x + s * 0.7, 1.05, W.z + 0.31); const d = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.0, 0.04), toon('#e4d0b0')); d.position.x = -s * 0.34; d.castShadow = true; g.add(d); k.add(g); return g; };
 	const doorL = mkDoor(-1), doorR = mkDoor(1);
-	const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.05), toon('#f28ab0')); shorts.position.set(W.x + 0.25, 1.3, W.z + 0.42); shorts.castShadow = true; k.add(shorts);
+	const shM = toon('#f28ab0'); const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.12, 0.06), shM); shorts.position.set(W.x + 0.25, 1.42, W.z + 0.42); shorts.castShadow = true; k.add(shorts);
+	for (const sd of [-1, 1]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.055), shM); lg.position.set(sd * 0.115, -0.17, 0); lg.rotation.z = sd * 0.12; lg.castShadow = true; shorts.add(lg); }
+	{ const hg = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 12, Math.PI), toon('#c8ccd6')); hg.position.set(0, 0.1, 0); shorts.add(hg); const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.46, 6), toon('#c8ccd6')); bar.rotation.z = Math.PI / 2; bar.position.y = 0.06; shorts.add(bar); }
+	{ const str = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.01), toon('#ffffff')); str.position.set(0.04, -0.08, 0.035); shorts.add(str); }
 	for (let i = 0; i < 4; i++) k.box(0.3, 0.7, 0.04, ['#4a6a9a', '#8a8a90', '#c8584a', '#5a8a5a'][i], [W.x - 0.45 + i * 0.12, 0.9, W.z + 0.05]);
 	// кровать
 	const B = ROOM.bed; k.box(1.2, 0.45, 2.1, '#7a5a3a', [B.x, 0, B.z]); k.box(1.1, 0.18, 2.0, '#f4f0e8', [B.x, 0.45, B.z]); k.box(1.1, 0.06, 1.3, '#5a8ac8', [B.x, 0.63, B.z + 0.3]); k.box(0.7, 0.14, 0.4, '#ffffff', [B.x, 0.63, B.z - 0.75]); k.box(1.2, 0.9, 0.08, '#7a5a3a', [B.x, 0, B.z - 1.05]);

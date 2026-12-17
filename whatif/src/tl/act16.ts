@@ -29,7 +29,7 @@ const hillPt = (z: number, x = -1.6) => V(OX + x, hillY(x, z), z);
 const pup = (st: Stage) => dogOf(st, 'pup16', {col: '#8a4a26', dark: '#4a2414', muzzle: '#c8a888', s: 0.55, pup: true});
 const sepia = (st: Stage) => { st.pipe.post.setSat = 0.2; st.pipe.post.vig = 0.95; };
 /** герой на спине Beans: локальная точка (x, z) → мир; ориентация по движению */
-function onBack(P: any, x: number, z: number) { const g = P.beans.g; return V(g.position.x + x, g.position.y + P.beans.backY(x, z) + 0.1, g.position.z + z); }
+function onBack(P: any, x: number, z: number) { const g = P.beans.g; g.updateMatrixWorld(true); return g.localToWorld(V(x, P.beans.backY(x, z) + 0.1, z)); }
 /** кольца на пятке */
 function heel(st: Stage, c: Char, n: number, alpha = 1, color = '#ffffff') {
 	const fl = c.bones['foot_l'].getWorldPosition(V(0, 0, 0)); const q = P2(st, W(fl));

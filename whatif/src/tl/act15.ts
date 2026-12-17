@@ -20,7 +20,7 @@ import {makeBeast, Beast} from '../film/beast';
 import {ct} from './act2';
 import {runner, rider, dashFace} from './act1';
 import {blink, W, propOf, fwd, rgt, runCt} from './beans';
-import {beansOf} from './act13';
+import {beansOf, clearAir} from './act13';
 
 export const BX = 3000;
 /** финал на косе: локальное время act1 (герой: z = heroZ(tl)); 650 с → tl 0 */
@@ -32,6 +32,7 @@ export function bay(st: Stage, T: number, o: {az?: number; preset?: string; expo
 	const L = useBay(st, T); const P = bayParts(L);
 	P.wrecks.forEach((w, i) => { const [x, z, rz] = WRECK0[i]; w.position.set(x, -0.55, z); w.rotation.set(0.3, 0.6, rz); w.scale.set(1, 1, 1); w.visible = true; });
 	P.motos[0].g.visible = false; P.beans.g.visible = false; P.babies.forEach((b) => (b.g.visible = false));
+	clearAir(st, o.night ? 250 : 700, o.night ? 2600 : 6000);
 	if (o.night) { st.pipe.post.vig = 0.9; st.pipe.post.setSat = 0.45; }
 	return {L, P, tl};
 }
@@ -51,10 +52,10 @@ export function herdF(st: Stage, P: BayParts, T: number, bz: number, o: {n?: num
 	const all = [...P.babies, ...(o.n && o.n > 5 ? extraBabies(st) : [])];
 	all.forEach((b, i) => { b.g.visible = i < (o.n ?? 0); if (!b.g.visible) return;
 		const row = Math.floor(i / 3), side = (i % 3) - 1; const sx = side * (70 + row * 12) + (row % 2) * 25, dz = 110 + row * 70;
-		b.g.position.set(sx, (o.y ?? -2) - 4 - (i % 3), bz - dz); b.g.rotation.set(0, 0, 0); b.update(T + i * 0.37, {gait: g * 1.2, headUp: 0.2, look: [0, 0.2], blink: sl > 0.5 ? 1 : blink(T, i, 2.9 + (i % 5) * 0.3), stride: 50, crouch: sl}); });
+		b.g.position.set(sx + (i >= 5 ? BX : 0), (o.y ?? -2) - 4 - (i % 3), bz - dz); b.g.rotation.set(0, 0, 0); b.update(T + i * 0.37, {gait: g * 1.2, headUp: 0.2, look: [0, 0.2], blink: sl > 0.5 ? 1 : blink(T, i, 2.9 + (i % 5) * 0.3), stride: 50, crouch: sl}); });
 }
-/** мотоцикл-«обломок»: поставить ровно на песок и прокатить */
-function bike(P: BayParts, i: number, p: number[], yaw = 0, roll = 0) { const w = P.wrecks[i]; w.position.set(p[0], p[1], p[2]); w.rotation.set(0, yaw, roll); w.visible = true; return w; }
+/** мотоцикл-«обломок»: поставить ровно на песок (p — мир; группа живёт в локали bay) → мировая позиция */
+function bike(P: BayParts, i: number, p: number[], yaw = 0, roll = 0) { const w = P.wrecks[i]; w.position.set(p[0] - BX, p[1], p[2]); w.rotation.set(0, yaw, roll); w.visible = true; return {position: V(p[0], p[1], p[2]), rotation: w.rotation, scale: w.scale}; }
 /** кольца на пятке героя (бег): n колец, яркость */
 function heelRings(st: Stage, c: Char, n: number, alpha = 1, color = '#ffffff') {
 	const fl = c.bones['foot_l'].getWorldPosition(V(0, 0, 0)); const q = P2(st, W(fl));
@@ -105,7 +106,7 @@ const shots: Shot[] = [
 	// 626.0 — 30 миль мокрого песка: длинный телевик вдоль косы
 	{a: S.mi30, in: 'whipR', f: ({st, t, u, T}) => {
 		bay(st, T, {night: true, focusZ: -200, az: 200});
-		cam(st, [BX - 3, 1.6, -600 + u * 6], [BX, 0.5, 400], 18, 0, 0, T);
+		cam(st, [BX - 8, 9, -610 + u * 6], [BX, 0.5, -300], 30, 0, 0, T);
 		stext(st, '30 MI', 1500, 290, 120 * back(pr(t, 0.3, 0.2)), {color: '#ffe08a'});
 	}},
 	// 628.2 — Beans успеет, если побежит изо всех сил: она в воде у берега, мел «FLAT OUT»
@@ -126,7 +127,7 @@ const shots: Shot[] = [
 		st.lightShot('overcast_break', {expo: 0.6, focus: V(6000, 40, 0), az: 200}); const L = useMeridian(st, T); const m = mamaPose(L, 60 + 441.9 - 429 + 3, {still: false}); const mp = m.g.position;
 		st.pipe.post.haze = 0.4; st.pipe.post.vig = 0.9; st.pipe.post.setSat = 0.45;
 		const b = beansOf(st); b.g.position.set(mp.x + 40, 0, mp.z - 420); b.g.rotation.y = 0; b.update(T, {gait: 0, headUp: 0.35, headYaw: Math.sin(t * 2) * 0.05, look: [0, 0.6], blink: blink(T, 4)});
-		const hp = b.headPos(); cam(st, [hp.x + 26, hp.y - 4, hp.z - 30], [hp.x, hp.y, hp.z], 40, 0, 0, T);
+		const hp = b.headPos(); cam(st, [hp.x + 60, hp.y - 6, hp.z + 70], [hp.x, hp.y - 2, hp.z], 40, 0, 0, T);
 	}},
 	// 635.8 — поднимаешься к себе, открываешь шкаф
 	{a: S.closet, in: 'flash', f: ({st, t, T}) => {
@@ -139,14 +140,14 @@ const shots: Shot[] = [
 	// 637.5 — счастливые шорты: крупно, розовые
 	{a: ct(637.54), f: ({st, t, T}) => {
 		const {R} = room(st, T, [ROOM.wardrobe.x, 1.2, ROOM.wardrobe.z]); R.doorL.rotation.y = -1.9; R.doorR.rotation.y = 1.9;
-		const sp = R.shorts.getWorldPosition(V(0, 0, 0)); cam(st, [sp.x + 0.15, sp.y + 0.05, sp.z + 0.9 - t * 0.1], [sp.x, sp.y, sp.z], 34, 0, 0, T);
+		const sp = R.shorts.getWorldPosition(V(0, -0.12, 0)); cam(st, [sp.x + 0.35, sp.y + 0.1, sp.z + 1.5 - t * 0.15], [sp.x, sp.y, sp.z], 34, 0, 0, T);
 		stext(st, 'LUCKY', 1500, 300, 100 * back(pr(t, 0.3, 0.2)), {color: '#ffe08a'});
 	}},
 	// 639.7 — когда-то белые (флешбэк, без цвета)
 	{a: S.white, in: 'whipD', f: ({st, t, T}) => {
 		const {R} = room(st, T, [ROOM.wardrobe.x, 1.2, ROOM.wardrobe.z]); R.doorL.rotation.y = -1.9; R.doorR.rotation.y = 1.9;
 		(R.shorts.material as any).color.set('#f8f6f0'); st.pipe.post.setSat = 0.15; st.pipe.post.vig = 0.9;
-		const sp = R.shorts.getWorldPosition(V(0, 0, 0)); cam(st, [sp.x + 0.15, sp.y + 0.05, sp.z + 0.8], [sp.x, sp.y, sp.z], 34, 0, 0, T);
+		const sp = R.shorts.getWorldPosition(V(0, -0.12, 0)); cam(st, [sp.x + 0.35, sp.y + 0.1, sp.z + 1.4], [sp.x, sp.y, sp.z], 34, 0, 0, T);
 		stext(st, 'WHITE', 1500, 300, 100 * back(pr(t, 0.2, 0.2)), {color: '#fffdf5'});
 	}},
 	// 641.1 — брат постирал их со своими красными носками: брат у стиралки, в окошке крутится красное
@@ -165,7 +166,7 @@ const shots: Shot[] = [
 		const {P} = bay(st, T, {preset: 'sunset_side_long', focusZ: -598}); void P;
 		const c = put(st, 'you', [BX, 0, -598], {clip: 'Idle_Loop', ct: T, yaw: 0, face: {...FACES.determined, blink: blink(T, 1)}});
 		cam(st, [BX + 0.6, 0.5, -604 + u * 0.8], [BX, 1.0, -597], 40, 0, 0, T); void c;
-		stext(st, 'DAY 1000', 960, 250, 120 * back(pr(t, 0.05, 0.25)), {color: '#fffdf5'});
+		stext(st, 'DAY 1000', 460, 260, 120 * back(pr(t, 0.05, 0.25)), {color: '#fffdf5'});
 	}},
 	// 645.3 — ты начинаешь бежать: первые шаги по мокрому песку, брызги
 	{a: S.start, f: ({st, t, T}) => {
@@ -200,29 +201,29 @@ const shots: Shot[] = [
 	// 655.4 — в миле от берега шесть огромных ног меняют направление
 	{a: S.turn, in: 'whipL', f: ({st, t, T}) => {
 		const {P} = bay(st, T, {focusZ: -300, az: 40}); const yaw = lerp(PI / 2, 0.15, eIO(clamp(t / 3)));
-		P.beans.g.visible = true; P.beans.g.position.set(-1500, -8, -300); P.beans.g.rotation.set(0, yaw, 0); P.beans.update(T, {gait: 0.35, headUp: 0.2, look: [0, 0.4], blink: blink(T, 4), stride: 70});
-		cam(st, [BX + 6, 2, -560], [BX - 1500, 20, -300], 30, 0, 0, T);
+		P.beans.g.visible = true; P.beans.g.position.set(-650, -8, -300); P.beans.g.rotation.set(0, yaw, 0); P.beans.update(T, {gait: 0.35, headUp: 0.2, look: [0, 0.4], blink: blink(T, 4), stride: 70});
+		cam(st, [BX + 6, 2, -560], [BX - 650, 25, -300], 34, 0, 0, T);
 		stext(st, '1 MI', 1500, 280, 90 * back(pr(t, 0.3, 0.2)), {color: '#fffdf5'});
 		[[0, 1], [1, 1], [2, 1], [0, -1], [1, -1], [2, -1]].slice(0, Math.floor(clamp(t / 2) * 6)).forEach(([i, s], j) => { const kp = P.beans.kneePos(i, s); const q = P2(st, [kp.x, 0, kp.z]); st.ov.circle(q[0], q[1], 26, 16, 1, {w: 5, color: '#ffe08a', seed: j}); });
 	}},
 	// 659.4 — «вот и она»: низко с песка, Beans идёт к косе, из-под ног вода
 	{a: S.comes, f: ({st, t, T}) => {
 		const {P} = bay(st, T, {focusZ: -560, az: 40}); herdF(st, P, T, -900 + t * 70, {gait: 0.55, x: -60, y: -5, headUp: 0.25});
-		cam(st, [BX + 3, 0.35, -575], [BX - 40, 30, -820], 46, 0, 0.004, T);
+		cam(st, [BX + 3, 3.0, -575], [BX - 40, 26, -820], 46, 0, 0.004, T);
 	}},
 	// 660.4 — у края песка ждут три полицейских мотоцикла
 	{a: S.bikes, in: 'whipR', f: ({st, t, T}) => {
 		const {P} = bay(st, T, {focusZ: -560}); bike(P, 0, [BX + 6, 0, -560], -0.4); bike(P, 1, [BX + 8, 0, -556], -0.4);
-		const m = P.motos[0]; m.g.visible = true; m.g.position.set(BX + 10, 0, -552); m.g.rotation.set(0, -0.4, 0); m.update(0, 0);
+		const m = P.motos[0]; m.g.visible = true; m.g.position.set(10, 0, -552); m.g.rotation.set(0, -0.4, 0); m.update(0, 0);
 		cam(st, [BX + 2, 1.4, -566], [BX + 8, 0.8, -556], 40, 0, 0, T);
 		stext(st, '3', 1560, 290, 140 * back(pr(t, 0.4, 0.2)), {color: '#ffe08a'});
 	}},
 	// 663.2 — Dash берёт первый, не спрашивая: сидит на нём, коп машет вслед
 	{a: S.borrow, f: ({st, t, T}) => {
 		const {P} = bay(st, T, {focusZ: -560}); bike(P, 1, [BX + 8, 0, -556], -0.4);
-		const m0 = P.motos[0]; m0.g.visible = true; m0.g.position.set(BX + 10, 0, -552); m0.g.rotation.set(0, -0.4, 0);
+		const m0 = P.motos[0]; m0.g.visible = true; m0.g.position.set(10, 0, -552); m0.g.rotation.set(0, -0.4, 0);
 		const w = bike(P, 0, [BX + 6 - t * 1.5, 0, -560 + t * 4], -0.25 + t * 0.1);
-		put(st, 'dash', [w.position.x, 0.25, w.position.z - 0.05], {clip: 'Driving_Loop', ct: T, yaw: w.rotation.y, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)}});
+		put(st, 'dash', [w.position.x, 0.35, w.position.z - 0.05], {clip: 'Driving_Loop', ct: T, yaw: w.rotation.y, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)}});
 		put(st, 'town', [BX + 9, 0, -561], {clip: 'Idle_Rail_Call', ct: T, yaw: -0.8, face: {...FACES.shocked}});
 		cam(st, [BX + 1.5, 1.5, -566], [BX + 6, 1.0, -558], 42, 0, 0, T);
 	}},
