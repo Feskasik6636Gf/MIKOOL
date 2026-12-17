@@ -6,3 +6,8 @@ film/review/
 film/tools/bar/
 __pycache__/
 *.log
+whatif/out/
+whatif/audio/
+whatif/voice/
+whatif/review/
+whatif/tools/bar/
