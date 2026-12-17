@@ -49,7 +49,7 @@ const S = {
 const shots: Shot[] = [
 	// 543.2 — ДЕНЬ 600: впервые 100 миль/ч — ты и Beans по долине, ветер
 	{a: S.d600, in: 'flash', f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 10, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 10, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const z = mp.z + 200 + t * 44; const c = put(st, 'you3', [mp.x + 300, 0, z], {clip: 'Sprint_Loop', ct: runCt(T, 44), yaw: 0, rx: 0.25, face: {...FACES.strain, eye: 'dot', blink: 0}});
 		const b = beansOf(st); b.g.position.set(mp.x + 420, 0, z - 90); b.g.rotation.y = 0; b.update(T, {gait: 0.3, bob: 1, headUp: 0.1});
 		const hp = c.headPos(); cam(st, [hp.x - 3.5, 1.4, hp.z + 5], [hp.x, 1.3, hp.z - 2], 50, 0, 0.006, T);
@@ -58,7 +58,7 @@ const shots: Shot[] = [
 	}},
 	// 548.0 — тормозить тебе две мили…
 	{a: S.slow, f: ({st, t, u, T}) => {
-		const {m} = valley(st, T, V(6000, 10, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 10, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const z0 = mp.z + 400, z = z0 + (1 - Math.pow(1 - u, 2)) * 120;
 		const c = put(st, 'you3', [mp.x + 300, 0, z], {clip: u < 0.85 ? 'Jog_Fwd_Loop' : 'Walk_Loop', ct: T * (1.6 - u), yaw: 0, face: {mouth: 'open', eye: 'half', sweat: 2}});
 		cam(st, [mp.x + 360, 30, z0 + 60], [mp.x + 300, 0, z0 + 70], 50, 0, 0, T); void c;
@@ -66,7 +66,7 @@ const shots: Shot[] = [
 	}},
 	// 550.5 — …а Beans — девять: огромная тень проскальзывает мимо, вдаль, «9 MILES»
 	{a: S.nine, in: 'whipR', f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const b = beansOf(st); const bz = mp.z + 600 + t * 60; b.g.position.set(mp.x + 380, 0, bz); b.g.rotation.y = 0; b.update(T, {gait: 0.22, bob: 1, headUp: 0.2, roll: -0.05});
 		put(st, 'you3', [mp.x + 300, 0, mp.z + 520], {clip: 'Idle_Loop', ct: T, yaw: 0.3, face: {mouth: 'o', eye: 'dot'}});
 		cam(st, [mp.x + 290, 2, mp.z + 505], [mp.x + 360, 40, bz], 50, 0, 0, T);

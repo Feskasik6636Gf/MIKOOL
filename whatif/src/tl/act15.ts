@@ -117,14 +117,14 @@ const shots: Shot[] = [
 	}},
 	// 630.9 — её мама уже уходит в воду (долина, дымка: огромный силуэт уходит)
 	{a: S.mama, in: 'whipL', f: ({st, u, T}) => {
-		st.lightShot('overcast_break', {expo: 0.6, focus: V(6000, 40, 0), az: 200}); const L = useMeridian(st, T); const m = mamaPose(L, 60 + 441.9 - 429 + u * 3, {still: false}); const mp = m.g.position;
+		st.lightShot('overcast_break', {expo: 0.6, focus: V(6000, 40, 0), az: 200}); const L = useMeridian(st, T); const m = mamaPose(L, 60 + 441.9 - 429 + u * 3, {still: false}); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		st.pipe.post.haze = 0.45; st.pipe.post.vig = 0.9; st.pipe.post.setSat = 0.45;
 		const b = beansOf(st); b.g.position.set(mp.x + 40, 0, mp.z - 420); b.g.rotation.y = 0; b.update(T, {gait: 0, headUp: 0.35, look: [0, 0.6], blink: blink(T, 4)});
 		cam(st, [mp.x + 70, 18, mp.z - 600], [mp.x, 60, mp.z], 46, 0, 0, T);
 	}},
 	// 632.7 — и Beans ни на шаг от неё не отходит: морда крупно, смотрит вслед
 	{a: S.stay, f: ({st, t, T}) => {
-		st.lightShot('overcast_break', {expo: 0.6, focus: V(6000, 40, 0), az: 200}); const L = useMeridian(st, T); const m = mamaPose(L, 60 + 441.9 - 429 + 3, {still: false}); const mp = m.g.position;
+		st.lightShot('overcast_break', {expo: 0.6, focus: V(6000, 40, 0), az: 200}); const L = useMeridian(st, T); const m = mamaPose(L, 60 + 441.9 - 429 + 3, {still: false}); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		st.pipe.post.haze = 0.4; st.pipe.post.vig = 0.9; st.pipe.post.setSat = 0.45;
 		const b = beansOf(st); b.g.position.set(mp.x + 40, 0, mp.z - 420); b.g.rotation.y = 0; b.update(T, {gait: 0, headUp: 0.35, headYaw: Math.sin(t * 2) * 0.05, look: [0, 0.6], blink: blink(T, 4)});
 		const hp = b.headPos(); cam(st, [hp.x + 60, hp.y - 6, hp.z + 70], [hp.x, hp.y - 2, hp.z], 40, 0, 0, T);

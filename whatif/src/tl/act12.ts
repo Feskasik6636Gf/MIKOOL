@@ -39,7 +39,7 @@ const TS = 441.9;
 const mT = (T: number) => 60 + Math.min(T, TS) - 429;
 function meridian(st: Stage, T: number, still: boolean, preset: any = 'overcast_break') {
 	const L0 = useMeridian(st, T); const m0 = mamaPose(L0, mT(T), {still});
-	st.lightShot(preset, {focus: m0.g.position.clone().add(V(0, 60, 0)), az: -60});
+	st.lightShot(preset, {focus: m0.g.getWorldPosition(V(0, 0, 0)).add(V(0, 60, 0)), az: -60});
 	const L = useMeridian(st, T); const m = mamaPose(L, mT(T), {still}); st.pipe.post.haze = 0.2;
 	return {L, m};
 }
@@ -105,7 +105,7 @@ const shots: Shot[] = [
 	// 439.5 — впервые за всю историю наблюдений…
 	{a: S.first, f: ({st, t, T}) => {
 		const {m} = meridian(st, T, false);
-		const p = m.g.position; st.pipe.post.haze = 0.12; cam(st, [p.x + 300, 30 + t * 2, p.z + 280], [p.x, 60, p.z + 20], 44, 0, 0, T);
+		const p = m.g.getWorldPosition(V(0, 0, 0)); st.pipe.post.haze = 0.12; cam(st, [p.x + 300, 30 + t * 2, p.z + 280], [p.x, 60, p.z + 20], 44, 0, 0, T);
 		stext(st, 'RECORDED HISTORY', 960, 250, 90 * back(pr(t, 0.4, 0.25)), {color: '#fffdf5'});
 	}},
 	// 441.9 — …зверь под Meridian останавливается: нога зависла и опустилась, пыль

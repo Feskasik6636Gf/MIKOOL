@@ -70,7 +70,7 @@ const shots: Shot[] = [
 	// 480.7 — ДЕНЬ 400: Beans сползает со спины матери (по боку, как с горки)
 	{a: S.d400, in: 'flash', f: ({st, t, u, T}) => {
 		const {L, m} = valley(st, T, V(6000, 60, 0));
-		const mp = m.g.position; const k = eIO(clamp(u * 1.1));
+		const mp = m.g.getWorldPosition(V(0, 0, 0)); const k = eIO(clamp(u * 1.1));
 		const b = beansOf(st); const from = onMama(L, V(MAMA.rx * 0.4, MAMA.ry * 0.95, 30)); const to = V(mp.x + MAMA.rx + 60, 0, mp.z + 40);
 		b.g.position.lerpVectors(from, to, k); b.g.position.y = lerp(from.y - 40, 0, k); b.g.rotation.set(0, PI / 2 - 0.3, -0.5 * (1 - k)); b.update(T, {gait: 0.12, crouch: 0.4 * (1 - k), headUp: -0.2});
 		cam(st, [mp.x + 520, 60, mp.z + 380], [mp.x + 120, 80, mp.z + 20], 44, 0, 0, T);
@@ -80,14 +80,14 @@ const shots: Shot[] = [
 	// 484.1 — первые шаги по дну долины
 	{a: S.steps, f: ({st, t, T}) => {
 		const {m} = valley(st, T, V(6000, 40, 0));
-		const mp = m.g.position; const b = beansOf(st); b.g.position.set(mp.x + MAMA.rx + 60 + t * 9, 0, mp.z + 40 + t * 4); b.g.rotation.y = PI / 2 - 0.3; b.update(T, {gait: 0.18, bob: 1, headUp: 0.2, look: [0.3, 0]});
+		const mp = m.g.getWorldPosition(V(0, 0, 0)); const b = beansOf(st); b.g.position.set(mp.x + MAMA.rx + 60 + t * 9, 0, mp.z + 40 + t * 4); b.g.rotation.y = PI / 2 - 0.3; b.update(T, {gait: 0.18, bob: 1, headUp: 0.2, look: [0.3, 0]});
 		const hp = b.g.position; cam(st, [hp.x + 90, 8, hp.z + 170], [hp.x + 10, 40, hp.z], 40, 0, 0, T);
 		if (Math.sin(T * 0.18 * PI * 2) > 0.95) st.ov.dust(V(hp.x, 0.3, hp.z + 60), 0.3, {n: 10, size: 6, radius: 18, seed: 5});
 	}},
 	// 486.3 — две мили длиной, шесть ног: подписи мелом
 	{a: S.long, in: 'whipR', f: ({st, t, T}) => {
 		const {m} = valley(st, T, V(6000, 40, 0));
-		const mp = m.g.position; const b = beansOf(st); const bp = V(mp.x + MAMA.rx + 78 + t * 9, 0, mp.z + 48 + t * 4); b.g.position.copy(bp); b.g.rotation.y = PI / 2 - 0.3; b.update(T, {gait: 0.18, bob: 1, headUp: 0.2});
+		const mp = m.g.getWorldPosition(V(0, 0, 0)); const b = beansOf(st); const bp = V(mp.x + MAMA.rx + 78 + t * 9, 0, mp.z + 48 + t * 4); b.g.position.copy(bp); b.g.rotation.y = PI / 2 - 0.3; b.update(T, {gait: 0.18, bob: 1, headUp: 0.2});
 		cam(st, [bp.x - 20, 30, bp.z + 330], [bp.x, 40, bp.z], 46, 0, 0, T);
 		const f = fwd(b.g.rotation.y); const a = P2(st, [bp.x - f.x * 110, 4, bp.z - f.z * 110]), c = P2(st, [bp.x + f.x * 140, 4, bp.z + f.z * 140]);
 		st.ov.chalk([a, c], eOut(pr(t, 0.1, 0.6)), {w: 9}); stext(st, '2 MILES', (a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 80, 100 * back(pr(t, 0.4, 0.2)), {color: '#fffdf5'});
@@ -111,7 +111,7 @@ const shots: Shot[] = [
 	// 493.8 — где-то под тобой исчезает лес: у подножия зверя деревья проваливаются в пыль
 	{a: S.forest, f: ({st, t, T}) => {
 		const {m} = valley(st, T, V(6000, 30, 0));
-		const mp = m.g.position; const b = beansOf(st); const bp = V(mp.x + MAMA.rx + 140, 0, mp.z + 120); b.g.position.copy(bp); b.g.rotation.y = -0.2 - eIO(clamp(t / 1.2)) * 0.8; b.update(T, {gait: 0.18, bob: 1, headUp: 0.1});
+		const mp = m.g.getWorldPosition(V(0, 0, 0)); const b = beansOf(st); const bp = V(mp.x + MAMA.rx + 140, 0, mp.z + 120); b.g.position.copy(bp); b.g.rotation.y = -0.2 - eIO(clamp(t / 1.2)) * 0.8; b.update(T, {gait: 0.18, bob: 1, headUp: 0.1});
 		cam(st, [bp.x + 260, 50, bp.z + 260], [bp.x - 10, 30, bp.z], 42, 0, 0, T);
 		st.ov.dust(V(bp.x - 60, 2, bp.z + 50), t * 0.7, {n: 22, size: 14, radius: 70, seed: 6, life: 2.4});
 		stext(st, 'POOF', 1500, 300, 120 * back(pr(t, 0.8, 0.2)), {color: '#fffdf5'});
@@ -126,7 +126,7 @@ const shots: Shot[] = [
 	// 497.9 — минус ещё один
 	{a: S.another, f: ({st, t, T}) => {
 		const {m} = valley(st, T, V(6000, 30, 0));
-		const mp = m.g.position; const b = beansOf(st); const bp = V(mp.x + MAMA.rx + 100, 0, mp.z + 200); b.g.position.copy(bp); b.g.rotation.y = -1.0 + eIO(clamp(t / 0.9)) * 1.4; b.update(T, {gait: 0.18, bob: 1, headUp: 0.1});
+		const mp = m.g.getWorldPosition(V(0, 0, 0)); const b = beansOf(st); const bp = V(mp.x + MAMA.rx + 100, 0, mp.z + 200); b.g.position.copy(bp); b.g.rotation.y = -1.0 + eIO(clamp(t / 0.9)) * 1.4; b.update(T, {gait: 0.18, bob: 1, headUp: 0.1});
 		cam(st, [bp.x + 280, 60, bp.z + 200], [bp.x, 30, bp.z], 42, 0, 0, T);
 		st.ov.dust(V(bp.x + 40, 2, bp.z + 60), t * 0.8, {n: 22, size: 14, radius: 70, seed: 9, life: 2.0});
 		stext(st, '−2', 1540, 300, 130 * back(pr(t, 0.5, 0.2)), {color: '#ff8a7a'});
@@ -216,7 +216,7 @@ const shots: Shot[] = [
 	}},
 	// 525.7 — лучшая работа на свете
 	{a: S.best, f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 20, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 20, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const b = beansOf(st); const bp = V(mp.x + 300, 0, mp.z + 200); b.g.position.copy(bp); b.g.rotation.y = -PI / 2; b.update(T, {gait: 0.05, headUp: -0.3, look: [0.4, -0.3], blink: 0});
 		const hp = b.headPos(); const y = put(st, 'you3', [hp.x - 30, 0, hp.z + 6], {clip: 'Idle_Loop', ct: T, yaw: PI / 2, face: {...FACES.happy}});
 		cam(st, [hp.x - 44, 3, hp.z + 18], [hp.x - 14, 12, hp.z], 46, 0, 0, T); void y;
@@ -224,7 +224,7 @@ const shots: Shot[] = [
 	}},
 	// 527.5 — каждое утро — грузовой лифт вниз, в долину: клеть ползёт по боку мамы
 	{a: S.lift, in: 'whipD', f: ({st, t, u, T}) => {
-		const {L, m} = valley(st, T, V(6000, 50, 0)); const mp = m.g.position;
+		const {L, m} = valley(st, T, V(6000, 50, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const top = onMama(L, V(MAMA.rx * 0.98, MAMA.ry * 0.15, 0)); const y = lerp(top.y, 2, eIO(u));
 		const cage = propOf(st, 'lift13', () => { const g = new THREE.Group(); const fl = new THREE.Mesh(new THREE.BoxGeometry(4, 0.3, 4), toon('#5a5a66')); g.add(fl); for (const [x, z] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.15, 3, 0.15), toon('#f2c12e')); p.position.set(x, 1.5, z); g.add(p); } const rf = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 4.2), toon('#f2c12e')); rf.position.y = 3; g.add(rf); return g; });
 		cage.position.set(top.x + 6, y, top.z); cage.rotation.set(0, 0, 0);
@@ -234,14 +234,14 @@ const shots: Shot[] = [
 	}},
 	// 529.2–531.7 — пробежка с животным… — ты бежишь, Beans трусит рядом (ноги-колонны)
 	{a: ct(529.22), f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 20, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 20, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const z = mp.z + 260 + t * 10; const y = put(st, 'you3', [mp.x + 260, 0, z], {clip: 'Sprint_Loop', ct: runCt(T, 10), yaw: 0, face: {...FACES.happy}});
 		const b = beansOf(st); b.g.position.set(mp.x + 360, 0, z - 40); b.g.rotation.y = 0; b.update(T, {gait: 0.12, bob: 1, headUp: -0.1, headYaw: -0.3, look: [-0.5, -0.4]});
 		cam(st, [mp.x + 245, 2.5, z + 22], [mp.x + 300, 25, z - 10], 52, 0, 0.003, T); void y;
 	}},
 	// 531.7 — чья идея «принести палку» — выдрать секвойю
 	{a: S.stick, in: 'whipR', f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const yp = V(mp.x + 260, 0, mp.z + 300);
 		put(st, 'you3', W(yp), {clip: 'Idle_Loop', ct: T, yaw: PI / 2, face: t > 0.8 ? {...FACES.jawdrop, blink: 0} : {mouth: 'smile', eye: 'dot'}});
 		const b = beansOf(st); b.g.position.set(yp.x + 150, 0, yp.z + 10); b.g.rotation.y = -PI / 2; b.update(T, {gait: 0, headUp: -0.4, look: [0, -0.5]});
@@ -252,7 +252,7 @@ const shots: Shot[] = [
 	}},
 	// 535.3 — учишь её поворачивать и сидеть
 	{a: S.teach, f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const yp = V(mp.x + 260, 0, mp.z + 300);
 		const c = put(st, 'you3', W(yp), {clip: 'Idle_Loop', ct: T, yaw: PI / 2, face: {mouth: 'open', eye: 'dot', talk: 0.4 * Math.abs(Math.sin(T * 9))},
 			pre: (cc) => { const y = cc.root.rotation.y; cc.arm('R', ry(-0.3, 0.4, 0.9, y).normalize(), ry(-0.2, 0.9, 0.4, y).normalize()); cc.hand('R', 'point'); }});
@@ -263,7 +263,7 @@ const shots: Shot[] = [
 	}},
 	// 537.3 — не трогать поезда: Beans тянется носом к составу, ты машешь «нет»
 	{a: S.trains, in: 'whipL', f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const yp = V(mp.x + 260, 0, mp.z + 300);
 		put(st, 'you3', W(yp), {clip: 'Idle_No_Loop', ct: T, yaw: PI / 2, face: {mouth: 'frown', eye: 'dot', brow: -0.5}});
 		const tr = propOf(st, 'train13', makeTrain); tr.position.set(yp.x + 60, 0, yp.z + 120 - t * 20); tr.rotation.y = 0;
@@ -273,7 +273,7 @@ const shots: Shot[] = [
 	}},
 	// 538.9 — один трюк она наотрез отказывается учить…
 	{a: S.refuse, f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const yp = V(mp.x + 260, 0, mp.z + 300);
 		const c = put(st, 'you3', W(yp), {clip: 'Idle_Loop', ct: T, yaw: PI / 2 + 0.4, face: {mouth: 'flat', eye: 'half', brow: 0.2, blink: blink(T, 2)},
 			pre: (cc) => { const y = cc.root.rotation.y; cc.arm('R', ry(-0.3, 0.3, 0.9, y).normalize(), ry(0, 0.4, 0.9, y).normalize()); cc.hand('R', 'open'); }});
@@ -282,7 +282,7 @@ const shots: Shot[] = [
 	}},
 	// 542.8 — «Стоять.» — ты поднимаешь ладонь; она — тут же шаг вперёд
 	{a: S.stay, in: 'zoom', f: ({st, t, T}) => {
-		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.position;
+		const {m} = valley(st, T, V(6000, 30, 0)); const mp = m.g.getWorldPosition(V(0, 0, 0));
 		const yp = V(mp.x + 260, 0, mp.z + 300);
 		const c = put(st, 'you3', W(yp), {clip: 'Idle_Loop', ct: T, yaw: PI / 2, face: {mouth: 'flat', eye: 'dot', brow: -0.4, talk: t < 0.5 ? 0.4 : 0},
 			pre: (cc) => { const y = cc.root.rotation.y; cc.arm('R', ry(-0.1, 0.2, 0.95, y).normalize(), ry(0, 0.6, 0.8, y).normalize()); cc.hand('R', 'open'); }});
