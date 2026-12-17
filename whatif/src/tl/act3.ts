@@ -82,7 +82,7 @@ const shots: Shot[] = [
 		put(st, 'townf', L.w(-3.2, 0, Z + 0.4), {clip: 'Idle_Talking_Loop', ct: T * 0.9, yaw: PI / 2 - 0.3, face: {mouth: 'smile', eye: 'happy', blink: blink(T, 2)}});
 		const s1 = put(st, 'sci', L.w(1.6, 0, Z + 2.6), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.55, face: {eye: 'wide', mouth: 'o', brow: 0.8, sweat: 2, blink: 0}, turn: [0, 0.2]});
 		put(st, 'scif', L.w(2.6, 0, Z + 0.8), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.3, face: {eye: 'dot', mouth: 'frown', brow: 0.6, blink: blink(T, 3)},
-			pre: (c) => { c.arm('R', V(-0.3, 0.6, 0.5).normalize(), V(-0.2, 1, -0.2).normalize()); c.hand('R', 'point'); }});
+			pre: (c) => { const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -PI / 2 + 0.3); c.arm('R', V(-0.55, -0.2, 0.8).applyQuaternion(q).normalize(), V(-0.3, 0.25, 1).applyQuaternion(q).normalize()); c.hand('R', 'point'); }});
 		put(st, 'townf2', L.w(-6, 0, Z - 8 + ((T * 1.3) % 10)), {clip: 'Walk_Loop', ct: T, yaw: 0, face: {mouth: 'smile', blink: blink(T, 4)}});
 		put(st, 'town2', L.w(5.2, 0, Z - 12), {clip: 'Idle_Talking_Loop', ct: T * 1.2, yaw: -PI / 2, face: {mouth: 'grin', blink: blink(T, 5)}});
 		cam(st, L.w(0.2 - t * 0.2, 1.5, Z + 8.0 - t * 0.4), L.w(0, 1.5, Z - 1), 44, 0, 0, T);
@@ -109,7 +109,7 @@ const shots: Shot[] = [
 		const L = useMeridian(st, T); const m = mamaPose(L, T, {headUp: -0.05, look: [0.2, -0.15]}); tower(st, L, T, {sleepy: eOut(pr(t, 0.6, 0.5))});
 		const B = V(MX + TOWER.x - 2.6, TOWER_H + 1.75, TOWER.z - 5.06);
 		const e = m.eyePos(1);
-		const B2 = V(B.x, B.y, TOWER.z - 4.9); cam(st, [B2.x + 1.0 - t * 0.2, B2.y + 0.35, B2.z + 3.4 - t * 0.3], [lerp(B2.x, e.x, 0.8), lerp(B2.y, e.y, 0.8), lerp(B2.z, e.z, 0.8)], 36, 0, 0, T); air(st);
+		const B2 = V(B.x, B.y, TOWER.z - 4.9); cam(st, [B2.x + 1.2 + t * 0.1, B2.y + 0.6, B2.z + 5.6 - t * 0.3], [lerp(B2.x + 1.6, e.x, 0.45), lerp(B2.y, e.y, 0.45), lerp(B2.z, e.z, 0.45)], 46, 0, 0, T); air(st);
 	}},
 	// 38.83 — бок зверя приближается к горе: город на западной стороне ещё цел
 	{a: S_EVERY, in: 'whipR', f: ({st, t, T}) => {

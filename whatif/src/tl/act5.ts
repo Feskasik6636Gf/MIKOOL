@@ -136,7 +136,7 @@ const shots: Shot[] = [
 		const {L} = street(st, T);
 		const c = hero(st, L, T, {walk: 1, face: {mouth: 'flat', eye: 'dot', blink: blink(T, 3)}, turn: [0, 0.4 * eOut(pr(t, 0.6, 0.5))]});
 		const p = c.headPos();
-		cam(st, [p.x + 3.2, 2.6, p.z - 3.2], L.w(2, 3, HWY_Z - 8), 46, 0, 0, T);
+		cam(st, [p.x + 2.4, p.y + 0.15, p.z - 1.5], L.w(2, 2.5, HWY_Z - 10), 46, 0, 0, T);
 		void P2;
 	}},
 	// 58.67 — лицо героя: челюсть отвисает, хот-дог падает
