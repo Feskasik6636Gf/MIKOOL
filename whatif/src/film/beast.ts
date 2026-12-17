@@ -29,6 +29,8 @@ export type Beast = {
 	backY: (x: number, z: number) => number;
 	headPos: () => THREE.Vector3;
 	eyePos: (side: number) => THREE.Vector3;
+	/** колено ноги i (0 перед, 1 середина, 2 зад), side +1 = левая (+X) */
+	kneePos: (i: number, side: number) => THREE.Vector3;
 };
 
 function skinTex(o: BeastOpts) {
@@ -191,7 +193,8 @@ export function makeBeast(o: BeastOpts): Beast {
 	const headPos = () => headG.getWorldPosition(new THREE.Vector3());
 	const eyePos = (s: number) => eyes[s < 0 ? 0 : 1].g.getWorldPosition(new THREE.Vector3());
 	const mount = (ob: THREE.Object3D) => { const w = new THREE.Group(); w.position.y = -o.hip; w.add(ob); bodyG.add(w); };
-	return {g, o, update, backY, headPos, eyePos, mount, body: bodyG};
+	const kneePos = (i: number, side: number) => { const L = legs.find((l) => l.i === i && l.side === side)!; L.knee.updateMatrixWorld(true); return L.knee.getWorldPosition(new THREE.Vector3()); };
+	return {g, o, update, backY, headPos, eyePos, mount, body: bodyG, kneePos};
 }
 
 /** город на спине: дома и улицы, следующие изгибу спины. Возвращает группу (в координатах тела, y = над землёй). */

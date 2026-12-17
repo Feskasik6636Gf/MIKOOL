@@ -158,3 +158,12 @@ defineLook('sci', sci, 'ual1');
 defineLook('scif', scif, 'ual2');
 defineLook('town', town, 'ual1'); defineLook('town2', town, 'ual1');
 defineLook('townf', townf, 'ual1'); defineLook('townf2', townf, 'ual1');
+// ---------- герой «в пути» (дни 90–900): постройнел, серая футболка, тёмно-синие беговые шорты (розовые будут только в день 999) ----------
+{
+	const y = LOOKS.you as Look;
+	const mid: Look = {...y, alts: undefined, top: '#9aa0ae', bottom: '#2a3450', shoes: '#f2efe6',
+		shape: {thick: {chest: [1.04, 1.06], spine: [1.08, 1.12], hips: [1.06, 1.08], thigh: 1.06}},
+		outfit: {...(y.outfit ?? {}), top: 'tee', topA: '#9aa0ae', topB: '#7c8292', topC: '#2a3450', hood: undefined as any, stripes: 0, sleeve: 0.11,
+			bottom: 'shorts', botA: '#2a3450', botB: '#f2c33a', botHem: 0.12, shoes: 'sneaker', shoeA: '#f2efe6', shoeB: '#3a8fd6', shoeC: '#ffffff', socks: '#ffffff'}};
+	defineLook('you3', mid, 'ual1');
+}

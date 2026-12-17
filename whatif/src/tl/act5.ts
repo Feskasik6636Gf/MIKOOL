@@ -19,14 +19,14 @@ const SX = 9000;
 export const sHead = (T: number) => 262 + TRUCK_V * (T - 57.5);
 const W = (p: THREE.Vector3) => [p.x, p.y, p.z];
 
-function street(st: Stage, T: number) {
+export function street(st: Stage, T: number) {
 	const L = useStreet(st, T); const P = streetParts(L);
 	placeConvoy(L, sHead(T), T);
 	P.dogs.forEach((d) => (d.visible = false)); P.slush.visible = false;
 	return {L, P};
 }
 /** папа в кабине грузовика i: сидит, левая рука машет из окна */
-function dad(st: Stage, L: any, i: number, T: number, wave: number) {
+export function dad(st: Stage, L: any, i: number, T: number, wave: number) {
 	const P = streetParts(L); const t = P.convoy[i].t; t.g.updateMatrixWorld(true);
 	const seat = t.g.localToWorld(t.cab.clone()); const yaw = t.g.rotation.y;
 	const wh = t.g.localToWorld(t.wheel.clone());
@@ -41,10 +41,10 @@ function dad(st: Stage, L: any, i: number, T: number, wave: number) {
 	return c;
 }
 /** герой выходит из магазина: идёт, в правой руке два хот-дога, в левой слаш */
-function hero(st: Stage, L: any, T: number, o: {walk?: number; face?: any; turn?: number[]; drop?: number; sip?: number} = {}) {
+export function hero(st: Stage, L: any, T: number, o: {walk?: number; face?: any; turn?: number[]; drop?: number; sip?: number} = {}) {
 	const P = streetParts(L);
 	const w = o.walk ?? 0; const x = SHOP_DOOR.x - 0.4 - w * 3.6;
-	const c = put(st, 'you', L.w(x, 0, SHOP_DOOR.z + 0.3), {clip: w > 0 && w < 1 ? 'Walk_Loop' : 'Idle_Loop', ct: T * (w > 0 && w < 1 ? 1 : 0.6), yaw: -PI / 2 + (o.turn ? 0.0 : 0), face: o.face ?? {mouth: 'smile', eye: 'happy', blink: blink(T, 1)}, turn: o.turn,
+	const c = put(st, 'you2', L.w(x, 0, SHOP_DOOR.z + 0.3), {clip: w > 0 && w < 1 ? 'Walk_Loop' : 'Idle_Loop', ct: T * (w > 0 && w < 1 ? 1 : 0.6), yaw: -PI / 2 + (o.turn ? 0.0 : 0), face: o.face ?? {mouth: 'smile', eye: 'happy', blink: blink(T, 1)}, turn: o.turn,
 		pre: (ch: Char) => {
 			const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -PI / 2);
 			ch.arm('R', V(-0.25, -0.55, 0.8).applyQuaternion(q).normalize(), V(-0.15, 0.25, 1).applyQuaternion(q).normalize()); ch.hand('R', 'grip');

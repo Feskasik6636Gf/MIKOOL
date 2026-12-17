@@ -230,3 +230,116 @@ export function makeTruck(seed: number, label = 'MERIDIAN MOVERS'): Truck {
 	const update = (T: number, speed: number) => { for (const w of wheels) w.rotation.x = (T * speed) / 0.5; };
 	return {g, wheels, deck: 1.4, deckLen: DL, cab: new THREE.Vector3(0.55, 1.4, cabZ - 0.5), wheel: new THREE.Vector3(0.55, 1.95, cabZ + 0.5), update};
 }
+
+// ---------------- такса (Kevin и щенок): смотрит в +Z, ноги-группы качаются от фазы ----------------
+export type Dog = {g: THREE.Group; legs: THREE.Group[]; head: THREE.Group; tail: THREE.Group; update: (ph: number, o?: {sit?: number; wag?: number; look?: number; carried?: number}) => void};
+export function makeDog(o: {col?: string; dark?: string; muzzle?: string; s?: number; pup?: boolean} = {}): Dog {
+	const g = new THREE.Group(); const s = o.s ?? 1; g.scale.setScalar(s);
+	const col = o.col ?? '#9a5a2e', dk = o.dark ?? '#5a3018', mz = o.muzzle ?? col;
+	const B = M(col), D = M(dk), Z = M(mz), eyeM = M('#141018'), white = M('#ffffff', {rim: 0});
+	const pup = !!o.pup; const len = pup ? 0.22 : 0.42;
+	const body = new THREE.Group(); body.position.y = pup ? 0.13 : 0.17; g.add(body);
+	mesh(body, new THREE.CapsuleGeometry(pup ? 0.075 : 0.085, len, 6, 14), B, [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 1]);
+	mesh(body, new THREE.SphereGeometry(pup ? 0.07 : 0.08, 12, 8), M(shade(col, 0.18)), [0, -0.035, 0.05], [0, 0, 0], [0.9, 0.6, 2.2]);
+	const head = new THREE.Group(); head.position.set(0, 0.07, len / 2 + 0.07); body.add(head);
+	mesh(head, new THREE.SphereGeometry(pup ? 0.085 : 0.075, 14, 10), B, [0, 0.02, 0]);
+	mesh(head, new THREE.CapsuleGeometry(pup ? 0.035 : 0.04, pup ? 0.04 : 0.09, 6, 10), Z, [0, -0.005, pup ? 0.07 : 0.1], [Math.PI / 2, 0, 0]);
+	mesh(head, new THREE.SphereGeometry(0.022, 10, 8), M('#1a1418'), [0, 0.0, pup ? 0.12 : 0.17]);
+	for (const sx of [-1, 1]) {
+		mesh(head, new THREE.SphereGeometry(pup ? 0.019 : 0.014, 10, 8), white, [sx * 0.038, 0.045, pup ? 0.06 : 0.05]);
+		mesh(head, new THREE.SphereGeometry(pup ? 0.012 : 0.009, 8, 6), eyeM, [sx * 0.04, 0.046, pup ? 0.075 : 0.062]);
+		const ear = new THREE.Group(); ear.position.set(sx * 0.06, 0.05, -0.01); ear.rotation.z = sx * 0.25; head.add(ear);
+		mesh(ear, new THREE.CapsuleGeometry(0.03, pup ? 0.07 : 0.08, 4, 8), D, [0, -0.05, 0], [0, 0, 0], [0.5, 1, 1]);
+	}
+	const legs: THREE.Group[] = [];
+	for (const [lx, lz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+		const l = new THREE.Group(); l.position.set(lx * 0.05, -0.04, lz * (len / 2 - 0.02)); body.add(l);
+		mesh(l, new THREE.CapsuleGeometry(0.022, pup ? 0.05 : 0.07, 4, 8), B, [0, -0.06, 0]);
+		mesh(l, new THREE.SphereGeometry(0.026, 8, 6), D, [0, -0.115 + (pup ? 0.02 : 0), 0.012], [0, 0, 0], [1, 0.6, 1.4]);
+		legs.push(l);
+	}
+	const tail = new THREE.Group(); tail.position.set(0, 0.03, -len / 2 - 0.06); body.add(tail);
+	mesh(tail, new THREE.CapsuleGeometry(0.014, 0.1, 4, 6), B, [0, 0.04, -0.03], [-0.7, 0, 0]);
+	const update: Dog['update'] = (ph, u = {}) => {
+		const sit = u.sit ?? 0, wag = u.wag ?? 0, car = u.carried ?? 0;
+		legs.forEach((l, i) => { const sw = Math.sin(ph * Math.PI * 2 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.6 * (1 - sit) * (1 - car); l.rotation.x = sw + (i >= 2 ? -1.1 * sit : 0) + car * (i < 2 ? -0.5 : 0.6); });
+		body.rotation.x = -0.5 * sit; body.position.y = (pup ? 0.13 : 0.17) - 0.03 * sit + Math.abs(Math.sin(ph * Math.PI * 2)) * 0.012 * (1 - sit);
+		tail.rotation.y = Math.sin(ph * 14) * 0.7 * wag; head.rotation.x = 0.35 * sit - (u.look ?? 0); head.rotation.y = 0;
+	};
+	update(0);
+	return {g, legs, head, tail, update};
+}
+
+// ---------------- мелочи: туба, сырая курица, поднос, коробка хлопьев с Dash, пачка счетов, баскетбольное кольцо ----------------
+export function makeTuba() {
+	const g = new THREE.Group(); const br = M('#e8b840', {spec: 0.7});
+	mesh(g, new THREE.TorusGeometry(0.22, 0.07, 10, 24), br, [0, 0.35, 0], [0, Math.PI / 2, 0]);
+	mesh(g, new THREE.CylinderGeometry(0.28, 0.08, 0.5, 20, 1, true), M('#e8b840', {spec: 0.7, side: THREE.DoubleSide}), [0, 0.85, 0.05]);
+	mesh(g, new THREE.CylinderGeometry(0.06, 0.06, 0.5, 10), br, [0, 0.45, 0.2]);
+	for (let k = 0; k < 3; k++) mesh(g, new THREE.CylinderGeometry(0.02, 0.02, 0.12, 8), M('#d8dce6'), [0.08, 0.5 + k * 0.06, 0.25], [0, 0, Math.PI / 2]);
+	return g;
+}
+export function makeChicken() {
+	const g = new THREE.Group(); const sk = M('#f4cdb8', {rim: 0.4});
+	mesh(g, new THREE.SphereGeometry(0.11, 14, 10), sk, [0, 0, 0], [0, 0, 0], [1, 0.8, 1.25]);
+	for (const s of [-1, 1]) { mesh(g, new THREE.CapsuleGeometry(0.035, 0.08, 4, 8), sk, [s * 0.07, -0.03, -0.12], [1.9, 0, s * 0.4]); mesh(g, new THREE.SphereGeometry(0.02, 8, 6), M('#fff4e8'), [s * 0.09, -0.04, -0.2]); }
+	return g;
+}
+export function makeTray() {
+	const g = new THREE.Group(); mesh(g, new THREE.BoxGeometry(0.45, 0.03, 0.34), M('#e86a4a'), [0, 0, 0]);
+	mesh(g, new THREE.SphereGeometry(0.06, 10, 8), M('#f2d06a'), [-0.1, 0.04, 0], [0, 0, 0], [1, 0.5, 1]);
+	mesh(g, new THREE.BoxGeometry(0.1, 0.06, 0.1), M('#8ac05a'), [0.1, 0.045, 0.05]);
+	mesh(g, new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), M('#ffffff'), [0.12, 0.065, -0.08]);
+	return g;
+}
+export function cerealTex(seed = 3) {
+	const W = 256, H = 360; const [c, x] = canvas(W, H); const r = rng(seed);
+	const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f2c12e'); g.addColorStop(1, '#e8783a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+	x.font = '900 52px Montserrat'; x.fillStyle = '#1f4f8a'; x.textAlign = 'center'; x.fillText('DASH', W / 2, 56); x.font = '900 34px Montserrat'; x.fillText('FLAKES', W / 2, 92);
+	// портрет: тёмная бритая голова, усы-подкова, повязка, улыбка, медаль
+	x.fillStyle = '#8a5a3c'; x.beginPath(); x.ellipse(W / 2, 190, 54, 66, 0, 0, 7); x.fill();
+	x.fillStyle = '#f2c33a'; x.fillRect(W / 2 - 56, 150, 112, 14);
+	x.fillStyle = '#fff'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(W / 2 + s * 20, 184, 9, 7, 0, 0, 7); x.fill(); }
+	x.fillStyle = '#17131c'; for (const s of [-1, 1]) { x.beginPath(); x.arc(W / 2 + s * 20, 185, 4, 0, 7); x.fill(); }
+	x.strokeStyle = '#17131c'; x.lineWidth = 7; x.beginPath(); x.moveTo(W / 2 - 22, 238); x.lineTo(W / 2 - 22, 220); x.quadraticCurveTo(W / 2, 208, W / 2 + 22, 220); x.lineTo(W / 2 + 22, 238); x.stroke();
+	x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, 224, 14, 0, Math.PI); x.fill();
+	x.fillStyle = '#1f4f8a'; x.fillRect(W / 2 - 70, 256, 140, 60);
+	x.fillStyle = '#f2c33a'; x.beginPath(); x.arc(W / 2, 290, 18, 0, 7); x.fill();
+	x.font = '900 30px Montserrat'; x.fillStyle = '#fff'; x.fillText('8.99 s', W / 2, 345);
+	inkLine(x, [[3, 3], [W - 3, 3], [W - 3, H - 3], [3, H - 3], [3, 3]], 5, r);
+	return tex(c, {repeat: false});
+}
+export function makeCereal() {
+	const g = new THREE.Group(); const t = cerealTex(); const fm = M('#ffffff', {map: t}); fm.userData.celPaint = 0;
+	const side = M('#e8a030');
+	const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.28, 0.07), [side, side, side, side, fm, fm]); m.position.y = 0.14; m.castShadow = true; g.add(m);
+	return g;
+}
+export function makeBowl() {
+	const g = new THREE.Group();
+	mesh(g, new THREE.SphereGeometry(0.08, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M('#f4f0e8', {side: THREE.DoubleSide}), [0, 0.07, 0]);
+	mesh(g, new THREE.CylinderGeometry(0.075, 0.075, 0.01, 16), M('#f2d890'), [0, 0.06, 0]);
+	for (let i = 0; i < 9; i++) mesh(g, new THREE.TorusGeometry(0.012, 0.005, 4, 8), M(['#f2c12e', '#e8783a', '#e85a8a'][i % 3]), [Math.cos(i * 2.4) * 0.045, 0.068, Math.sin(i * 2.4) * 0.045], [Math.PI / 2, 0, 0]);
+	return g;
+}
+export function makeBills() {
+	const g = new THREE.Group(); const t = (() => { const [c, x] = canvas(256, 200); const r = rng(6); x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 256, 200); x.font = '900 26px Montserrat'; x.fillStyle = '#c83a3a'; x.fillText('MEDICAL BILL', 18, 38); x.font = '800 22px Montserrat'; x.fillStyle = '#2a2a3a'; for (let i = 0; i < 4; i++) x.fillRect(18, 60 + i * 26, 140 + r() * 70, 6); x.font = '900 34px Montserrat'; x.fillStyle = '#2a2a3a'; x.fillText('$ 48,210', 60, 186); inkLine(x, [[2, 2], [254, 2], [254, 198], [2, 198], [2, 2]], 3, r); return tex(c, {repeat: false}); })();
+	const pm = M('#ffffff', {map: t}); pm.userData.celPaint = 0; const ed = M('#f0ece0');
+	for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.012, 0.23), [ed, ed, pm, ed, ed, ed]); m.position.set((Math.sin(i * 3.1)) * 0.012, i * 0.013, Math.cos(i * 2.3) * 0.01); m.rotation.y = Math.sin(i * 1.7) * 0.08; m.castShadow = true; g.add(m); }
+	return g;
+}
+/** грузовик мороженщика в форме пингвина (смотрит в +Z); dent — вмятина на боку 0..1 */
+export function makePenguinTruck() {
+	const g = new THREE.Group(); const bl = M('#2a3040'), wh = M('#f8f6f0'), or = M('#f29a2a'), tyre = M('#1e1c24');
+	mesh(g, new THREE.BoxGeometry(2.3, 1.1, 5.2), M('#7ac0e8'), [0, 1.0, 0]);
+	const body = mesh(g, new THREE.SphereGeometry(1.4, 24, 16), bl, [0, 2.4, -0.4], [0, 0, 0], [0.85, 1.15, 1.6]);
+	mesh(g, new THREE.SphereGeometry(1.36, 24, 16), wh, [0, 2.3, -0.2], [0, 0, 0], [0.72, 1.0, 1.62]);
+	mesh(g, new THREE.SphereGeometry(0.85, 20, 14), bl, [0, 3.8, 1.2]);
+	for (const s of [-1, 1]) { mesh(g, new THREE.SphereGeometry(0.2, 12, 8), wh, [s * 0.34, 3.95, 1.85]); mesh(g, new THREE.SphereGeometry(0.1, 10, 8), M('#141018'), [s * 0.34, 3.95, 2.02]); }
+	mesh(g, new THREE.ConeGeometry(0.22, 0.7, 12), or, [0, 3.6, 2.2], [Math.PI / 2, 0, 0]);
+	for (const s of [-1, 1]) mesh(g, new THREE.SphereGeometry(0.5, 12, 8), bl, [s * 1.25, 2.3, -0.4], [0, 0, s * 0.3], [0.25, 1.0, 0.7]);
+	const sg = decalPlane(signTex('ICE CREAM', 1.8, 0.4, {bg: '#e85a8a', fg: '#ffffff', seed: 9}), 1.8, 0.4); sg.position.set(1.16, 1.15, 0.4); sg.rotation.y = Math.PI / 2; g.add(sg);
+	const sg2 = sg.clone(); sg2.position.x = -1.16; sg2.rotation.y = -Math.PI / 2; g.add(sg2);
+	for (const z of [-1.7, 1.7]) for (const s of [-1, 1]) mesh(g, new THREE.CylinderGeometry(0.42, 0.42, 0.3, 16), tyre, [s * 1.05, 0.42, z], [0, 0, Math.PI / 2]);
+	return {g, body};
+}
