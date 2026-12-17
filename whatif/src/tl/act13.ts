@@ -278,7 +278,7 @@ const shots: Shot[] = [
 		const c = put(st, 'you3', W(yp), {clip: 'Idle_Loop', ct: T, yaw: PI / 2 + 0.4, face: {mouth: 'flat', eye: 'half', brow: 0.2, blink: blink(T, 2)},
 			pre: (cc) => { const y = cc.root.rotation.y; cc.arm('R', ry(-0.3, 0.3, 0.9, y).normalize(), ry(0, 0.4, 0.9, y).normalize()); cc.hand('R', 'open'); }});
 		const b = beansOf(st); b.g.position.set(yp.x + 120, 0, yp.z + 40); b.g.rotation.y = -PI / 2 - 0.6; b.update(T, {gait: 0, headUp: 0, headYaw: Math.sin(T * 2) * 0.2, look: [-0.6, -0.3]});
-		const hp = c.headPos(); cam(st, [hp.x - 3, hp.y + 0.4, hp.z - 6], [hp.x + 40, 18, hp.z + 20], 48, 0, 0, T);
+		const hp = c.headPos(); cam(st, [hp.x - 7, hp.y + 1.2, hp.z + 2], [hp.x + 40, 14, hp.z + 18], 48, 0, 0, T);
 	}},
 	// 542.8 — «Стоять.» — ты поднимаешь ладонь; она — тут же шаг вперёд
 	{a: S.stay, in: 'zoom', f: ({st, t, T}) => {

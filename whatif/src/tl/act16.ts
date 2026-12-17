@@ -196,7 +196,7 @@ const shots: Shot[] = [
 		herdF(st, P, T, z0 - 90, {gait: 0.5, headUp: -0.2, mouth: 0.2, n: 5}); const hp = P.beans.headPos();
 		const k = eOut(clamp(t / 0.7)); const y = lerp(0, hp.y + 1, k), z = lerp(z0, hp.z + 2, k);
 		const c = put(st, 'you', [BX, y, z], {clip: k < 0.15 ? 'Jump_Start' : 'Jump_Loop', ct: k < 0.15 ? t : T, yaw: PI, face: {...FACES.determined, brow: -0.9}});
-		cam(st, [BX + 4, 3 + y * 0.3, z0 + 9], [BX, y + 1, z], 52, 0, 0, T); void c;
+		cam(st, [BX + 95, 14, z0 + 35], [BX, y + 1, lerp(z0, z, 0.6)], 42, 0, 0, T); void c;
 	}},
 	// 741.5 — приземляешься на переносицу
 	{a: S.nose, f: ({st, t, T}) => {
@@ -226,7 +226,7 @@ const shots: Shot[] = [
 		const {P} = bay(st, T, {az: 40}); const bz = heroZ(TL(S.turn)) - 60 + t * 20; herdF(st, P, T, bz, {gait: 0.5, n: 5});
 		P.beans.update(T, {gait: 0.5, headUp: 0.1, look: [0, 0.3], blink: 0.45, stride: 70});
 		const p = onBack(P, 0, 14); put(st, 'you', W(p), {clip: 'Jog_Fwd_Loop', ct: T * 1.6, yaw: PI, face: {...FACES.calm, mouth: 'smile'}});
-		const ey = P.beans.eyePos(1); cam(st, [ey.x + 7, ey.y + 2, ey.z - 3], [lerp(ey.x, p.x, 0.5), lerp(ey.y, p.y, 0.5), lerp(ey.z, p.z, 0.5)], 44, 0, 0, T);
+		const ey = P.beans.eyePos(1); cam(st, [p.x + 4, p.y + 2, p.z - 5], [p.x, p.y + 1, p.z], 44, 0, 0, T); void ey;
 		const q = P2(st, [p.x, p.y + 0.2, p.z]); for (let i = 0; i < 3; i++) st.ov.circle(q[0], q[1], 30 + i * 26 + (t * 60) % 26, 14 + i * 10, 1, {w: 4, color: 'rgba(255,255,255,0.7)', seed: i});
 	}},
 	// 751.5 — и последние три мили самого длинного забега в жизни…
