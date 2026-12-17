@@ -19,10 +19,10 @@ import {useBay, bayParts} from '../film/sets/bay';
 import {useTown, townParts} from '../film/sets/town';
 import {ct} from './act2';
 import {blink, W, propOf, fwd, rgt, runCt} from './beans';
-import {beansOf} from './act13';
+import {beansOf, clearAir} from './act13';
 
 const MT = 60 + 441.9 - 429;
-function valley(st: Stage, T: number, focus: THREE.Vector3, az = -60) { st.lightShot('sunset_side_long', {expo: 1.1, focus, az}); const L = useMeridian(st, T); const m = mamaPose(L, MT, {still: true}); st.pipe.post.haze = 0.18; return {L, m}; }
+function valley(st: Stage, T: number, focus: THREE.Vector3, az = -60) { st.lightShot('sunset_side_long', {expo: 1.1, focus, az}); const L = useMeridian(st, T); const m = mamaPose(L, MT, {still: true}); clearAir(st); return {L, m}; }
 const DX = 18000;
 const desert = (st: Stage, T: number, focus: number[], az = 70) => { st.lightShot('sunset_side_long', {expo: 1.1, focus: V(focus[0], focus[1], focus[2]), az}); useDesert(st, T); st.pipe.post.haze = 0.15; };
 const MX = 21000;
@@ -163,7 +163,7 @@ const shots: Shot[] = [
 	}},
 	// 582.0 — тебя в этот супермаркет больше не пускают: табличка BANNED с твоей рожицей
 	{a: S.banned, f: ({st, t, T}) => {
-		market(st, T, [MX + 1, 1.5, AISLE.len / 2 + 8]);
+		st.lightShot('sunset_front_warm', {focus: V(MX + 1, 1.5, AISLE.len / 2 + 8), az: 20, expo: 1.0}); useMarket(st, T);
 		const c = put(st, 'you3', [MX + 0.6, 0, AISLE.len / 2 + 9.2], {clip: 'Idle_Loop', ct: T, yaw: PI - 0.4, face: {mouth: 'pout', eye: 'half', blink: blink(T, 1)}});
 		cam(st, [MX + 3.6, 1.6, AISLE.len / 2 + 12.5], [MX + 1.6, 1.5, AISLE.len / 2 + 7], 42, 0, 0, T); void c; void t;
 	}},

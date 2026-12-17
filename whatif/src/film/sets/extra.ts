@@ -53,9 +53,9 @@ export const useMarket = defineLocation('market', [21000, 0, 0], (k) => {
 	const ban = (() => { const [c, x] = canvas(256, 320); x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 256, 320); x.font = '900 46px Montserrat'; x.fillStyle = '#c83a3a'; x.textAlign = 'center'; x.fillText('BANNED', 128, 56);
 		x.strokeStyle = '#2a2a3a'; x.lineWidth = 6; x.beginPath(); x.arc(128, 170, 70, 0, 7); x.stroke(); x.fillStyle = '#2a2a3a'; x.beginPath(); x.arc(104, 160, 8, 0, 7); x.arc(152, 160, 8, 0, 7); x.fill(); x.beginPath(); x.moveTo(100, 205); x.lineTo(156, 205); x.stroke();
 		x.font = '800 22px Montserrat'; x.fillText('DO NOT SERVE', 128, 290); inkLine(x, [[3, 3], [253, 3], [253, 317], [3, 317], [3, 3]], 4, rng(2)); return tex(c, {repeat: false}); })();
-	const bp = decalPlane(ban, 0.8, 1.0); bp.position.set(2.2, 1.6, AISLE.len / 2 + 6.95); bp.rotation.y = 0; k.add(bp);
+	const bp = decalPlane(ban, 0.8, 1.0); bp.position.set(2.2, 1.6, AISLE.len / 2 + 7.27); bp.rotation.y = 0; k.add(bp);
 	k.box(10, 4, 0.3, '#d8d2c8', [-1, 0, AISLE.len / 2 + 7.1]);
-	const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 0.08), M('#a8c8e0', {transparent: true, opacity: 0.6})); door.position.set(-1, 1.3, AISLE.len / 2 + 7.0); k.add(door);
+	const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 0.08), M('#a8c8e0', {transparent: true, opacity: 0.6})); door.position.set(-1, 1.3, AISLE.len / 2 + 7.3); k.add(door);
 	void shade; void V;
 });
 

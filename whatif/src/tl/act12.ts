@@ -105,7 +105,7 @@ const shots: Shot[] = [
 	// 439.5 — впервые за всю историю наблюдений…
 	{a: S.first, f: ({st, t, T}) => {
 		const {m} = meridian(st, T, false);
-		const p = m.g.position; cam(st, [p.x + 420, 40 + t * 2, p.z + 380], [p.x, 70, p.z + 40], 40, 0, 0, T);
+		const p = m.g.position; st.pipe.post.haze = 0.12; cam(st, [p.x + 300, 30 + t * 2, p.z + 280], [p.x, 60, p.z + 20], 44, 0, 0, T);
 		stext(st, 'RECORDED HISTORY', 960, 250, 90 * back(pr(t, 0.4, 0.25)), {color: '#fffdf5'});
 	}},
 	// 441.9 — …зверь под Meridian останавливается: нога зависла и опустилась, пыль
@@ -137,10 +137,10 @@ const shots: Shot[] = [
 	// 450.2 — шесть миллионов человек просыпаются на полу: ты и брат слетели с кроватей
 	{a: S.wake, in: 'whipD', f: ({st, t, T}) => {
 		kitchen(st, T, 'room_blinds'); const L0 = useStreet(st, T);
-		const p1 = L0.w(KX + 1.0, 0, KZ - 0.8), p2 = L0.w(KX + 0.2, 0, KZ + 1.2);
+		const p1 = L0.w(KX + 1.0, 0.5, KZ - 0.8), p2 = L0.w(KX + 0.2, 0.5, KZ + 1.2);
 		put(st, 'you3', p1, {clip: 'Death01', ct: 2.3, yaw: 1.2, pre: slump, face: {mouth: 'o', eye: t > 0.6 ? 'wide' : 'closed', blink: 0}});
 		put(st, 'bro', p2, {clip: 'Death01', ct: 2.3, yaw: -2.2, s: 0.92, pre: slump, face: {mouth: 'o', eye: t > 0.9 ? 'wide' : 'closed', blink: 0}});
-		cam(st, [p1[0] + 0.2, 4.2, p1[2] + 0.4], [p1[0] - 0.3, 0, p1[2] + 0.6], 50, 0.6, 0, T);
+		cam(st, [p1[0] + 1.6, 2.0, p1[2] + 1.4], [(p1[0] + p2[0]) / 2, 0.2, (p1[2] + p2[2]) / 2], 50, 0.1, 0, T);
 		stext(st, '6,000,000', 1500, 280, 120 * back(pr(t, 0.3, 0.25)), {color: '#fffdf5'});
 	}},
 	// 452.6 — и откуда-то из-под парка что-то стучит три раза: ночь, фонарь, земля вздрагивает
@@ -159,7 +159,7 @@ const shots: Shot[] = [
 		const gp = L.w(PARK.x, 0, PARK.z + 6);
 		const hit = Math.abs(Math.sin(t * 7)) ;
 		const b = put(st, 'bro', [gp[0] + 0.6, 0, gp[2] + 0.4], {clip: 'Fixing_Kneeling', ct: 0.5 + hit * 0.3, yaw: PI + 0.5, s: 0.92, face: {mouth: 'smile', eye: 'dot', brow: 0.4, blink: blink(T, 2)}});
-		put(st, 'you3', [gp[0] + 1.8, 0, gp[2] + 1.6], {clip: 'Idle_Loop', ct: T, yaw: PI + 0.9, face: {...FACES.worried, blink: 0}});
+		put(st, 'you3', [gp[0] - 0.9, 0, gp[2] + 1.2], {clip: 'Idle_Loop', ct: T, yaw: PI - 0.6, face: {...FACES.worried, blink: 0}});
 		const hp = b.headPos(); cam(st, [hp.x + 1.4, 0.9, hp.z + 2.6], [hp.x - 0.3, 0.5, hp.z - 0.2], 42, 0, 0, T);
 		[0.25, 0.7, 1.15].forEach((t0, i) => { if (t > t0) stext(st, 'knock', 640 + i * 300, 760 - i * 40, 70 * back(pr(t, t0, 0.15)), {color: '#fffdf5'}); });
 	}},
@@ -171,7 +171,7 @@ const shots: Shot[] = [
 		put(st, 'you3', [gp[0] + 1.9, 0, gp[2] + 1.8], {clip: 'Hit_Knockback', ct: clamp(t / 1.2) * 0.8, yaw: PI + 0.9, face: {...FACES.shocked, blink: 0}});
 		cam(st, [gp[0] + 6, 1.6, gp[2] + 7], [gp[0] + 1, 0.6, gp[2] + 1], 44, 0, kk * 0.03, T);
 		ANS.forEach((t0, i) => { if (T >= t0) stext(st, 'KNOCK', 640 + i * 340, 280 + (i % 2) * 50, 120 * back(clamp((T - t0) / 0.2)), {color: '#ff8a7a', rot: (i - 1) * 0.1}); });
-		if (kk > 0.05) st.ov.dust(V(gp[0], 0.05, gp[2]), (1 - kk) * 0.8, {n: 12, size: 0.8, seed: 9});
+		if (kk > 0.05) st.ov.dust(V(gp[0], 0.05, gp[2]), (1 - kk) * 0.8, {n: 10, size: 0.35, radius: 1.2, seed: 9});
 	}},
 	// 461.4 — к рассвету по середине дорожки — трещина
 	{a: S.crack, f: ({st, t, u, T}) => {
@@ -190,7 +190,7 @@ const shots: Shot[] = [
 	{a: S.eye, in: 'zoom', f: ({st, t, T}) => {
 		const {P} = tunnel(st, T, 430, 1, tw(0, -3, -14), {crack: 1, eye: 1});
 		const lid = P.eye.getObjectByName('lid')!; const bl = t > 1.6 && t < 2.0 ? Math.sin(((t - 1.6) / 0.4) * PI) : 0; lid.scale.set(1, 0.4 + bl * 0.9, 1);
-		cam(st, tw(0.2, 1.6 - t * 0.2, -13.4), tw(0, -4.0, -14.2), 54 - t * 3, 0, 0, T);
+		cam(st, tw(1.6, -0.15, -10.8 - t * 0.3), tw(0, -1.4, -14.2), 56 - t * 3, 0, 0, T);
 		stext(st, '= POOL', 1540, 280, 100 * back(pr(t, 0.7, 0.2)), {color: '#bfe6ff'});
 	}},
 	// 469.3 — «Поздравляю, это девочка»: Dash, конфетти мелом

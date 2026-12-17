@@ -26,10 +26,12 @@ export function beansOf(st: Stage): Beast {
 		st.scene.add(b.g); s.__beans = b; const r0 = st.reset.bind(st); st.reset = () => { r0(); b.g.visible = false; }; }
 	const b = s.__beans as Beast; b.g.visible = true; b.g.scale.setScalar(1); b.g.rotation.set(0, 0, 0); return b;
 }
+/** прозрачный воздух долины: дымка только вдали (иначе Beans/мама выцветают) */
+export function clearAir(st: Stage, near = 500, far = 5000) { st.pipe.post.haze = 0.12; st.pipe.post.hazeNear = near; st.pipe.post.hazeFar = far; const f = st.scene.fog as THREE.Fog | null; if (f) { f.near = near; f.far = far; } }
 /** мама стоит (время заморожено, как после остановки) */
 const MT = 60 + 441.9 - 429;
 function valley(st: Stage, T: number, focus: THREE.Vector3, preset: any = 'sunset_side_long', az = -60) {
-	st.lightShot(preset, {expo: 1.1, focus, az}); const L = useMeridian(st, T); const m = mamaPose(L, MT, {still: true}); st.pipe.post.haze = 0.18; return {L, m};
+	st.lightShot(preset, {expo: 1.1, focus, az}); const L = useMeridian(st, T); const m = mamaPose(L, MT, {still: true}); clearAir(st); return {L, m};
 }
 const town = (st: Stage, T: number, focus: number[], az = 60) => { st.lightShot('sunset_side_long', {expo: 1.12, focus: V(focus[0], focus[1], focus[2]), az}); const L = useTown(st, T); townParts(L).splash.visible = false; return L; };
 const OX = 12000;
@@ -40,7 +42,7 @@ function beansTown(st: Stage, T: number, at: number[], yaw: number, o: {gait?: n
 // ---------- кухня ----------
 const KX = EDGE_X + 7, KZ = -60;
 function kitchen(st: Stage, T: number) {
-	st.lightShot('room_lamp_warm', {focus: V(9000 + KX, 1.3, KZ), az: -90});
+	st.lightShot('sunset_front_warm', {focus: V(9000 + KX, 1.3, KZ), az: -90, expo: 1.0});
 	const L = useStreet(st, T); const P = streetParts(L); P.convoy.forEach((c) => (c.t.g.visible = false)); P.dogs.forEach((d) => (d.visible = false)); P.slush.visible = false; return {L};
 }
 function makeBroom() {
@@ -153,7 +155,7 @@ const shots: Shot[] = [
 	// 507.1 — брат выясняет даром
 	{a: S.bro, f: ({st, t, T}) => {
 		kitchen(st, T); const L0 = useStreet(st, T);
-		const b = put(st, 'bro', L0.w(KX + 0.6, 0, KZ + 0.4), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, s: 0.92, face: {...FACES.smug, blink: blink(T, 2)}});
+		const b = put(st, 'bro', L0.w(KX + 0.6, 0.5, KZ + 0.4), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, s: 0.92, face: {...FACES.smug, blink: blink(T, 2)}});
 		const hp = b.headPos(); const f = fwd(b.root.rotation.y); cam(st, [hp.x + f.x * 1.8, hp.y - 0.05, hp.z + f.z * 1.8 + 0.3], [hp.x, hp.y - 0.12, hp.z], 36, 0, 0, T); keepHead(st, b, 0.1);
 		stext(st, '$0', 1540, 290, 140 * back(pr(t, 0.4, 0.2)), {color: '#7ad87a'});
 	}},
@@ -161,7 +163,7 @@ const shots: Shot[] = [
 	{a: S.shoes, in: 'whipL', f: ({st, t, T}) => {
 		kitchen(st, T); const L0 = useStreet(st, T);
 		const k = eOut(clamp(t / 0.8));
-		const b = put(st, 'bro', L0.w(KX + 0.6 - k * 0.5, 0, KZ + 0.4), {clip: 'Walk_Loop', ct: T * 0.7, yaw: PI / 2, s: 0.92, face: {...FACES.grin, eye: 'half', blink: blink(T, 2)},
+		const b = put(st, 'bro', L0.w(KX + 0.6 - k * 0.5, 0.5, KZ + 0.4), {clip: 'Walk_Loop', ct: T * 0.7, yaw: PI / 2, s: 0.92, face: {...FACES.grin, eye: 'half', blink: blink(T, 2)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.3, -0.4, 0.8, y).normalize(), ry(-0.1, 0.4, 0.9, y).normalize()); c.hand('R', 'grip'); }});
 		const br = propOf(st, 'broom13', makeBroom); const h = b.handPos('R'); br.position.set(h.x, h.y - 0.1, h.z); br.rotation.set(0, 0, PI); br.scale.set(0.001, 0.001, 0.001);
 		const sh = propOf(st, 'shoes13', () => { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.18, 4, 10), toon('#e8e2d6')); m.rotation.x = PI / 2; m.position.set(s * 0.09, 0, 0); g.add(m); } return g; }); sh.position.set(h.x, h.y - 0.08, h.z);
@@ -172,18 +174,18 @@ const shots: Shot[] = [
 		kitchen(st, T); const L0 = useStreet(st, T);
 		const beat = (x: number) => { const p = x % 2.0; return p < 1.2 ? Math.abs(Math.sin((p / 0.4) * PI)) : 0; };
 		const tp = beat(t);
-		const b = put(st, 'bro', L0.w(KX + 0.4, 0, KZ + 0.6), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.3, s: 0.92, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)},
+		const b = put(st, 'bro', L0.w(KX + 0.4, 0.5, KZ + 0.6), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.3, s: 0.92, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.2, -0.3 + tp * 0.4, 0.9, y).normalize(), ry(0, -0.6 + tp * 0.5, 0.8, y).normalize()); c.arm('L', ry(0.2, -0.3 + tp * 0.4, 0.9, y).normalize(), ry(0, -0.6 + tp * 0.5, 0.8, y).normalize()); c.hand('R', 'grip'); c.hand('L', 'grip'); }});
 		const br = propOf(st, 'broom13', makeBroom); const h = b.handPos('R'); const f = fwd(b.root.rotation.y);
-		br.position.set(h.x + f.x * 0.9, 0.02 + (1 - tp) * 0 + tp * 0.12, h.z + f.z * 0.9); br.rotation.set(0, b.root.rotation.y, 0); br.scale.setScalar(1);
-		const fp = br.position; cam(st, [fp.x - 1.6, 0.6, fp.z + 1.5], [fp.x, 0.3, fp.z], 40, 0, 0, T);
+		br.position.set(h.x + f.x * 0.9, 0.52 + tp * 0.12, h.z + f.z * 0.9); br.rotation.set(0, b.root.rotation.y, 0); br.scale.setScalar(1);
+		const fp = br.position; cam(st, [fp.x - 1.6, fp.y + 0.6, fp.z + 1.5], [fp.x, fp.y + 0.3, fp.z], 40, 0, 0, T);
 		if (tp > 0.9) { const q = P2(st, W(fp)); stext(st, 'TAP', q[0] + 120, q[1] - 140, 80, {color: '#fffdf5'}); }
 		const n = Math.floor((t % 2.0) / 0.4); stext(st, ['1', '1 2', '1 2 3', '1 2 3', '1 2 3 …'][Math.min(4, n)], 1500, 280, 90, {color: '#ffe08a'});
 	}},
 	// 514.4 — Beans просовывает подбородок в окно
 	{a: S.chin, in: 'flash', f: ({st, t, T}) => {
 		kitchen(st, T); const L0 = useStreet(st, T);
-		put(st, 'bro', L0.w(KX + 0.4, 0, KZ + 0.6), {clip: 'Hit_Knockback', ct: clamp(t / 1.2) * 0.4, yaw: -PI / 2 + 0.3, s: 0.92, face: {...FACES.jawdrop, blink: 0}});
+		put(st, 'bro', L0.w(KX + 0.4, 0.5, KZ + 0.6), {clip: 'Hit_Knockback', ct: clamp(t / 1.2) * 0.4, yaw: -PI / 2 + 0.3, s: 0.92, face: {...FACES.jawdrop, blink: 0}});
 		const b = beansOf(st); b.g.scale.setScalar(0.12); b.g.rotation.y = PI / 2; b.update(T, {gait: 0, headUp: -0.5, crouch: 1, blink: 0});
 		const hp0 = b.headPos(); const target = V(...(L0.w(KX - 3.0 - (1 - eOut(clamp(t / 1.0))) * 3, 1.6, KZ + 0.5) as [number, number, number]));
 		b.g.position.add(target.clone().sub(hp0)); b.g.updateMatrixWorld(true);
