@@ -1,0 +1,38 @@
+name: assemble_v4
+# Склейка финального ролика v4 одним mp4 без перекодирования:
+# части рендера из run 49913590403 + 5 исправленных частей + звук (AAC как есть).
+on:
+  push:
+    paths: ['.github/workflows/assemble_v4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: film/dist_v4}
+      - name: Download parts
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p parts
+          gh api "repos/${{ github.repository }}/actions/runs/49913590403/artifacts?per_page=100" --jq '.artifacts[]|select(.name|startswith("part-"))|[.id,.name]|@tsv' |
+          while read id n; do gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > z.zip; unzip -q -o z.zip part.mp4; mv part.mp4 parts/$n.mp4; done
+          ls parts | wc -l
+      - name: Assemble (stream copy, no re-encode)
+        run: |
+          for i in $(seq 0 59); do f=parts/part-$i.mp4; [ -f film/dist_v4/part-$i.mp4 ] && f=film/dist_v4/part-$i.mp4; echo "file '$f'"; done > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -bsf:v h264_mp4toannexb -f h264 all.h264
+          mkdir out
+          ffmpeg -v error -y -fflags +genpts -r 40 -f h264 -i all.h264 -i film/dist_v4/audio.m4a -map 0:v -map 1:a -c copy -movflags +faststart "out/1000_days_route9_v4.mp4"
+          ffprobe -v error -show_entries stream=codec_type,duration,nb_frames -of compact out/*.mp4; ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1000_days_route9_v4_full
+          path: out/1000_days_route9_v4.mp4
+          compression-level: 0
+          retention-days: 30
