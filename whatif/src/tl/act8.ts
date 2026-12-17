@@ -309,7 +309,7 @@ const shots: Shot[] = [
 		const c = parkRun(st, L, 'you2', a, 0.3, T, {face: {mouth: 'smile', eye: 'dot', sweat: 1, blink: blink(T, 1)}, k: 1.15});
 		const hp = c.headPos(); const f = fwd(c.root.rotation.y), r = rgt(c.root.rotation.y);
 		cam(st, [hp.x + f.x * 3.6 - r.x * 2.2, 1.6, hp.z + f.z * 3.6 - r.z * 2.2], [hp.x, 1.25, hp.z], 44, 0, 0, T);
-		const ds = [hp.x + f.x * 1.2 - r.x * 1.1, 2.3, hp.z + f.z * 1.2 - r.z * 1.1];
+		const ds = [hp.x + f.x * 1.2 - r.x * 1.1, 1.95, hp.z + f.z * 1.2 - r.z * 1.1];
 		daySign(st, 'DAY 60', ds, Math.atan2(f.x * 3.0 - 0.0, f.z * 3.0), 0.75, {prog: eOut(pr(t, 0.02, 0.3))});
 		stext(st, '2 MILES', 1540, 300, 120 * back(pr(t, 0.8, 0.2)), {color: '#ffe08a'});
 	}},

@@ -119,8 +119,8 @@ export const useTown = defineLocation('town', [12000, 0, 0], (k) => {
 	const pool = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 5), M('#5ab0d8')); pool.position.set(WTOWER.x + 16, 0.05, WTOWER.z + 4); k.add(pool);
 	k.box(10.8, 0.4, 5.8, '#e8e4dc', [WTOWER.x + 16, -0.2, WTOWER.z + 4]);
 	const splash = new THREE.Group(); splash.visible = false; splash.position.set(WTOWER.x + 16, 0.2, WTOWER.z + 4); k.add(splash);
-	for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; const d = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), M('#e8f6ff', {rim: 0.5})); d.position.set(Math.cos(a) * 1.2, 1 + (i % 3) * 0.8, Math.sin(a) * 1.2); splash.add(d); }
-	{ const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.4, 4, 12, 1, true), M('#dff2ff', {transparent: true, opacity: 0.85, side: THREE.DoubleSide})); col.position.y = 2; splash.add(col); }
+	for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; const d = new THREE.Mesh(new THREE.SphereGeometry(0.3 + (i % 2) * 0.12, 8, 6), M('#a8dcf8', {rim: 0.5})); d.position.set(Math.cos(a) * (1.6 + (i % 3) * 0.5), 0.8 + (i % 4) * 0.9, Math.sin(a) * (1.6 + (i % 3) * 0.5)); splash.add(d); }
+	{ const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.4, 4, 12, 1, true), M('#b8e4fc', {transparent: true, opacity: 0.6, side: THREE.DoubleSide})); col.position.y = 2; splash.add(col); }
 	// школа: корпус, окна, вывеска, стоянка, футбольное поле
 	const sch = new THREE.Group(); sch.position.copy(SCHOOL); k.add(sch);
 	const brick = M('#c87a5a');

@@ -207,7 +207,7 @@ function rings(st: Stage, t: number, T: number, mode: 'you' | 'you2' | 'dash' | 
 	town(st, T, [OX, 22, 100], 60);
 	const who = mode === 'you' || mode === 'you2' ? 'you3' : 'dash';
 	const c = put(st, who, W(hillPt(98.4, who === 'dash' ? 1.6 : -1.0)), {clip: 'Sitting_Idle_Loop', ct: T * 0.3, yaw: who === 'dash' ? PI - 0.5 : 0.5, face: {mouth: 'o', eye: 'dot'}});
-	sitFloor(c, 0.12, c.root.position.y);
+	sitFloor(c, 0.12, c.root.position.y); c.root.updateMatrixWorld(true);
 	const fl = c.bones['foot_l'].getWorldPosition(V(0, 0, 0)); const yaw = c.root.rotation.y; const f = fwd(yaw);
 	const heelP = fl.clone().sub(f.clone().multiplyScalar(0.06)); heelP.y += 0.03;
 	const back2 = f.clone().multiplyScalar(-1); const r = rgt(yaw);

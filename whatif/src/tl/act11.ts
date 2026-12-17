@@ -63,7 +63,7 @@ const shots: Shot[] = [
 	{a: S.block, in: 'whipR', f: ({st, t, T}) => {
 		town(st, T, [OX - 3, 1, -30], 120, 'sunset_front_warm');
 		const c = put(st, 'you3', [OX - 3, 0, -26 - t * 3.6], {clip: 'Jog_Fwd_Loop', ct: runCt(T, 3.6), yaw: PI, face: {mouth: 'smile', eye: 'dot'}});
-		cam(st, [OX - 18, 7, 2], [OX - 21, 7, -33], 56, 0, 0, T);
+		cam(st, [OX - 14, 17, 4], [OX - 21, 6, -33], 56, 0, 0, T);
 		const arc = Array.from({length: 24}, (_, i) => { const u = i / 23; return P2(st, [OX - 3 - u * 40, Math.sin(u * PI) * 16, -28 - u * 10]); });
 		st.ov.chalk(arc, eOut(pr(t, 0.3, 1.2)), {w: 8, color: '#ffe08a', dash: [18, 14]} as any); void c;
 	}},
