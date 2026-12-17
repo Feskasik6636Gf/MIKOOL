@@ -88,16 +88,16 @@ const shots: Shot[] = [
 	// 708.6 — позади самая маленькая уже плывёт…
 	{a: S.small, f: ({st, t, T}) => {
 		const {P, tl} = bay(st, T, {az: 40}); const z = heroZ(tl) - 300; herdF(st, P, T, z, {gait: 0.6, n: 5});
-		const b = P.babies[0]; b.g.position.set(30, -10, z - 120); b.update(T, {gait: 0.9, headUp: 0.5, look: [0, 0.6], blink: blink(T, 1), stride: 40});
-		const hp = b.headPos(); cam(st, [hp.x + 30, 1.5, hp.z + 40], [hp.x, hp.y - 2, hp.z], 44, 0, 0.004, T);
+		const b = P.babies[0]; b.g.position.set(-75, -10, z - 120); b.update(T, {gait: 0.9, headUp: 0.5, look: [0, 0.6], blink: blink(T, 1), stride: 40});
+		const hp = b.headPos(); cam(st, [hp.x - 38, 3, hp.z + 42], [hp.x, hp.y - 2, hp.z], 44, 0, 0.004, T);
 		st.ov.splash(V(hp.x, 0, hp.z + 6), (t * 0.8) % 1, {size: 1.4, n: 14, seed: Math.floor(t * 0.8)});
 	}},
 	// 710.8 — …передние лапы тянутся к песку
 	{a: S.feet, in: 'whipR', f: ({st, t, T}) => {
 		const {P, tl} = bay(st, T, {az: 40}); const z = heroZ(tl) - 300; herdF(st, P, T, z, {gait: 0.6, n: 5});
-		const b = P.babies[0]; b.g.position.set(14, -9, z - 110); b.update(T, {gait: 0.9, headUp: 0.6, look: [0, 0.6], blink: blink(T, 1), stride: 40});
-		const kp = b.kneePos(0, 1); cam(st, [kp.x + 16, 1.2, kp.z + 12], [kp.x, 0, kp.z], 44, 0, 0.004, T);
-		const q = P2(st, [SAND_W / 2 + BX, 0, kp.z]); const r = P2(st, W(kp)); st.ov.chalk([r, q], eOut(pr(t, 0.3, 0.8)), {w: 7, color: '#ffe08a'});
+		const b = P.babies[0]; b.g.position.set(-62, -9, z - 110); b.update(T, {gait: 0.9, headUp: 0.6, look: [0, 0.6], blink: blink(T, 1), stride: 40});
+		const kp = b.kneePos(0, 1); cam(st, [kp.x - 24, 4, kp.z + 22], [kp.x + 8, 0, kp.z], 46, 0, 0.004, T);
+		const q = P2(st, [-SAND_W / 2 + BX, 0, kp.z]); const r = P2(st, W(kp)); st.ov.chalk([r, q], eOut(pr(t, 0.3, 0.8)), {w: 7, color: '#ffe08a'});
 	}},
 	// 713.0 — Beans подсовывает ногу ей под живот и поднимает
 	{a: S.hook, f: ({st, t, T}) => {
@@ -118,7 +118,7 @@ const shots: Shot[] = [
 	{a: S.stumble, f: ({st, t, T}) => {
 		const {tl} = bay(st, T); const k = Math.sin(clamp(t / 1.2) * PI); const z = heroZ(TL(S.stumble)) + t * 10;
 		const c = put(st, 'you', [BX, 0, z], {clip: 'Sprint_Loop', ct: tl * 2.6, yaw: 0.15 * k, rx: 0.35 * k, face: {...FACES.scared, sweat: 3}});
-		cam(st, [BX - 4, 1.0, z - 1], [BX, 0.9, z + 0.5], 44, 0.08 * k, 0.02 * k, T); st.ov.dust(V(BX, 0.1, z + 0.4), t, {size: 0.5, radius: 1.6, n: 14, seed: 4}); void c;
+		cam(st, [BX - 4, 1.0, z - 1], [BX, 0.9, z + 0.5], 44, 0.08 * k, 0.02 * k, T); st.ov.dust(V(BX, 0.05, z + 0.4), t, {size: 0.16, radius: 0.7, n: 8, seed: 4}); void c;
 	}},
 	// 720.5 — Beans опускает голову: огромная морда за спиной
 	{a: S.lower, in: 'whipD', f: ({st, t, T}) => {
@@ -129,15 +129,15 @@ const shots: Shot[] = [
 	}},
 	// 722.1 — и вспоминаешь старого пса, сидящего на полпути вверх по холму (сепия)
 	{a: S.dog, f: ({st, t, T}) => {
-		town(st, T, [OX, 15, 94]); sepia(st);
-		const p = hillPt(94, -1.2); placeDog(kevin(st), W(p), PI, 0, {sit: 1, wag: 0.2, look: 0.5});
-		cam(st, [OX + 2.2, p.y + 1.0, p.z + 3.2 - t * 0.2], [p.x, p.y + 0.5, p.z], 40, 0, 0, T);
+		town(st, T, [OX, 15, 112]); sepia(st);
+		const p = V(OX, hillY(0, 112), 112); placeDog(kevin(st), W(p), PI, 0, {sit: 1, wag: 0.2, look: 0.5});
+		cam(st, [OX + 3.5, hillY(3.5, 118 + t * 0.3) + 1.2, 118 + t * 0.3], [p.x, p.y + 0.5, p.z], 40, 0, 0, T);
 	}},
 	// 724.8 — ждёт, когда за ним вернутся
 	{a: S.wait, in: 'zoom', f: ({st, t, T}) => {
-		town(st, T, [OX, 15, 94]); sepia(st);
-		const p = hillPt(94, -1.2); placeDog(kevin(st), W(p), PI, 0, {sit: 1, wag: 0.1, look: 0.8});
-		const hp = kevin(st).head.getWorldPosition(V(0, 0, 0)); cam(st, [hp.x + 0.3, hp.y, hp.z - 1.0], [hp.x, hp.y, hp.z], 34, 0, 0, T); void t;
+		town(st, T, [OX, 15, 112]); sepia(st);
+		const p = V(OX, hillY(0, 112), 112); placeDog(kevin(st), W(p), PI, 0, {sit: 1, wag: 0.1, look: 0.8});
+		const hp = kevin(st).head.getWorldPosition(V(0, 0, 0)); cam(st, [hp.x + 0.5, hp.y + 0.15, hp.z + 1.3], [hp.x, hp.y, hp.z], 34, 0, 0, T); void t;
 	}},
 	// 727.4 — ты перестаёшь тратить энергию
 	{a: S.stop, f: ({st, t, T}) => {
@@ -189,7 +189,7 @@ const shots: Shot[] = [
 		herdF(st, P, T, z0 - 90, {gait: 0.5, headUp: -0.2, mouth: 0.2, n: 5}); const hp = P.beans.headPos();
 		const k = eOut(clamp(t / 0.7)); const y = lerp(0, hp.y + 1, k), z = lerp(z0, hp.z + 2, k);
 		const c = put(st, 'you', [BX, y, z], {clip: k < 0.15 ? 'Jump_Start' : 'Jump_Loop', ct: k < 0.15 ? t : T, yaw: PI, face: {...FACES.determined, brow: -0.9}});
-		cam(st, [BX + 5, 0.4, z0 + 4], [BX, y + 0.8, z], 56, 0, 0, T); void c;
+		cam(st, [BX + 10, 1.4, z0 + 14], [BX, y + 0.8, lerp(z0, z, 0.5)], 50, 0, 0, T); void c;
 	}},
 	// 741.5 — приземляешься на переносицу
 	{a: S.nose, f: ({st, t, T}) => {
@@ -291,14 +291,14 @@ const shots: Shot[] = [
 	// 774.7 — ДЕНЬ 1001
 	{a: S.d1001, in: 'flash', f: ({st, t, T}) => {
 		st.lightShot('room_blinds', {focus: V(24000 + ROOM.bed.x, 0.8, ROOM.bed.z), az: 30}); useRoom(st, T);
-		const c = put(st, 'you', [24000 + ROOM.bed.x, 0.66, ROOM.bed.z + 0.1], {clip: 'Death01', ct: 2.3, yaw: PI, pre: slump, face: {mouth: 'wavy', eye: 'closed', blink: 0}}); void c;
+		const c = put(st, 'you', [24000 + ROOM.bed.x, 0.66, ROOM.bed.z + 0.55], {clip: 'Death01', ct: 2.3, yaw: 0, pre: slump, face: {mouth: 'wavy', eye: 'closed', blink: 0}}); void c;
 		cam(st, [24000 + ROOM.bed.x + 2.2, 1.8, ROOM.bed.z + 2.4], [24000 + ROOM.bed.x, 0.7, ROOM.bed.z], 46, 0, 0, T);
 		stext(st, 'DAY 1001', 960, 250, 120 * back(pr(t, 0.05, 0.25)), {color: '#fffdf5'});
 	}},
 	// 776.7 — просыпаешься в полдень
 	{a: S.noon, f: ({st, t, T}) => {
 		st.lightShot('room_blinds', {focus: V(24000 + ROOM.bed.x, 0.8, ROOM.bed.z), az: 30}); useRoom(st, T);
-		const c = put(st, 'you', [24000 + ROOM.bed.x, 0.66, ROOM.bed.z + 0.1], {clip: 'Death01', ct: 2.3, yaw: PI, pre: slump, face: {mouth: 'flat', eye: t > 0.4 ? 'half' : 'closed', blink: 0}});
+		const c = put(st, 'you', [24000 + ROOM.bed.x, 0.66, ROOM.bed.z + 0.55], {clip: 'Death01', ct: 2.3, yaw: 0, pre: slump, face: {mouth: 'flat', eye: t > 0.4 ? 'half' : 'closed', blink: 0}});
 		const hp = c.headPos(); cam(st, [hp.x + 0.9, hp.y + 0.5, hp.z + 0.5], [hp.x, hp.y, hp.z], 40, 0, 0, T);
 		const cx = 1540, cy = 330; st.ov.circle(cx, cy, 100, 100, 1, {w: 7}); st.ov.chalk([[cx, cy], [cx, cy - 80]], 1, {w: 9, color: '#ffe08a'}); stext(st, 'NOON', cx, cy + 160, 80, {color: '#ffe08a'});
 	}},
@@ -342,8 +342,8 @@ const shots: Shot[] = [
 	}},
 	// 790.0 — Кевин умер прошлой зимой: холм в снегу, пустое место на полпути (сепия)
 	{a: S.died, f: ({st, t, u, T}) => {
-		town(st, T, [OX, 15, 94], 60, 'overcast_break'); sepia(st); st.pipe.post.setSat = 0.1;
-		const p = hillPt(94, -1.2); cam(st, [OX + 2.2, p.y + 1.2, p.z + 3.6 - u * 0.4], [p.x, p.y + 0.4, p.z], 40, 0, 0, T);
+		town(st, T, [OX, 15, 112], 60, 'overcast_break'); sepia(st); st.pipe.post.setSat = 0.1;
+		const p = V(OX, hillY(0, 112), 112); cam(st, [OX + 3.5, hillY(3.5, 118.4 - u * 0.4) + 1.2, 118.4 - u * 0.4], [p.x, p.y + 0.4, p.z], 40, 0, 0, T);
 		for (let i = 0; i < 40; i++) st.ov.circle((i * 137 + t * 30) % 1920, (i * 89 + t * 140) % 1080, 4, 4, 1, {w: 3, color: '#ffffff', seed: i});
 	}},
 	// 791.6 — ты каждое утро носил его на этот холм (сепия)
@@ -394,7 +394,7 @@ const shots: Shot[] = [
 		const {L} = town(st, T, [OX + DOOR.x, 0.3, DOOR.z - 3], 60, 'sunset_front_warm');
 		const c = put(st, 'you', L.w(DOOR.x + 0.2, 0, DOOR.z - 2.9), {clip: 'Idle_Loop', ct: T, yaw: 0.1, face: {mouth: 'small', eye: 'dot'}});
 		const fl = c.bones['foot_l'].getWorldPosition(V(0, 0, 0)); cam(st, [fl.x + 0.6, 0.35, fl.z + 0.9], [fl.x, 0.1, fl.z], 36, 0, 0, T);
-		heel(st, c, 6, 0.9); stext(st, '> 🏍', 1480, 300, 90 * back(pr(t, 0.2, 0.2)), {color: '#ffe08a'});
+		heel(st, c, 6, 0.9); stext(st, 'FASTER THAN A BIKE', 1380, 300, 90 * back(pr(t, 0.2, 0.2)), {color: '#ffe08a'});
 	}},
 	// 807.6 — ты надеваешь кроссовки
 	{a: S.shoes, f: ({st, t, T}) => {
