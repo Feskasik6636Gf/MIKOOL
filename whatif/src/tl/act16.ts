@@ -29,7 +29,14 @@ const hillPt = (z: number, x = -1.6) => V(OX + x, hillY(x, z), z);
 const pup = (st: Stage) => dogOf(st, 'pup16', {col: '#8a4a26', dark: '#4a2414', muzzle: '#c8a888', s: 0.55, pup: true});
 const sepia = (st: Stage) => { st.pipe.post.setSat = 0.2; st.pipe.post.vig = 0.95; };
 /** герой на спине Beans: локальная точка (x, z) → мир; ориентация по движению */
-function onBack(P: any, x: number, z: number) { const g = P.beans.g; g.updateMatrixWorld(true); return g.localToWorld(V(x, P.beans.backY(x, z) + 0.1, z)); }
+const _rc = new THREE.Raycaster();
+/** точка на спине Beans (x,z — локаль Beans) → мир; высота — лучом сверху по реальной геометрии */
+function onBack(P: any, x: number, z: number) {
+	const g = P.beans.g; g.updateMatrixWorld(true); const w = g.localToWorld(V(x, P.beans.backY(x, z), z));
+	_rc.set(V(w.x, w.y + 200, w.z), V(0, -1, 0)); _rc.far = 400;
+	const hits = _rc.intersectObject(g, true).filter((h) => (h.object as any).visible !== false && !((h.object as any).material?.side === THREE.BackSide));
+	if (hits.length) w.y = hits[0].point.y + 0.05; return w;
+}
 /** кольца на пятке */
 function heel(st: Stage, c: Char, n: number, alpha = 1, color = '#ffffff') {
 	const fl = c.bones['foot_l'].getWorldPosition(V(0, 0, 0)); const q = P2(st, W(fl));
@@ -131,13 +138,13 @@ const shots: Shot[] = [
 	{a: S.dog, f: ({st, t, T}) => {
 		town(st, T, [OX, 15, 112]); sepia(st);
 		const p = V(OX, hillY(0, 112), 112); placeDog(kevin(st), W(p), PI, 0, {sit: 1, wag: 0.2, look: 0.5});
-		cam(st, [OX + 3.5, hillY(3.5, 118 + t * 0.3) + 1.2, 118 + t * 0.3], [p.x, p.y + 0.5, p.z], 40, 0, 0, T);
+		cam(st, [OX + 4.5 - t * 0.2, hillY(4.5, 112) + 0.9, 112.4], [p.x, p.y + 0.45, p.z], 40, 0, 0, T);
 	}},
 	// 724.8 — ждёт, когда за ним вернутся
 	{a: S.wait, in: 'zoom', f: ({st, t, T}) => {
 		town(st, T, [OX, 15, 112]); sepia(st);
 		const p = V(OX, hillY(0, 112), 112); placeDog(kevin(st), W(p), PI, 0, {sit: 1, wag: 0.1, look: 0.8});
-		const hp = kevin(st).head.getWorldPosition(V(0, 0, 0)); cam(st, [hp.x + 0.5, hp.y + 0.15, hp.z + 1.3], [hp.x, hp.y, hp.z], 34, 0, 0, T); void t;
+		const hp = kevin(st).head.getWorldPosition(V(0, 0, 0)); cam(st, [hp.x + 1.3, hp.y + 0.05, hp.z + 0.2], [hp.x, hp.y, hp.z], 34, 0, 0, T); void t;
 	}},
 	// 727.4 — ты перестаёшь тратить энергию
 	{a: S.stop, f: ({st, t, T}) => {
@@ -189,7 +196,7 @@ const shots: Shot[] = [
 		herdF(st, P, T, z0 - 90, {gait: 0.5, headUp: -0.2, mouth: 0.2, n: 5}); const hp = P.beans.headPos();
 		const k = eOut(clamp(t / 0.7)); const y = lerp(0, hp.y + 1, k), z = lerp(z0, hp.z + 2, k);
 		const c = put(st, 'you', [BX, y, z], {clip: k < 0.15 ? 'Jump_Start' : 'Jump_Loop', ct: k < 0.15 ? t : T, yaw: PI, face: {...FACES.determined, brow: -0.9}});
-		cam(st, [BX + 10, 1.4, z0 + 14], [BX, y + 0.8, lerp(z0, z, 0.5)], 50, 0, 0, T); void c;
+		cam(st, [BX + 4, 3 + y * 0.3, z0 + 9], [BX, y + 1, z], 52, 0, 0, T); void c;
 	}},
 	// 741.5 — приземляешься на переносицу
 	{a: S.nose, f: ({st, t, T}) => {
@@ -204,7 +211,7 @@ const shots: Shot[] = [
 		const {P} = bay(st, T, {az: 40}); const bz = heroZ(TL(S.turn)) - 140 + t * 20;
 		herdF(st, P, T, bz, {gait: 0.5, headUp: 0, n: 5}); const lz = lerp(80, 30, clamp(t / 3)); const p = onBack(P, 0, lz);
 		put(st, 'you', W(p), {clip: 'Sprint_Loop', ct: T * 2.6, yaw: PI, face: {...FACES.determined}});
-		const ey = P.beans.eyePos(1); cam(st, [ey.x + 8, ey.y + 4, ey.z + 10], [p.x, p.y + 1, p.z], 46, 0, 0.004, T);
+		cam(st, [p.x + 9, p.y + 4, p.z - 12], [p.x, p.y + 1, p.z], 46, 0, 0.004, T);
 	}},
 	// 746.8 — три шага, пауза, ещё три
 	{a: S.three, f: ({st, t, T}) => {
@@ -343,7 +350,7 @@ const shots: Shot[] = [
 	// 790.0 — Кевин умер прошлой зимой: холм в снегу, пустое место на полпути (сепия)
 	{a: S.died, f: ({st, t, u, T}) => {
 		town(st, T, [OX, 15, 112], 60, 'overcast_break'); sepia(st); st.pipe.post.setSat = 0.1;
-		const p = V(OX, hillY(0, 112), 112); cam(st, [OX + 3.5, hillY(3.5, 118.4 - u * 0.4) + 1.2, 118.4 - u * 0.4], [p.x, p.y + 0.4, p.z], 40, 0, 0, T);
+		const p = V(OX, hillY(0, 112), 112); cam(st, [OX + 4.8 - u * 0.4, hillY(4.8, 112) + 1.0, 112.4], [p.x, p.y + 0.4, p.z], 40, 0, 0, T);
 		for (let i = 0; i < 40; i++) st.ov.circle((i * 137 + t * 30) % 1920, (i * 89 + t * 140) % 1080, 4, 4, 1, {w: 3, color: '#ffffff', seed: i});
 	}},
 	// 791.6 — ты каждое утро носил его на этот холм (сепия)
