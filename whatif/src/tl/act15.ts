@@ -223,7 +223,7 @@ const shots: Shot[] = [
 		const {P} = bay(st, T, {focusZ: -560}); bike(P, 1, [BX + 8, 0, -556], -0.4);
 		const m0 = P.motos[0]; m0.g.visible = true; m0.g.position.set(10, 0, -552); m0.g.rotation.set(0, -0.4, 0);
 		const w = bike(P, 0, [BX + 6 - t * 1.5, 0, -560 + t * 4], -0.25 + t * 0.1);
-		put(st, 'dash', [w.position.x, 0.35, w.position.z - 0.05], {clip: 'Driving_Loop', ct: T, yaw: w.rotation.y, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)}});
+		put(st, 'dash', [w.position.x, 0, w.position.z - 0.05], {clip: 'Driving_Loop', ct: T, yaw: w.rotation.y, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)}});
 		put(st, 'town', [BX + 9, 0, -561], {clip: 'Idle_Rail_Call', ct: T, yaw: -0.8, face: {...FACES.shocked}});
 		cam(st, [BX + 1.5, 1.5, -566], [BX + 6, 1.0, -558], 42, 0, 0, T);
 	}},
@@ -294,7 +294,7 @@ const shots: Shot[] = [
 	// 690.7 — Dash прыгает на заднее сиденье второго
 	{a: S.jump, f: ({st, t, T}) => {
 		const {P, tl} = bay(st, T); const z = heroZ(tl) - 20; const w = bike(P, 1, [BX + 3, 0, z + t * 16], 0);
-		const k = clamp(t / 0.8); const jz = lerp(z - 4, w.position.z - 0.4, k), jy = Math.sin(k * PI) * 1.4 + (k >= 1 ? 0.35 : 0);
+		const k = clamp(t / 0.8); const jz = lerp(z - 4, w.position.z - 0.4, k), jy = Math.sin(k * PI) * 1.4;
 		put(st, 'dash', [BX + lerp(6, 3, k), jy, jz + t * 16 * (k < 1 ? 1 : 0)], {clip: k < 1 ? 'Jump_Loop' : 'Driving_Loop', ct: T, yaw: 0, face: {...FACES.determined, sweat: 3}});
 		cam(st, [BX - 5, 1.4, w.position.z - 1], [BX + 3, 1.0, w.position.z - 1], 44, 0, 0.008, T);
 	}},

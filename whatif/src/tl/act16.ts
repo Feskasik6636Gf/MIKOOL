@@ -96,7 +96,7 @@ const shots: Shot[] = [
 	{a: S.feet, in: 'whipR', f: ({st, t, T}) => {
 		const {P, tl} = bay(st, T, {az: 40}); const z = heroZ(tl) - 300; herdF(st, P, T, z, {gait: 0.6, n: 5});
 		const b = P.babies[0]; b.g.position.set(-62, -9, z - 110); b.update(T, {gait: 0.9, headUp: 0.6, look: [0, 0.6], blink: blink(T, 1), stride: 40});
-		const kp = b.kneePos(0, 1); cam(st, [kp.x - 24, 4, kp.z + 22], [kp.x + 8, 0, kp.z], 46, 0, 0.004, T);
+		const kp = b.kneePos(0, 1); cam(st, [kp.x - 34, 9, kp.z + 34], [kp.x + 10, 1, kp.z], 46, 0, 0.004, T);
 		const q = P2(st, [-SAND_W / 2 + BX, 0, kp.z]); const r = P2(st, W(kp)); st.ov.chalk([r, q], eOut(pr(t, 0.3, 0.8)), {w: 7, color: '#ffe08a'});
 	}},
 	// 713.0 — Beans подсовывает ногу ей под живот и поднимает
