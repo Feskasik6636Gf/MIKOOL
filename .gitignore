@@ -10,3 +10,4 @@ yard-kai/out/
 yard-kai/audio/sfx_raw/
 yard-kai/review/
 yard-kai/tools/bar/
+yard-kai/audio/*.wav

@@ -1,0 +1,6 @@
+{
+ "sfx_count": 90,
+ "in_speech": 66,
+ "peak_db": -1.4911317697376472,
+ "loudnorm_pass1": "{\n\t\"input_i\" : \"-14.81\",\n\t\"input_tp\" : \"0.08\",\n\t\"input_lra\" : \"4.80\",\n\t\"input_thresh\" : \"-25.24\",\n\t\"output_i\" : \"-14.27\",\n\t\"output_tp\" : \"-1.50\",\n\t\"output_lra\" : \"3.90\",\n\t\"output_thresh\" : \"-24.68\",\n\t\"normalization_type\" : \"dynamic\",\n\t\"target_offset\" : \"0.27\"\n}\n"
+}

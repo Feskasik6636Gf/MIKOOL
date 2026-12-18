@@ -1,0 +1,39 @@
+Звуки: Freesound.org. Лицензии CC0 или CC BY (коммерческое использование разрешено).
+
+alarm: «Alarm clock beep» — Kesu (CC0) https://freesound.org/people/Kesu/sounds/182351/
+amb_bedroom: «HorrorRoomTone.wav» — saha213131 (CC0) https://freesound.org/people/saha213131/sounds/672086/
+amb_bowling: «R19-30-Bowling Alley.wav» — craigsmith (CC0) https://freesound.org/people/craigsmith/sounds/479964/
+amb_gym: «Gym Ambience -Bag work - Breath and step» — Salomé_Lubczanski (CC BY 4.0) https://freesound.org/people/Salom%C3%A9_Lubczanski/sounds/733809/
+amb_kitchen: «Fridge Hum and Door» — brunoboselli (CC0) https://freesound.org/people/brunoboselli/sounds/447151/
+bag: «punch on a heavy bag 2 edit» — Luisa_Sanchez (CC0) https://freesound.org/people/Luisa_Sanchez/sounds/816825/
+beep: «SFX_MONOSJAM_slayer_impulse_58.wav» — MrFossy (CC0) https://freesound.org/people/MrFossy/sounds/589377/
+bell: «School Bell Ringing» — Qvantor (CC0) https://freesound.org/people/Qvantor/sounds/882928/
+boing: «Boing 1» — magnuswaker (CC0) https://freesound.org/people/magnuswaker/sounds/540788/
+bowl_roll: «bowling ball strike» — mrrockcandy (CC0) https://freesound.org/people/mrrockcandy/sounds/792203/
+cash: «Purchase Ka-Ching» — Qvantor (CC0) https://freesound.org/people/Qvantor/sounds/878619/
+chalk: «Chalk.wav» — LukeUPF (CC0) https://freesound.org/people/LukeUPF/sounds/233049/
+clock_tick: «recharge sound» — thomasomas (CC0) https://freesound.org/people/thomasomas/sounds/455385/
+coins: «flipping a small coin» — florianreichelt (CC0) https://freesound.org/people/florianreichelt/sounds/447462/
+crash2: «CRASH Zildian A Custom 16'' centr PF.wav» — minorr (CC0) https://freesound.org/people/minorr/sounds/104220/
+crowd: «AF Crowd Cheer Clapping LOOP.wav» — mglennsound (CC0) https://freesound.org/people/mglennsound/sounds/678542/
+ding: «Shine Chime» — Qvantor (CC0) https://freesound.org/people/Qvantor/sounds/879797/
+earbud: «UI Toast Notification» — Qvantor (CC0) https://freesound.org/people/Qvantor/sounds/878254/
+fridge: «small refrigerator door» — JimHurt (CC0) https://freesound.org/people/JimHurt/sounds/875792/
+gasp: «CRWDReac_Crowd Gasping In Surprise, Unvoiced, Short_ShaneVincent_GSC24_BIN-AmbeoVR.wav» — ShangusBurger (CC0) https://freesound.org/people/ShangusBurger/sounds/763991/
+glove: «glitch or velcro.wav» — Reitanna (CC0) https://freesound.org/people/Reitanna/sounds/264146/
+knife: «Sword - Unsheathe» — Vrymaa (CC0) https://freesound.org/people/Vrymaa/sounds/770035/
+music1: «comic4.wav» — phantastonia (CC0) https://freesound.org/people/phantastonia/sounds/505510/
+music2: «FX comedy marching.wav» — v0idation (CC0) https://freesound.org/people/v0idation/sounds/115144/
+pins: «Bowling.wav» — Rehanjo (CC0) https://freesound.org/people/Rehanjo/sounds/593593/
+punch: «Punch Hard 1» — magnuswaker (CC0) https://freesound.org/people/magnuswaker/sounds/524950/
+record: «Scratch Hit A 1 - 1 bar - 106 BPM (no swing).WAV» — Bronxio (CC0) https://freesound.org/people/Bronxio/sounds/238574/
+rubble: «Explosion2.wav» — steveygos93 (CC BY 3.0) https://freesound.org/people/steveygos93/sounds/80401/
+rustle: «coins - in cloth 08.wav» — Anthousai (CC0) https://freesound.org/people/Anthousai/sounds/336576/
+steps: «Creaking Floorboards 11» — qubodup (CC0) https://freesound.org/people/qubodup/sounds/802593/
+sting: «Game Over Orchestral Stinger - Cartoon Defeat» — TommasoMotteran (CC BY 4.0) https://freesound.org/people/TommasoMotteran/sounds/856516/
+thud: «Falling body hits the floor» — courtneyeck (CC0) https://freesound.org/people/courtneyeck/sounds/673424/
+toaster: «Toaster pop 4.wav» — deleted_user_2104797 (CC0) https://freesound.org/people/deleted_user_2104797/sounds/164554/
+trombone: «horn_fail_wahwah_2.wav» — TaranP (CC0) https://freesound.org/people/TaranP/sounds/362205/
+wall_crash: «Small flourescent light shattering» — LukaCafuka (CC0) https://freesound.org/people/LukaCafuka/sounds/757363/
+whoosh: «ARCHERY flyby 2.wav» — saturdaysoundguy (CC0) https://freesound.org/people/saturdaysoundguy/sounds/394181/
+whoosh2: «Sound Design Elements Whoosh SFX 048» — AudioPapkin (CC0) https://freesound.org/people/AudioPapkin/sounds/812685/
