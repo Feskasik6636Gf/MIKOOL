@@ -96,7 +96,9 @@ jobs:
           cat parts/part-*/part.log | grep -E "QA_|\[kit\]|\[words\]|no clip|overlay replay|bind pose" > qa.txt || true
           ls -la video.mp4
       - uses: actions/upload-artifact@v4
-        with: {name: '${{ needs.plan.outputs.name }}', path: |
+        with:
+          name: ${{ needs.plan.outputs.name }}
+          path: |
             video.mp4
             qa.txt
           retention-days: 14
