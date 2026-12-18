@@ -49,7 +49,7 @@ const shots: Shot[] = [
 	{a: S.d180, in: 'flash', f: ({st, t, T}) => {
 		const {L} = town(st, T, [OX - 3, 1, -10], 120, 'sunset_front_warm');
 		const c = put(st, 'you3', [OX - 3, 0, -2 - t * 3.6], {clip: 'Jog_Fwd_Loop', ct: runCt(T, 3.6), yaw: PI, face: {mouth: 'smile', eye: 'dot', blink: blink(T, 1)}});
-		const ds = L.w(-6.4, 1.9, -12); daySign(st, 'DAY 180', ds, PI / 2 + 0.6, 0.9, {prog: eOut(pr(t, 0.02, 0.3))});
+		const ds = L.w(-6.4, 1.9, -12); daySign(st, 'DAY 180', ds, PI / 2 + 0.6, 0.9, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		cam(st, [OX + 1.5, 1.6, -18], [OX - 3.5, 1.4, -8], 44, 0, 0, T); void c;
 	}},
 	// 362.1 — утренние 5 км за 24 минуты
@@ -160,7 +160,7 @@ const shots: Shot[] = [
 	{a: S.d250, in: 'flash', f: ({st, t, T}) => {
 		const {L} = town(st, T, [OX - 3, 1, -30], 120, 'sunset_front_warm');
 		const c = streetRun(st, T, 22, {...FACES.determined, blink: 0}, 4, t);
-		const ds = L.w(-6.2, 1.9, -24); daySign(st, 'DAY 250', ds, PI / 2 + 0.7, 0.9, {prog: eOut(pr(t, 0.02, 0.3))});
+		const ds = L.w(-6.2, 1.9, -24); daySign(st, 'DAY 250', ds, PI / 2 + 0.7, 0.9, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		cam(st, [OX + 1.6, 1.6, -36], [OX - 4.5, 1.5, -24], 46, 0, 0, T);
 		const q = P2(st, W(c.headPos())); st.ov.speed(q[0], q[1] + 100, 0.7, {n: 20, inner: 160}); speedo(st, 50, eOut(clamp(t / 0.8)));
 	}},
@@ -168,7 +168,7 @@ const shots: Shot[] = [
 	{a: S.d300, f: ({st, t, T}) => {
 		const {L} = town(st, T, [OX - 3, 1, -30], 120, 'sunset_front_warm');
 		const c = streetRun(st, T, 27, {...FACES.determined, blink: 0}, 10, t);
-		const ds = L.w(-6.2, 1.9, -22); daySign(st, 'DAY 300', ds, PI / 2 + 0.7, 0.9, {prog: eOut(pr(t, 0.02, 0.3))});
+		const ds = L.w(-6.2, 1.9, -22); daySign(st, 'DAY 300', ds, PI / 2 + 0.7, 0.9, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		cam(st, [OX + 1.2, 1.2, -34], [OX - 4.5, 1.4, -18], 46, 0, 0, T);
 		const q = P2(st, W(c.headPos())); st.ov.speed(q[0], q[1] + 100, 0.85, {n: 24, inner: 150}); speedo(st, 60, eOut(clamp(t / 0.8)));
 	}},
@@ -202,7 +202,7 @@ const shots: Shot[] = [
 		const base = L.w(-8, 0.02, 28);
 		for (let i = 0; i < 4; i++) { const sh = propOf(st, 'oldshoe' + i, () => { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.18, 4, 10), toon('#c8c0b0')); m.rotation.x = PI / 2; m.scale.set(1.2, 1, 0.8); m.position.set(s * 0.09, 0.05, 0); g.add(m); const h = new THREE.Mesh(new THREE.CircleGeometry(0.035, 10), toon('#3a2a2a')); h.rotation.x = -PI / 2; h.position.set(s * 0.09, 0.105, 0.02); g.add(h); } return g; });
 			sh.position.set(base[0] + i * 0.55, base[1], base[2]); sh.rotation.set(0, 0.2 * Math.sin(i * 2), 0); sh.scale.setScalar(1.6); }
-		const ds = L.w(-7.0, 0.9, 27.3); daySign(st, 'DAY 365', ds, 0, 0.8, {prog: eOut(pr(t, 0.02, 0.3)), straps: false});
+		const ds = L.w(-7.0, 0.9, 27.3); daySign(st, 'DAY 365', ds, 0, 0.8, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0, straps: false});
 		cam(st, [base[0] + 0.8, 0.9, base[2] + 2.6], [base[0] + 0.9, 0.35, base[2]], 40, 0, 0, T);
 		for (let i = 0; i < 4; i++) { const q = P2(st, [base[0] + i * 0.55, 0.5, base[2]]); if (t > 0.6 + i * 0.25) stext(st, String(i + 1), q[0], q[1] - 30, 80, {color: '#fffdf5'}); }
 	}},

@@ -36,7 +36,7 @@ function bySide(P: any, along: number, side: number) {
 }
 /** Dash бежит рядом с домом (со стороны -Z), в руке пачка счетов */
 function dashJog(st: Stage, P: any, T: number, along: number, face: any, pre?: (c: Char) => void, bills = true) {
-	const p = bySide(P, along, 3.0); const yaw = P.myTruck.g.rotation.y;
+	const p = bySide(P, along, 3.8); const yaw = P.myTruck.g.rotation.y;
 	const d = put(st, 'dash', [p.x, 0, p.z], {clip: 'Jog_Fwd_Loop', ct: runCt(T, TRUCK_V), yaw, face, pre: pre ?? ((c) => { const y = c.root.rotation.y; c.arm('L', ry(0.25, -0.35, 0.9, y).normalize(), ry(-0.15, 0.55, 0.8, y).normalize()); c.hand('L', 'grip'); })});
 	if (bills) { const b = propOf(st, 'bills9', makeBills); inHand(b, d, 'L', 0.03); b.rotation.set(0.2, yaw, 0); }
 	return d;
@@ -79,7 +79,7 @@ const shots: Shot[] = [
 	{a: S.catch_, f: ({st, t, T}) => {
 		const {P} = road(st, T); const h = P.myTruck.g.getWorldPosition(V(0, 0, 0)); hwyLight(st, h.x - 9000);
 		const along = lerp(-9, -1, eOut(clamp(t / 1.4)));
-		const c = put(st, 'you2', W(bySide(P, along, 2.8)), {clip: 'Sprint_Loop', ct: runCt(T, 8), yaw: P.myTruck.g.rotation.y, face: {...FACES.determined, sweat: 1, blink: blink(T, 1)}});
+		const c = put(st, 'you2', W(bySide(P, along, 3.8)), {clip: 'Sprint_Loop', ct: runCt(T, 8), yaw: P.myTruck.g.rotation.y, face: {...FACES.determined, sweat: 1, blink: blink(T, 1)}});
 		const hp = c.headPos(); const yaw = P.myTruck.g.rotation.y; const r = rgt(yaw), f = fwd(yaw);
 		cam(st, [hp.x + r.x * 4.2 + f.x * 1.5, 1.5, hp.z + r.z * 4.2 + f.z * 1.5], [hp.x - f.x * 0.5, 1.4, hp.z - f.z * 0.5], 46, 0, 0.003, T);
 		keepHead(st, c, 0.12);
@@ -88,7 +88,7 @@ const shots: Shot[] = [
 	{a: S.climb, in: 'whipU', f: ({st, t, T}) => {
 		const {P} = road(st, T); const h = P.myTruck.g.getWorldPosition(V(0, 0, 0)); hwyLight(st, h.x - 9000);
 		const yaw = P.myTruck.g.rotation.y; const k = eOut(clamp(t / 0.9));
-		const base = bySide(P, -0.5, lerp(2.4, 2.0, k));
+		const base = bySide(P, -0.5, lerp(3.95, 3.6, k)); // house half-depth on the deck = 3.3: closer put him inside the wall
 		const c = put(st, 'you2', [base.x, lerp(0, 1.7, k), base.z], {clip: k < 1 ? 'Jump_Loop' : 'Push_Loop', ct: T, yaw: yaw - PI / 2 * k, face: {...FACES.strain, eye: 'dot'},
 			pre: (cc) => { if (k > 0.5) { const y = cc.root.rotation.y; cc.arm('L', ry(0.2, 0.9, 0.4, y).normalize(), ry(0, 1, 0.2, y).normalize()); cc.arm('R', ry(-0.2, 0.9, 0.4, y).normalize(), ry(0, 1, 0.2, y).normalize()); cc.hand('L', 'grip'); cc.hand('R', 'grip'); } }});
 		const hp = c.headPos(); const r = rgt(yaw), f = fwd(yaw);
@@ -210,7 +210,7 @@ const shots: Shot[] = [
 	{a: S.step, in: 'whipR', f: ({st, t, T}) => {
 		const {P} = road(st, T); const h = P.myTruck.g.getWorldPosition(V(0, 0, 0)); hwyLight(st, h.x - 9000, -40);
 		const yaw = P.myTruck.g.rotation.y; const go = clamp((t - 0.7) / 0.25);
-		const p = bySide(P, 6, 3.0);
+		const p = bySide(P, 6, 3.8);
 		const d = put(st, 'dash', [p.x, go * 12, p.z - go * 18], {clip: go > 0 ? 'NinjaJump_Start' : 'Crouch_Idle_Loop', ct: go > 0 ? 0.3 : T * 0.5, yaw: go > 0 ? yaw - PI / 2 : yaw, face: {...FACES.determined, blink: 0}});
 		cam(st, [p.x + 3.5, 1.4, p.z + 6.5], [p.x, 1.2 + go * 4, p.z - go * 4], 48, 0, go > 0 && go < 1 ? 0.02 : 0, T);
 		if (go > 0) { st.ov.dust(V(p.x, 0.1, p.z), clamp((t - 0.7) * 1.2), {n: 16, size: 0.7, color: '#d8ccb8', seed: 3}); const q = P2(st, [p.x, 0.3, p.z]); st.ov.speed(q[0], q[1] - 200, clamp(1.4 - t + 0.7), {n: 26, inner: 180}); }

@@ -52,7 +52,7 @@ const shots: Shot[] = [
 		const a0 = yA(T) - 0.25; const c = walker(st, L, 'you2', a0 + t * 0.05, 0.3, T, {face: puff(T)});
 		const sp = parkPt(GA0 - 0.5); const ds = L.w(sp.x + Math.cos(GA0 - 0.5) * 2.2, 1.9, sp.z + Math.sin(GA0 - 0.5) * 2.2);
 		const cp = L.w(sp.x + Math.cos(GA0 - 0.5) * 6.2, 1.8, sp.z + Math.sin(GA0 - 0.5) * 6.2 + 1.5);
-		daySign(st, 'DAY 1', ds, Math.atan2(cp[0] - ds[0], cp[2] - ds[2]), 0.9, {prog: eOut(pr(t, 0.05, 0.4))});
+		daySign(st, 'DAY 1', ds, Math.atan2(cp[0] - ds[0], cp[2] - ds[2]), 0.9, {prog: eOut(pr(t, 0.05, 0.4)), ground: 0});
 		cam(st, cp, [ds[0], 1.6, ds[2]], 42, 0, 0, T); void c;
 	}},
 	// 82.8 — тебе 16, весишь 190 фунтов: проводка сбоку, мел у головы

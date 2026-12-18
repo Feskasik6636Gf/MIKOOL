@@ -211,7 +211,7 @@ const shots: Shot[] = [
 		const L = town(st, T, [12000 + 4, 1, -28]);
 		const d = put(st, 'dash', L.w(4, 0, -28), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 - 0.4, face: {mouth: 'flat', eye: 'half'},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.2, -0.2, 0.95, y).normalize(), ry(-0.1, 0.3, 0.95, y).normalize()); c.hand('R', 'chalk'); }});
-		const ph = photo(st); const h = d.handPos('R'); const f = fwd(d.root.rotation.y); ph.position.set(h.x + f.x * 0.12, h.y + 0.06, h.z + f.z * 0.12); ph.rotation.set(0, d.root.rotation.y, 0);
+		const ph = photo(st); const h = d.gripPos('R'); const f = fwd(d.root.rotation.y); ph.position.set(h.x + f.x * 0.12, h.y + 0.06, h.z + f.z * 0.12); ph.rotation.set(0, d.root.rotation.y, 0);
 		const k = eIO(clamp(t / 1.6)); const pp = ph.position; const cp = [lerp(pp.x + f.x * 1.6, pp.x + f.x * 0.28, k), lerp(pp.y + 0.2, pp.y, k), lerp(pp.z + f.z * 1.6, pp.z + f.z * 0.28, k)];
 		cam(st, cp, W(pp), 40, 0, 0, T);
 	}},

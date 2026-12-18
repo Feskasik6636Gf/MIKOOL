@@ -69,6 +69,11 @@ export const useRoom = defineLocation('room', [24000, 0, 0], (k) => {
 	k.mesh(tiledPlane(10, 10, 4), M('#ffffff', {map: wood, rim: 0}), [0, 0, 0], [-PI / 2, 0, 0], false);
 	const wall = (() => { const [c, x] = canvas(256, 256); x.fillStyle = '#9ab8d8'; x.fillRect(0, 0, 256, 256); x.fillStyle = 'rgba(255,255,255,0.25)'; for (let i = 0; i < 256; i += 24) x.fillRect(i, 0, 8, 256); return tex(c, {repeat: true}); })(); wall.repeat.set(3, 1);
 	k.box(10, 3.2, 0.2, '#9ab8d8', [0, 0, -3.1]); k.box(0.2, 3.2, 10, '#a8c4e0', [-3.1, 0, 0]);
+	// правая и передняя стены (не отбрасывают тень, чтобы не гасить свет из окна); на передней — дверь
+	k.mesh(new THREE.BoxGeometry(0.2, 3.2, 10), M('#a8c4e0'), [4.6, 1.6, 0], [0, 0, 0], false);
+	k.mesh(new THREE.BoxGeometry(10, 3.2, 0.2), M('#9ab8d8'), [0, 1.6, 4.6], [0, 0, 0], false);
+	k.mesh(new THREE.BoxGeometry(0.95, 2.1, 0.06), M('#c89a6a'), [2.2, 1.05, 4.48], [0, 0, 0], false);
+	k.mesh(new THREE.BoxGeometry(0.2, 0.12, 9.6), M('#f4f0e8'), [4.47, 0.06, 0], [0, 0, 0], false); k.mesh(new THREE.BoxGeometry(9.6, 0.12, 0.2), M('#f4f0e8'), [0, 0.06, 4.47], [0, 0, 0], false);
 	// окно (светлое стекло) и рама
 	const sun = k.mesh(new THREE.PlaneGeometry(1.4, 1.1), new THREE.MeshBasicMaterial({color: '#fff4d8'}), [ROOM.win.x, ROOM.win.y, ROOM.win.z], [0, 0, 0], false) as THREE.Mesh;
 	k.box(1.6, 0.08, 0.12, '#f4f0e8', [ROOM.win.x, ROOM.win.y - 0.6, -2.96]); k.box(1.6, 0.08, 0.12, '#f4f0e8', [ROOM.win.x, ROOM.win.y + 0.52, -2.96]); k.box(0.06, 1.1, 0.12, '#f4f0e8', [ROOM.win.x, ROOM.win.y - 0.55, -2.96]);
@@ -84,6 +89,8 @@ export const useRoom = defineLocation('room', [24000, 0, 0], (k) => {
 	for (const sd of [-1, 1]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.055), shM); lg.position.set(sd * 0.115, -0.17, 0); lg.rotation.z = sd * 0.12; lg.castShadow = true; shorts.add(lg); }
 	{ const hg = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.008, 6, 12, Math.PI), toon('#c8ccd6')); hg.position.set(0, 0.1, 0); shorts.add(hg); const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.46, 6), toon('#c8ccd6')); bar.rotation.z = Math.PI / 2; bar.position.y = 0.06; shorts.add(bar); }
 	{ const str = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.01), toon('#ffffff')); str.position.set(0.04, -0.08, 0.035); shorts.add(str); }
+	// штанга между открытыми дверцами — на ней висят шорты
+	k.mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.42, 8), M('#c8ccd6'), [W.x, 1.585, W.z + 0.42], [0, 0, Math.PI / 2]);
 	for (let i = 0; i < 4; i++) k.box(0.3, 0.7, 0.04, ['#4a6a9a', '#8a8a90', '#c8584a', '#5a8a5a'][i], [W.x - 0.45 + i * 0.12, 0.9, W.z + 0.05]);
 	// кровать
 	const B = ROOM.bed; k.box(1.2, 0.45, 2.1, '#7a5a3a', [B.x, 0, B.z]); k.box(1.1, 0.18, 2.0, '#f4f0e8', [B.x, 0.45, B.z]); k.box(1.1, 0.06, 1.3, '#5a8ac8', [B.x, 0.63, B.z + 0.3]); k.box(0.7, 0.14, 0.4, '#ffffff', [B.x, 0.63, B.z - 0.75]); k.box(1.2, 0.9, 0.08, '#7a5a3a', [B.x, 0, B.z - 1.05]);

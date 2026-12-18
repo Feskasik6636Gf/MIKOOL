@@ -298,7 +298,7 @@ const shots: Shot[] = [
 		const c = parkRun(st, L, 'you2', a, 0.3, T, {face: {...FACES.determined, sweat: 1, blink: blink(T, 1)}, k: 1.1});
 		const sp = parkPt(1.9); const ds = L.w(sp.x + Math.cos(1.9) * 2.2, 1.9, sp.z + Math.sin(1.9) * 2.2);
 		const cp = L.w(sp.x + Math.cos(1.75) * 7, 1.8, sp.z + Math.sin(1.75) * 7 - 2.5);
-		daySign(st, 'DAY 40', ds, Math.atan2(cp[0] - ds[0], cp[2] - ds[2]), 0.9, {prog: eOut(pr(t, 0.02, 0.3))});
+		daySign(st, 'DAY 40', ds, Math.atan2(cp[0] - ds[0], cp[2] - ds[2]), 0.9, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		cam(st, cp, [lerp(ds[0], c.root.position.x, 0.4), 1.5, lerp(ds[2], c.root.position.z, 0.4)], 46, 0, 0, T);
 		stext(st, '1 MILE', 1540, 300, 120 * back(pr(t, 1.2, 0.2)), {color: '#ffe08a'});
 	}},
@@ -310,7 +310,7 @@ const shots: Shot[] = [
 		const hp = c.headPos(); const f = fwd(c.root.rotation.y), r = rgt(c.root.rotation.y);
 		cam(st, [hp.x + f.x * 3.6 - r.x * 2.2, 1.6, hp.z + f.z * 3.6 - r.z * 2.2], [hp.x, 1.25, hp.z], 44, 0, 0, T);
 		const ds = [hp.x + f.x * 1.2 - r.x * 1.1, 1.95, hp.z + f.z * 1.2 - r.z * 1.1];
-		daySign(st, 'DAY 60', ds, Math.atan2(f.x * 3.0 - 0.0, f.z * 3.0), 0.75, {prog: eOut(pr(t, 0.02, 0.3))});
+		daySign(st, 'DAY 60', ds, Math.atan2(f.x * 3.0 - 0.0, f.z * 3.0), 0.75, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		stext(st, '2 MILES', 1540, 300, 120 * back(pr(t, 0.8, 0.2)), {color: '#ffe08a'});
 	}},
 	// 240.4–246.5 — внутри ног: крупно бегущая икра, мелом растёт сеть сосудов, по ним бегут точки кислорода

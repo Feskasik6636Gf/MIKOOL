@@ -621,6 +621,14 @@ export class Char {
 		return [j.r[0], j.r[1], j.r[2], j.r[3]];
 	}
 	handPos(side: 'L' | 'R' = 'R') { const v = new THREE.Vector3(); (side === 'R' ? this.handR : this.handL).getWorldPosition(v); return v; }
+	/** центр ладони (куда кладём предмет): между средней фалангой среднего пальца и большим пальцем */
+	gripPos(side: 'L' | 'R' = 'R') {
+		const s = side === 'R' ? '_r' : '_l'; const m = this.bones['middle_02' + s] ?? this.bones['middle_01' + s], th = this.bones['thumb_02' + s] ?? this.bones['thumb_01' + s];
+		if (!m || !th) return this.handPos(side);
+		this.root.updateMatrixWorld(true);
+		const a = new THREE.Vector3(), b = new THREE.Vector3(), w = this.handPos(side); m.getWorldPosition(a); th.getWorldPosition(b);
+		return a.multiplyScalar(0.45).add(b.multiplyScalar(0.35)).add(w.multiplyScalar(0.2));
+	}
 	headPos() { return this.head.position.clone(); }
 }
 function legsToPelvis(geo: THREE.BufferGeometry, bd: BodyData) {

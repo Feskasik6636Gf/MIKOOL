@@ -165,7 +165,7 @@ const shots: Shot[] = [
 		const k = eOut(clamp(t / 0.8));
 		const b = put(st, 'bro', L0.w(KX + 0.6 - k * 0.5, 0.5, KZ + 0.4), {clip: 'Walk_Loop', ct: T * 0.7, yaw: PI / 2, s: 0.92, face: {...FACES.grin, eye: 'half', blink: blink(T, 2)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.3, -0.4, 0.8, y).normalize(), ry(-0.1, 0.4, 0.9, y).normalize()); c.hand('R', 'grip'); }});
-		const br = propOf(st, 'broom13', makeBroom); const h = b.handPos('R'); br.position.set(h.x, h.y - 0.1, h.z); br.rotation.set(0, 0, PI); br.scale.set(0.001, 0.001, 0.001);
+		const br = propOf(st, 'broom13', makeBroom); const h = b.gripPos('R'); br.position.set(h.x, h.y - 0.1, h.z); br.rotation.set(0, 0, PI); br.scale.set(0.001, 0.001, 0.001);
 		const sh = propOf(st, 'shoes13', () => { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.18, 4, 10), toon('#e8e2d6')); m.rotation.x = PI / 2; m.position.set(s * 0.09, 0, 0); g.add(m); } return g; }); sh.position.set(h.x, h.y - 0.08, h.z);
 		cam(st, [h.x + 1.4, 1.2, h.z + 1.6], [h.x, 1.0, h.z], 40, 0, 0, T);
 	}},
@@ -176,7 +176,7 @@ const shots: Shot[] = [
 		const tp = beat(t);
 		const b = put(st, 'bro', L0.w(KX + 0.4, 0.5, KZ + 0.6), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.3, s: 0.92, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.2, -0.3 + tp * 0.4, 0.9, y).normalize(), ry(0, -0.6 + tp * 0.5, 0.8, y).normalize()); c.arm('L', ry(0.2, -0.3 + tp * 0.4, 0.9, y).normalize(), ry(0, -0.6 + tp * 0.5, 0.8, y).normalize()); c.hand('R', 'grip'); c.hand('L', 'grip'); }});
-		const br = propOf(st, 'broom13', makeBroom); const h = b.handPos('R'); const f = fwd(b.root.rotation.y);
+		const br = propOf(st, 'broom13', makeBroom); const h = b.gripPos('R'); const f = fwd(b.root.rotation.y);
 		br.position.set(h.x + f.x * 0.9, 0.52 + tp * 0.12, h.z + f.z * 0.9); br.rotation.set(0, b.root.rotation.y, 0); br.scale.setScalar(1);
 		const fp = br.position; cam(st, [fp.x - 1.6, fp.y + 0.6, fp.z + 1.5], [fp.x, fp.y + 0.3, fp.z], 40, 0, 0, T);
 		if (tp > 0.9) { const q = P2(st, W(fp)); stext(st, 'TAP', q[0] + 120, q[1] - 140, 80, {color: '#fffdf5'}); }

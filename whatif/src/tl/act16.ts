@@ -15,7 +15,7 @@ import {keepHead} from '../kit/frame';
 import {heroZ, SAND_W} from '../film/sets/bay';
 import {useTown, townParts, hillY, PARK, DOOR} from '../film/sets/town';
 import {useRoom, ROOM} from '../film/sets/extra';
-import {makeSlushie, makeTruck, makeCereal} from '../film/props';
+import {makeSlushie, makeTruck, makeCereal, makeCooler} from '../film/props';
 import {ct} from './act2';
 import {runner, rider, dashFace} from './act1';
 import {slump} from './act7b';
@@ -61,6 +61,13 @@ const S = {
 	lady: ct(787.14), died: ct(789.96), carry: ct(791.64), sausage: ct(794.48), grandson: ct(797.38), like: ct(798.06), feetL: ct(800.38), thousand: ct(802.26),
 	moto: ct(805.30), shoes: ct(807.56), bottom: ct(809.10), dont: ct(811.96), half: ct(813.80), surrender: ct(815.84),
 };
+/** r8: Dash sat on thin air on the beach — a cooler under his pelvis */
+function seatDash(st: Stage, d: Char) {
+	const p = new THREE.Vector3(); ((d as any).pelvis as THREE.Object3D).getWorldPosition(p); const yaw = d.root.rotation.y; const b = fwd(yaw);
+	const c = propOf(st, 'cooler16', makeCooler); const h = Math.max(0.2, p.y - 0.1);
+	c.position.set(p.x - b.x * 0.05, 0, p.z - b.z * 0.05); c.rotation.set(0, yaw, 0); c.scale.set(1, h, 1);
+}
+
 const shots: Shot[] = [
 	// 701.1 — «Садись!»: Dash кричит, тянет руку
 	{a: S.get, in: 'whipR', f: ({st, t, T}) => {
@@ -266,7 +273,7 @@ const shots: Shot[] = [
 	// 765.2 — ты протягиваешь ему синий слаши
 	{a: S.slush, f: ({st, t, T}) => {
 		bay(st, T, {preset: 'sunset_low_back', az: 160, focusZ: 1300});
-		const d = put(st, 'dash', [BX + 2, 0.05, 1300], {clip: 'Sitting_Idle_Loop', ct: T * 0.3, yaw: 0.6, face: {mouth: 'o', eye: 'wide', blink: 0}}); d.root.position.y = 0.05; d.sync(1);
+		const d = put(st, 'dash', [BX + 2, 0.05, 1300], {clip: 'Sitting_Idle_Loop', ct: T * 0.3, yaw: 0.6, face: {mouth: 'o', eye: 'wide', blink: 0}}); d.root.position.y = 0.05; d.sync(1); seatDash(st, d);
 		const c = put(st, 'you', [BX + 2.9, 0, 1301.3], {clip: 'Idle_Loop', ct: T, yaw: -2.3, face: {...FACES.smug, blink: blink(T, 1)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', fwd(y).add(V(0, -0.4, 0)).normalize(), fwd(y).add(V(0, 0.05, 0)).normalize()); c.hand('R', 'grip'); }});
 		inHand(propOf(st, 'slush16', makeSlushie), c, 'R', -0.06);
@@ -277,7 +284,7 @@ const shots: Shot[] = [
 		bay(st, T, {preset: 'sunset_low_back', az: 160, focusZ: 1300});
 		const d = put(st, 'dash', [BX + 2, 0.05, 1300], {clip: 'Sitting_Idle_Loop', ct: T * 0.3, yaw: 0.6, face: {mouth: 'open', eye: 'wide', brow: 0.6, talk: 0.45 * Math.abs(Math.sin(T * 9)), blink: blink(T, 2)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', fwd(y).add(V(0, -0.3, 0)).normalize(), fwd(y).add(V(0, 0.4, 0)).normalize()); c.hand('R', 'grip'); }});
-		inHand(propOf(st, 'slush16', makeSlushie), d, 'R', -0.06); say(st, d, 1.6, T); void t;
+		inHand(propOf(st, 'slush16', makeSlushie), d, 'R', -0.06); seatDash(st, d); say(st, d, 1.6, T); void t;
 	}},
 	// 769.7 — мимо катится знакомый жёлтый грузовик, везёт заправку
 	{a: S.truck, f: ({st, t, T}) => {
@@ -344,7 +351,7 @@ const shots: Shot[] = [
 		const {L} = town(st, T, [OX + DOOR.x, 1, DOOR.z - 2], 60, 'sunset_front_warm');
 		const g = put(st, 'granny', L.w(DOOR.x, 0, DOOR.z - 1.6), {clip: 'Idle_Loop', ct: T, yaw: PI, s: 0.94, face: {mouth: 'smile', eye: 'happy', blink: blink(T, 4)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', fwd(y).add(V(0.2, -0.6, 0)).normalize(), fwd(y).add(V(0, 0.1, 0)).normalize()); c.hand('R', 'grip'); }});
-		const h = g.handPos('R'); const lp = h.clone().add(V(0.1, -0.9, -0.3)); st.ov.chalk([P2(st, W(h)), P2(st, W(lp))], 1, {w: 4, color: '#c84a4a'});
+		const h = g.gripPos('R'); const lp = h.clone().add(V(0.1, -0.9, -0.3)); st.ov.chalk([P2(st, W(h)), P2(st, W(lp))], 1, {w: 4, color: '#c84a4a'});
 		cam(st, L.w(DOOR.x + 1.2, 1.4, DOOR.z - 4.2), L.w(DOOR.x, 1.1, DOOR.z - 1.6), 42, 0, 0, T); void t;
 	}},
 	// 790.0 — Кевин умер прошлой зимой: холм в снегу, пустое место на полпути (сепия)

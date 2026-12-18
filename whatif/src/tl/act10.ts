@@ -55,7 +55,7 @@ const shots: Shot[] = [
 		const {L} = town(st, T, [OX + runX, 1, -70]);
 		const z = zRun(T); const hop = Math.max(0, Math.sin(clamp((t - 0.8) / 0.7) * PI)) * 1.1;
 		const c = put(st, 'you3', [OX + runX, hop, z], {clip: hop > 0.05 ? 'Jump_Loop' : 'Jog_Fwd_Loop', ct: T * 1.1, yaw: PI, face: hop > 0.05 ? {...FACES.shocked, blink: 0} : {mouth: 'smile', eye: 'dot', blink: blink(T, 1)}});
-		const ds = L.w(runX - 3.4, 1.9, -78); daySign(st, 'DAY 90', ds, PI / 2 + 0.5, 0.9, {prog: eOut(pr(t, 0.02, 0.3))});
+		const ds = L.w(runX - 3.4, 1.9, -78); daySign(st, 'DAY 90', ds, PI / 2 + 0.5, 0.9, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		cam(st, [OX + runX + 5, 1.6, -84], [OX + runX - 1, 1.5, z - 1.5], 46, 0, 0, T); void c;
 	}},
 	// 311.2 — бежишь через школьную стоянку
@@ -163,7 +163,7 @@ const shots: Shot[] = [
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.3, 0.1, 0.9, y).normalize(), ry(-0.1, 0.5, 0.85, y).normalize()); c.hand('R', 'pinky'); }});
 		const y = put(st, 'you3', [OX + HOOP.x, 0, HOOP.z - 0.4], {clip: 'Idle_Loop', ct: T, yaw: PI * 0.25, face: {mouth: 'flat', eye: 'half', brow: 0.3, blink: blink(T, 1)}});
 		ball(st, [OX + HOOP.x - 0.4, 0.13, HOOP.z + 0.3]);
-		const ds = [OX + HOOP.x + 6.2, 1.5, HOOP.z + 2.2]; daySign(st, 'DAY 100', ds, -PI / 2 - 0.4, 0.8, {prog: eOut(pr(t, 0.02, 0.3))});
+		const ds = [OX + HOOP.x + 6.2, 1.5, HOOP.z + 2.2]; daySign(st, 'DAY 100', ds, -PI / 2 - 0.4, 0.8, {prog: eOut(pr(t, 0.02, 0.3)), ground: 0});
 		cam(st, [OX + HOOP.x - 4.5, 1.7, HOOP.z + 5.5], [OX + HOOP.x + 1.6, 1.6, HOOP.z + 0.6], 46, 0, 0, T);
 		const q = P2(st, W(b.handPos('R'))); stext(st, '$10', q[0] + 30, q[1] - 110, 110 * back(pr(t, 0.6, 0.2)), {color: '#7ad87a'}); void y;
 	}},
@@ -174,8 +174,8 @@ const shots: Shot[] = [
 		const rimW = new THREE.Vector3(); arm.updateMatrixWorld(true); arm.localToWorld(rimW.set(0, 0, 0.7));
 		const jk = clamp((t - 1.0) / 0.5); const hop = Math.sin(jk * PI) * 0.5;
 		const c = put(st, 'you3', [rimW.x + 0.7, hop, rimW.z], {clip: jk > 0 && jk < 1 ? 'Jump_Loop' : 'Idle_Loop', ct: T, yaw: -PI / 2, face: jk > 0 ? {...FACES.grin, blink: 0} : {mouth: 'smirk', eye: 'half'},
-			pre: (cc) => { if (jk > 0) { const y = cc.root.rotation.y; cc.arm('R', ry(0, 0.9, 0.4, y).normalize(), ry(0, 0.6, 0.8, y).normalize(), 1); cc.hand('R', 'grip'); } }});
-		const bp = jk > 0.6 ? V(rimW.x, rimW.y - (jk - 0.6) * 2.5, rimW.z) : c.handPos('R').add(V(0, 0.05, 0)); if (jk === 0) bp.set(c.root.position.x - 0.3, 1.0, c.root.position.z + 0.3); ball(st, W(bp));
+			pre: (cc) => { if (jk > 0) { const y = cc.root.rotation.y; cc.arm('R', ry(-0.4, 0.8, 0.55, y).normalize(), ry(-0.15, 0.55, 0.85, y).normalize(), 1); cc.hand('R', 'grip'); } }});
+		const bp = jk > 0.6 ? V(rimW.x, rimW.y - (jk - 0.6) * 2.5, rimW.z) : c.gripPos('R'); if (jk === 0) bp.set(c.root.position.x - 0.3, 1.0, c.root.position.z + 0.3); ball(st, W(bp));
 		cam(st, [OX + HOOP.x - 3.0, 1.4, HOOP.z + 4.0], [rimW.x, 1.4, rimW.z], 44, 0, 0, T);
 		if (t > 0.4) { const a = P2(st, [rimW.x - 0.2, rimW.y, rimW.z + 0.5]), b = P2(st, [rimW.x - 0.2, 0.02, rimW.z + 0.5]); st.ov.chalk([a, b], eOut(pr(t, 0.4, 0.4)), {w: 8}); stext(st, '6 FT', a[0] - 110, (a[1] + b[1]) / 2, 90 * back(pr(t, 0.6, 0.2)), {color: '#fffdf5'}); }
 	}},

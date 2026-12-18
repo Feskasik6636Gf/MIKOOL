@@ -31,6 +31,8 @@ export function renderFrame(st: Stage, T: number, debug: string) {
 		return;
 	}
 	runShot(st, T);
+	// stale-frame guard: make the GPU process finish this frame before Remotion screenshots the page
+	try { (st as any).pipe?.renderer?.getContext?.().finish(); } catch (e) { /* ignore */ }
 }
 
 function animSheet(st: Stage, page: number, debug: string) {

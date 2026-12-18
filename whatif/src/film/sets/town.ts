@@ -71,9 +71,11 @@ export const useTown = defineLocation('town', [12000, 0, 0], (k) => {
 	const PI = Math.PI; const r = rng(91);
 	// рельеф: плоскость с холмом
 	const gt = grass(4); gt.repeat.set(60, 60);
-	const tg = new THREE.PlaneGeometry(700, 700, 140, 140); tg.rotateX(-PI / 2);
+	// r8: 2 m grid = the road's grid (both linear between the same samples), so the road strip never floats above
+	// or dips under the ground on the hill's curves; under the road the ground sinks a little more
+	const tg = new THREE.PlaneGeometry(700, 700, 350, 350); tg.rotateX(-PI / 2);
 	const pa = tg.attributes.position as THREE.BufferAttribute;
-	for (let i = 0; i < pa.count; i++) pa.setY(i, hillY(pa.getX(i), pa.getZ(i)) - 0.03);
+	for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setY(i, hillY(x, pa.getZ(i)) - (Math.abs(x) < 3.9 ? 0.08 : 0.03)); }
 	tg.computeVertexNormals();
 	k.mesh(tg, M('#ffffff', {map: gt, rim: 0}), [0, 0, 0], [0, 0, 0], false);
 	// дорога по холму: полоса по рельефу

@@ -3,7 +3,7 @@
 // Шесть ног разворачиваются; полицейские мотоциклы; 120 / 130 миль/ч; «Малыш, оглянись!»; 17 малышей; мотоциклы теряются; 11 минут; кольца почти погасли.
 import * as THREE from 'three';
 import type {Shot} from './common';
-import {put, pr, PI, P2, stext} from './common';
+import {put, pr, PI, P2, stext, ry} from './common';
 import {cam, driftWrap} from './drift';
 import {qaWrap} from './qa';
 import {V, eOut, eIO, clamp, lerp, back} from '../engine/core';
@@ -55,6 +55,22 @@ export function herdF(st: Stage, P: BayParts, T: number, bz: number, o: {n?: num
 		b.g.position.set(sx + (i >= 5 ? BX : 0), (o.y ?? -2) - 4 - (i % 3), bz - dz); b.g.rotation.set(0, 0, 0); b.update(T + i * 0.37, {gait: g * 1.2, headUp: 0.2, look: [0, 0.2], blink: sl > 0.5 ? 1 : blink(T, i, 2.9 + (i % 5) * 0.3), stride: 50, crouch: sl}); });
 }
 /** мотоцикл-«обломок»: поставить ровно на песок (p — мир; группа живёт в локали bay) → мировая позиция */
+/** r8: Dash on a wreck bike — pelvis on the seat, legs bent to the pegs, hands on the bars (Driving_Loop alone stood him through the bike) */
+function mountDash(st: Stage, g: THREE.Group, T: number, face: any) {
+	g.updateMatrixWorld(true);
+	const seat = g.localToWorld(V(0, 0.86, -0.3)), bars = g.localToWorld(V(0, 0.98, 0.5)); const yaw = g.rotation.y;
+	const c = put(st, 'dash', [seat.x, 0, seat.z - 0.05], {clip: 'Driving_Loop', ct: T, yaw, face, pre: (c: Char) => {
+		for (const s of ['L', 'R'] as const) {
+			const sh = c.bones[s === 'L' ? 'upperarm_l' : 'upperarm_r'].getWorldPosition(V(0, 0, 0));
+			const up = bars.clone().add(ry(s === 'L' ? 0.34 : -0.34, 0, 0, yaw)).sub(sh).normalize();
+			c.arm(s, up.clone().add(V(0, -0.25, 0)).normalize(), up); c.hand(s, 'grip');
+		}
+		c.leg('L', ry(0.25, -0.2, 0.9, yaw).normalize(), ry(0.1, -1, 0.15, yaw).normalize());
+		c.leg('R', ry(-0.25, -0.2, 0.9, yaw).normalize(), ry(-0.1, -1, 0.15, yaw).normalize());
+	}});
+	const pel = c.bones.pelvis.getWorldPosition(V(0, 0, 0)); c.root.position.y += seat.y + 0.1 - pel.y; c.sync(1);
+	return c;
+}
 function bike(P: BayParts, i: number, p: number[], yaw = 0, roll = 0) { const w = P.wrecks[i]; w.position.set(p[0] - BX, p[1], p[2]); w.rotation.set(0, yaw, roll); w.visible = true; return {position: V(p[0], p[1], p[2]), rotation: w.rotation, scale: w.scale}; }
 /** кольца на пятке героя (бег): n колец, яркость */
 function heelRings(st: Stage, c: Char, n: number, alpha = 1, color = '#ffffff') {
@@ -156,7 +172,7 @@ const shots: Shot[] = [
 		const b = put(st, 'bro', [RX + ROOM.washer.x + 1.1, 0, ROOM.washer.z + 0.2], {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, s: 0.92, face: {mouth: 'smirk', eye: 'half', blink: blink(T, 3)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', fwd(y).add(V(0, -0.6, 0)).normalize(), fwd(y).add(V(0, 0.2, 0)).normalize()); c.hand('R', 'pinky'); }});
 		const sock = propOf(st, 'sock15', () => { const g = new THREE.Group(); const a = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, 0.06), new THREE.MeshToonMaterial({color: '#d8283a'})); a.position.y = -0.12; g.add(a); const f = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.14), new THREE.MeshToonMaterial({color: '#d8283a'})); f.position.set(0, -0.22, 0.06); g.add(f); return g; });
-		const h = b.handPos('R'); sock.position.set(h.x, h.y - 0.02, h.z); sock.rotation.set(0, b.root.rotation.y, Math.sin(T * 6) * 0.25);
+		const h = b.gripPos('R'); sock.position.set(h.x, h.y - 0.02, h.z); sock.rotation.set(0, b.root.rotation.y, Math.sin(T * 6) * 0.25);
 		cam(st, [RX + ROOM.washer.x + 2.6, 1.3, ROOM.washer.z + 2.2], [RX + ROOM.washer.x + 0.7, 0.9, ROOM.washer.z + 0.1], 44, 0, 0, T);
 		const q = P2(st, [RX + ROOM.washer.x + 0.36, 0.45, ROOM.washer.z]); for (let i = 0; i < 3; i++) { const a0 = T * 6 + i * 2.1; st.ov.circle(q[0] + Math.cos(a0) * 14, q[1] + Math.sin(a0) * 14, 8, 8, 1, {w: 6, color: '#ff4a5a', seed: i}); }
 		stext(st, 'WHITE + RED = PINK', 960, 240, 80 * back(pr(t, 0.5, 0.2)), {color: '#ff9ac8'});
@@ -223,7 +239,7 @@ const shots: Shot[] = [
 		const {P} = bay(st, T, {focusZ: -560}); bike(P, 1, [BX + 8, 0, -556], -0.4);
 		const m0 = P.motos[0]; m0.g.visible = true; m0.g.position.set(10, 0, -552); m0.g.rotation.set(0, -0.4, 0);
 		const w = bike(P, 0, [BX + 6 - t * 1.5, 0, -560 + t * 4], -0.25 + t * 0.1);
-		put(st, 'dash', [w.position.x, 0, w.position.z - 0.05], {clip: 'Driving_Loop', ct: T, yaw: w.rotation.y, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)}});
+		void w; mountDash(st, P.wrecks[0], T, {mouth: 'grin', eye: 'dot', blink: blink(T, 2)});
 		put(st, 'town', [BX + 9, 0, -561], {clip: 'Idle_Rail_Call', ct: T, yaw: -0.8, face: {...FACES.shocked}});
 		cam(st, [BX + 1.5, 1.5, -566], [BX + 6, 1.0, -558], 42, 0, 0, T);
 	}},
@@ -295,14 +311,17 @@ const shots: Shot[] = [
 	{a: S.jump, f: ({st, t, T}) => {
 		const {P, tl} = bay(st, T); const z = heroZ(tl) - 20; const w = bike(P, 1, [BX + 3, 0, z + t * 16], 0);
 		const k = clamp(t / 0.8); const jz = lerp(z - 4, w.position.z - 0.4, k), jy = Math.sin(k * PI) * 1.4;
-		put(st, 'dash', [BX + lerp(6, 3, k), jy, jz + t * 16 * (k < 1 ? 1 : 0)], {clip: k < 1 ? 'Jump_Loop' : 'Driving_Loop', ct: T, yaw: 0, face: {...FACES.determined, sweat: 3}});
+		if (k < 1) put(st, 'dash', [BX + lerp(6, 3, k), jy, jz + t * 16], {clip: 'Jump_Loop', ct: T, yaw: 0, face: {...FACES.determined, sweat: 3}});
+		else mountDash(st, P.wrecks[1], T, {...FACES.determined, sweat: 3});
 		cam(st, [BX - 5, 1.4, w.position.z - 1], [BX + 3, 1.0, w.position.z - 1], 44, 0, 0.008, T);
 	}},
 	// 691.9 — его забирает волна: моцик уносит, брызги
 	{a: S.wave, in: 'whipL', f: ({st, t, T}) => {
 		const {P, tl} = bay(st, T); const z = heroZ(tl) - 30; const k = eIn(clamp(t / 1.0));
 		const w = bike(P, 1, [BX + SAND_W / 2 + k * 8, -k * 0.8, z], 0, k * 1.3);
-		put(st, 'dash', [BX + 1.5 - t * 0.8, 0.0, z + 1], {clip: 'Jump_Loop', ct: T, yaw: -0.4, face: {...FACES.scared, mouth: 'shout'}});
+		// r8: he stood inside the bike at the cut — he hops off to the camera side, clear of it
+		const hop = Math.sin(clamp(t / 0.55) * PI) * 0.4, off = eOut(clamp(t / 0.55));
+		put(st, 'dash', [BX + 1.5 - t * 0.8, hop, z - 0.4 - off * 1.0], {clip: t < 0.55 ? 'Jump_Loop' : 'Idle_Loop', ct: T, yaw: -0.4, face: {...FACES.scared, mouth: 'shout'}});
 		cam(st, [BX - 4, 1.6, z - 6], [BX + 6, 0.5, z], 46, 0, 0.01, T);
 		st.ov.splash(V(w.position.x, 0.2, z), t, {size: 1.8, n: 26, seed: 6}); stext(st, 'SPLOOSH', 1500, 300, 100 * back(pr(t, 0.2, 0.2)), {color: '#bfe6ff'});
 	}},

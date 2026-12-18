@@ -113,7 +113,7 @@ export const useStreet = defineLocation('street', [9000, 0, 0], (k) => {
 	k.add(mountainRing(1000, 260, 3, '#7d8cb0', true));
 	k.add(mountainRing(780, 150, 6, '#8aa0a0'));
 	// дом без стены на западном краю: кухня на виду, табличка WEST SIDE
-	const kitchen = makeHouse(77, {base: '#f2d8b8', roof: '#8a4a4a', floors: 2, missing: 'front', curtain: '#e8c060'});
+	const kitchen = makeHouse(77, {base: '#f2d8b8', roof: '#8a4a4a', floors: 2, holes: ['f0L', 'f0R', 'f1L', 'f1R'], curtain: '#e8c060'});
 	kitchen.g.position.set(EDGE_X + 7, 0, -60); kitchen.g.rotation.y = -Math.PI / 2; k.add(kitchen.g);
 	// интерьер кухни: шкафы, холодильник, стол
 	const KX = EDGE_X + 7;
@@ -162,6 +162,8 @@ export const useStreet = defineLocation('street', [9000, 0, 0], (k) => {
 		const hg = myHouse.h; void hg;
 		const g = myHouse.g; const FH = 2.8; const fy = 0.5 + FH + 0.06;
 		const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M('#f2f0ea')); bowl.position.set(8.4 * 0.28, fy + 1.0, 7.2 / 2 - 0.45); g.add(bowl);
+		// r8: the bowl stood on nothing (floated by the window) — a small table under it
+		{ const tb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.86, 0.45), M('#b07a4a')); tb.position.set(8.4 * 0.28, fy + 0.43, 7.2 / 2 - 0.45); tb.castShadow = true; g.add(tb); }
 		const bed = k.prop('furn_bed', 0.6, 0, 0); g.add(bed); bed.position.set(-8.4 * 0.28, fy, 7.2 / 2 - 1.6); bed.rotation.y = 0;
 		for (const s of [-1, 1]) { const sn = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.28), M('#f08aa8')); sn.position.set(-8.4 * 0.28 + 0.7 + s * 0.1, fy + 0.05, 7.2 / 2 - 0.6); g.add(sn); }
 		const pst = decalPlane(signTex('RUN', 0.6, 0.8, {bg: '#f2c12e', fg: '#2a2230', seed: 17, ppm: 200}), 0.6, 0.8); pst.position.set(-8.4 * 0.28 + 0.9, fy + 1.6, -7.2 / 2 + 0.32); g.add(pst);

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type {Stage} from '../engine/stage';
 import {toon} from '../engine/core';
 
-type DS = {g: THREE.Group; slate: THREE.Mesh; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture; key: string; straps: THREE.Mesh[]};
+type DS = {g: THREE.Group; slate: THREE.Mesh; ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture; key: string; straps: THREE.Mesh[]; legs: THREE.Mesh[]};
 const W = 1.0, H = 0.62;   // board size at scale 1 (m)
 const rnd = (x: number) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -29,9 +29,12 @@ function rigDS(st: Stage): DS {
 	const straps: THREE.Mesh[] = [];
 	for (const x of [-W * 0.38, W * 0.38]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 6), toon('#3a3a44')); m.position.set(x, H / 2 + fw + 0.07, -0.005); g.add(m); straps.push(m); }
 	g.add(slate);
+	// две деревянные ножки-кола (для табличек, стоящих на земле)
+	const legs: THREE.Mesh[] = [];
+	for (const x of [-W * 0.4, W * 0.4]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.06), wood); m.position.set(x, -1, -0.02); m.visible = false; g.add(m); legs.push(m); }
 	g.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 	g.visible = false; st.scene.add(g);
-	const r: DS = {g, slate, ctx: cv.getContext('2d')!, tex, key: '', straps};
+	const r: DS = {g, slate, ctx: cv.getContext('2d')!, tex, key: '', straps, legs};
 	const reset0 = st.reset.bind(st); st.reset = () => { reset0(); r.g.visible = false; };
 	s.__daySign = r; return r;
 }
@@ -76,7 +79,7 @@ function screenArea(st: Stage, g: THREE.Group) {
 
 /** hang the "ДЕНЬ N" chalkboard. pos = centre (world), yaw = facing (rad, board normal = +z rotated by yaw), w = width (m).
  *  Call AFTER the camera is set for the frame. prog = chalk write-on (0..1). maxA = max share of frame area. Returns the screen height share. */
-export function daySign(st: Stage, text: string, pos: THREE.Vector3 | number[], yaw: number, w = 0.9, o: {prog?: number; maxA?: number; tilt?: number; swing?: number; straps?: boolean} = {}) {
+export function daySign(st: Stage, text: string, pos: THREE.Vector3 | number[], yaw: number, w = 0.9, o: {prog?: number; maxA?: number; tilt?: number; swing?: number; straps?: boolean; ground?: number} = {}) {
 	const r = rigDS(st); const g = r.g;
 	g.visible = true; const p = Array.isArray(pos) ? new THREE.Vector3(pos[0], pos[1], pos[2]) : pos;
 	g.position.copy(p); g.rotation.set(0, yaw, (o.tilt ?? -0.03) + (o.swing ?? 0)); g.scale.setScalar(w / W);
@@ -84,6 +87,11 @@ export function daySign(st: Stage, text: string, pos: THREE.Vector3 | number[], 
 	paint(r, text, o.prog ?? 1);
 	let ar = screenArea(st, g); const maxA = o.maxA ?? 0.11;
 	if (ar.a > maxA) { g.scale.multiplyScalar(Math.sqrt(maxA / ar.a)); ar = screenArea(st, g); }
+	const onGround = o.ground !== undefined;
+	if (onGround) { g.rotation.z = 0; for (const s of r.straps) s.visible = false; }
+	for (const m of r.legs) { m.visible = onGround; if (!onGround) continue;
+		const sc = g.scale.y; const top = -H / 2 - 0.05; const len = Math.max(0.05, (p.y - (o.ground as number)) / sc + top + 0.05);
+		m.scale.set(1 / sc * 0.9, len, 1 / sc * 0.9); m.position.y = top - len / 2; }
 	return ar;
 }
 /** yaw that turns the board toward a camera position */

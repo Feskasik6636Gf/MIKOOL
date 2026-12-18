@@ -200,6 +200,13 @@ export function makeTruck(seed: number, label = 'MERIDIAN MOVERS'): Truck {
 	mesh(g, new THREE.BoxGeometry(0.12, 0.8, 2.4), Y, [1.25, 1.35, cabZ]);
 	mesh(g, new THREE.BoxGeometry(2.6, 0.75, 0.12), Y, [0, 1.32, cabZ + 1.15]);
 	for (const z of [cabZ - 1.1, cabZ + 1.1]) mesh(g, new THREE.BoxGeometry(0.14, 0.85, 0.14), Y, [1.25, 2.15, z]);
+	// рамы проёмов: опущенное боковое стекло (кромка в двери), рамка лобового, зеркало — чтобы кабина читалась как закрытая с открытым окном
+	mesh(g, new THREE.BoxGeometry(0.06, 0.05, 2.2), dark, [1.27, 1.77, cabZ]);
+	mesh(g, new THREE.BoxGeometry(0.1, 0.1, 2.3), Yd, [1.25, 2.5, cabZ]);
+	for (const x of [-1.2, 1.2]) mesh(g, new THREE.BoxGeometry(0.14, 0.9, 0.14), Y, [x, 2.15, cabZ + 1.15]);
+	mesh(g, new THREE.BoxGeometry(2.3, 0.82, 0.03), glass, [0, 2.12, cabZ + 1.12]);
+	mesh(g, new THREE.BoxGeometry(0.08, 0.35, 0.22), dark, [1.45, 2.0, cabZ + 1.05]); mesh(g, new THREE.BoxGeometry(0.25, 0.04, 0.04), chrome, [1.35, 2.0, cabZ + 1.05]);
+	mesh(g, new THREE.BoxGeometry(0.06, 0.6, 1.4), glass, [-1.32, 2.05, cabZ]);
 	mesh(g, new THREE.BoxGeometry(2.6, 1.3, 1.6), Y, [0, 1.2, cabZ + 1.8]);
 	mesh(g, new THREE.BoxGeometry(2.5, 0.9, 0.06), glass, [0, 2.15, cabZ + 1.21], [-0.25, 0, 0]);
 	mesh(g, new THREE.BoxGeometry(0.06, 0.75, 1.2), glass, [-1.31, 2.15, cabZ + 0.2]);
@@ -342,4 +349,13 @@ export function makePenguinTruck() {
 	const sg2 = sg.clone(); sg2.position.x = -1.16; sg2.rotation.y = -Math.PI / 2; g.add(sg2);
 	for (const z of [-1.7, 1.7]) for (const s of [-1, 1]) mesh(g, new THREE.CylinderGeometry(0.42, 0.42, 0.3, 16), tyre, [s * 1.05, 0.42, z], [0, 0, Math.PI / 2]);
 	return {g, body};
+}
+/** r8: beach cooler (unit height 1: scale.y = seat height), a seat for Dash on the sand */
+export function makeCooler() {
+	const g = new THREE.Group();
+	mesh(g, new THREE.BoxGeometry(0.62, 0.86, 0.42), M('#d8483a'), [0, 0.43, 0]);
+	mesh(g, new THREE.BoxGeometry(0.66, 0.14, 0.46), M('#f4f0e8'), [0, 0.93, 0]);
+	mesh(g, new THREE.BoxGeometry(0.64, 0.06, 0.44), M('#f4f0e8'), [0, 0.03, 0]);
+	g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+	return g;
 }

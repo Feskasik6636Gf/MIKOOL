@@ -74,7 +74,7 @@ export const useTunnel = defineLocation('tunnel', [15000, 0, 0], (k) => {
 	const PI = Math.PI; const {w, h, z0, z1} = TUN; const L = z1 - z0;
 	const rock = fleshRock(5); rock.repeat.set(6, 3); const rockM = M('#ffffff', {map: rock, rim: 0.15, side: THREE.DoubleSide});
 	// пол-обочины (бетон) по краям ленты
-	k.box(w, 0.3, L, '#9a8a90', [0, -0.3, (z0 + z1) / 2]);
+	k.box(w + 1.6, 0.3, L, '#9a8a90', [0, -0.3, (z0 + z1) / 2]);
 	// свод: полуцилиндр (не отбрасывает тень — солнце-«ключ» светит сквозь него как тёплый верхний свет)
 	const vault = new THREE.Mesh(new THREE.CylinderGeometry(w / 2 + 0.6, w / 2 + 0.6, L + 2, 28, 1, true, -PI / 2, PI), rockM);
 	vault.rotation.x = -PI / 2; vault.position.set(0, h - w / 2 - 0.6, (z0 + z1) / 2);

@@ -61,4 +61,4 @@ export function sitFloor(c: Char, y = 0.1, ground = 0, legs = 1) {
 	const pel = c.bones.pelvis.getWorldPosition(new THREE.Vector3()); c.root.position.y += ground + y - pel.y; c.sync(1); return c;
 }
 /** предмет в руку: позиция ладони + смещение */
-export function inHand(o: THREE.Object3D, c: Char, side: 'L' | 'R', dy = -0.04) { const h = c.handPos(side); o.position.set(h.x, h.y + dy, h.z); return o; }
+export function inHand(o: THREE.Object3D, c: Char, side: 'L' | 'R', dy = -0.04) { const h = c.gripPos(side); o.position.set(h.x, h.y + dy, h.z); return o; }
