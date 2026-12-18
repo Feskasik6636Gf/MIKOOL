@@ -146,7 +146,7 @@ const shots: Shot[] = [
 	{a: cut('bed'), f: ({st, u, T}) => {
 		const L = house(st, T, 'sunset_low_back', [-1.8, 0.8, -0.8], {az: 150});
 		heroAt(st, L, T); manAt(st, L, T);
-		cam(st, m3(L.w(-0.2, 0.9, 4.4), L.w(-0.9, 0.7, 3.4), eIO(u)), L.w(-2.0, 0.6, -0.9), 36, -0.05 * u, 0, T);
+		cam(st, m3(L.w(0.3, 1.2, 5.6), L.w(-0.6, 1.1, 4.6), eIO(u)), L.w(-1.6, 1.0, -0.9), 38, -0.05 * u, 0, T);
 		st.ov.streaks(PI / 2, 0.25 + 0.15 * Math.sin(T * 30), {n: 20});
 	}},
 	// ---------- 4.6 «You grab his ankle» ----------
@@ -208,7 +208,7 @@ const shots: Shot[] = [
 		const L = house(st, T, 'sunset_rim_closeup', [0.5, 1.2, -1.45], {az: 120});
 		const h = heroAt(st, L, T); manAt(st, L, T);
 		const hp = h.headPos();
-		cam(st, [hp.x - 0.85 + 0.15 * u, hp.y + 0.1, hp.z + 1.45 - 0.2 * u], [hp.x + 0.1, hp.y - 0.05, hp.z], 34, -0.04, 0, T);
+		cam(st, [hp.x + 0.5 - 0.1 * u, hp.y + 0.1, hp.z + 2.2 - 0.2 * u], [hp.x, hp.y - 0.05, hp.z], 32, -0.04, 0, T);
 		keepHead(st, h, 0.06, 0.1);
 	}},
 	// ---------- 10.16 «Your mom takes one earbud out» ----------
@@ -238,7 +238,7 @@ const shots: Shot[] = [
 		const L = house(st, T, 'sunset_front_warm', [0.5, 1.3, -1.45]); st.gobo({on: false});
 		const h = heroAt(st, L, T); manAt(st, L, T);
 		const hp = h.headPos();
-		cam(st, [hp.x - 0.7 + 0.2 * u, hp.y + 0.05, hp.z + 1.25 - 0.2 * u], [hp.x + 0.08, hp.y - 0.03, hp.z], 30, 0.03, 0, T);
+		cam(st, [hp.x + 0.6 - 0.1 * u, hp.y + 0.05, hp.z + 2.2 - 0.2 * u], [hp.x, hp.y - 0.03, hp.z], 30, 0.03, 0, T);
 		keepHead(st, h, 0.06, 0.08); void t;
 	}},
 	// ---------- 15.4 киллер глядит со злобой (на фоне колено) ----------
