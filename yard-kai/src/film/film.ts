@@ -23,9 +23,15 @@ regLoc('dentist', useDentist, 2000, CALL_BOX);
 regLoc('ohio', useOhio, 2200, CALL_BOX);
 regLoc('aus', useAus, 2400, CALL_BOX);
 
-const SCENES = [...story1];
+import {story2} from '../tl/story2';
+import {story3} from '../tl/story3';
+import {story4} from '../tl/story4';
+import {story5} from '../tl/story5';
+import {story6} from '../tl/story6';
+import {story7} from '../tl/story7';
+const SCENES = [...story1, ...story2, ...story3, ...story4, ...story5, ...story6, ...story7];
 const story: Shot[] = buildShots(SCENES).map(driftWrap({})).map(qaWrap);
 
 export const SHOTS: Shot[] = [...act1, ...act2, ...act3, ...story];
 /** длительность фильма, с (= конец речи + хвост; см. kit/words.ts voEnd()) */
-export const DUR = 163.3;
+export const DUR = 817.6;

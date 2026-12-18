@@ -37,6 +37,8 @@ export const useGym = defineLocation('gym', [1400, 0, 0], (k) => {
 	const rb = (w: number, h: number, d: number, col: string, p: number[]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(col)); m.position.set(p[0], p[1] + h / 2, p[2]); m.castShadow = m.receiveShadow = true; ring.add(m); return m; };
 	rb(6.6, 0.9, 6.6, '#2a2a3c', [0, 0, 0]);
 	const matT = signTex('DAWSON', 5.4, 5.4, {bg: '#b8283a', fg: '#f4efe4', seed: 11}); const mat = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), toon('#ffffff', {map: matT instanceof HTMLCanvasElement ? tex(matT, {repeat: false}) : matT})); mat.rotation.x = -PI / 2; mat.position.set(0, 0.903, 0); mat.receiveShadow = true; ring.add(mat);
+	{ const [lc, lx] = canvas(512, 512); lx.fillStyle = '#2f7fe0'; lx.fillRect(0, 0, 512, 512); lx.strokeStyle = '#f4efe4'; lx.lineWidth = 18; lx.strokeRect(16, 16, 480, 480); lx.fillStyle = '#f4efe4'; lx.font = '900 112px Montserrat'; lx.textAlign = 'center'; lx.fillText('BLUE', 256, 250); lx.fillStyle = '#ff5a6a'; lx.fillText('FIZZ', 256, 380);
+		const lt = tex(lc, {repeat: false}); const plain = toon('#2f7fe0'); const lm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.012, 1.7), [plain, plain, toon('#ffffff', {map: lt}), plain, plain, plain]); lm.position.set(0, 0.909, 0.2); lm.receiveShadow = true; ring.add(lm); k.loc.parts.logo = lm; }
 	for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) rb(0.18, 1.7, 0.18, '#d8d4c8', [x, 0.9, z]);
 	const ropeCol = ['#e0343a', '#f4efe4', '#3f8fd0'];
 	for (let r = 0; r < 3; r++) for (const [x, z, w, d] of [[0, -3, 6, 0.06], [0, 3, 6, 0.06], [-3, 0, 0.06, 6], [3, 0, 0.06, 6]]) rb(w, 0.06, d, ropeCol[r], [x, 1.2 + r * 0.38, z]);

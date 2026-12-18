@@ -21,10 +21,13 @@ export function place(st: Stage, key: string, make: () => THREE.Object3D, p: num
 	const o = once(st, key, make); o.visible = true; o.position.set(p[0], p[1], p[2]); o.rotation.set(rot[0], yaw, rot[2], 'YXZ'); o.rotation.x = rot[0]; o.scale.setScalar(s); return o;
 }
 /** прикрепить к кисти/голове: on=false прячет */
+const HELD: THREE.Object3D[] = [];
+/** каждый кадр перед расстановкой: всё, что держат/носят, прячется (дальше сцена включает нужное) */
+export const hideHeld = () => { for (const o of HELD) o.visible = false; };
 export function hold(c: Char, bone: 'L' | 'R' | 'head', key: string, make: () => THREE.Object3D, on: boolean, pos: number[] = [0, 0, 0], rot: number[] = [0, 0, 0], s = 1) {
 	const b = bone === 'L' ? c.handL : bone === 'R' ? c.handR : c.head;
 	let o = b.getObjectByName(key + '@' + c.tag) as THREE.Object3D | undefined;
-	if (!o) { o = make(); o.name = key + '@' + c.tag; o.traverse((m: any) => { if (m.isMesh) { m.castShadow = true; } }); b.add(o); }
+	if (!o) { o = make(); o.name = key + '@' + c.tag; o.traverse((m: any) => { if (m.isMesh) { m.castShadow = true; } }); b.add(o); HELD.push(o); }
 	o.visible = on; o.position.set(pos[0], pos[1], pos[2]); o.rotation.set(rot[0], rot[1], rot[2]); o.scale.setScalar(s); return o;
 }
 
@@ -56,3 +59,33 @@ export const mkToast = () => { const g = new THREE.Group(); g.add(box(0.12, 0.13
 export const mkHorse = () => { const g = new THREE.Group(); g.add(box(0.5, 0.55, 1.5, '#8a5a38', [0, 1.2, 0])); for (const [x, z] of [[-0.18, -0.6], [0.18, -0.6], [-0.18, 0.6], [0.18, 0.6]]) g.add(cyl(0.05, 0.07, 0.95, '#7a4a2a', [x, 0.47, z], 8)); const n = box(0.2, 0.7, 0.3, '#8a5a38', [0, 1.7, 0.85]); n.rotation.x = 0.4; g.add(n); g.add(box(0.2, 0.22, 0.45, '#7a4a2a', [0, 2.0, 1.1])); g.add(box(0.04, 0.4, 0.2, '#2a1a10', [0, 1.8, 0.65])); return g; };
 export const mkLumpy = () => sph(1, '#c86a7a');
 void V;
+
+// ---- метка на груди (число 1): плоскость в мире у кости груди, повёрнута по корню (без догадок о локальных осях кости) ----
+export function chestMark(st: Stage, c: Char, on: boolean, txt = '1', col = '#111018') {
+	const key = 'chest_' + c.tag + txt; const o = once(st, key, () => {
+		const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d')!; x.clearRect(0, 0, 256, 256); x.fillStyle = col; x.font = '900 230px Montserrat, Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 128, 140);
+		const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}));
+		m.renderOrder = 3; m.castShadow = false; const g = new THREE.Group(); g.add(m); return g; });
+	o.visible = on && c.root.visible; if (!o.visible) return;
+	const b = c.bones['spine_03'] ?? c.bones['spine_02']; const p = new THREE.Vector3(); b.getWorldPosition(p);
+	const yaw = c.root.rotation.y, s = c.root.scale.y;
+	o.position.set(p.x + Math.sin(yaw) * 0.135 * s, p.y - 0.02 * s, p.z + Math.cos(yaw) * 0.135 * s); o.rotation.set(0, yaw, 0); o.scale.setScalar(s);
+}
+export const mkPool = () => { const g = new THREE.Group(); const w = 5.2, d = 5.2, h = 1.0;
+	for (const [x, z, sx, sz] of [[0, -d / 2, w, 0.2], [0, d / 2, w, 0.2], [-w / 2, 0, 0.2, d], [w / 2, 0, 0.2, d]]) g.add(box(sx, h, sz, '#cfe6f2', [x, h / 2, z]));
+	const wm = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({color: '#8fd0f0', transparent: true, opacity: 0.55, depthWrite: false})); wm.rotation.x = -Math.PI / 2; wm.position.y = 0.8; g.add(wm);
+	g.add(box(w, 0.04, d, '#dff4ff', [0, 0.02, 0]));
+	for (let i = 0; i < 9; i++) g.add(box(0.5 + (i % 3) * 0.2, 0.12, 0.5 + (i % 2) * 0.2, '#f2fbff', [-2 + (i % 3) * 1.9 + Math.sin(i) * 0.3, 0.84, -2 + Math.floor(i / 3) * 1.9 + Math.cos(i) * 0.3]));
+	return g; };
+export const mkElevator = () => { const g = new THREE.Group(); const w = 3.6, d = 3.6, h = 2.5;
+	g.add(box(w, 0.1, d, '#8a8a96', [0, 0.0, 0])); g.add(box(w, 0.1, d, '#6a6a76', [0, h, 0])); g.add(box(0.1, h, d, '#b8b4a8', [-w / 2, h / 2, 0])); g.add(box(0.1, h, d, '#b8b4a8', [w / 2, h / 2, 0])); g.add(box(w, h, 0.1, '#a8a498', [0, h / 2, -d / 2]));
+	g.add(box(0.25, 0.9, 0.04, '#2a2a30', [w / 2 - 0.1, 1.2, 0.4])); g.add(sph(0.05, '#f2c040', [w / 2 - 0.13, 1.5, 0.4])); g.add(sph(0.05, '#f2c040', [w / 2 - 0.13, 1.35, 0.4]));
+	return g; };
+export const mkWetRock = () => { const g = new THREE.Group(); g.add(sph(0.22, '#4a6a8a', [0, 0.12, 0], [1.2, 0.6, 1])); return g; };
+export const mkRoot = () => { const g = new THREE.Group(); const c = cyl(0.05, 0.09, 1.4, '#f4f1e6', [0, 0.7, 0], 8); g.add(c); g.add(sph(0.07, '#f4f1e6', [0, 1.42, 0])); return g; };
+export const mkBarn = () => { const g = new THREE.Group(); g.add(box(3.4, 2.4, 3.0, '#a8382e', [0, 1.2, 0])); const r = box(3.8, 0.2, 3.4, '#6a3a30', [0, 2.5, 0]); g.add(r); g.add(box(1.2, 1.6, 0.06, '#f4efe4', [0, 0.8, 1.52])); return g; };
+export const mkDebris = () => { const g = new THREE.Group(); for (let i = 0; i < 9; i++) { const b = box(0.4 + (i % 3) * 0.2, 0.2, 0.3, i % 2 ? '#a8382e' : '#6a3a30', [Math.sin(i * 2.1) * 1.6, 0.1 + (i % 2) * 0.1, Math.cos(i * 1.7) * 1.4]); b.rotation.y = i; g.add(b); } return g; };
+export const mkPoo = () => sph(0.07, '#5a3a22', [0, 0.04, 0], [1, 0.6, 1]);
+export const mkShoes = () => { const g = new THREE.Group(); g.add(box(0.1, 0.07, 0.24, '#8a5a38', [-0.07, 0, 0])); g.add(box(0.1, 0.07, 0.24, '#8a5a38', [0.07, 0, 0])); return g; };
+export const mkGrassBit = () => { const g = new THREE.Group(); for (let i = 0; i < 5; i++) g.add(cyl(0.0, 0.03, 0.18, '#f4f6ee', [(i - 2) * 0.03, 0.09, 0], 5)); return g; };
+export const mkSlidingDoor = () => { const g = new THREE.Group(); g.add(box(2.4, 0.1, 0.2, '#4a4a54', [0, 2.2, 0])); const a = box(1.0, 2.1, 0.04, '#bfe4f0', [-0.55, 1.05, 0]); a.name = 'dl'; const b = box(1.0, 2.1, 0.04, '#bfe4f0', [0.55, 1.05, 0]); b.name = 'dr'; g.add(a, b); return g; };

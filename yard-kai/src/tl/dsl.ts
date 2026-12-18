@@ -11,6 +11,7 @@ import type {Stage} from '../engine/stage';
 import type {Char} from '../engine/char';
 import {keepHead} from '../kit/frame';
 import {putChain, blinkAt, talk, type Piece, type Desc} from './yk';
+import {chestMark, hideHeld} from './props';
 
 export type LocKey = 'house' | 'gym' | 'bowling' | 'yard' | 'street' | 'dentist' | 'ohio' | 'aus' | 'shop';
 type LocDef = {use: (st: Stage, T?: number) => any; o: number; box: number[]};
@@ -98,6 +99,7 @@ export function placeChars(st: Stage, sc: Scene, T: number, o: number) {
 		list.push({until: 1e9, f: (t) => descOf(st, id, S, S[i], t, sc.tr, sc, o)});
 		putChain(st, id, T, list, 0.3);
 	}
+	if (sc.loc === 'yard') { if (st.chars.ren && T > 118 && T < 416.3 && sc.tr.ren) chestMark(st, st.chars.ren, true, '1'); if (st.chars.you && T > 420 && sc.tr.you) chestMark(st, st.chars.you, true, '1'); }
 }
 
 // ---------- камера ----------
@@ -162,7 +164,7 @@ export function buildShots(scenes: Scene[]): Shot[] {
 			out.push({a: sp.a, in: sp.in, f: ({st, t, d, u, T}) => {
 				const L = LOCS[sc.loc]; const loc = L.use(st, T);
 				st.lightShot(sc.light as any, {focus: sc.focus ? V(L.o + sc.focus[0], sc.focus[1], sc.focus[2]) : V(L.o, 1, 0), ...(sc.lightO ?? {})});
-				placeChars(st, sc, T, L.o);
+				hideHeld(); placeChars(st, sc, T, L.o);
 				if (sc.extra) sc.extra({st, L: loc, T, ch: st.chars as any, pos: (id) => { const q = posAt(sc.tr[id], T); return q ? [L.o + q[0], q[1]] : null; }, u});
 				lookAt(st, sc, T, sp.c, L.o, t, d);
 				drawTxt(st, T, sc.txt);
