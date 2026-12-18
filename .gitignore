@@ -6,3 +6,7 @@ film/review/
 film/tools/bar/
 __pycache__/
 *.log
+yard-kai/out/
+yard-kai/audio/sfx_raw/
+yard-kai/review/
+yard-kai/tools/bar/
