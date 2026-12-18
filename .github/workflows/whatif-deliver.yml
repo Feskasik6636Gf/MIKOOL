@@ -1,0 +1,40 @@
+name: whatif-deliver
+# Сборка полной версии фильма в один zip-артефакт: части из прогона рендера (run_id в whatif/deliver.json)
+# -> замена одиночных «дёрганых» кадров (tools/repair.py) -> звук (deliver_audio.m4a, без перекодирования).
+on:
+  push:
+    paths: ['whatif/deliver.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deliver:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json;r=json.load(open('whatif/deliver.json'));print('run='+str(r['run_id']));print('name='+r['name'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          run-id: ${{ steps.p.outputs.run }}
+          github-token: ${{ github.token }}
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && pip install -q numpy
+      - run: python3 whatif/tools/repair.py parts video.mp4
+      - run: |
+          mkdir -p film
+          ffmpeg -v error -y -i video.mp4 -i whatif/deliver_audio.m4a -map 0:v -map 1:a -c copy -movflags +faststart "film/${{ steps.p.outputs.name }}.mp4"
+          cp whatif/CREDITS.txt film/CREDITS.txt
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,nb_frames -of compact film/*.mp4
+          ls -la film
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.p.outputs.name }}
+          path: film
+          compression-level: 0
+          retention-days: 30
