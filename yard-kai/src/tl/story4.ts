@@ -115,7 +115,7 @@ export const story4: Scene[] = [
 			ren: [[455.5, 15.5, -9.0, PI / 2, 'Sitting_Idle_Loop', 'calm', {y: 2.6}], [460.4, 15.5, -9.0, PI / 2, 'Sitting_Idle_Loop', 'calm', {y: 2.6}], [462.2, 15.5, -9.0, PI / 2, 'Sitting_Idle_Loop', {eye: 'sad', brow: 0.5, mouth: 'flat', talk: 0.0}, {y: 2.6}], [470.2, 15.5, -9.0, PI / 2, 'Sitting_Idle_Loop', 'calm', {y: 2.6}], [471.5, 15.5, -9.0, PI / 2, 'Sitting_Idle_Loop', {eye: 'sad', brow: 0.5}, {y: 2.6}]],
 			you: [[455.5, 0.0, -7.0, 'ren', 'idle', 'happy'], [458.0, 12.0, -7.0, 'ren', 'idle', 'happy'], [460.0, 15.5, -7.6, PI / 2, 'idle', 'happy', {y: 0}], [466.1, 15.5, -7.6, PI / 2, 'idle', 'worried', {y: 0}]],
 		},
-		extra: ({ch, st, L, T}) => { /* герой поднимается: на крыше сидит рядом */ if (T >= 466.1) { ch.you.root.position.set(L.o.x + 15.5, 2.6, -8.2); ch.you.play('Sitting_Idle_Loop', T); ch.you.sync(1); }
+		extra: ({ch, st, L, T}) => { /* герой поднимается: на крыше сидит рядом */ if (T >= 466.1) { ch.you.root.position.set(L.o + 15.5, 2.6, -8.2); ch.you.play('Sitting_Idle_Loop', T); ch.you.sync(1); }
 			hold(ch.ren, 'head', 'hat2', mkHat(true), T > 460.2, [0, 0.12, 0], [0, 0, 0], 1.0); hold(ch.you, 'head', 'hat', mkHat(false), true, [0, 0.12, 0], [0, 0, 0], 1.0); },
 		shots: [
 			A(455.5, [3.0, 1.6, -3.0], [14, 2.6, -9], 38),

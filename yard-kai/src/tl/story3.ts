@@ -124,7 +124,7 @@ export const story3: Scene[] = [
 		tr: {you: [[368.8, 16.0, 12.0, -PI / 2, 'idle', 'happy'], [371.0, -3.6, 5.6, -PI, 'idle', 'happy']]},
 		extra: ({ch, st, L, T}) => { const u = Math.min(1, Math.max(0, (T - 368.8) / 3.2)); const x = 16 - 19.6 * Math.min(1, u * 1.25), z = u < 0.7 ? 12.0 : 12.0 - (u - 0.7) / 0.3 * 6.4; const yaw = u < 0.7 ? -PI / 2 : -PI / 2 - Math.min(1, (u - 0.7) / 0.3) * PI / 2 * 0.9;
 			place(st, 'bike', mkBike, L.w(x, 0, z), yaw, 1.15); place(st, 'tree', mkTree, L.w(-3.6, 0, 1.6), 0, 1.0);
-			const hp = V(x, 0.45, z); ch.you.place(L.o.x + x, 0.5, z, yaw, 1, 1); ch.you.play('Driving_Loop', T); ch.you.sync(1); void hp; },
+			const hp = V(x, 0.45, z); ch.you.place(L.o + x, 0.5, z, yaw, 1, 1); ch.you.play('Driving_Loop', T); ch.you.sync(1); void hp; },
 		shots: [
 			A(368.8, [10.0, 1.2, 15.5], [4.0, 1.0, 12.0], 38),
 			A(370.0, [-2.0, 1.2, 9.0], [-1.0, 0.8, 8.0], 38),

@@ -20,7 +20,7 @@ export const story6: Scene[] = [
 		extra: ({st, L, T, ch}) => { hatY(ch); place(st, 'wood', mkWoodMan, L.w(3.6, 0, 0.2), -PI / 2, 1.0, [0, 0, 0]);
 			const wob = T > 615.4 && T < 617 ? Math.sin((T - 615.4) * 30) * 0.08 : 0; (st as any).__props.wood.rotation.z = wob;
 			if (T < 616.4) place(st, 'barn', mkBarn, L.w(9.0, 0, -0.6), 0, 1); else place(st, 'debris', mkDebris, L.w(9.0, 0, -0.6), 0, 1);
-			if (T >= 615.5 && T < 616.6) { const k = (T - 615.5) / 1.1; ch.ren.root.position.set(L.o.x + 3.0 + 3 * k, 0.6 + 1.2 * Math.sin(k * PI), 0.2); ch.ren.sync(1); } hatR(ch); },
+			if (T >= 615.5 && T < 616.6) { const k = (T - 615.5) / 1.1; ch.ren.root.position.set(L.o + 3.0 + 3 * k, 0.6 + 1.2 * Math.sin(k * PI), 0.2); ch.ren.sync(1); } hatR(ch); },
 		shots: [
 			H(611.6, 'two', 'you', {b: 'ren', d: 5.0, side: 1}),
 			A(612.9, [-1.0, 1.5, 4.5], [3.6, 1.0, 0.2], 36),
