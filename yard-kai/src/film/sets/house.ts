@@ -14,10 +14,10 @@ export const useHouse = defineLocation('house', [1000, 0, 0], (k) => {
 	k.ground('#86a066');
 	// ---------- полы ----------
 	const wood = woodPlanks(4, '#b98a5c');
-	k.mesh(tiledPlane(4.6, 4.6, 2.2), toon('#ffffff', {map: wood}), [-2.2, 0.0, 0], [-PI / 2, 0, 0], false);
-	k.mesh(tiledPlane(5.4, 4.6, 0.8), toon('#ffffff', {map: tiles(8, '#e6dcc4', 6)}), [2.6, 0.0, 0], [-PI / 2, 0, 0], false);
+	k.mesh(tiledPlane(4.6, 4.6, 2.2), toon('#ffffff', {map: wood}), [-2.2, 0.003, 0], [-PI / 2, 0, 0], false);
+	k.mesh(tiledPlane(5.4, 4.6, 0.8), toon('#ffffff', {map: tiles(8, '#e6dcc4', 6)}), [2.6, 0.003, 0], [-PI / 2, 0, 0], false);
 	// фундамент и дорожка у входа (перед домом)
-	k.box(10.4, 0.25, 4.6, '#b8b0a0', [0.2, -0.25, 0]);
+	k.box(10.4, 0.25, 9.6, '#b8b0a0', [0.2, -0.28, 2.2]);
 	k.mesh(tiledPlane(10.4, 7, 1.6), toon('#ffffff', {map: tiles(9, '#cfc6b4', 4)}), [0.2, -0.01, 5.4], [-PI / 2, 0, 0], false);
 	// ---------- стены ----------
 	const wallBack = paintedWall(11, 10.4, 2.7, {base: '#8db0cf', plinth: '#efe6d4', plinthH: 0.9, ppm: 100});
@@ -143,6 +143,20 @@ export const useHouse = defineLocation('house', [1000, 0, 0], (k) => {
 	// ---------- фон: забор, деревья, горизонт ----------
 	for (let i = 0; i < 6; i++) k.prop('trees', 7 + (i % 3), -9 + i * 4.4, -9 - (i % 2) * 2, i * 1.3, {node: 'NormalTree_' + ((i % 5) + 1), toon: {sat: 0.55, tint: '#b9d39a'}, ink: false});
 	for (let i = 0; i < 8; i++) k.prop('fence', 1.2, -7 + i * 1.8, 11, 0);
+	// ---------- замкнутая коробка: комнаты продолжены вперёд до z=6.6, есть потолок и передняя стена (камера внутри дома) ----------
+	{
+		const Z0 = 2.3, Z1 = 6.6, ZC = (Z0 + Z1) / 2, LZ = Z1 - Z0;
+		k.mesh(tiledPlane(4.6, LZ, 2.2), toon('#ffffff', {map: wood}), [-2.2, 0.003, ZC], [-PI / 2, 0, 0], false);
+		k.mesh(tiledPlane(5.4, LZ, 0.8), toon('#ffffff', {map: tiles(8, '#e6dcc4', 6)}), [2.6, 0.003, ZC], [-PI / 2, 0, 0], false);
+		k.mesh(new THREE.BoxGeometry(0.2, 2.7, LZ), toon('#ffffff', {map: wallL}), [-4.5, 1.35, ZC]);
+		k.mesh(new THREE.BoxGeometry(0.2, 2.7, LZ), toon('#ffffff', {map: wallR}), [5.4, 1.35, ZC]);
+		k.mesh(new THREE.BoxGeometry(0.2, 2.7, LZ), midM, [0, 1.35, ZC]);
+		const front = k.mesh(new THREE.BoxGeometry(10.4, 2.7, 0.2), toon('#ffffff', {map: wallBack}), [0.2, 1.35, Z1 + 0.1], [0, 0, 0], false);
+		void front;
+		const ceil = k.mesh(new THREE.PlaneGeometry(10.4, 9.0), toon('#f2ead8'), [0.2, 2.7, 2.4], [PI / 2, 0, 0], false); void ceil;
+		// плинтус по новой части и карниз
+		k.box(10.2, 0.08, 0.08, '#d8cdb4', [0.2, 2.62, -1.95]);
+	}
 	k.horizon({keep: [[-30, -30, 30, 30]], seed: 51});
 
 	k.loc.tick = (T) => {

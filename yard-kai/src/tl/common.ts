@@ -18,11 +18,12 @@ export function cam(st: Stage, p: number[], l: number[], fov = 35, roll = 0, sh 
 	const sx = sh ? Math.sin(T * 61) * sh : 0, sy = sh ? Math.cos(T * 47) * sh : 0;
 	st.camera(V(p[0] + sx, p[1] + sy, p[2]), V(l[0] + sx * 0.4, l[1] + sy * 0.4, l[2]), fov, roll);
 }
-export type PO = {clip?: string; ct?: number; yaw?: number; s?: number; wide?: number; face?: Partial<Face>; head?: number; turn?: number[]; pre?: (c: Char) => void; rx?: number};
+export type PO = {clip2?: string; ct2?: number; w2?: number; rot?: number[]; clip?: string; ct?: number; yaw?: number; s?: number; wide?: number; face?: Partial<Face>; head?: number; turn?: number[]; pre?: (c: Char) => void; rx?: number};
 export function put(st: Stage, id: string, p: number[], o: PO = {}) {
 	const c = st.chars[id];
-	c.play(o.clip ?? (c.lib === 'ual1' ? 'Idle_Loop' : 'Idle_FoldArms_Loop'), o.ct ?? 0);
+	c.play(o.clip ?? (c.lib === 'ual1' ? 'Idle_Loop' : 'Idle_FoldArms_Loop'), o.ct ?? 0, o.clip2, o.ct2 ?? 0, o.w2 ?? 0);
 	c.place(p[0], p[1], p[2], o.yaw ?? 0, o.s ?? 1, o.wide ?? 1);
+	if (o.rot) { c.root.rotation.order = 'YXZ'; c.root.rotation.set(o.rot[0], o.rot[1], o.rot[2]); }
 	if (o.rx) c.root.rotation.x = o.rx;
 	if (o.pre) o.pre(c);
 	if (o.turn) c.headTurn.set(o.turn[0], o.turn[1], o.turn[2] ?? 0);

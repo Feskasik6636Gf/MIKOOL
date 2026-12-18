@@ -32,7 +32,7 @@ export const ROOM = {x: 400, z: 0};
 
 export class Stage {
 	scene = new THREE.Scene();
-	cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 1500);
+	cam = new THREE.PerspectiveCamera(35, W / H, 0.25, 1500);
 	pipe: Pipeline; ov: Overlay; a: Assets;
 	sun = new THREE.DirectionalLight(0xffffff, 3);
 	/** far shadow cascade: zero intensity, only its shadow map is read where the camera-fitted near map of `sun` ends (core.ts DIR_EXTRA) */

@@ -64,5 +64,6 @@ export const useBowling = defineLocation('bowling', [1200, 0, 0], (k) => {
 	for (let i = 0; i < 6; i++) { k.box(0.16, 0.3, 0.16, '#d8a820', [-8.7 + i * 0.7, 1.7, -0.3]); }
 	k.prop('furn_bookcase', 2.0, -9.6, 3.0, PI / 2);
 	k.prop('furn_plant1', 0.5, 9.0, 5.0); k.prop('furn_plant2', 0.5, -9.2, 5.5);
+	k.mesh(new THREE.BoxGeometry(20, 4.5, 0.3), toon('#ffffff', {map: paintedWall(24, 20, 4.5, {base: '#3a2e58', plinth: '#241c3c', plinthH: 1.0, ppm: 70})}), [0, 2.25, 8], [0, 0, 0], false);
 	k.horizon({city: false});
 });

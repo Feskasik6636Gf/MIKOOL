@@ -13,7 +13,8 @@ import {cut, at} from '../kit/words';
 import {keepHead} from '../kit/frame';
 import {useHouse, HOUSE_BREAK} from '../film/sets/house';
 import {POSES} from '../engine/chalkfig';
-import {HOUSE, at3, blinkAt, talk, lightHero, earbud, knife, tally, wchalk} from './yk';
+import type {Piece} from './yk';
+import {putChain, HOUSE, at3, blinkAt, talk, lightHero, earbud, knife, tally, wchalk} from './yk';
 
 type L = ReturnType<typeof useHouse>;
 const house = (st: Stage, T: number, preset: string, f: number[], o: any = {}) => {
@@ -23,81 +24,43 @@ const house = (st: Stage, T: number, preset: string, f: number[], o: any = {}) =
 const lyingPre = (yaw = PI / 2, lean = -PI / 2) => (c: Char) => { c.root.rotation.order = 'YXZ'; c.root.rotation.y = yaw; c.root.rotation.x = lean; };
 const BREAK = HOUSE_BREAK;
 
-// ------------------------------------------------------------------ герой
-function heroAt(st: Stage, L: L, T: number) {
-	// 0–1.25 лежит на кровати (глаза открываются в 0.9), дальше садится, встаёт, хватает, раскручивает, пробивает, давит коленом
-	if (T < 1.25) {
-		const open = T > 0.9; const c = put(st, 'you', L.w(-1.15, 0.92, -1.12), {clip: 'Idle_Loop', ct: T * 0.2, yaw: PI / 2, pre: lyingPre(),
-			face: open ? {...FACES.shocked, eye: 'wide', pupil: 0.9, jaw: 0, mouth: 'flat', blink: 0, sweat: 1, browY: 0.8} : {eye: 'closed', mouth: 'flat', blink: 1}});
-		lightHero(c); return c;
-	}
-	if (T < 3.5) {
-		const c = put(st, 'you', L.w(-1.55, 0.32, -0.88), {clip: 'Sitting_Idle_Loop', ct: T, yaw: 0.25, face: {...FACES.determined, eye: 'dot', look: [0.25, 0.05], blink: blinkAt(T, 2)}});
-		lightHero(c); return c;
-	}
-	if (T < 4.6) {
-		const c = put(st, 'you', L.w(-0.75, 0, -0.45), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.35, face: {...FACES.determined, look: [-0.2, 0.2], blink: 0}, turn: [0, -0.1, 0]});
-		lightHero(c); return c;
-	}
-	if (T < 5.5) {   // нагнулся и схватил за лодыжку
-		const k = eOut(pr(T, 4.6, 0.35));
-		const c = put(st, 'you', L.w(-0.78, 0, -0.95), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, face: {...FACES.strain, look: [0, 0.3]},
-			pre: (c) => { c.bend(/^spine_0[123]$/, 0.38 * k, 0, 0); c.arm('R', V(-0.55, -0.75, 0.1), V(-0.45, -1, 0.1), k); c.hand('R', 'grip', k); }});
-		lightHero(c); return c;
-	}
-	if (T < BREAK + 0.3) {  // раскрутил и швырнул
-		const c = put(st, 'you', L.w(-0.55, 0, -0.9), {clip: 'Sword_Attack', ct: (T - 5.5) * 0.9 + 0.2, yaw: -PI / 2, face: {...FACES.angry, mouth: 'shout', jaw: 0.4, look: [0.3, 0]}});
-		c.hand('R', 'open', 0); lightHero(c); return c;
-	}
-	if (T < 7.16) {  // пыль оседает, герой идёт к дыре
-		const k = eOut(pr(T, BREAK + 0.3, 0.9));
-		const c = put(st, 'you', L.w(lerp(-0.45, 0.42, k), 0, -1.42), {clip: 'Walk_Loop', ct: T, yaw: PI / 2, face: {...FACES.determined, blink: 0}});
-		lightHero(c); return c;
-	}
-	// колено на голове киллера (7.16 -> ... держится до 18.9)
-	const sw = T > 9.0 ? 0.12 * Math.sin(T * 5) * Math.exp(-(T - 9.0) * 0.5) : 0;
-	const c = put(st, 'you', L.w(0.46, 0, -1.45), {clip: 'Idle_Loop', ct: T, yaw: PI / 2, face: T < 14 ? {...FACES.smug, look: [0.2, 0.05], blink: blinkAt(T, 1)} : {eye: 'half', mouth: 'flat', blink: blinkAt(T, 1), brow: -0.1, look: [0.4, 0]},
-		pre: (c) => { c.leg('R', V(0.82, 0.58 + sw, 0.0), V(0.1, -1, 0.0)); c.arm('L', V(0.1, -0.9, 0.2), V(0.1, -1, 0.1)); c.bend(/^spine_0[123]$/, 0.05, 0, 0); }});
-	lightHero(c); return c;
-}
+// ------------------------------------------------------------------ герой (цепочка состояний со сглаженными стыками)
+const heroPieces = (L: L): Piece[] => [
+	{until: 1.25, f: (T) => ({p: L.w(-1.15, 0.92, -1.12), o: {clip: 'Idle_Loop', ct: T * 0.2, yaw: PI / 2, rot: [-PI / 2, PI / 2, 0],
+		face: T > 0.9 ? {...FACES.shocked, eye: 'wide', pupil: 0.9, jaw: 0, mouth: 'flat', blink: 0, sweat: 1, browY: 0.8} : {eye: 'closed', mouth: 'flat', blink: 1}}})},
+	{until: 3.5, f: (T) => ({p: L.w(-1.55, 0.32, -0.88), o: {clip: 'Sitting_Idle_Loop', ct: T, yaw: 0.25, face: {...FACES.determined, eye: 'dot', look: [0.25, 0.05], blink: blinkAt(T, 2)}}})},
+	{until: 4.6, f: (T) => ({p: L.w(-0.75, 0, -0.45), o: {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.35, turn: [0, -0.1, 0], face: {...FACES.determined, look: [-0.2, 0.2], blink: 0}}})},
+	{until: 5.5, f: (T) => { const k = eOut(pr(T, 4.6, 0.35));
+		return {p: L.w(-0.78, 0, -0.95), o: {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, face: {...FACES.strain, look: [0, 0.3]},
+			pre: (c: Char) => { c.bend(/^spine_0[123]$/, 0.38 * k, 0, 0); c.arm('R', V(-0.55, -0.75, 0.1), V(-0.45, -1, 0.1), k); c.hand('R', 'grip', k); }}}; }},
+	{until: BREAK + 0.3, f: (T) => ({p: L.w(-0.55, 0, -0.9), o: {clip: 'Sword_Attack', ct: Math.max(0, (T - 5.5)) * 0.9 + 0.2, yaw: -PI / 2, face: {...FACES.angry, mouth: 'shout', jaw: 0.4, look: [0.3, 0]}}})},
+	{until: 7.16, f: (T) => { const k = eOut(pr(T, BREAK + 0.3, 0.9));
+		return {p: L.w(lerp(-0.45, 0.42, k), 0, -1.42), o: {clip: 'Walk_Loop', ct: T, yaw: PI / 2, face: {...FACES.determined, blink: 0}}}; }},
+	{until: 1e9, f: (T) => { const sw = T > 9.0 ? 0.12 * Math.sin(T * 5) * Math.exp(-(T - 9.0) * 0.5) : 0;
+		return {p: L.w(0.46, 0, -1.45), o: {clip: 'Idle_Loop', ct: T, yaw: PI / 2,
+			face: T < 14 ? {...FACES.smug, look: [0.2, 0.05], blink: blinkAt(T, 1)} : {eye: 'half', mouth: 'flat', blink: blinkAt(T, 1), brow: -0.1, look: [0.4, 0]},
+			pre: (c: Char) => { c.leg('R', V(0.82, 0.58 + sw, 0.0), V(0.1, -1, 0.0)); c.arm('L', V(0.1, -0.9, 0.2), V(0.1, -1, 0.1)); c.bend(/^spine_0[123]$/, 0.05, 0, 0); }}}; }},
+];
+function heroAt(st: Stage, L: L, T: number) { const c = putChain(st, 'you', T, heroPieces(L)); lightHero(c); return c; }
 
 // ------------------------------------------------------------------ киллер
-function manAt(st: Stage, L: L, T: number): Char {
-	const open = T > 2.9;
-	const fc: any = open ? {eye: 'dot', mouth: 'flat', brow: -0.7, blink: blinkAt(T, 3)} : {eye: 'closed', mouth: 'flat', blink: 1};
-	if (T < 4.6) {   // лежит под кроватью лицом вверх (голова под изголовьем, лодыжки торчат к краю)
-		const c = put(st, 'hitman', L.w(-1.2, 0.2, -1.2), {clip: 'Idle_Loop', ct: T * 0.2, yaw: PI / 2, pre: lyingPre(), face: fc});
-		knife(c, T > 3.3); return c;
-	}
-	if (T < 5.5) {   // выволакивают
-		const k = eOut(pr(T, 4.6, 0.8));
-		const c = put(st, 'hitman', L.w(lerp(-1.2, -0.7, k), lerp(0.2, 0.45, k), lerp(-1.2, -0.95, k)), {clip: 'Idle_Loop', ct: T, yaw: PI / 2, pre: lyingPre(), face: {...FACES.shocked, eye: 'wide', blink: 0}});
-		knife(c, true); return c;
-	}
-	if (T < BREAK) {  // летит по дуге: горизонтально, ногами вперёд, вращение
-		const k = eIn(pr(T, 5.5, BREAK - 5.5));
-		const c = put(st, 'hitman', L.w(lerp(-0.6, 0.05, k), lerp(0.9, 1.3, k), lerp(-0.95, -1.5, k)), {clip: 'Idle_Loop', ct: T, yaw: PI / 2, pre: lyingPre(PI / 2, lerp(-1.4, -PI / 2, k)), face: {...FACES.scared, jaw: 0.5, eye: 'wide'}});
-		knife(c, false); return c;
-	}
-	if (T < BREAK + 0.5) {   // сквозь дыру на кухню, лицом в бок холодильника
-		const k = eOut(pr(T, BREAK, 0.4));
-		const c = put(st, 'hitman', L.w(lerp(0.05, 0.9, k), lerp(1.3, 1.0, k), -1.46), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, pre: (c) => { c.root.rotation.x = lerp(-1.2, 0.05, k); }, face: {...FACES.jawdrop, jaw: 0.6, eye: 'x'}});
-		knife(c, false); return c;
-	}
-	if (T < 18.9) {   // прижат к холодильнику: лицо вплотную, ноги над полом
-		const squish = T < 17.4 ? 0.0 : 0.0;
-		const c = put(st, 'hitman', L.w(0.86, 0.22, -1.46), {clip: 'Idle_Loop', ct: T * 0.4, yaw: -PI / 2, s: 0.96, turn: [-0.1, 0.0, 0.0],
-			pre: (c) => { c.bend(/^spine_0[123]$/, -0.12, 0, 0); c.arm('L', V(0.25, -0.5, 0.8), V(0.0, -0.9, 0.5)); c.arm('R', V(0.25, -0.5, -0.8), V(0.0, -0.9, -0.5)); },
-			face: T < 15.7 ? {...FACES.scared, eye: 'wide', pupil: 0.6, sweat: 2, brow: 0.5, blink: 0, mouth: 'wavy', look: [0.0, 0.0]} : {...FACES.angry, eye: 'angry', mouth: 'gritted', brow: -0.9, blink: blinkAt(T, 2), look: [0.15, 0]}});
-		void squish; knife(c, false); return c;
-	}
-	// завтрак: сидит на левом стуле, смотрит на тостер (голова повёрнута к задней стене)
-	const gaze = T < 20.0 ? 0.5 : 1;
-	const wide = T > 20.9;
-	const c = put(st, 'hitman', L.w(2.25, 0, 0.3), {clip: 'Sitting_Idle_Loop', ct: T, yaw: PI / 2, turn: [-0.05, -0.55 * gaze, 0.04],
-		face: wide ? {...FACES.jawdrop, jaw: 0.5, eye: 'wide', pupil: 0.55, brow: 0.8, blink: 0, look: [-0.6, 0]} : {eye: 'dot', mouth: 'o', brow: 0.4, blink: blinkAt(T, 4), look: [-0.6, 0], pupil: 1.2}});
-	knife(c, false); return c;
-}
+const manPieces = (L: L): Piece[] => [
+	{until: 4.6, f: (T) => ({p: L.w(-1.2, 0.2, -1.2), o: {clip: 'Idle_Loop', ct: T * 0.2, yaw: PI / 2, rot: [-PI / 2, PI / 2, 0],
+		face: (T > 2.9 ? {eye: 'dot', mouth: 'flat', brow: -0.7, blink: blinkAt(T, 3)} : {eye: 'closed', mouth: 'flat', blink: 1}) as any}})},
+	{until: 5.5, f: (T) => { const k = eOut(pr(T, 4.6, 0.8));
+		return {p: L.w(lerp(-1.2, -0.7, k), lerp(0.2, 0.45, k), lerp(-1.2, -0.95, k)), o: {clip: 'Idle_Loop', ct: T, yaw: PI / 2, rot: [-PI / 2, PI / 2, 0], face: {...FACES.shocked, eye: 'wide', blink: 0}}}; }},
+	{until: BREAK, f: (T) => { const k = eIn(pr(T, 5.5, BREAK - 5.5));
+		return {p: L.w(lerp(-0.6, 0.05, k), lerp(0.9, 1.3, k), lerp(-0.95, -1.5, k)), o: {clip: 'Idle_Loop', ct: T, yaw: PI / 2, rot: [lerp(-1.4, -PI / 2, k), PI / 2, 0], face: {...FACES.scared, jaw: 0.5, eye: 'wide'}}}; }},
+	{until: BREAK + 0.5, f: (T) => { const k = eOut(pr(T, BREAK, 0.4));
+		return {p: L.w(lerp(0.05, 0.86, k), lerp(1.3, 0.22, k), lerp(-1.5, -1.46, k)), o: {clip: 'Idle_Loop', ct: T, yaw: -PI / 2, rot: [lerp(-1.2, 0.0, k), -PI / 2, 0], face: {...FACES.jawdrop, jaw: 0.6, eye: 'x'}}}; }},
+	{until: 18.9, f: (T) => ({p: L.w(0.86, 0.22, -1.46), o: {clip: 'Idle_Loop', ct: T * 0.4, yaw: -PI / 2, s: 0.96, turn: [-0.1, 0.0, 0.0],
+		pre: (c: Char) => { c.bend(/^spine_0[123]$/, -0.12, 0, 0); c.arm('L', V(0.25, -0.5, 0.8), V(0.0, -0.9, 0.5)); c.arm('R', V(0.25, -0.5, -0.8), V(0.0, -0.9, -0.5)); },
+		face: T < 15.7 ? {...FACES.scared, eye: 'wide', pupil: 0.6, sweat: 2, brow: 0.5, blink: 0, mouth: 'wavy', look: [0.0, 0.0]} : {...FACES.angry, eye: 'angry', mouth: 'gritted', brow: -0.9, blink: blinkAt(T, 2), look: [0.15, 0]}}})},
+	{until: 1e9, f: (T) => { const gaze = T < 20.0 ? 0.5 : 1; const wide = T > 20.9;
+		return {p: L.w(2.25, 0, 0.3), o: {clip: 'Sitting_Idle_Loop', ct: T, yaw: PI / 2, turn: [-0.05, -0.55 * gaze, 0.04],
+			face: (wide ? {...FACES.jawdrop, jaw: 0.5, eye: 'wide', pupil: 0.55, brow: 0.8, blink: 0, look: [-0.6, 0]} : {eye: 'dot', mouth: 'o', brow: 0.4, blink: blinkAt(T, 4), look: [-0.6, 0], pupil: 1.2}) as any}}; }},
+];
+function manAt(st: Stage, L: L, T: number): Char { const c = putChain(st, 'hitman', T, manPieces(L), 0.45); knife(c, T > 3.3 && T < 5.5); return c; }
 
 // ------------------------------------------------------------------ мама
 function momAt(st: Stage, L: L, T: number) {

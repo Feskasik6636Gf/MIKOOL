@@ -166,7 +166,7 @@ const shots: Shot[] = [
 	// ---------- 41.7 «feet.»: герой подпрыгивает на носках, ноги, стрелки ----------
 	{a: cut('feet', 1, 0.1), f: ({st, u, T}) => {
 		const L = bw(st, T, 'break_close', [-1.6, 1.0, 1.6]);
-		const c = worker(st, L, T, [-1.6, Math.abs(Math.sin(T * 9)) * 0.06, 1.6], 0.4, {...FACES.grin});
+		const c = worker(st, L, T, [-1.6, 0, 1.6], 0.4, {...FACES.grin});
 		cam(st, [L.w(-1.2, 1.1, 3.6)[0], 1.1, L.w(0, 0, 3.6)[2] - 0.2 * u], L.w(-1.6, 0.9, 1.6), 38, 0, 0, T);
 		keepHead(st, c, 0.07, 0.1); void back; void lerp;
 	}},

@@ -57,6 +57,11 @@ export const useGym = defineLocation('gym', [1400, 0, 0], (k) => {
 	const sg = decalPlane(signTex('PAYOUTS: $0', 1.7, 0.4, {bg: '#f4efe4', fg: '#c4402f'}), 1.7, 0.4); sg.position.set(-4.0, 0.55, 3.86); k.add(sg);
 	k.prop('furn_boxClosed', 0.45, 11, -9); k.prop('furn_trashcan', 0.5, -11.5, 4);
 	for (let i = 0; i < 4; i++) k.prop('trees', 7, -20 + i * 14, -26, i, {node: 'NormalTree_' + ((i % 5) + 1), toon: {sat: 0.55}, ink: false});
+	// ---------- потолок с балками и передняя стена: зал закрыт ----------
+	k.mesh(new THREE.PlaneGeometry(26, 24), toon('#3a3038'), [0, 6, -3], [PI / 2, 0, 0], false);
+	const beams = new Batch(); for (let i = 0; i < 9; i++) beams.box('#2a2430', 0, 5.8, -14 + i * 2.8, 26, 0.25, 0.25);
+	k.add(beams.build({}));
+	k.mesh(new THREE.BoxGeometry(26, 6, 0.4), toon('#ffffff', {map: paintedWall(65, 26, 6, {base: '#8a4a3a', plinth: '#3a3038', plinthH: 1.3, ppm: 60})}), [0, 3, 9], [0, 0, 0], false);
 	k.horizon({city: false});
 	k.loc.tick = (T) => { drawBoard(T); };
 });

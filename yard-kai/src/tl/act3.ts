@@ -82,8 +82,8 @@ const shots: Shot[] = [
 	// ---------- 49.1 «exhibition fights»: соперник на полу, судья считает ----------
 	{a: cut('exhibition', 1, 0.05), in: 'whipL', f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_side_long', [0, 1.0, -5], {az: 70});
-		duke(st, L, T, [-1.2, 0.9, -5], PI / 2, {face: {...FACES.smug}});
-		const v = put(st, 'victim', L.w(1.1, 0.95, -5.0), {clip: 'Idle_Loop', ct: T * 0.2, yaw: -PI / 2, face: {eye: 'x', mouth: 'wavy', blink: 0}, pre: (c) => { c.root.rotation.order = 'YXZ'; c.root.rotation.x = -PI / 2; c.root.rotation.y = -PI / 2; }});
+		duke(st, L, T, [-1.2, 0.92, -5], PI / 2, {face: {...FACES.smug}});
+		const v = put(st, 'victim', L.w(1.1, 0.92, -5.0), {clip: 'Idle_Loop', ct: T * 0.2, yaw: -PI / 2, face: {eye: 'x', mouth: 'wavy', blink: 0}, pre: (c) => { c.root.rotation.order = 'YXZ'; c.root.rotation.x = -PI / 2; c.root.rotation.y = -PI / 2; }});
 		void v;
 		cam(st, m3(L.w(-2.2, 2.2, 3.4), L.w(1.0, 2.0, 3.4), eIO(u)), L.w(0, 1.4, -5), 40, 0, 0, T);
 		const k = eOut(pr(T, 49.6, 0.3)); if (k > 0) st.ov.chalkText('1… 2… 3…', 960, 190, 120, k, {rot: 0.03});
@@ -91,7 +91,7 @@ const shots: Shot[] = [
 	// ---------- 50.72 «Every guy who lasts three minutes»: часы 3:00 ----------
 	{a: cut('Every', 1, 0.05), in: 'whipU', f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_front_warm', [0, 1.5, -5]); st.gobo({on: false});
-		put(st, 'victim', L.w(0.4, 0.95, -5), {clip: 'Idle_Loop', ct: T, yaw: 0.2, face: {...FACES.scared}});
+		put(st, 'victim', L.w(0.4, 0.92, -5), {clip: 'Idle_Loop', ct: T, yaw: 0.2, face: {...FACES.scared}});
 		cam(st, m3(L.w(0.3, 2.0, 3.2), L.w(0.0, 1.7, 2.4), eOut(u)), L.w(0.4, 1.5, -5), 38, 0, 0, T);
 		st.ov.chalkText('3:00', 960, 250, 230, eOut(pr(T, at('three', 3), 0.3)), {rot: -0.04});
 	}},
@@ -148,7 +148,7 @@ const shots: Shot[] = [
 	// ---------- 60.4 «with boxing gloves on»: общий, он гонится за капой, она скользит ----------
 	{a: 60.2, f: ({st, u, T}) => {
 		const L = gy(st, T, 'overcast_soft_key', [3, 1.0, 1]);
-		const v = put(st, 'victim', L.w(3 + Math.sin(T * 5) * 0.3, 0, 1.0), {clip: 'Idle_Loop', ct: T, yaw: 0.5, face: {...FACES.scared, blink: 0}, pre: (c) => { c.bend(/^spine_0[123]$/, 0.6, 0, 0); }});
+		const v = put(st, 'victim', L.w(3, 0, 1.0), {clip: 'Idle_Loop', ct: T, yaw: 0.5, face: {...FACES.scared, blink: 0}, pre: (c) => { c.bend(/^spine_0[123]$/, 0.6, 0, 0); }});
 		gloves(v, true, '#3f8fd0');
 		cam(st, m3(L.w(5.0, 1.8, 5.0), L.w(4.4, 1.6, 4.4), eIO(u)), L.w(3, 0.8, 1), 40, 0, 0, T); phoneFrame(st, T);
 		st.ov.chalkText('GLOVES ON', 960, 190, 120, eOut(pr(T, at('gloves'), 0.25)), {rot: 0.03});
