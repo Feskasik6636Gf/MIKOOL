@@ -174,11 +174,11 @@ const shots: Shot[] = [
 		kitchen(st, T); const L0 = useStreet(st, T);
 		const beat = (x: number) => { const p = x % 2.0; return p < 1.2 ? Math.abs(Math.sin((p / 0.4) * PI)) : 0; };
 		const tp = beat(t);
-		const b = put(st, 'bro', L0.w(KX + 0.4, 0.5, KZ + 0.6), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.3, s: 0.92, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)},
+		const b = put(st, 'bro', L0.w(KX + 1.3, 0.5, KZ + 0.6), {clip: 'Idle_Loop', ct: T, yaw: -PI / 2 + 0.3, s: 0.92, face: {mouth: 'grin', eye: 'dot', blink: blink(T, 2)},
 			pre: (c) => { const y = c.root.rotation.y; c.arm('R', ry(-0.2, -0.3 + tp * 0.4, 0.9, y).normalize(), ry(0, -0.6 + tp * 0.5, 0.8, y).normalize()); c.arm('L', ry(0.2, -0.3 + tp * 0.4, 0.9, y).normalize(), ry(0, -0.6 + tp * 0.5, 0.8, y).normalize()); c.hand('R', 'grip'); c.hand('L', 'grip'); }});
 		const br = propOf(st, 'broom13', makeBroom); const h = b.gripPos('R'); const f = fwd(b.root.rotation.y);
-		br.position.set(h.x + f.x * 0.9, 0.52 + tp * 0.12, h.z + f.z * 0.9); br.rotation.set(0, b.root.rotation.y, 0); br.scale.setScalar(1);
-		const fp = br.position; cam(st, [fp.x - 1.6, fp.y + 0.6, fp.z + 1.5], [fp.x, fp.y + 0.3, fp.z], 40, 0, 0, T);
+		br.position.set(h.x + f.x * 0.06, 0.52 + tp * 0.12, h.z + f.z * 0.06); br.rotation.set(0, b.root.rotation.y, 0); br.scale.setScalar(1); // r8: the stick runs up through his fist (was 0.9 m in front of it)
+		const fp = br.position; const rr = rgt(b.root.rotation.y); cam(st, [fp.x + f.x * 1.1 + rr.x * 1.9, 1.4, fp.z + f.z * 1.1 + rr.z * 1.9], [fp.x - rr.x * 0.2, 1.0, fp.z - rr.z * 0.2], 46, 0, 0, T); // r8: in front of him (a chair hid the stick)
 		if (tp > 0.9) { const q = P2(st, W(fp)); stext(st, 'TAP', q[0] + 120, q[1] - 140, 80, {color: '#fffdf5'}); }
 		const n = Math.floor((t % 2.0) / 0.4); stext(st, ['1', '1 2', '1 2 3', '1 2 3', '1 2 3 …'][Math.min(4, n)], 1500, 280, 90, {color: '#ffe08a'});
 	}},

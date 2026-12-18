@@ -113,7 +113,7 @@ export const useStreet = defineLocation('street', [9000, 0, 0], (k) => {
 	k.add(mountainRing(1000, 260, 3, '#7d8cb0', true));
 	k.add(mountainRing(780, 150, 6, '#8aa0a0'));
 	// дом без стены на западном краю: кухня на виду, табличка WEST SIDE
-	const kitchen = makeHouse(77, {base: '#f2d8b8', roof: '#8a4a4a', floors: 2, holes: ['f0L', 'f0R', 'f1L', 'f1R'], curtain: '#e8c060'});
+	const kitchen = makeHouse(77, {base: '#f2d8b8', roof: '#8a4a4a', floors: 2, picture: true, curtain: '#e8c060'});
 	kitchen.g.position.set(EDGE_X + 7, 0, -60); kitchen.g.rotation.y = -Math.PI / 2; k.add(kitchen.g);
 	// интерьер кухни: шкафы, холодильник, стол
 	const KX = EDGE_X + 7;

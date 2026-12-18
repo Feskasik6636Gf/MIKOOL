@@ -112,7 +112,7 @@ const roofTex = (() => { let t: THREE.Texture | null = null; return () => { if (
 	t = tex(c); return t; }; })();
 
 /** дом w×d, 2 этажа. open: {'front:kitchen': true} — проёмы (окна без стекла, видно интерьер); missingWall: убрать стену стороны */
-export function makeHouse(seed: number, o: {base?: string; trim?: string; roof?: string; door?: string; curtain?: string; floors?: number; w?: number; d?: number; missing?: 'front' | 'left' | null; lit?: boolean; holes?: string[]} = {}): House {
+export function makeHouse(seed: number, o: {base?: string; trim?: string; roof?: string; door?: string; curtain?: string; floors?: number; w?: number; d?: number; missing?: 'front' | 'left' | null; lit?: boolean; holes?: string[]; picture?: boolean} = {}): House {
 	const g = new THREE.Group(); const r = rng(seed);
 	const w = o.w ?? 8.4, d = o.d ?? 7.2, fl = o.floors ?? 2, FH = 2.8, h = fl * FH + 0.3;
 	const base = o.base ?? '#e8d8b8', trim = o.trim ?? '#f8f4ea';
@@ -124,6 +124,21 @@ export function makeHouse(seed: number, o: {base?: string; trim?: string; roof?:
 	const holes = o.holes ?? [];
 	for (const [k, p, s] of walls) {
 		if (k === o.missing) continue;
+		if (k === 'front' && o.picture) {
+			// r8: real front wall with a wide ground-floor picture window (the dollhouse cut-away read as "no walls"),
+			// upper-floor holes as usual; built from horizontal bands with gaps
+			const z = d / 2 - 0.1; const PX0 = -w / 2 + 0.6, PX1 = w * 0.22 - 0.7, PY0 = 0.5 + 0.8, PY1 = 0.5 + 2.3;
+			const band = (y0: number, y1: number, gaps: [number, number][]) => { let x0 = -w / 2; for (const [a, b] of [...gaps, [w / 2, w / 2] as [number, number]]) { if (a > x0 + 1e-3) mesh(g, new THREE.BoxGeometry(a - x0, y1 - y0, 0.2), wallM, [(x0 + a) / 2, (y0 + y1) / 2, z]); x0 = b; } };
+			const up = holes.filter((hk) => hk[1] === '1').map((hk) => (hk.endsWith('L') ? -1 : 1) * w * 0.28).sort((a, b) => a - b).map((x) => [x - 0.65, x + 0.65] as [number, number]);
+			const uy = 0.5 + FH + 1.5;
+			band(0.5, PY0, []); band(PY0, PY1, [[PX0, PX1]]); band(PY1, up.length ? uy - 0.8 : 0.5 + h, []);
+			if (up.length) { band(uy - 0.8, uy + 0.8, up); band(uy + 0.8, 0.5 + h, []); }
+			// frame, mullions, sill
+			for (const y of [PY0, PY1]) mesh(g, new THREE.BoxGeometry(PX1 - PX0 + 0.16, 0.1, 0.26), trimM, [(PX0 + PX1) / 2, y, z + 0.02]);
+			for (let i = 0; i <= 3; i++) mesh(g, new THREE.BoxGeometry(i % 3 ? 0.06 : 0.1, PY1 - PY0, i % 3 ? 0.08 : 0.26), trimM, [PX0 + (PX1 - PX0) * i / 3, (PY0 + PY1) / 2, z + 0.02]);
+			mesh(g, new THREE.BoxGeometry(PX1 - PX0 + 0.3, 0.08, 0.4), trimM, [(PX0 + PX1) / 2, PY0 - 0.06, z + 0.12]);
+			continue;
+		}
 		if (k === 'front' && holes.length) {
 			// фасад с проёмами: режем на вертикальные полосы между окнами
 			const hw = 1.3, hh = 1.6; const xs = [-w / 2, w / 2]; const hs = holes.map((hk) => ({x: (hk.endsWith('L') ? -1 : 1) * w * 0.28, y: 0.5 + +hk[1] * FH + 1.5}));
@@ -160,6 +175,7 @@ export function makeHouse(seed: number, o: {base?: string; trim?: string; roof?:
 	const cur = o.curtain ?? '#d86a5a';
 	for (let f = 0; f < fl; f++) for (const k of [-1, 1]) {
 		if (f === 0 && k === 1) continue;
+		if (f === 0 && o.picture) { win[`f0${k < 0 ? 'L' : 'R'}`] = new THREE.Vector3(k * w * 0.28, 0.5 + 1.5, fz); continue; }
 		if (holes.includes(`f${f}${k < 0 ? 'L' : 'R'}`)) { win[`f${f}${k < 0 ? 'L' : 'R'}`] = new THREE.Vector3(k * w * 0.28, 0.5 + f * FH + 1.5, fz); mesh(g, new THREE.BoxGeometry(1.5, 0.08, 0.4), trimM, [k * w * 0.28, 0.5 + f * FH + 0.7, fz - 0.05]); continue; }
 		const wm = decalPlane(windowTex(seed * 10 + f * 3 + k, trim, cur, o.lit), 1.3, 1.6); wm.position.set(k * w * 0.28, 0.5 + f * FH + 1.5, fz); g.add(wm);
 		win[`f${f}${k < 0 ? 'L' : 'R'}`] = new THREE.Vector3(k * w * 0.28, 0.5 + f * FH + 1.5, fz);
