@@ -74,7 +74,7 @@ const shots: Shot[] = [
 		const k = eOut(pr(T, at('17'), 0.3)); if (k > 0) st.ov.chalkText('17', 1520, 300, 220, k, {rot: 0.05});
 	}},
 	// ---------- 30.1 «You work weekends»: прокат обуви, герой выдаёт ботинки, дядя за спиной ----------
-	{a: cut('You', 2, 0.04), in: 'whipU', f: ({st, u, T}) => {
+	{a: 30.06, in: 'whipU', f: ({st, u, T}) => {
 		const L = bw(st, T, 'overcast_soft_key', [-7, 1.2, 0.5]);
 		worker(st, L, T, [-6.1, 0, 2.1], PI * 0.9, {...FACES.calm}, 'Idle_Loop');
 		uncleAt(st, L, T);
@@ -97,7 +97,7 @@ const shots: Shot[] = [
 		st.ov.sparks(L.v(-1.6, 1.0, -13.5), (T - 31.46) % 1.2, {n: 6, speed: 300, len: 24});
 	}},
 	// ---------- 32.46 «tomorrow»: герой смотрит на календарь/объявление, мел-стрелка ----------
-	{a: cut('And', 4, 0.04) > 0 ? 32.42 : 32.42, in: 'whipU', f: ({st, u, T}) => {
+	{a: 32.42, in: 'whipU', f: ({st, u, T}) => {
 		const L = bw(st, T, 'break_close', [-1.6, 1.3, 1.6]);
 		const c = worker(st, L, T, [-1.6, 0, 1.6], PI * 0.85, {...FACES.determined, look: [0.3, 0]});
 		const hp = c.headPos();
@@ -116,7 +116,7 @@ const shots: Shot[] = [
 		const k = eOut(pr(T, at('$800', 1), 0.25)); if (k > 0) st.ov.chalkText('$800', 960, 880, 220, k, {rot: -0.05});
 	}},
 	// ---------- 35.32 «to get punched in the face»: перчатка бьёт в лицо, кадр-удар на «face» ----------
-	{a: cut('to', 5, 0.04) > 0 ? 35.3 : 35.3, f: ({st, t, T}) => {
+	{a: 35.3, f: ({st, t, T}) => {
 		const L = bw(st, T, 'break_close', [-1.6, 1.3, 1.6]);
 		const hit = at('face'), h = T - hit;
 		const c = worker(st, L, T, [-1.6, 0, 1.6], PI * 0.9, h < 0 ? {...FACES.determined} : {...FACES.shocked, eye: 'x', blink: 0});
@@ -132,7 +132,7 @@ const shots: Shot[] = [
 		if (ph !== 'card' && h > 0) { st.ov.shock(V(hp.x, hp.y, hp.z), h, {radius: 1.2, life: 0.4}); st.ov.sweat(1150, 400, 30, h); }
 	}},
 	// ---------- 37.34 Эдди: «лучший друг» ----------
-	{a: cut('Your', 1, 0.05), in: 'whipR', f: ({st, u, T}) => {
+	{a: 37.3, in: 'whipR', f: ({st, u, T}) => {
 		const L = bw(st, T, 'sunset_front_warm', [-3.2, 1.3, 2.0]); st.gobo({on: false});
 		const e = eddieAt(st, L, T, [-3.2, 0, 2.4], PI * 0.9);
 		const hp = e.headPos();
@@ -148,13 +148,13 @@ const shots: Shot[] = [
 		cam(st, m3(L.w(-1.0, 1.3, 5.2), L.w(-1.6, 1.3, 4.6), eOut(u)), L.w(-2.4, 1.2, 2.2), 36, 0, 0, T);
 	}},
 	// ---------- 39.38 «It's one round»: один палец, мел «1 ROUND» ----------
-	{a: cut('one', 1, 0.2), in: 'zoom', f: ({st, u, T}) => {
+	{a: 39.4, in: 'zoom', f: ({st, u, T}) => {
 		const L = bw(st, T, 'break_close', [-3.0, 1.3, 2.2]);
 		const e = eddieAt(st, L, T, [-3.0, 0, 2.4], PI * 0.9, {...FACES.smug});
 		const hp = e.headPos();
 		cam(st, [hp.x + 0.7, hp.y + 0.02, hp.z + 1.2 - 0.2 * eOut(u)], [hp.x, hp.y - 0.02, hp.z], 28, 0.03, 0, T);
 		keepHead(st, e, 0.07, 0.1);
-		st.ov.chalkText('1 ROUND', 960, 860, 190, eOut(pr(T, at('one'), 0.3)), {rot: -0.04});
+		st.ov.chalkText('1 ROUND', 960, 860, 190, eOut(pr(T, 39.56, 0.3)), {rot: -0.04});
 	}},
 	// ---------- 40.48 «stay on your feet»: низкий кадр, кроссовки героя ----------
 	{a: cut('All', 1, 0.05), in: 'whipD', f: ({st, u, T}) => {

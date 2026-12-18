@@ -60,7 +60,7 @@ const shots: Shot[] = [
 		st.ov.chalkText('DAWSON', 1440, 880, 150, eOut(pr(T, at('Dawson'), 0.25)), {rot: 0.04});
 	}},
 	// ---------- 45.2 «getting ready»: разминка, бинтует руки, шея хрустит ----------
-	{a: cut('is', 5, 0.05) > 0 ? 45.2 : 45.2, in: 'whipU', f: ({st, u, T}) => {
+	{a: 45.2, in: 'whipU', f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_front_warm', [-2, 1.3, 0.5]); st.gobo({on: false});
 		const d = duke(st, L, T, [-2, 0, 0.5], PI * 0.95, {clip: 'Idle_Loop', turn: [0.0, Math.sin(T * 6) * 0.15, 0]});
 		cam(st, m3(L.w(-0.8, 1.5, 4.8), L.w(-1.3, 1.5, 4.0), eOut(u)), L.w(-2, 1.4, 0.5), 38, 0, 0, T); keepHead(st, d, 0.07, 0.1);
@@ -72,7 +72,7 @@ const shots: Shot[] = [
 		if (T > GYM_RECORD_AT) st.ov.sparks(L.v(7.2, 2.9, -14.5), T - GYM_RECORD_AT, {n: 14, speed: 600, len: 40});
 	}},
 	// ---------- 47.14 «consecutive first round knockouts»: мел-тальки KO ----------
-	{a: cut('for', 6, 0.05) > 0 ? 47.14 : 47.14, f: ({st, u, T}) => {
+	{a: 47.14, f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_front_warm', [0, 1.5, -10]); st.gobo({on: false});
 		duke(st, L, T, [-1, 0, -6.5], PI * 0.7, {face: {...FACES.grin}});
 		cam(st, m3(L.w(-1.8, 1.4, -2.0), L.w(-0.2, 1.5, -2.8), eIO(u)), L.w(0, 1.4, -9), 42, 0, 0, T);
@@ -93,7 +93,7 @@ const shots: Shot[] = [
 		const L = gy(st, T, 'sunset_front_warm', [0, 1.5, -5]); st.gobo({on: false});
 		put(st, 'victim', L.w(0.4, 0.95, -5), {clip: 'Idle_Loop', ct: T, yaw: PI, face: {...FACES.scared}});
 		cam(st, m3(L.w(0.3, 2.0, 3.2), L.w(0.0, 1.7, 2.4), eOut(u)), L.w(0.4, 1.5, -5), 38, 0, 0, T);
-		st.ov.chalkText('3:00', 960, 250, 230, eOut(pr(T, at('three'), 0.3)), {rot: -0.04});
+		st.ov.chalkText('3:00', 960, 250, 230, eOut(pr(T, at('three', 3), 0.3)), {rot: -0.04});
 	}},
 	// ---------- 52.4 «gets 800 bucks»: дождь денег ----------
 	{a: cut('gets', 1, 0.05), in: 'zoom', f: ({st, u, T}) => {
@@ -104,7 +104,7 @@ const shots: Shot[] = [
 		st.ov.chalkText('$800', 960, 870, 240, eOut(pr(T, at('800', 2), 0.25)), {rot: -0.05});
 	}},
 	// ---------- 54.36 «So far»: Дюк позирует, надувает грудь ----------
-	{a: cut('So', 3, 0.05) > 0 ? 54.3 : 54.3, in: 'whipR', f: ({st, u, T}) => {
+	{a: 54.3, in: 'whipR', f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_rim_closeup', [-6, 1.6, 0], {az: 110});
 		const d = duke(st, L, T, [-6, 0, 0], PI * 0.5, {face: {...FACES.smug}, pre: (c) => { c.arm('R', V(0.8, 0.5, 0.2), V(0.1, 0.9, 0.3), 1); c.arm('L', V(-0.8, 0.5, 0.2), V(-0.1, 0.9, 0.3), 1); }});
 		cam(st, m3(L.w(-2.4, 1.5, 3.4), L.w(-3.2, 1.6, 2.6), eIO(u)), L.w(-6, 1.5, 0), 40, 0, 0, T); keepHead(st, d, 0.07, 0.1);
@@ -116,7 +116,7 @@ const shots: Shot[] = [
 		st.ov.chalkText('$0', 960, 760, 300, eOut(pr(T, at('0'), 0.25)), {rot: -0.05});
 	}},
 	// ---------- 56.2 «You watch a video»: герой на кровати с телефоном ----------
-	{a: cut('You', 3, 0.05), in: 'flash', f: ({st, u, T}) => {
+	{a: 56.2, in: 'flash', f: ({st, u, T}) => {
 		st.lightShot('room_lamp_warm' as any, {focus: at3(HOUSE, -2.2, 0.9, -0.8)});
 		const L = useHouse(st, T);
 		const c = put(st, 'you', L.w(-1.9, 0.32, -0.9), {clip: 'Sitting_Idle_Loop', ct: T, yaw: 0.35, face: {...FACES.determined, look: [0.1, -0.2], blink: blinkAt(T, 2)}, pre: (c) => { c.arm('R', V(0.1, -0.2, 0.9), V(0.1, 0.4, 0.8), 1); }});
@@ -146,7 +146,7 @@ const shots: Shot[] = [
 		const k = eOut(pr(T, at('mouth'), 0.25)); if (k > 0) st.ov.chalkText('MOUTH GUARD', 960, 940, 90, k, {rot: -0.03});
 	}},
 	// ---------- 60.4 «with boxing gloves on»: общий, он гонится за капой, она скользит ----------
-	{a: cut('with', 4, 0.05) > 0 ? 60.2 : 60.2, f: ({st, u, T}) => {
+	{a: 60.2, f: ({st, u, T}) => {
 		const L = gy(st, T, 'overcast_soft_key', [3, 1.0, 1]);
 		const v = put(st, 'victim', L.w(3 + Math.sin(T * 5) * 0.3, 0, 1.0), {clip: 'Idle_Loop', ct: T, yaw: PI * 1.1, face: {...FACES.scared, blink: 0}, pre: (c) => { c.bend(/^spine_0[123]$/, 0.6, 0, 0); }});
 		gloves(v, true, '#3f8fd0');
