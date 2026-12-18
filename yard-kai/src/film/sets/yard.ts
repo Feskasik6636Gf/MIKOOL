@@ -50,7 +50,7 @@ export const useYard = defineLocation('yard', [1600, 0, 0], (k) => {
 	old.box('#6a4a30', 14, 0.9, -7.38, 0.9, 1.5, 0.08); k.add(old.build({}, {cast: true}));
 	// ---------- свой купол неба (без городского силуэта): светлый персиково-лавандовый градиент ----------
 	{ const [c, x] = canvas(8, 256); const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#aab4dc'); g.addColorStop(0.5, '#dcd0e4'); g.addColorStop(0.78, '#f6dcd0'); g.addColorStop(1, '#fbeede'); x.fillStyle = g; x.fillRect(0, 0, 8, 256);
-		const t = tex(c, {repeat: false}); const dm = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 24, 0, PI * 2, 0, PI / 2 + 0.12), new THREE.MeshBasicMaterial({map: t, side: THREE.BackSide, fog: false, depthWrite: false})); dm.renderOrder = -10; noOutline(dm); k.add(dm); }
+		const t = tex(c, {repeat: false}); const dm = new THREE.Mesh(new THREE.SphereGeometry(850, 32, 24, 0, PI * 2, 0, PI / 2 + 0.12), new THREE.MeshBasicMaterial({map: t, side: THREE.BackSide, fog: false, depthWrite: true})); dm.renderOrder = -10; noOutline(dm); k.add(dm); }
 	// ---------- небо: два солнца, три луны, холмы ----------
 	const glowList: any[] = [];
 	const glow = (col: string, rad: number, p: number[], op = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 24, 16), new THREE.MeshBasicMaterial({color: col, fog: false})); m.position.set(p[0], p[1], p[2]); noOutline(m); k.add(m); (glowList as any[]).push(m);

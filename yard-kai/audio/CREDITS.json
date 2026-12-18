@@ -294,5 +294,197 @@
   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
   "url": "https://freesound.org/people/v0idation/sounds/115144/",
   "dur": 26.3935
+ },
+ "amb_yard": {
+  "id": 697217,
+  "title": "Looping Gentle Wind Ambience on an Open Desert Plain.wav",
+  "author": "dhallcomposer",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/dhallcomposer/sounds/697217/",
+  "dur": 41.1429
+ },
+ "amb_street": {
+  "id": 472613,
+  "title": "Suburban Ambience of a Shore Town",
+  "author": "timothyd4y",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/timothyd4y/sounds/472613/",
+  "dur": 69.4613
+ },
+ "amb_room": {
+  "id": 761024,
+  "title": "Very Quiet Indoor Roomtone",
+  "author": "IENBA",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/IENBA/sounds/761024/",
+  "dur": 27.4943
+ },
+ "grass": {
+  "id": 734230,
+  "title": "StepsOnDryGrass",
+  "author": "NoisyRedFox",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/NoisyRedFox/sounds/734230/",
+  "dur": 3.97032
+ },
+ "splash": {
+  "id": 398039,
+  "title": "water splash 2",
+  "author": "swordofkings128",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/swordofkings128/sounds/398039/",
+  "dur": 1.89494
+ },
+ "goat": {
+  "id": 691476,
+  "title": "goat2.mp3",
+  "author": "saha213131",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/saha213131/sounds/691476/",
+  "dur": 0.783175
+ },
+ "elev_ding": {
+  "id": 562188,
+  "title": "snd_elevator_power_down.wav",
+  "author": "gristi",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/gristi/sounds/562188/",
+  "dur": 0.406562
+ },
+ "wood_crack": {
+  "id": 403646,
+  "title": "Wood_Bones_Break_Slow_Juicy - 02.ogg",
+  "author": "LamaMakesMusic",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/LamaMakesMusic/sounds/403646/",
+  "dur": 0.8
+ },
+ "engine": {
+  "id": 737775,
+  "title": "Motorcycle - Harley Davidson vintage",
+  "author": "Vrymaa",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Vrymaa/sounds/737775/",
+  "dur": 11.401
+ },
+ "door_slide": {
+  "id": 369500,
+  "title": "Automatic Door.wav",
+  "author": "Stroms",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Stroms/sounds/369500/",
+  "dur": 1.09277
+ },
+ "flush": {
+  "id": 631850,
+  "title": "Klospülung/ Toilet flushing",
+  "author": "Musik-Fan",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Musik-Fan/sounds/631850/",
+  "dur": 7.98599
+ },
+ "chew": {
+  "id": 718593,
+  "title": "Crispy bite",
+  "author": "JoMungus",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/JoMungus/sounds/718593/",
+  "dur": 1.219
+ },
+ "rumble": {
+  "id": 529244,
+  "title": "FX - Earthquake",
+  "author": "bolkmar",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/bolkmar/sounds/529244/",
+  "dur": 11.5
+ },
+ "hit_big": {
+  "id": 717992,
+  "title": "HeavyWobblyImpactHit_03",
+  "author": "Johnny25225",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Johnny25225/sounds/717992/",
+  "dur": 3.0
+ },
+ "music3": {
+  "id": 827922,
+  "title": "Ambient, Pad Piano - Event Horizon",
+  "author": "Andrewkn",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://freesound.org/people/Andrewkn/sounds/827922/",
+  "dur": 96.0
+ },
+ "magic": {
+  "id": 879797,
+  "title": "Shine Chime",
+  "author": "Qvantor",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Qvantor/sounds/879797/",
+  "dur": 2.36729
+ },
+ "pop_lamp": {
+  "id": 558969,
+  "title": "Fluorescent Lightbulb Break.wav",
+  "author": "sandb1ns",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/sandb1ns/sounds/558969/",
+  "dur": 2.9156
+ },
+ "foot_grass": {
+  "id": 585773,
+  "title": "Footsteps with crocs",
+  "author": "Richard1052",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Richard1052/sounds/585773/",
+  "dur": 7.0
+ },
+ "thunk": {
+  "id": 424983,
+  "title": "mixing_bowl_clunk.wav",
+  "author": "StarTowerStudio",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/StarTowerStudio/sounds/424983/",
+  "dur": 0.394739
+ },
+ "laugh": {
+  "id": 875593,
+  "title": "CROWDS-LAUGHTER_ShortLaughterUnisex  _Zoway_DamAct",
+  "author": "zoway.sound",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/zoway.sound/sounds/875593/",
+  "dur": 2.0
+ },
+ "wind_howl": {
+  "id": 810322,
+  "title": "Awesome Winter Wind",
+  "author": "mokasza",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://freesound.org/people/mokasza/sounds/810322/",
+  "dur": 20.05
+ },
+ "scream": {
+  "id": 698876,
+  "title": "scream.mp3",
+  "author": "filippys",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/filippys/sounds/698876/",
+  "dur": 4.99952
+ },
+ "notes3": {
+  "id": 879797,
+  "title": "Shine Chime",
+  "author": "Qvantor",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Qvantor/sounds/879797/",
+  "dur": 2.36729
+ },
+ "chalk2": {
+  "id": 398490,
+  "title": "writing - chalk - left to right 01.wav",
+  "author": "Anthousai",
+  "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/Anthousai/sounds/398490/",
+  "dur": 6.48646
  }
 }

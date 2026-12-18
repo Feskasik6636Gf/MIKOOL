@@ -85,7 +85,7 @@ export const story4: Scene[] = [
 			you: [[434.4, 2.5, -4.0, 'ren', 'idle', 'worried'], [445.1, 2.5, -4.0, 0.9, 'idle', {eye: 'dot', brow: 0.3}]],
 			ren: [[434.4, 3.6, -4.0, 0.9, 'idle', {eye: 'sad', brow: 0.6}], [436.9, 3.6, -4.0, 1.2, 'idle', {eye: 'sad', brow: 0.6, mouth: 'flat'}, {pre: (c: any) => { c.arm('R', V(0.75, 0.2, 0.6), V(0.9, 0.2, 0.4)); }}], [442.0, 3.6, -4.0, 1.2, 'talk', 'calm'], [446.3, 3.6, -4.0, 'you', 'talk', 'calm']],
 		},
-		extra: ({ch}) => { hat(ch, 0, 'you', true); hold(ch.ren, 'head', 'hat', mkHat(false), true, [0, 0.12, 0], [0, 0, 0], 1.0); },
+		extra: ({ch}) => { hat(ch, 0, 'you', true); hold(ch.ren, 'head', 'hat', mkHat(false), false, [0, 0.12, 0], [0, 0, 0], 1.0); },
 		shots: [
 			H(434.4, 'cu', 'you', {side: -30, d: 2.1}),
 			H(436.0, 'cu', 'ren', {side: 25, d: 2.1}),
@@ -102,7 +102,7 @@ export const story4: Scene[] = [
 			you: [[449.6, 0.0, 0.0, 'ren', 'Punch_Jab', 'angry'], [452.8, 0.0, 0.0, 'ren', 'Punch_Cross', 'angry']],
 			ren: [[449.6, 2.0, 0.6, 0.9, 'idle', 'calm'], [452.8, 2.6, 0.9, 0.9, 'Crouch_Idle_Loop', 'calm']],
 		},
-		extra: ({ch}) => { hat(ch, 0, 'you', true); hold(ch.ren, 'head', 'hat', mkHat(false), true, [0, 0.12, 0], [0, 0, 0], 1.0); },
+		extra: ({ch}) => { hat(ch, 0, 'you', true); hold(ch.ren, 'head', 'hat', mkHat(false), false, [0, 0.12, 0], [0, 0, 0], 1.0); },
 		shots: [
 			H(449.6, 'full', 'you', {side: 80, d: 5.0}),
 			H(451.0, 'cu', 'you', {side: 20, d: 2.1}),
