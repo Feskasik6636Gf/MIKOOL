@@ -47,7 +47,7 @@ const shots: Shot[] = [
 	// ---------- 43.64 «heavyweight»: Дюк снизу бьёт грушу ----------
 	{a: cut('heavyweight', 1, 0.05), in: 'whipL', f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_low_back', [-7, 1.4, -8.5]);
-		const d = duke(st, L, T, [BAG[0] + 1.3, 0, BAG[2] + 0.6], -PI / 2 - 0.3, {clip: 'Punch_Cross', ct: T * 1.1, face: {...FACES.angry}});
+		const d = duke(st, L, T, [BAG[0] + 1.3, 0, BAG[2] + 0.6], -PI / 2 - 0.3, {clip: 'Punch_Cross', ct: (T * 1.1) % 0.6, face: {...FACES.angry}});
 		cam(st, m3(L.w(-5.6, 0.45, -5.6), L.w(-5.9, 0.6, -6.2), eIO(u)), L.w(-7.0, 1.7, -8.8), 40, 0.05, 0, T); keepHead(st, d, 0.06, 0.15);
 	}},
 	// ---------- 44.16 «named Duke Dawson»: крупно лицо, мел DUKE / DAWSON ----------
