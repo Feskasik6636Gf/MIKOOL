@@ -60,7 +60,7 @@ const manPieces = (L: L): Piece[] => [
 		return {p: L.w(2.25, 0, 0.3), o: {clip: 'Sitting_Idle_Loop', ct: T, yaw: PI / 2, turn: [-0.05, -0.55 * gaze, 0.04],
 			face: (wide ? {...FACES.jawdrop, jaw: 0.5, eye: 'wide', pupil: 0.55, brow: 0.8, blink: 0, look: [-0.6, 0]} : {eye: 'dot', mouth: 'o', brow: 0.4, blink: blinkAt(T, 4), look: [-0.6, 0], pupil: 1.2}) as any}}; }},
 ];
-function manAt(st: Stage, L: L, T: number): Char { const c = putChain(st, 'hitman', T, manPieces(L), 0.45); knife(c, T > 3.3 && T < 5.5); return c; }
+function manAt(st: Stage, L: L, T: number): Char { const c = putChain(st, 'ren', T, manPieces(L), 0.45); knife(c, T > 3.3 && T < 5.5); return c; }
 
 // ------------------------------------------------------------------ мама
 function momAt(st: Stage, L: L, T: number) {

@@ -90,3 +90,40 @@ defineLook('victim', {
 	outfit: {top: 'tank', topA: '#9a9aa6', topB: '#6a6a76', bottom: 'shorts', botA: '#2f6a9a', botB: '#f2efe6', shoes: 'sneaker', shoeA: '#dddddd', shoeB: '#2f6a9a'},
 }, 'ual1');
 void KIDFACE;
+
+// ================= полная версия: новые персонажи =================
+// ---- Рен: ровесник героя, серебристые волосы, льняная рубаха, босиком (во дворе и в доме — один костюм) ----
+defineLook('ren', {
+	skin: '#ecc6a2', skinShade: '#b88a68', joint: '', top: '#d9dccd', bottom: '#8c7a5e', shoes: '#d4a888', hair: '#c9cdda', hairHi: '#eef0f6', hairShell: 'swept', design: 'adultMspiky',
+	shape: {...TEEN, len: {neck: 0.95}, thick: {...TEEN.thick, chest: [1.0, 0.95]}, head: 1.12}, soft: 0.7,
+	face: {...ADULTFACE, iris: '#4a6a7a', brow: '#9a9aa8', browThick: 1.2},
+	outfit: {top: 'tee', topA: '#d9dccd', topB: '#bfc4b0', sleeve: 0.1, hem: -0.05, bottom: 'pants', botA: '#8c7a5e', botB: '#6e5e46', botHem: 0.02, shoes: 'flat', shoeA: '#d4a888'},
+}, 'ual1');
+// ---- старик-стоматолог (Португалия): лысый, белый халат ----
+defineLook('dentist', {
+	skin: '#e2b894', skinShade: '#aa7e5e', joint: '', top: '#f2f4f6', bottom: '#4a5a6a', shoes: '#222', hair: '#cfcfd4', design: 'ykUncle',
+	shape: {...TEEN, len: {neck: 0.85}, thick: {...TEEN.thick, chest: [1.0, 1.05]}, head: 1.04}, soft: 0.9,
+	face: {...ADULTFACE, iris: '#3a2a22', brow: '#bdbdc4', cheekLines: 1.0, browThick: 1.5},
+	outfit: {top: 'cardigan', topA: '#f2f4f6', topB: '#dfe4ea', topC: '#7ab0d8', under: '#7ab0d8', hem: -0.15, bottom: 'pants', botA: '#4a5a6a', shoes: 'flat', shoeA: '#222'},
+}, 'ual1');
+// ---- женщина из Огайо ----
+defineLook('woman', {
+	skin: '#efc9a6', skinShade: '#c0906e', joint: '', top: '#6a9a7a', bottom: '#5a4a6a', shoes: '#c9b8d8', hair: '#c8c8d0', hairHi: '#e8e8ee', base: 'female', design: 'ykMom',
+	shape: {...WOMAN, head: 1.14}, soft: 0.9, bun: 'top', bunR: 0.05,
+	face: {...ADULTFACE, iris: '#4a3a2a', lashes: 3, cheekLines: 0.6, brow: '#aaaab2'},
+	outfit: {top: 'cardigan', topA: '#6a9a7a', topB: '#4a7a5a', topC: '#f4e8d8', under: '#f4e8e0', hem: -0.2, bottom: 'pants', botA: '#5a4a6a', shoes: 'flat', shoeA: '#d8c0e0'},
+}, 'ual2');
+// ---- девочка из Австралии, 12 лет (масштаб 0.8) ----
+defineLook('girl', {
+	skin: '#f2cfae', skinShade: '#c79874', joint: '', top: '#f06a8a', bottom: '#3a5a9a', shoes: '#ffffff', hair: '#b8742a', hairHi: '#d89a4a', base: 'female', design: 'ykMom',
+	shape: {...WOMAN, head: 1.25}, soft: 0.9,
+	face: {...ADULTFACE, iris: '#3a6a8a', lashes: 2, brow: '#8a5a22', freckles: true},
+	outfit: {top: 'hoodie', topA: '#f06a8a', topB: '#ffe0e8', topC: '#f2c040', stripes: 0, hood: false, bottom: 'jeans', botA: '#3a5a9a', shoes: 'sneaker', shoeA: '#ffffff', shoeB: '#f06a8a'},
+}, 'ual2');
+// ---- судья: полосатая рубашка, чёрные брюки ----
+defineLook('ref', {
+	skin: '#e2b894', skinShade: '#aa7e5e', joint: '', top: '#f4f4f4', bottom: '#1a1a22', shoes: '#111', hair: '#3a2a22', hairShell: 'mop', design: 'adultMmop',
+	shape: {...TEEN, head: 1.16}, soft: 0.8,
+	face: {...ADULTFACE, iris: '#3a2a22', browThick: 1.3},
+	outfit: {top: 'tee', topA: '#f4f4f4', topB: '#1a1a22', stripes: 10, sleeve: 0.16, hem: -0.1, bottom: 'pants', botA: '#1a1a22', shoes: 'flat', shoeA: '#111'},
+}, 'ual1');
