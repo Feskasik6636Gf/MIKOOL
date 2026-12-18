@@ -82,7 +82,7 @@ const shots: Shot[] = [
 	{a: 0, f: ({st, u, T}) => {
 		const L = house(st, T, 'sunset_front_warm', [-0.5, 0.8, -1.3]); st.gobo({on: false});
 		heroAt(st, L, T); manAt(st, L, T);
-		cam(st, m3(L.w(-0.05, 0.78, -0.55), L.w(-0.18, 0.74, -0.85), eOut(u)), L.w(-0.4, 0.66, -1.55), lerp(32, 26, u), 0, 0, T);
+		cam(st, m3(L.w(-0.3, 0.78, -0.55), L.w(-0.4, 0.74, -0.85), eOut(u)), L.w(-0.4, 0.66, -1.55), lerp(32, 26, u), 0, 0, T);
 	}},
 	// ---------- 0.6 лицо на подушке: глаза распахиваются на 0.9 ----------
 	{a: 0.62, in: 'zoom', f: ({st, t, T}) => {
@@ -96,7 +96,7 @@ const shots: Shot[] = [
 	{a: 1.25, in: 'whipR', f: ({st, u, T}) => {
 		const L = house(st, T, 'sunset_side_long', [-1.6, 1.0, -0.5], {az: 50});
 		heroAt(st, L, T); manAt(st, L, T);
-		cam(st, m3(L.w(1.5, 1.7, 7.5), L.w(-0.4, 1.5, 6.2), eIO(u)), L.w(-1.8, 1.0, -0.6), 40, 0, 0, T);
+		cam(st, m3(L.w(-1.2, 1.7, 6.3), L.w(-0.9, 1.5, 5.6), eIO(u)), L.w(-1.8, 1.0, -0.6), 40, 0, 0, T);
 	}},
 	// ---------- 2.54 «So does the man under your bed» — под кроватью открываются глаза ----------
 	{a: cut('So', 1, 0.05), in: 'whipU', f: ({st, u, T}) => {
@@ -109,21 +109,21 @@ const shots: Shot[] = [
 	{a: cut('bed'), f: ({st, u, T}) => {
 		const L = house(st, T, 'sunset_low_back', [-1.8, 0.8, -0.8], {az: 150});
 		heroAt(st, L, T); manAt(st, L, T);
-		cam(st, m3(L.w(0.3, 1.2, 5.6), L.w(-0.6, 1.1, 4.6), eIO(u)), L.w(-1.6, 1.0, -0.9), 38, -0.05 * u, 0, T);
+		cam(st, m3(L.w(-0.6, 1.3, 6.0), L.w(-1.0, 1.2, 5.0), eIO(u)), L.w(-1.6, 1.0, -0.9), 38, -0.05 * u, 0, T);
 		st.ov.streaks(PI / 2, 0.25 + 0.15 * Math.sin(T * 30), {n: 20});
 	}},
 	// ---------- 4.6 «You grab his ankle» ----------
 	{a: cut('grab', 1, 0.1), in: 'whipL', f: ({st, t, u, T}) => {
 		const L = house(st, T, 'sunset_rim_closeup', [-1.0, 0.6, -0.95], {az: 130});
 		const h = heroAt(st, L, T); manAt(st, L, T);
-		cam(st, m3(L.w(0.2, 0.35, 1.2), L.w(-0.25, 0.5, 0.6), eOut(u)), L.w(-0.95, 0.45, -0.95), 42, 0.08, 0, T);
+		cam(st, m3(L.w(-0.3, 0.45, 1.4), L.w(-0.4, 0.55, 0.7), eOut(u)), L.w(-0.95, 0.45, -0.95), 42, 0.08, 0, T);
 		keepHead(st, h, 0.06, 0.1); void t;
 	}},
 	// ---------- 5.5 раскрутил и швырнул ----------
 	{a: 5.5, in: 'zoom', f: ({st, t, u, T}) => {
 		const L = house(st, T, 'sunset_side_long', [-0.4, 1.0, -1.1], {az: 80});
 		heroAt(st, L, T); manAt(st, L, T);
-		cam(st, m3(L.w(-0.9, 1.3, 3.8), L.w(0.0, 1.2, 3.3), eIO(u)), L.w(-0.3, 1.0, -1.2), 40, 0.12 * u, 0, T);
+		cam(st, m3(L.w(-1.2, 1.3, 3.8), L.w(-0.5, 1.2, 3.3), eIO(u)), L.w(-0.3, 1.0, -1.2), 40, 0.12 * u, 0, T);
 		st.ov.streaks(0, 0.5 * u, {n: 30}); void t;
 	}},
 	// ---------- 6.15 удар в стену: кадр-удар, дыра, пыль ----------

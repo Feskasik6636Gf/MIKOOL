@@ -40,7 +40,7 @@ const shots: Shot[] = [
 	// ---------- 42.58 «Across town»: зал снаружи/общий, мел-стрелка ----------
 	{a: 42.58, in: 'whipR', f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_side_long', [0, 1.5, -6], {az: 60});
-		duke(st, L, T, [-3, 0, -2], PI * 0.8);
+		duke(st, L, T, [-3.6, 0, -2], PI * 0.8);
 		cam(st, m3(L.w(8.5, 3.4, 8.0), L.w(5.5, 2.8, 6.5), eOut(u)), L.w(0, 1.6, -6), 46, 0, 0, T);
 		const k = eOut(pr(T, 42.7, 0.4)); if (k > 0) st.ov.chalkText('ACROSS TOWN', 960, 190, 125, k, {rot: -0.03});
 	}},
@@ -74,7 +74,7 @@ const shots: Shot[] = [
 	// ---------- 47.14 «consecutive first round knockouts»: мел-тальки KO ----------
 	{a: 47.14, f: ({st, u, T}) => {
 		const L = gy(st, T, 'sunset_front_warm', [0, 1.5, -10]); st.gobo({on: false});
-		duke(st, L, T, [-1, 0, -6.5], 0.2, {face: {...FACES.grin}});
+		duke(st, L, T, [-1, 0.92, -6.5], 0.2, {face: {...FACES.grin}});
 		cam(st, m3(L.w(-1.8, 1.4, -2.0), L.w(-0.2, 1.5, -2.8), eIO(u)), L.w(0, 1.4, -9), 42, 0, 0, T);
 		const n = Math.floor(Math.min(1, (T - 47.2) / 2.1) * 20); if (n > 0) tally(st, 240, 180, 4, n, 70, 100, 5);
 		st.ov.chalkText('KO', 1560, 300, 220, eOut(pr(T, at('knockouts'), 0.3)), {rot: -0.08});
