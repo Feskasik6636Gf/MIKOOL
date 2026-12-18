@@ -36,15 +36,15 @@ export const useGym = defineLocation('gym', [1400, 0, 0], (k) => {
 	const ring = new THREE.Group(); ring.position.set(0, 0, -5); k.add(ring);
 	const rb = (w: number, h: number, d: number, col: string, p: number[]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(col)); m.position.set(p[0], p[1] + h / 2, p[2]); m.castShadow = m.receiveShadow = true; ring.add(m); return m; };
 	rb(6.6, 0.9, 6.6, '#2a2a3c', [0, 0, 0]);
-	const mat = decalPlane(signTex('DAWSON', 5.4, 5.4, {bg: '#b8283a', fg: '#f4efe4', seed: 11}), 5.4, 5.4); mat.rotation.x = -PI / 2; mat.position.set(0, 0.915, 0); ring.add(mat);
+	const matT = signTex('DAWSON', 5.4, 5.4, {bg: '#b8283a', fg: '#f4efe4', seed: 11}); const mat = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), toon('#ffffff', {map: matT instanceof HTMLCanvasElement ? tex(matT, {repeat: false}) : matT})); mat.rotation.x = -PI / 2; mat.position.set(0, 0.903, 0); mat.receiveShadow = true; ring.add(mat);
 	for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) rb(0.18, 1.7, 0.18, '#d8d4c8', [x, 0.9, z]);
 	const ropeCol = ['#e0343a', '#f4efe4', '#3f8fd0'];
 	for (let r = 0; r < 3; r++) for (const [x, z, w, d] of [[0, -3, 6, 0.06], [0, 3, 6, 0.06], [-3, 0, 0.06, 6], [3, 0, 0.06, 6]]) rb(w, 0.06, d, ropeCol[r], [x, 1.2 + r * 0.38, z]);
 	rb(1.4, 0.3, 0.7, '#3a3a4c', [0, 0, 3.8]); rb(1.2, 0.6, 0.5, '#4a4a5c', [0, 0, 3.4]);
 	// груши (3), скоростная груша, скамья, гантели, шины
 	const hang = new Batch();
-	for (let i = 0; i < 3; i++) { hang.cyl('#c4402f', -9 + i * 1.5, 1.55, -9, 0.22, 0.22, 1.2, 14); hang.cyl('#8a8a98', -9 + i * 1.5, 3.0, -9, 0.015, 0.015, 1.8, 6); hang.cyl('#2a2a30', -9 + i * 1.5, 0.97, -9, 0.22, 0.22, 0.05, 14); }
-	for (let i = 0; i < 4; i++) { hang.cyl('#555', -10 + i * 0.5, 0.35, -2.5, 0.2, 0.2, 0.03, 12); hang.cyl('#2a2a30', -10 + i * 0.5, 0.15, -2.5, 0.02, 0.02, 0.3, 6); }
+	for (let i = 0; i < 3; i++) { hang.cyl('#c4402f', -9 + i * 1.5, 1.55, -9, 0.22, 0.22, 1.2, 14); hang.cyl('#8a8a98', -9 + i * 1.5, 3.98, -9, 0.015, 0.015, 3.66, 6); hang.cyl('#2a2a30', -9 + i * 1.5, 0.97, -9, 0.22, 0.22, 0.05, 14); }
+	for (let i = 0; i < 4; i++) { hang.cyl('#555', -10 + i * 0.5, 0.02 + i * 0.035, -2.5, 0.2, 0.2, 0.03, 12); }
 	for (let i = 0; i < 5; i++) hang.cyl(['#2a2a30', '#d8483a'][i % 2], 10.5, 0.2 + i * 0.3, 2, 0.5, 0.5, 0.26, 16);
 	k.add(hang.build({}, {cast: true}));
 	k.box(1.8, 0.45, 0.5, '#4a3a5a', [-9, 0, 2]); k.box(1.8, 0.1, 0.5, '#2a2a30', [-9, 0.45, 2]);

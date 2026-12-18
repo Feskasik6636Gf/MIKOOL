@@ -88,7 +88,7 @@ export function putChain(st: Stage, id: string, T: number, list: Piece[], win = 
 	if (i === 0 || T >= bt + win) { const o = {...B.o}; if (o.rot === undefined && o.yaw !== undefined) o.rot = undefined; return put(st, id, B.p, o); }
 	const A = list[i - 1].f(T), k = sm((T - bt) / win);
 	const rA = A.o.rot ?? [0, A.o.yaw ?? 0, 0], rB = B.o.rot ?? [0, B.o.yaw ?? 0, 0];
-	const o: PO = {...(k < 0.5 ? A.o : B.o), clip: A.o.clip, ct: A.o.ct, clip2: B.o.clip, ct2: B.o.ct, w2: k,
+	const o: PO = {...(k < 0.5 ? A.o : B.o), ...(A.o.clip === B.o.clip ? {clip: B.o.clip, ct: lerp(A.o.ct ?? 0, B.o.ct ?? 0, k)} : {clip: A.o.clip, ct: A.o.ct, clip2: B.o.clip, ct2: B.o.ct, w2: k}),
 		yaw: ang(A.o.yaw ?? 0, B.o.yaw ?? 0, k), s: lerp(A.o.s ?? 1, B.o.s ?? 1, k), wide: lerp(A.o.wide ?? 1, B.o.wide ?? 1, k),
 		rot: [lerp(rA[0], rB[0], k), ang(rA[1], rB[1], k), lerp(rA[2], rB[2], k)]};
 	return put(st, id, [lerp(A.p[0], B.p[0], k), lerp(A.p[1], B.p[1], k), lerp(A.p[2], B.p[2], k)], o);
