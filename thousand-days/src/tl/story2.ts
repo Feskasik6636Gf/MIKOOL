@@ -27,7 +27,7 @@ export const story2: Scene[] = [
 			hold(ch.death, 'R', 'shoeD', mkShoe1, true, [0.0, -0.05, 0.08], [1.4, 0, 0], 1.0);
 			hold(ch.death, 'L', 'shearsD', mkShears, T < 114.8, [0, -0.1, 0.0], [1.5, 0, 0], 1.0);
 			hold(ch.you, 'R', 'shearsY', mkShears, T >= 115.0, [0, -0.1, 0.0], [1.5, 0, 0], 1.0);
-			hold(ch.bride, 'head', 'veil', mkVeil, true, [0, 0.12, -0.02], [0, 0, 0], 1.0);
+			hold(ch.bride, 'head', 'veil', mkVeil, true, [0, 0.02, -0.04], [0, 0, 0], 1.0);
 			void st;
 		},
 		shots: [
@@ -132,7 +132,7 @@ export const story2: Scene[] = [
 		extra: ({st, T, ch}) => {
 			const pull = T < 207.4 ? 0 : 1;   // платье цепляется за дверь последнего вагона (x = -72.6)
 			const bp = ch.bride.root.position;
-			if (T < 207.4 || T > 207.8) { const a = [2000 - 72.55, -0.8, 0.0], b = [bp.x - 0.45, bp.y + 0.95, bp.z]; link(st, 'dress', a, b, '#f6f1ea', 0.14); }
+			if (T >= 199.6 && T < 207.4) { const a = [2000 - 72.55, -0.8, 0.0], b = [bp.x - 0.35, bp.y + 0.6, bp.z]; link(st, 'dress', a, b, '#f6f1ea', 0.06); }
 			place(st, 'rearDoor', mkRearDoor, [2000 - 72.75, -1.8, 0]);
 			void pull;
 			hold(ch.you, 'R', 'shearsY', mkShears, T >= 204.0 && T < 209.5, [0, -0.1, 0.0], [1.5, 0, 0], 1.0);
@@ -164,7 +164,7 @@ export const story2: Scene[] = [
 			bride: [[221.5, -8.0, 4.4, 'pip', 'Idle_Loop', 'happy'], [224.0, -8.0, 4.4, 'you', 'talk', {eye: 'happy', mouth: 'smile_open'}], [226.5, -8.0, 4.4, 'you', 'Idle_Loop', {eye: 'happy', brow: 0.3}]],
 		},
 		scale: {pip: 0.5},
-		extra: ({ch, T}) => { hold(ch.pip, 'L', 'board', mkChalkboard, true, [0, 0, 0.05], [0, 0, 0], 1.0); hold(ch.bride, 'head', 'veil', mkVeil, true, [0, 0.12, -0.02], [0, 0, 0], 1.0); void T; },
+		extra: ({ch, T}) => { hold(ch.pip, 'L', 'board', mkChalkboard, true, [0, 0, 0.05], [0, 0, 0], 1.0); hold(ch.bride, 'head', 'veil', mkVeil, true, [0, 0.02, -0.04], [0, 0, 0], 1.0); void T; },
 		shots: [
 			H(216.0, 'two', 'pip', {b: 'you', d: 3.6, side: 1}),
 			H(218.0, 'cu', 'pip', {side: 25, d: 1.5}),

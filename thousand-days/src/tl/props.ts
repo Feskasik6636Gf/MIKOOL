@@ -162,7 +162,12 @@ export const mkMetro = (cars = 4) => () => { const g = new THREE.Group(); const 
 		for (const dx of [-5, -4, 4, 5]) { const w = cyl(0.4, 0.4, 0.3, '#1a1a1e', [x + dx, 0.0, 0.9], 12); w.rotation.x = Math.PI / 2; g.add(w); }
 		g.add(box(0.5, 0.6, 0.6, '#1a1a1e', [x + (L + 0.5) / 2, 1.0, 0])); }
 	return g; };
-export const mkVending = () => { const g = new THREE.Group(); g.add(box(1.4, 2.0, 0.9, '#d8483a', [0, 1.0, 0])); g.add(box(1.0, 1.2, 0.05, '#2a3a4a', [0, 1.3, 0.46])); for (let i = 0; i < 12; i++) g.add(box(0.2, 0.15, 0.04, ['#f2c040', '#4a8ad8', '#4ac070'][i % 3], [-0.35 + (i % 4) * 0.23, 1.8 - Math.floor(i / 4) * 0.35, 0.43])); return g; };
+export const mkVending = () => { const g = new THREE.Group(); const R = '#d8483a'; g.add(box(1.6, 0.1, 1.0, R, [0, 0.05, 0])); g.add(box(1.6, 0.1, 1.0, R, [0, 2.05, 0])); g.add(box(0.1, 2.0, 1.0, R, [-0.75, 1.0, 0])); g.add(box(0.1, 2.0, 1.0, R, [0.75, 1.0, 0])); g.add(box(1.6, 2.0, 0.08, '#8a2a22', [0, 1.0, -0.46]));
+	const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.9), new THREE.MeshBasicMaterial({color: '#bfe2f0', transparent: true, opacity: 0.18, depthWrite: false})); gl.position.set(0, 1.0, 0.48); g.add(gl);
+	for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) g.add(box(0.2, 0.14, 0.3, ['#f2c040', '#4a8ad8', '#4ac070'][(i + (sx > 0 ? 1 : 0)) % 3], [sx * 0.55, 0.35 + i * 0.3, 0.2])); return g; };
+export const mkRibCage = () => { const g = new THREE.Group(); const B = '#e6dfcb'; for (let i = 0; i < 6; i++) { const y = 0.25 + i * 0.22, r = 0.62 - Math.abs(i - 2.5) * 0.04; for (let a = 0; a < 10; a++) { if (a === 0) continue; const th = (a / 10) * Math.PI * 2; const rb = box(0.06, 0.05, 0.3, B, [Math.sin(th) * r, y, Math.cos(th) * r]); rb.rotation.y = th; g.add(rb); } }
+	g.add(box(0.1, 1.5, 0.1, B, [0, 0.8, -0.6])); g.add(sph(0.4, B, [0, 1.95, -0.1], [1, 1.1, 1.1])); g.add(box(0.12, 0.12, 0.06, '#17171d', [-0.14, 1.97, 0.28])); g.add(box(0.12, 0.12, 0.06, '#17171d', [0.14, 1.97, 0.28])); return g; };
+export const mkLantern = () => { const g = new THREE.Group(); g.add(box(0.12, 0.16, 0.12, '#3a3a42', [0, 0, 0])); g.add(sph(0.06, '#ffd890', [0, 0.0, 0])); return g; };
 export const mkBigSkel = () => { const g = new THREE.Group(); const B = '#e6dfcb'; g.add(sph(0.3, B, [0, 2.55, 0], [1, 1.15, 1])); g.add(box(0.2, 0.1, 0.1, '#17171d', [0.0, 2.5, 0.28])); g.add(box(0.12, 1.1, 0.12, B, [0, 1.7, -0.05]));
 	for (let i = 0; i < 5; i++) { const y = 2.1 - i * 0.2; for (const s of [-1, 1]) { const rb = box(0.04, 0.04, 0.6, B, [s * 0.32, y, 0.2]); rb.rotation.y = s * 0.55; g.add(rb); } }
 	g.add(box(0.8, 0.2, 0.4, B, [0, 0.95, 0])); for (const s of [-1, 1]) { g.add(box(0.14, 0.95, 0.14, B, [s * 0.22, 0.5, 0.1])); g.add(box(0.14, 0.14, 0.5, B, [s * 0.22, 0.05, 0.3])); } return g; };
@@ -186,3 +191,5 @@ export function leafCloud(st: Stage, key: string, n: number, centre: number[], s
 		q.setFromEuler(new THREE.Euler((h(5.1) - 0.5) * 1.2, h(9.7) * 6.28, (h(3.3) - 0.5) * 1.5)); const s = vis ? 0.6 + h(7.7) * 0.7 : 0; sc.set(s, s, s); m.compose(p, q, sc); im.setMatrixAt(i, m); }
 	im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; return o;
 }
+export const mkClock = () => { const g = new THREE.Group(); g.add(cyl(0.5, 0.5, 0.06, '#f4efe4', [0, 0, 0], 20)); (g.children[0] as THREE.Mesh).rotation.x = Math.PI / 2; g.add(box(0.05, 0.34, 0.04, '#17171d', [0, 0.17, 0.04])); const h = new THREE.Group(); h.name = 'hand'; h.add(box(0.03, 0.4, 0.04, '#d8302a', [0, 0.2, 0.06])); g.add(h); return g; };
+export const mkHull = () => { const g = new THREE.Group(); g.add(box(34, 6, 12, '#7a2a2a', [0, -3.0, 0])); g.add(box(36, 0.8, 13, '#e8e2d4', [0, -0.4, 0])); g.add(box(0.8, 3, 11, '#4a1a1a', [0, -7.5, 0])); for (let i = 0; i < 14; i++) g.add(box(0.5, 0.5, 0.2, '#c8c2b4', [-15 + i * 2.3, -2.4, 6.05])); return g; };

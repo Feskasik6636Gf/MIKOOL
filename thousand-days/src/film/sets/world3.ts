@@ -29,14 +29,14 @@ export const TOWER = {py: 60, ly: 30};     // высота подвесной л
 export const useTower = defineLocation('tower', [5000, 0, 0], (k) => {
 	const r = rng(8);
 	k.mesh(new THREE.PlaneGeometry(1400, 1400), toon('#5a5f68'), [0, 0, 0], [-PI / 2, 0, 0], false);
-	k.box(70, 120, 4, '#7a8aa0', [0, 0, 2]); k.box(70, 90, 0.6, '#6a7a92', [0, 30, -0.3]);              // нижний блок (z 0..4) и верхний фасад (z=0, полированный)
-	const wb = new Batch(); for (let f = 0; f < 33; f++) for (let c = -16; c <= 16; c++) { const lit = r() > 0.82; wb.box(lit ? '#f2d890' : '#2a3e58', c * 2.0, 1.6 + f * 3.6, -0.02, 1.5, 2.2, 0.06); }
+	k.box(70, 30, 4, '#7a8aa0', [0, 0, 2]); k.box(70, 60, 0.6, '#6a7a92', [0, 30, -0.3]);              // нижний блок (z 0..4) и верхний фасад (z=0, полированный)
+	const wb = new Batch(); for (let f = 8; f < 17; f++) for (let c = -16; c <= 16; c++) { const lit = r() > 0.82; wb.box(lit ? '#f2d890' : '#2a3e58', c * 2.0, 1.6 + f * 3.6, -0.02, 1.5, 2.2, 0.06); }
 	k.add(wb.build({}, {cast: false}));
 	const lb = new Batch(); for (let f = 0; f < 8; f++) for (let c = -16; c <= 16; c++) lb.box('#26384e', c * 2.0, 1.6 + f * 3.6, 4.02, 1.5, 2.2, 0.06); k.add(lb.build({}, {cast: false}));
-	k.box(70, 0.3, 4.0, '#9a9aa4', [0, 29.9, 4.0]);                                                            // уступ-терраса (верх y=30.2)
-	{ const b = new Batch(); for (let x = -16; x <= 16; x += 2) b.box('#d8d8de', x, 31.0, 7.9, 0.1, 1.0, 0.1); b.box('#d8d8de', 0, 31.4, 7.9, 34, 0.08, 0.08); b.box('#d8d8de', 0, 30.8, 7.9, 34, 0.08, 0.08); k.add(b.build({}, {cast: false})); }
+	
+	{ const b = new Batch(); for (let x = -16; x <= 16; x += 2) b.box('#d8d8de', x, 30.5, 3.9, 0.1, 1.0, 0.1); b.box('#d8d8de', 0, 30.95, 3.9, 34, 0.08, 0.08); b.box('#d8d8de', 0, 30.4, 3.9, 34, 0.08, 0.08); k.add(b.build({}, {cast: false})); }
 	// терраса 8 м глубиной: z 0..8 (дополнительная плита)
-	k.box(70, 0.3, 4.0, '#9a9aa4', [0, 29.9, 8.0]);
+	
 	// крыша и тросы люльки
 	k.box(70, 1.0, 5, '#8a8a92', [0, 90.0, 2.0]);
 	{ const b = new Batch(); b.box('#2a2a30', 0, 61.0, 2.0, 4.4, 0.16, 1.2); b.box('#2a2a30', 0, 60.55, 2.6, 4.4, 0.06, 0.06); for (const x of [-2.2, 2.2]) { b.box('#d8d8de', x, 61.0, 2.0, 0.07, 1.1, 1.2); b.box('#2a2a30', x, 75.0, 1.0, 0.04, 30, 0.04, 0, 0.0, 0); }
@@ -44,7 +44,7 @@ export const useTower = defineLocation('tower', [5000, 0, 0], (k) => {
 	k.loc.tick = () => {};
 	k.horizon({city: true, seed: 31, keep: [[-40, -30, 40, 30]]});
 });
-export const TOWER_BOX = [-16, 16, 3.2, 24, 22, 80];
+export const TOWER_BOX = [-16, 16, 4.6, 26, 22, 80];
 
 // ---------------- паром вверх дном ----------------
 export const FERRY_Y = 5.0;
@@ -119,3 +119,13 @@ export const useCottage = defineLocation('cottage', [8500, 0, 0], (k) => {
 	const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.8), new THREE.MeshBasicMaterial({color: '#c8dce8'})); wn.position.set(0, 1.6, 3.34); wn.rotation.y = PI; k.add(wn);
 });
 export const COTTAGE_BOX = [-3.4, 3.4, -3.0, 3.0, 0.5, 2.5];
+
+// ---------------- открытое море: перевёрнутый паром, подводный вид ----------------
+export const useSea = defineLocation('sea', [9000, 0, 0], (k) => {
+	const wt = toon('#ffffff', {map: tex((() => { const [c, x] = canvas(256, 256); x.fillStyle = '#2a5a7a'; x.fillRect(0, 0, 256, 256); const q = rng(15); for (let i = 0; i < 70; i++) { x.strokeStyle = q() > 0.5 ? '#4a8aaa' : '#1e4a68'; x.lineWidth = 2 + q() * 3; x.beginPath(); const y = q() * 256, xx = q() * 256; x.moveTo(xx, y); x.quadraticCurveTo(xx + 20, y - 6, xx + 40, y); x.stroke(); } return c; })(), {repeat: true})});
+	const w = k.mesh(new THREE.PlaneGeometry(800, 800), wt, [0, 0, 0], [-PI / 2, 0, 0], false); (w.material as any).map.repeat.set(60, 60); (w.material as any).side = THREE.DoubleSide; (w.material as any).transparent = true; (w.material as any).opacity = 0.8;
+	k.mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshBasicMaterial({color: '#0d3050'}), [0, -14, 0], [-PI / 2, 0, 0], false);
+	k.loc.tick = (T) => { ((w.material as any).map as THREE.Texture).offset.set(T * 0.01, T * 0.02); };
+	k.horizon({city: false, seed: 17});
+});
+export const SEA_BOX = [-60, 60, -60, 60, -12, 16];

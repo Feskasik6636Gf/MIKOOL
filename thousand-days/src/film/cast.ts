@@ -60,3 +60,8 @@ defineLook('dad', cp('crowd1', {top: '#8a4a2a', hair: '#3a2a22', beard: undefine
 for (const [id, base, col, sk, hr] of [['sb1', 'crowd1', '#7a3aa8', '#e8b48c', '#3a2a22'], ['sb2', 'crowd2', '#7a3aa8', '#a86f4a', '#17131c'], ['sb3', 'crowd3', '#7a3aa8', '#f2d2b6', '#d2a84a'], ['sb4', 'crowd4', '#7a3aa8', '#d9a078', '#5a2f1c']] as const)
 	defineLook(id, cp(base, {skin: sk, hair: hr, outfit: {top: 'jersey', topA: col, topB: '#f4f1ea', bottom: 'shorts', botA: '#2a2a33', botB: col, shoes: 'sneaker', shoeA: '#f4f1ea', shoeB: col, socks: '#f4f1ea'}}), 'ual1');
 void ADULTFACE;
+// «души» — бледно-голубая кожа
+defineLook('boy2', cp('boy', {skin: '#cfe0f0', skinShade: '#8fa8c8'}), 'ual1');
+defineLook('cleaner2', cp('cleaner', {skin: '#cfe0f0', skinShade: '#8fa8c8'}), 'ual1');
+defineLook('diver', cp('crowd4', {skin: '#e0b08c', outfit: {top: 'tee', topA: '#17171d', topB: '#e8c02a', stripes: 0, bottom: 'pants', botA: '#17171d', shoes: 'flat', shoeA: '#e8c02a'}}), 'ual1');
+defineLook('youC', {...LOOKS.you, outfit: {...(LOOKS.you.outfit ?? {})}} as any, 'ual1');

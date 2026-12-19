@@ -76,7 +76,7 @@ function descOf(st: Stage, id: string, S: Seg[], s: Seg, T: number, all: Record<
 	let y = fx.y ?? 0;
 	if (moving && k1 && typeof (k1[6] as any)?.y === 'number') y = lerp(y, (k1[6] as any).y, clamp((T - s.a) / dur));   // лестница/подъём: y плавно к следующему ключу
 	if (moving) {
-		const v = dist / dur; const jog = v > 2.4; const clip = v > 4.5 ? 'Sprint_Loop' : jog ? 'Jog_Fwd_Loop' : act === 'carry' ? 'Walk_Carry_Loop' : act === 'formal' ? 'Walk_Formal_Loop' : 'Walk_Loop';
+		const v = dist / dur; const jog = v > 2.4; const clip = /^(Swim_Fwd|Crouch_Fwd|Zombie_Walk|Walk_Carry|Walk_Formal)/.test(act) ? act : v > 4.5 ? 'Sprint_Loop' : jog ? 'Jog_Fwd_Loop' : act === 'carry' ? 'Walk_Carry_Loop' : act === 'formal' ? 'Walk_Formal_Loop' : 'Walk_Loop';
 		const sp = jog ? JOG : WALK; const traveled = dist * u;
 		return {p: [o + x, y, z], o: {clip: lib === 'ual2' && clip === 'Walk_Loop' ? 'Walk_Loop' : clip, ct: traveled / sp + (k0[0] * 0.37), yaw, s: sz, face: faceOf(k0[5] ?? fx.face, T, false, id), ...(fx.pre ? {pre: fx.pre} : {})}};
 	}
@@ -88,6 +88,7 @@ function descOf(st: Stage, id: string, S: Seg[], s: Seg, T: number, all: Record<
 	if (clip === 'Sitting_Idle_Loop' || clip === 'Idle_Loop') ct = T * rate + id.length;
 	if (!CLIPS_LOOP.has(clip) && !fx.once) ct = (((T - s.a) * rate) % dd + dd) % dd;   // однократные клипы крутим по кругу (нет ловушки T-позы)
 	else if (fx.once) ct = clamp((T - s.a) * rate, 0, dd - 0.02);
+	if (typeof fx.freeze === 'number') ct = fx.freeze;   // застывшая поза: клип остановлен на этой секунде
 	return {p: [o + x, y, z], o: {clip, ct, yaw, s: sz, face: faceOf(k0[5] ?? fx.face, T, act === 'talk', id), ...(fx.pre ? {pre: fx.pre} : {})}};
 }
 
