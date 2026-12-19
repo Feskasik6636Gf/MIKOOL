@@ -107,7 +107,7 @@ export const mkPigeon = () => { const g = new THREE.Group(); g.add(sph(0.11, '#8
 /** дождь вокруг камеры: капли-штрихи падают (fall) или висят стеклянными бусинами (frozen); чистая функция от T */
 export function rain(st: Stage, T: number, mode: 'fall' | 'frozen', cam: number[], density = 1) {
 	const N = 900;
-	const o = once(st, 'rain_' + mode, () => { const g = new THREE.Group(); const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({color: mode === 'fall' ? '#b8d0e8' : '#dff0ff', transparent: true, opacity: mode === 'fall' ? 0.55 : 0.85, depthWrite: false}), N); im.frustumCulled = false; im.name = 'im'; g.add(im); return g; }) as THREE.Group;
+	const o = once(st, 'rain_' + mode, () => { const g = new THREE.Group(); const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 6, 4), new THREE.MeshBasicMaterial({color: mode === 'fall' ? '#b8d0e8' : '#dff0ff', transparent: true, opacity: mode === 'fall' ? 0.55 : 0.85, depthWrite: false}), N); im.frustumCulled = false; im.name = 'im'; im.layers.set(1); g.add(im); return g; }) as THREE.Group;
 	o.visible = true; const im = o.getObjectByName('im') as THREE.InstancedMesh; const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const sc = new THREE.Vector3(); const p = new THREE.Vector3();
 	const R = 9, H = 7;
 	for (let i = 0; i < N; i++) {

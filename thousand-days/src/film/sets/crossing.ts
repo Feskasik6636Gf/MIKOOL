@@ -33,8 +33,8 @@ export const useCrossing = defineLocation('crossing', [1000, 0, 0], (k) => {
 		[['#e0302a', 4.05, 1], ['#e8c02a', 3.7, 0.12], ['#2ac060', 3.35, 0.12]].forEach(([c, y, on]) => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({color: new THREE.Color(c as string).multiplyScalar(on as number)})); l.position.set(0, y as number, 0.34); g.add(l); });
 		g.traverse((m: any) => { if (m.isMesh) { m.castShadow = true; } }); k.add(g); return g; };
 	pole(-4.8, 4.8, -PI / 2 - 0.3); pole(4.8, -4.8, PI / 2 - 0.3);
-	// фонари
-	for (const [x, z, yaw] of [[-12, 4.6, 0], [-12, -4.6, PI], [12.5, 4.6, 0], [-4.7, 12, -PI / 2]]) k.prop('streetLight', 5.5, x as number, z as number, yaw as number);
+	// фонари (не на пути героев)
+	for (const [x, z, yaw] of [[-27, 4.6, 0], [-27, -4.6, PI], [11, 4.6, 0]]) k.prop('streetLight', 5.5, x as number, z as number, yaw as number);
 	// люк ливнёвки (решётка) в канаве у северного бордюра, рядом с углом
 	{ const g = new THREE.Group(); g.position.set(-2.0, 0.012, 3.62); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.5), toon('#101014')));
 		for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.46), toon('#5a5e68')); b.position.set(-0.36 + i * 0.145, 0.015, 0); g.add(b); } k.add(g); }
@@ -46,12 +46,12 @@ export const useCrossing = defineLocation('crossing', [1000, 0, 0], (k) => {
 		const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.6, 6), toon('#8a8a92')); pl.position.set(-0.6, 1.8, 0); g.add(pl);
 		const um = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.45, 12), toon('#f2c040')); um.position.set(-0.6, 2.4, 0); g.add(um);
 		g.traverse((m: any) => { if (m.isMesh) m.castShadow = true; }); k.add(g); }
-	// здания: бассейн (низкий, с вывеской) и кварталы за ним
+	// здания: бассейн (низкий, с окнами и вывеской) и кварталы моделей за ним
 	k.box(14, 5, 10, '#b8c8d8', [-24, 0.14, 14]); k.box(14.4, 0.4, 10.4, '#7a8ea4', [-24, 5.14, 14]);
-	const sn = decalPlane(signTex('CITY POOL', 6, 1.2, {bg: '#2c6f9a', seed: 4}), 6, 1.2); sn.position.set(-24, 4.0, 8.97); k.add(sn);
-	k.box(10, 6, 12, '#e0cfa8', [-8, 0.14, 18]); k.box(12, 8, 12, '#c8d8c0', [6, 0.14, 18]); k.box(16, 7, 12, '#d8b8a0', [-10, 0.14, -16]); k.box(12, 9, 12, '#b8c8d8', [8, 0.14, -16]);
-	k.box(8, 6, 10, '#e8d8b4', [-30, 0.14, -14]); k.box(10, 7, 10, '#d0c0d8', [40, 0.14, 16]); k.box(10, 5, 10, '#d8c8a0', [42, 0.14, -14]);
-	for (let i = 0; i < 5; i++) k.prop('trees', 6, -40 + i * 9 + r() * 3, -28 - r() * 6, r() * 6, {});
+	{ const wb = new Batch(); for (let i = 0; i < 6; i++) wb.box('#5a7a9a', -29 + i * 2.0, 2.4, 8.97, 1.4, 1.3, 0.06); wb.box('#3a4a5a', -24, 1.2, 8.96, 1.6, 2.1, 0.06); k.add(wb.build({}, {cast: false})); }
+	const sn = decalPlane(signTex('CITY POOL', 6, 1.2, {bg: '#2c6f9a', seed: 4}), 6, 1.2); sn.position.set(-24, 4.2, 8.98); k.add(sn);
+	for (const [n, x, z, h, yaw] of [['bld_a', -6, 22, 20, 0], ['bld_b', 12, 22, 24, 0], ['bld_c', -44, 22, 22, 0], ['bld_d', -8, -22, 22, PI], ['bld_e', 10, -22, 20, PI], ['bld_k', -28, -22, 24, PI], ['bld_q', -46, -22, 20, PI], ['bld_a', 44, 22, 22, 0], ['bld_d', 44, -22, 20, PI]] as [string, number, number, number, number][]) k.prop(n, h, x, z, yaw);
+	for (let i = 0; i < 5; i++) k.prop('trees', 6, -40 + i * 9 + r() * 3, -12 - r() * 3, r() * 6, {});
 	// ---- река, мост ----
 	const water = toon('#ffffff', {map: tex((() => { const [c, x] = canvas(256, 256); x.fillStyle = '#2e5470'; x.fillRect(0, 0, 256, 256); const q = rng(9); for (let i = 0; i < 60; i++) { x.strokeStyle = q() > 0.5 ? '#4a7a9a' : '#244a64'; x.lineWidth = 2 + q() * 3; x.beginPath(); const y = q() * 256, xx = q() * 256; x.moveTo(xx, y); x.quadraticCurveTo(xx + 30, y - 6, xx + 70, y); x.stroke(); } return c; })(), {repeat: true})});
 	const wm = k.mesh(new THREE.PlaneGeometry(BRIDGE.x1 - BRIDGE.x0, 600, 1, 1), water, [19, -3.0, 0], [-PI / 2, 0, 0], false); (wm.material as any).map.repeat.set(4, 60);

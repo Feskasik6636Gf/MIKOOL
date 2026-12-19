@@ -20,9 +20,9 @@ export const story1: Scene[] = [
 			you: [[0, 19.4, -3.3, PI, 'idle', {eye: 'dot', brow: 0.4, mouth: 'flat'}], [5.2, 19.4, -3.3, 'death', 'idle', {eye: 'wide', brow: 0.7}], [8.6, 19.4, -3.3, PI, 'idle', {eye: 'wide', brow: 0.9, mouth: 'o'}], [11.2, 19.4, -3.3, PI, 'idle', 'shocked'], [16.7, 19.4, -3.3, PI, 'idle', 'angry'], [18.6, 19.4, -3.3, PI, 'idle', 'determined']],
 		},
 		scale: {death: 1.16},
-		extra: ({ch, st, T}) => {
+		extra: ({ch, st, T, L}) => {
 			const sink = clamp01(T / 21);
-			place(st, 'truckA', mkPickup, [18.4, -3.7 - 1.1 * sink, -8.6], 0.55, 1.0, [0.32 + 0.1 * sink, 0, 0.06]);
+			place(st, 'truckA', mkPickup, L.w(18.4, -3.7 - 1.1 * sink, -8.6), 0.55, 1.0, [0.32 + 0.1 * sink, 0, 0.06]);
 			hold(ch.death, 'L', 'hourglass', mkHourglass, true, [0.0, -0.12, 0.02], [0, 0, 0], 1.0);
 			hold(ch.you, 'R', 'scythe', mkScythe, T > 6.0, [0, 0.0, 0.0], [0.2, 0, 0.1], 1.0);
 			hold(ch.death, 'R', 'scytheD', mkScythe, T <= 6.0, [0, 0.0, 0.0], [0.2, 0, 0.1], 1.0);
@@ -47,9 +47,9 @@ export const story1: Scene[] = [
 				[41.2, -7.9, -0.15, -PI / 2, 'idle', 'scared'], [42.0, -7.9, -0.15, -PI / 2, 'idle', 'scared'], [42.5, -7.9, 2.9, PI, 'Sprint_Loop', 'scared'], [42.6, -7.9, 2.9, PI, 'Hit_Chest', 'scared', {once: true}], [43.4, -7.9, 2.9, PI, 'idle', 'scared']],
 		},
 		scale: {june: 0.66},
-		extra: ({st, T}) => {
-			if (T >= 38.2 && T < 45.5) place(st, 'truckB', mkPickup, [TRUCK_X(T), 0.0, -1.0], PI / 2, 1.0);
-			if (T >= 44.0 && T < 44.7) { const u = (T - 44.0) / 0.7; place(st, 'shoe', mkShoe1, [-7.0 + 5.0 * u, 0.4 + 3.0 * 4 * u * (1 - u), -1.6 + 5.2 * u], T * 14, 1.0, [0.4, 0, 0.3]); }
+		extra: ({st, T, L}) => {
+			if (T >= 38.2 && T < 45.5) place(st, 'truckB', mkPickup, L.w(TRUCK_X(T), 0.0, -1.0), PI / 2, 1.0);
+			if (T >= 44.0 && T < 44.7) { const u = (T - 44.0) / 0.7; place(st, 'shoe', mkShoe1, L.w(-7.0 + 5.0 * u, 0.4 + 3.0 * 4 * u * (1 - u), -1.6 + 5.2 * u), T * 14, 1.0, [0.4, 0, 0.3]); }
 		},
 		shots: [
 			A(21.0, [-22.0, 1.3, 2.4], [-18.0, 1.0, 5.6], 38),
@@ -71,19 +71,19 @@ export const story1: Scene[] = [
 		tr: {
 			you: [[46.0, -4.4, 4.27, PI, 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.7}, {y: -0.3}], [60.0, -4.4, 4.27, 'death', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.6, mouth: 'o'}, {y: -0.3}], [62.4, -4.4, 4.27, 'death', 'Sitting_Talking_Loop', {eye: 'sad', brow: 0.8}, {y: -0.3}]],
 			you2: [[44.2, -6.4, -1.5, PI / 2, 'Death01', {eye: 'closed'}, {once: true, y: 0.03, cut: true}]],
-			death: [[44.7, -2.0, 3.0, 0.0, 'Fixing_Kneeling', {eye: 'dot', brow: -0.3}, {cut: true}], [64.0, -2.0, 3.0, 0.0, 'Fixing_Kneeling', {eye: 'dot', brow: -0.5, mouth: 'gritted'}], [65.3, -2.0, 3.0, 'you', 'Fixing_Kneeling', {eye: 'dot', brow: 0.4, mouth: 'smirk'}]],
+			death: [[44.7, -2.0, 3.0, 0.0, 'Fixing_Kneeling', {eye: 'dot', brow: -0.3}, {once: true, cut: true}]],
 			june: [[44.7, -8.6, 4.8, 0.0, 'Sitting_Idle_Loop@0', {eye: 'closed', brow: 0.7, mouth: 'wavy'}, {y: -0.3, cut: true}]],
 		},
 		scale: {death: 1.16, june: 0.66},
-		extra: ({st, T}) => {
-			if (T >= 44.7) place(st, 'drainShoe', mkShoe1, [-2.0, 0.05, 3.62], 0.3, 1.0, [0.2, 0, 0.9]);
-			place(st, 'pigeon', mkPigeon, [-2.0, 1.06, -5.5], PI * 0.2, 1.0, [0, 0, 0]);
-			place(st, 'hotdog', mkHotdog, [-1.9, 1.2, -5.37], 0.5, 1.0);
-			place(st, 'bodyShoe', mkShoe1, [-7.4, 0.05, 0.4], 1.2, 1.0, [0, 0, 1.2]);
+		extra: ({st, T, L}) => {
+			if (T >= 44.7) place(st, 'drainShoe', mkShoe1, L.w(-2.0, 0.05, 3.62), 0.3, 1.0, [0.2, 0, 0.9]);
+			place(st, 'pigeon', mkPigeon, L.w(-2.0, 1.17, -5.5), PI * 0.2, 1.0, [0, 0, 0]);
+			place(st, 'hotdog', mkHotdog, L.w(-1.9, 1.3, -5.37), 0.5, 1.0);
+			place(st, 'bodyShoe', mkShoe1, L.w(-7.4, 0.05, 0.4), 1.2, 1.0, [0, 0, 1.2]);
 			void T;
 		},
 		shots: [
-			A(44.7, [-1.0, 0.55, 0.0], [-4.4, 0.8, 4.2], 34),
+			A(44.7, [1.6, 1.1, -1.6], [-4.0, 0.9, 4.0], 38),
 			H(47.2, 'cu', 'you', {side: 25, d: 2.2}),
 			A(49.3, [-9.0, 2.2, 0.8], [-2.0, 1.6, 5.0], 46),
 			A(53.0, [0.2, 1.3, -2.6], [-2.0, 1.15, -5.5], 30),
