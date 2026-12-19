@@ -66,21 +66,26 @@ export const story1: Scene[] = [
 			A(43.8, [-1.5, 0.55, -3.0], [-7.2, 0.8, -1.6], 34),
 			A(44.2, [-5.0, 1.2, 3.5], [-2.6, 0.2, 2.0], 40)],
 		txt: [{a: 27.2, b: 30.0, s: 'JUNE, 8', x: 440, y: 210, size: 130, rot: -0.05}, {a: 30.6, b: 34.0, s: '$1', x: 1500, y: 230, size: 200, rot: 0.05}, {a: 44.0, b: 45.6, s: 'WHAM!', x: 960, y: 330, size: 280, rot: -0.07}]},
-	// ---------- 44.7 бордюр, застывший дождь ----------
-	{a: 44.7, b: 66.5, loc: 'crossing', light: 'overcast_close', lightO: DEAD, focus: [-3, 1, 3], rain: 'frozen', rainK: 1,
+	// ---------- 44.7 бордюр, застывший дождь; Смерть достал бот; ты видишь себя на дороге; песочные часы ----------
+	{a: 44.7, b: 99.6, loc: 'crossing', light: 'overcast_close', lightO: DEAD, focus: [-3, 1, 3], rain: 'frozen', rainK: 1,
 		tr: {
-			you: [[46.0, -4.4, 4.27, PI, 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.7}, {y: -0.3}], [60.0, -4.4, 4.27, 'death', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.6, mouth: 'o'}, {y: -0.3}], [62.4, -4.4, 4.27, 'death', 'Sitting_Talking_Loop', {eye: 'sad', brow: 0.8}, {y: -0.3}]],
+			you: [[46.0, -4.4, 4.27, PI, 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.7}, {y: -0.3}], [60.0, -4.4, 4.27, 'death', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.6, mouth: 'o'}, {y: -0.3}], [62.4, -4.4, 4.27, 'death', 'Sitting_Talking_Loop', {eye: 'sad', brow: 0.8}, {y: -0.3}],
+				[67.6, -4.4, 4.27, 'death', 'Sitting_Talking_Loop', {eye: 'sad', brow: 0.8}, {y: -0.3}], [69.2, -4.4, 4.27, 'june', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.7, mouth: 'o'}, {y: -0.3}], [73.8, -4.4, 4.27, 'june', 'Sitting_Talking_Loop', {eye: 'happy', mouth: 'laugh'}, {y: -0.3}],
+				[75.0, -4.4, 4.27, 'you2', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.9, mouth: 'o'}, {y: -0.3}], [78.8, -4.4, 4.27, 'death', 'Sitting_Talking_Loop', {eye: 'sad', brow: 0.9}, {y: -0.3}], [86.0, -4.4, 4.27, 'death', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.7}, {y: -0.3}],
+				[90.0, -4.4, 4.27, PI, 'Sitting_Idle_Loop', {eye: 'closed', brow: 0.5, mouth: 'flat'}, {y: -0.3}], [95.5, -4.4, 4.27, 'death', 'Sitting_Idle_Loop', {eye: 'wide', brow: 0.8}, {y: -0.3}], [98.0, -4.4, 4.27, 'death', 'Sitting_Talking_Loop', {eye: 'wide', brow: 0.9, mouth: 'o'}, {y: -0.3}]],
 			you2: [[44.2, -6.4, -1.5, PI / 2, 'Death01', {eye: 'closed'}, {once: true, y: 0.03, cut: true}]],
-			death: [[44.7, -2.0, 3.0, 0.0, 'Fixing_Kneeling', {eye: 'dot', brow: -0.3}, {once: true, cut: true}]],
+			death: [[44.7, -2.0, 3.0, 0.0, 'Fixing_Kneeling', {eye: 'dot', brow: -0.3}, {once: true, cut: true}], [65.2, -2.9, 3.05, 'you', 'Idle_Loop', {eye: 'dot', brow: 0.2, mouth: 'flat'}, {cut: true}], [80.0, -2.9, 3.05, 'you', 'talk', {eye: 'dot', brow: 0.4}],
+				[88.0, -2.9, 3.05, 'you', 'Idle_Loop', {eye: 'dot', brow: -0.2, mouth: 'smirk'}], [90.0, -3.6, 3.3, 'you', 'Interact', {eye: 'dot', brow: 0.2}, {cut: true}], [95.5, -3.6, 3.3, 'you', 'talk', {eye: 'dot', brow: 0.3}]],
 			june: [[44.7, -8.6, 4.8, 0.0, 'Sitting_Idle_Loop@0', {eye: 'closed', brow: 0.7, mouth: 'wavy'}, {y: -0.3, cut: true}]],
 		},
 		scale: {death: 1.16, june: 0.66},
-		extra: ({st, T, L}) => {
-			if (T >= 44.7) place(st, 'drainShoe', mkShoe1, L.w(-2.0, 0.05, 3.62), 0.3, 1.0, [0.2, 0, 0.9]);
+		extra: ({st, T, ch, L}) => {
+			if (T >= 44.7 && T < 65.0) place(st, 'drainShoe', mkShoe1, L.w(-2.0, 0.05, 3.62), 0.3, 1.0, [0.2, 0, 0.9]);
+			hold(ch.death, 'R', 'shoeD', mkShoe1, T >= 65.2, [0.0, -0.05, 0.08], [1.4, 0, 0], 1.0);
+			hold(ch.death, 'L', 'hourglass', mkHourglass, T >= 81.0, [0.0, -0.12, 0.02], [0, 0, 0], 1.0);
 			place(st, 'pigeon', mkPigeon, L.w(-2.0, 1.17, -5.5), PI * 0.2, 1.0, [0, 0, 0]);
 			place(st, 'hotdog', mkHotdog, L.w(-1.9, 1.3, -5.37), 0.5, 1.0);
 			place(st, 'bodyShoe', mkShoe1, L.w(-7.4, 0.05, 0.4), 1.2, 1.0, [0, 0, 1.2]);
-			void T;
 		},
 		shots: [
 			A(44.7, [1.6, 1.1, -1.6], [-4.0, 0.9, 4.0], 38),
@@ -91,6 +96,23 @@ export const story1: Scene[] = [
 			H(60.0, 'mcu', 'death', {side: 40, d: 3.2}),
 			H(62.3, 'cu', 'you', {side: -25, d: 2.1}),
 			H(63.9, 'mcu', 'death', {side: -35, d: 3.0}),
-			H(65.5, 'cu', 'death', {side: 15, d: 2.3})],
-		txt: [{a: 62.4, b: 64.2, s: 'DEAD?', x: 1480, y: 260, size: 170, rot: 0.05}]},
+			H(65.5, 'cu', 'death', {side: 15, d: 2.3}),
+			H(67.6, 'cu', 'you', {side: 30, d: 2.1}),
+			A(68.9, [-5.6, 0.9, 2.2], [-8.6, 0.8, 4.8], 34),
+			H(70.4, 'cu', 'june', {side: 20, d: 1.9}),
+			H(72.4, 'mcu', 'june', {side: -25, d: 2.8}),
+			H(73.8, 'cu', 'you', {side: -20, d: 2.0}),
+			A(75.0, [-3.6, 0.6, -0.6], [-6.4, 0.1, -1.5], 36),
+			H(77.0, 'cu', 'you', {side: 35, d: 2.2, fov: 28}),
+			H(79.8, 'cu', 'you', {side: -30, d: 2.0}),
+			H(81.9, 'mcu', 'death', {side: 35, d: 3.2}),
+			H(85.0, 'cu', 'death', {side: -35, d: 1.9}),
+			H(88.0, 'mcu', 'death', {side: 20, d: 3.0}),
+			H(90.0, 'two', 'you', {b: 'death', d: 3.6, side: 1}),
+			H(92.4, 'cu', 'you', {side: 20, d: 1.8, fov: 27}),
+			H(95.0, 'cu', 'you', {side: -20, d: 1.7, fov: 26}),
+			H(96.0, 'mcu', 'death', {side: 25, d: 3.0}),
+			H(98.0, 'cu', 'you', {side: 15, d: 2.0})],
+		txt: [{a: 62.4, b: 64.2, s: 'DEAD?', x: 1480, y: 260, size: 170, rot: 0.05}, {a: 69.2, b: 71.8, s: '3 STITCHES', x: 1400, y: 240, size: 140, rot: 0.04}, {a: 72.8, b: 74.6, s: 'SHARK!', x: 460, y: 240, size: 170, rot: -0.05},
+			{a: 86.0, b: 88.4, s: '1 GRAIN', x: 1420, y: 250, size: 150, rot: 0.04}, {a: 98.2, b: 99.6, s: 'HEIGHTS?', x: 1440, y: 240, size: 150, rot: -0.04}]},
 ];

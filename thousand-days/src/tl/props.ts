@@ -123,3 +123,66 @@ export function rain(st: Stage, T: number, mode: 'fall' | 'frozen', cam: number[
 	}
 	im.instanceMatrix.needsUpdate = true; return o;
 }
+
+// ================= реквизит второй части =================
+/** тонкая лента/нить/верёвка между двумя мировыми точками (чистая функция от аргументов) */
+export function link(st: Stage, key: string, a: number[], b: number[], color = '#dfe8f4', w = 0.02, glow = false) {
+	const o = once(st, 'lnk_' + key, () => { const m = glow ? new THREE.MeshBasicMaterial({color}) : toon(color); const me = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m); me.castShadow = false; return me; }) as THREE.Mesh;
+	o.visible = true; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz) || 1e-3;
+	o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.scale.set(w, w, L); o.lookAt(b[0], b[1], b[2]); o.scale.set(w, w, L); return o;
+}
+export const mkShears = () => { const g = new THREE.Group(); for (const s of [-1, 1]) { const b = box(0.012, 0.012, 0.3, '#c8ccd8', [0.012 * s, 0, 0.14]); b.rotation.y = -0.05 * s; g.add(b); const h = box(0.03, 0.012, 0.14, '#d8483a', [0.03 * s, 0, -0.07]); g.add(h); } return g; };
+export const mkVeil = () => { const g = new THREE.Group(); g.add(box(0.3, 0.012, 0.3, '#f6f1ea', [0, 0.1, -0.02])); g.add(box(0.26, 0.5, 0.01, '#f6f1ea', [0, -0.1, -0.2])); return g; };
+export const mkHardhat = () => { const g = new THREE.Group(); g.add(sph(0.17, '#e8c02a', [0, 0.1, 0], [1, 0.8, 1.1])); g.add(box(0.3, 0.015, 0.34, '#e8c02a', [0, 0.04, 0.03])); return g; };
+export const mkWing = () => { const g = new THREE.Group(); g.add(cyl(0.07, 0.07, 0.1, '#ff7a1a', [0, 0, 0], 14)); return g; };
+export const mkCup = () => { const g = new THREE.Group(); g.add(cyl(0.04, 0.032, 0.08, '#f4efe4', [0, 0.04, 0], 14)); g.add(cyl(0.034, 0.034, 0.004, '#4a2a1a', [0, 0.078, 0], 14)); g.add(box(0.02, 0.04, 0.008, '#f4efe4', [0.05, 0.04, 0])); return g; };
+export const mkChalkboard = () => { const g = new THREE.Group(); g.add(box(0.32, 0.24, 0.02, '#2a3a2e', [0, 0, 0])); g.add(box(0.34, 0.26, 0.012, '#8a6a46', [0, 0, -0.01])); g.add(box(0.2, 0.012, 0.004, '#f4efe4', [0, 0.02, 0.012])); return g; };
+export const mkBag = () => { const g = new THREE.Group(); g.add(box(0.2, 0.26, 0.12, '#b8905a', [0, 0.13, 0])); g.add(box(0.2, 0.04, 0.12, '#a07a48', [0, 0.28, 0])); return g; };
+export const mkScrewdriver = () => { const g = new THREE.Group(); g.add(cyl(0.012, 0.012, 0.18, '#c8ccd8', [0, 0.1, 0], 8)); g.add(cyl(0.02, 0.02, 0.1, '#d8483a', [0, -0.02, 0], 10)); return g; };
+export const mkBrassGlass = (blue = true) => () => { const g = new THREE.Group(); g.add(cyl(0.07, 0.07, 0.014, '#b8883a', [0, 0.16, 0], 14)); g.add(cyl(0.07, 0.07, 0.014, '#b8883a', [0, -0.16, 0], 14));
+	const cm = toon('#cfe8f4', {rim: 0.4} as any); const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.15, 12), cm); c1.position.y = 0.085; g.add(c1); const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.15, 12), cm); c2.rotation.x = Math.PI; c2.position.y = -0.085; g.add(c2);
+	for (const x of [-0.065, 0.065]) g.add(cyl(0.006, 0.006, 0.33, '#b8883a', [x, 0, 0], 6)); if (blue) g.add(sph(0.014, '#4aa8ff', [0, 0, 0])); return g; };
+export const mkSuitcase = (c = '#8a4a2a') => () => { const g = new THREE.Group(); g.add(box(0.7, 0.45, 0.25, c, [0, 0.0, 0])); g.add(box(0.2, 0.05, 0.06, '#d8c080', [0, 0.26, 0])); return g; };
+export const mkBoat = () => { const g = new THREE.Group(); g.add(box(1.6, 0.4, 4.0, '#7a4a2a', [0, 0.2, 0])); g.add(box(1.2, 0.1, 3.6, '#5a3a22', [0, 0.45, 0])); return g; };
+export const mkIceHole = () => { const g = new THREE.Group(); g.add(cyl(1.3, 1.3, 0.03, '#10283e', [0, 0.02, 0], 20)); return g; };
+export const mkLeaf = (c: string) => () => { const g = new THREE.Group(); g.add(box(0.5, 0.36, 0.01, '#14181c', [0, 0, 0])); g.add(box(0.42, 0.28, 0.012, c, [0, 0, 0.004])); return g; };
+export const mkCoffeeTray = () => { const g = new THREE.Group(); g.add(box(0.5, 0.03, 0.4, '#6a6a72', [0, 0, 0])); return g; };
+
+// ================= реквизит третьей части =================
+export const mkSock = () => { const g = new THREE.Group(); g.add(cyl(0.05, 0.045, 0.18, '#f4f1ea', [0, -0.04, 0], 10)); g.add(cyl(0.052, 0.052, 0.03, '#d8483a', [0, 0.04, 0], 10)); return g; };
+export const mkSleeve = () => { const g = new THREE.Group(); g.add(cyl(0.07, 0.06, 0.6, '#17171d', [0, 0, 0], 10)); g.add(cyl(0.075, 0.075, 0.04, '#5a5a66', [0, 0.3, 0], 10)); return g; };
+export const mkWrap = () => { const g = new THREE.Group(); g.add(cyl(0.045, 0.045, 0.09, '#17171d', [0, 0, 0], 10)); return g; };
+export const mkRedLine = () => { const g = new THREE.Group(); g.add(box(0.075, 0.006, 0.01, '#d8302a', [0, 0.0, 0.0])); return g; };
+export const mkRing = () => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 28), new THREE.MeshBasicMaterial({color: '#dff0ff', transparent: true, opacity: 0.8})); m.rotation.x = Math.PI / 2; g.add(m); return g; };
+export const mkMetro = (cars = 4) => () => { const g = new THREE.Group(); const L = 14;
+	for (let i = 0; i < cars; i++) { const x = (i - (cars - 1) / 2) * (L + 0.5);
+		g.add(box(L, 3.0, 3.0, '#c8ccd8', [x, 1.7, 0])); g.add(box(L, 0.5, 3.04, '#7a2a30', [x, 0.8, 0])); g.add(box(L + 0.02, 0.2, 3.06, '#2a2a34', [x, 3.25, 0])); g.add(box(L - 1, 0.18, 2.6, '#9a9aa2', [x, 3.4, 0]));
+		for (const dx of [-3.5, 3.5]) g.add(box(1.5, 2.3, 0.06, '#3a4a5a', [x + dx, 1.5, 1.5]));
+		for (let j = 0; j < 4; j++) for (const dx of [-5.2 + j * 2.6 + (j > 1 ? 1.6 : 0)]) g.add(box(1.4, 0.8, 0.06, '#7ab0d0', [x + dx, 2.2, 1.52]));
+		for (const dx of [-5, -4, 4, 5]) { const w = cyl(0.4, 0.4, 0.3, '#1a1a1e', [x + dx, 0.0, 0.9], 12); w.rotation.x = Math.PI / 2; g.add(w); }
+		g.add(box(0.5, 0.6, 0.6, '#1a1a1e', [x + (L + 0.5) / 2, 1.0, 0])); }
+	return g; };
+export const mkVending = () => { const g = new THREE.Group(); g.add(box(1.4, 2.0, 0.9, '#d8483a', [0, 1.0, 0])); g.add(box(1.0, 1.2, 0.05, '#2a3a4a', [0, 1.3, 0.46])); for (let i = 0; i < 12; i++) g.add(box(0.2, 0.15, 0.04, ['#f2c040', '#4a8ad8', '#4ac070'][i % 3], [-0.35 + (i % 4) * 0.23, 1.8 - Math.floor(i / 4) * 0.35, 0.43])); return g; };
+export const mkBigSkel = () => { const g = new THREE.Group(); const B = '#e6dfcb'; g.add(sph(0.3, B, [0, 2.55, 0], [1, 1.15, 1])); g.add(box(0.2, 0.1, 0.1, '#17171d', [0.0, 2.5, 0.28])); g.add(box(0.12, 1.1, 0.12, B, [0, 1.7, -0.05]));
+	for (let i = 0; i < 5; i++) { const y = 2.1 - i * 0.2; for (const s of [-1, 1]) { const rb = box(0.04, 0.04, 0.6, B, [s * 0.32, y, 0.2]); rb.rotation.y = s * 0.55; g.add(rb); } }
+	g.add(box(0.8, 0.2, 0.4, B, [0, 0.95, 0])); for (const s of [-1, 1]) { g.add(box(0.14, 0.95, 0.14, B, [s * 0.22, 0.5, 0.1])); g.add(box(0.14, 0.14, 0.5, B, [s * 0.22, 0.05, 0.3])); } return g; };
+export const mkTable = () => { const g = new THREE.Group(); g.add(box(1.8, 0.08, 1.0, '#6a4a2e', [0, 0.72, 0])); for (const [x, z] of [[-0.8, -0.4], [0.8, -0.4], [-0.8, 0.4], [0.8, 0.4]]) g.add(box(0.08, 0.72, 0.08, '#5a3e26', [x, 0.36, z])); return g; };
+export const mkChair = () => { const g = new THREE.Group(); g.add(box(0.5, 0.06, 0.5, '#5a3e26', [0, 0.44, 0])); g.add(box(0.5, 0.5, 0.05, '#5a3e26', [0, 0.72, -0.22])); for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) g.add(box(0.05, 0.44, 0.05, '#4a2e1e', [x, 0.22, z])); return g; };
+export const mkAmbulance = () => { const g = new THREE.Group(); g.add(box(2.1, 1.5, 4.6, '#f4f1ea', [0, 1.1, -0.3])); g.add(box(2.0, 1.0, 1.4, '#f4f1ea', [0, 0.9, 2.5])); g.add(box(1.9, 0.5, 0.06, '#3a4a5a', [0, 1.3, 3.18])); g.add(box(2.12, 0.28, 4.62, '#d8302a', [0, 0.9, -0.3]));
+	g.add(box(0.3, 0.2, 0.5, '#e82a2a', [-0.5, 1.95, 0.0])); g.add(box(0.3, 0.2, 0.5, '#2a5ae8', [0.5, 1.95, 0.0]));
+	for (const [x, z] of [[-0.95, 2.4], [0.95, 2.4], [-0.95, -1.8], [0.95, -1.8]]) { const w = cyl(0.38, 0.38, 0.3, '#1a1a1e', [x, 0.38, z], 14); w.rotation.z = Math.PI / 2; g.add(w); } return g; };
+export const mkDog = () => { const g = new THREE.Group(); g.add(box(0.28, 0.28, 0.7, '#a8723a', [0, 0.45, 0])); g.add(box(0.22, 0.22, 0.26, '#a8723a', [0, 0.62, 0.42])); g.add(box(0.12, 0.1, 0.12, '#3a2a1e', [0, 0.58, 0.56])); for (const [x, z] of [[-0.09, 0.25], [0.09, 0.25], [-0.09, -0.25], [0.09, -0.25]]) g.add(box(0.07, 0.34, 0.07, '#8a5a2a', [x, 0.17, z])); g.add(box(0.06, 0.06, 0.3, '#a8723a', [0, 0.62, -0.42])); return g; };
+export const mkVeg = (c: string) => () => { const g = new THREE.Group(); g.add(sph(0.14, c, [0, 0.14, 0])); g.add(box(0.03, 0.08, 0.03, '#3a7a3a', [0, 0.3, 0])); return g; };
+export const mkMug = mkCup;
+export const mkCoffeeSpill = () => { const g = new THREE.Group(); g.add(sph(0.04, '#4a2a1a', [0, 0, 0])); return g; };
+/** облако листьев-картинок на InstancedMesh (n видимых из N), каждый лист — бледное «лицо героя» на тёмном листе */
+export function leafCloud(st: Stage, key: string, n: number, centre: number[], spread: number[], seed = 1, t = 0) {
+	const N = 800;
+	const o = once(st, 'leafs_' + key, () => { const g = new THREE.Group(); const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.22, 0.02), new THREE.MeshBasicMaterial({color: '#ffffff'}), N); im.name = 'im'; im.frustumCulled = false; im.layers.set(1);
+		const cl = new THREE.Color(); for (let i = 0; i < N; i++) { cl.set(['#cfe0f0', '#e8d8c0', '#bcd8c8', '#d8c0d8'][i % 4]); im.setColorAt(i, cl); } g.add(im); return g; }) as THREE.Group;
+	o.visible = true; const im = o.getObjectByName('im') as THREE.InstancedMesh; const m = new THREE.Matrix4(); const q = new THREE.Quaternion(); const sc = new THREE.Vector3(1, 1, 1); const p = new THREE.Vector3();
+	for (let i = 0; i < N; i++) { const h = (k: number) => { const v = Math.sin(i * k + seed * 7.1) * 43758.5453; return v - Math.floor(v); };
+		const vis = i < n; p.set(centre[0] + (h(12.9) - 0.5) * spread[0], centre[1] + (h(78.2) - 0.5) * spread[1] + Math.sin(t * 1.3 + i) * 0.03, centre[2] + (h(39.3) - 0.5) * spread[2]);
+		q.setFromEuler(new THREE.Euler((h(5.1) - 0.5) * 1.2, h(9.7) * 6.28, (h(3.3) - 0.5) * 1.5)); const s = vis ? 0.6 + h(7.7) * 0.7 : 0; sc.set(s, s, s); m.compose(p, q, sc); im.setMatrixAt(i, m); }
+	im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; return o;
+}

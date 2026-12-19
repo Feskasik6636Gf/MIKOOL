@@ -74,6 +74,7 @@ function descOf(st: Stage, id: string, S: Seg[], s: Seg, T: number, all: Record<
 	else if (typeof yv === 'string' && all[yv]) yaw = target(yv, [x, z]);
 	else yaw = 0;
 	let y = fx.y ?? 0;
+	if (moving && k1 && typeof (k1[6] as any)?.y === 'number') y = lerp(y, (k1[6] as any).y, clamp((T - s.a) / dur));   // лестница/подъём: y плавно к следующему ключу
 	if (moving) {
 		const v = dist / dur; const jog = v > 2.4; const clip = v > 4.5 ? 'Sprint_Loop' : jog ? 'Jog_Fwd_Loop' : act === 'carry' ? 'Walk_Carry_Loop' : act === 'formal' ? 'Walk_Formal_Loop' : 'Walk_Loop';
 		const sp = jog ? JOG : WALK; const traveled = dist * u;

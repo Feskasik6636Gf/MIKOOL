@@ -31,4 +31,32 @@ defineLook('june', {
 	face: {...ADULTFACE, iris: '#3a6a8a', lashes: 2, brow: '#8a5a22', freckles: true},
 	outfit: {top: 'hoodie', topA: '#f2c040', topB: '#fff0c0', topC: '#f06a8a', stripes: 0, hood: false, bottom: 'jeans', botA: '#3a5a9a', shoes: 'sneaker', shoeA: '#ffffff', shoeB: '#f06a8a'},
 }, 'ual2');
-void LOOKS;
+
+
+const cp = (base: string, o: any) => ({...(LOOKS as any)[base], ...o, outfit: {...((LOOKS as any)[base].outfit ?? {}), ...(o.outfit ?? {})}});
+// Пип: скелет размером с малыша (костяной цвет, рёбра полосками, чёрные дырки-глаза)
+defineLook('pip', cp('kidA', {skin: '#ece5d2', skinShade: '#b8b09a', hair: '#ece5d2', hairShell: undefined, hairStyle: 'none', backpack: undefined,
+	outfit: {top: 'tee', topA: '#ece5d2', topB: '#8a8472', topC: '#8a8472', stripes: 10, bottom: 'shorts', botA: '#ece5d2', botB: '#ece5d2', shoes: 'sneaker', shoeA: '#ece5d2', shoeB: '#ece5d2', socks: '#ece5d2'}}), 'ual2');
+// Артур Белл: паромщик, седой, борода, длинный серо-синий плащ
+defineLook('arthur', cp('crowd1', {skin: '#e4c6a8', hair: '#d6d6e2', hairStyle: 'mop', hairShell: 'mop', beard: '#cfd0d8', beardStyle: 'full', design: 'adultMmop',
+	outfit: {top: 'cardigan', topA: '#3a4658', topB: '#2a3342', topC: '#8a8a92', under: '#6a7080', hem: -0.38, sleeve: 0.0, bottom: 'pants', botA: '#2a3342', shoes: 'flat', shoeA: '#2a2a2e'}}), 'ual1');
+// невеста
+defineLook('bride', cp('june', {top: '#f6f1ea', bottom: '#f6f1ea', hair: '#2a1e1a', hairHi: '#4a3a30', shape: {...WOMAN, head: 1.16}, face: {...ADULTFACE, iris: '#4a3a2a', lashes: 3, brow: '#2a1e1a'},
+	outfit: {top: 'tee', topA: '#f6f1ea', topB: '#f6f1ea', topC: '#e8d8c8', chest: 1, bottom: 'longskirt', botA: '#f6f1ea', botB: '#e8dcd0', botHem: 0.0, shoes: 'flat', shoeA: '#f6f1ea'}}), 'ual2');
+// девочка в оранжевых нарукавниках
+defineLook('girl', cp('june', {hair: '#3a2418', hairHi: '#5a3a28', skin: '#e6b890', outfit: {top: 'tee', topA: '#6ab0d8', topB: '#ffffff', topC: '#ffffff', stripes: 0, bottom: 'shorts', botA: '#6ab0d8', shoes: 'sneaker', shoeA: '#ffffff', shoeB: '#ffffff'}}), 'ual2');
+// дедушка в белом фартуке
+defineLook('grandpa', cp('crowd1', {skin: '#d9a888', hair: '#e6e6ee', hairStyle: 'mop', hairShell: 'mop', design: 'adultMmop', beard: undefined,
+	outfit: {top: 'tee', topA: '#f4f1ea', topB: '#f4f1ea', stripes: 0, sleeve: 0.17, bottom: 'pants', botA: '#4a4a56', shoes: 'flat', shoeA: '#2a2a2e'}}), 'ual1');
+// мойщик окон, водитель, парамедики
+defineLook('cleaner', cp('crowd2', {top: '#e8782a', outfit: {top: 'hoodie', topA: '#e8782a', topB: '#e8c02a', topC: '#e8c02a', stripes: 0, hood: false, bottom: 'pants', botA: '#3a4a6a', shoes: 'sneaker', shoeA: '#2a2a33', shoeB: '#e8782a'}}), 'ual1');
+defineLook('driver', cp('crowd4', {skin: '#e0b08c', hair: '#5a4a3a', outfit: {top: 'hoodie', topA: '#6a6a72', topB: '#d8d8de', topC: '#d8d8de', stripes: 0, hood: false, bottom: 'jeans', botA: '#2b3550', shoes: 'sneaker', shoeA: '#2a2a33', shoeB: '#2a2a33'}}), 'ual1');
+defineLook('medic1', cp('crowd2', {top: '#2f8a5a', outfit: {top: 'tee', topA: '#2f8a5a', topB: '#d8e8d8', stripes: 0, bottom: 'pants', botA: '#243a34', shoes: 'sneaker', shoeA: '#2a2a33', shoeB: '#2a2a33'}}), 'ual1');
+defineLook('medic2', cp('crowd3', {top: '#2f8a5a', outfit: {top: 'tee', topA: '#2f8a5a', topB: '#d8e8d8', chest: 0, bottom: 'pants', botA: '#243a34', shoes: 'sneaker', shoeA: '#2a2a33', shoeB: '#2a2a33'}}), 'ual2');
+// мальчик и отец на озере; отец = c1-подобный
+defineLook('boy', cp('kidB', {top: '#d84a3a', outfit: {top: 'hoodie', topA: '#d84a3a', topB: '#f2efe6', topC: '#f2efe6', stripes: 0, hood: false, bottom: 'jeans', botA: '#3a4a6a', shoes: 'sneaker', shoeA: '#2a2a33', shoeB: '#d84a3a'}}), 'ual1');
+defineLook('dad', cp('crowd1', {top: '#8a4a2a', hair: '#3a2a22', beard: undefined, outfit: {top: 'cardigan', topA: '#a8683a', topB: '#8a4a2a', topC: '#c89a6a', under: '#e8dcc0', hem: -0.3, sleeve: 0.0, bottom: 'jeans', botA: '#2b3550', shoes: 'sneaker', shoeA: '#3a2a22', shoeB: '#3a2a22'}}), 'ual1');
+// игроки команды в фиолетовой форме и прочие пассажиры
+for (const [id, base, col, sk, hr] of [['sb1', 'crowd1', '#7a3aa8', '#e8b48c', '#3a2a22'], ['sb2', 'crowd2', '#7a3aa8', '#a86f4a', '#17131c'], ['sb3', 'crowd3', '#7a3aa8', '#f2d2b6', '#d2a84a'], ['sb4', 'crowd4', '#7a3aa8', '#d9a078', '#5a2f1c']] as const)
+	defineLook(id, cp(base, {skin: sk, hair: hr, outfit: {top: 'jersey', topA: col, topB: '#f4f1ea', bottom: 'shorts', botA: '#2a2a33', botB: col, shoes: 'sneaker', shoeA: '#f4f1ea', shoeB: col, socks: '#f4f1ea'}}), 'ual1');
+void ADULTFACE;
