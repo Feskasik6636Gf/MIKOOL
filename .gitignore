@@ -11,3 +11,9 @@ yard-kai/audio/sfx_raw/
 yard-kai/review/
 yard-kai/tools/bar/
 yard-kai/audio/*.wav
+thousand-days/out/
+thousand-days/node_modules
+thousand-days/audio/*.wav
+thousand-days/audio/sfx_raw/
+thousand-days/review/
+thousand-days/tools/bar/

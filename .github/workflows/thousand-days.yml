@@ -1,0 +1,104 @@
+name: thousand-days
+# Запуск: пуш, меняющий thousand-days/render.json.
+#  {"mode":"stills","name":"s1","frames":[0,30,60]}            -> артефакт PNG
+#  {"mode":"video","name":"v1","from":0,"to":1857,"jobs":8}    -> куски параллельно, склейка в один mp4 (без звука)
+on:
+  push:
+    paths: ['thousand-days/render.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      name: ${{ steps.p.outputs.name }}
+      mode: ${{ steps.p.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open('thousand-days/render.json'))
+          mode = r.get('mode', 'video'); parts = []
+          if mode == 'stills':
+              fr = r['frames']; n = int(r.get('jobs', 4)); k = -(-len(fr) // n)
+              for i in range(0, len(fr), k): parts.append({'i': i // k, 'a': 0, 'b': 0, 'frames': ','.join(json.dumps(x) for x in fr[i:i + k]), 'names': ','.join((str(x) if isinstance(x, int) else 'v%d' % (i + j)) for j, x in enumerate(fr[i:i + k]))})
+          else:
+              a, b, n = int(r['from']), int(r['to']), int(r.get('jobs', 8))
+              step = -(-(b - a) // n)
+              for i, s in enumerate(range(a, b, step)): parts.append({'i': i, 'a': s, 'b': min(b, s + step) - 1, 'frames': ''})
+          print('matrix=' + json.dumps({'include': parts}))
+          print('name=' + r.get('name', 'yard'))
+          print('mode=' + mode)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: thousand-days/package-lock.json}
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2 > /dev/null
+          cd thousand-days && npm ci --no-audit --no-fund && npx remotion browser ensure
+      - name: tsc
+        if: matrix.i == 0
+        run: cd thousand-days && npx tsc --noEmit -p . | head -40 || true
+      - name: stills ${{ matrix.frames }}
+        if: needs.plan.outputs.mode == 'stills'
+        run: |
+          cd thousand-days && mkdir -p out/st
+          npx remotion render src/index.ts Sampler out/st --sequence --image-format=png --props='{"frames":[${{ matrix.frames }}]}' --gl=swangle --concurrency=2 --timeout=900000 --log=verbose > out/part.log 2>&1 || (tail -80 out/part.log; exit 1)
+          python3 - <<'PY'
+          import os
+          fr = '${{ matrix.names }}'.split(',')
+          fs = sorted(f for f in os.listdir('out/st') if f.endswith('.png'))
+          for f, n in zip(fs, fr): os.rename('out/st/' + f, 'out/st/f%s.png' % (n.zfill(4) if n.isdigit() else n))
+          PY
+          grep -E "QA_|\[kit\]|\[words\]|no clip|overlay replay|bind pose|Error" out/part.log | head -60 || true
+      - name: frames ${{ matrix.a }}-${{ matrix.b }}
+        if: needs.plan.outputs.mode != 'stills'
+        run: |
+          cd thousand-days && mkdir -p out
+          npx remotion render src/index.ts Film out/part.mp4 --frames=${{ matrix.a }}-${{ matrix.b }} --gl=swangle --concurrency=2 --timeout=900000 --crf=16 --log=verbose > out/part.log 2>&1 || (tail -80 out/part.log; exit 1)
+          grep -E "QA_|\[kit\]|\[words\]|no clip|overlay replay|bind pose" out/part.log | head -60 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: |
+            thousand-days/out/part.mp4
+            thousand-days/out/part.log
+            thousand-days/out/st/*.png
+          retention-days: 7
+
+  assemble:
+    needs: [plan, render]
+    if: needs.plan.outputs.mode != 'stills'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: parts, pattern: 'part-*'}
+      - name: concat
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          for d in $(ls -d parts/part-* | sort -t- -k2 -n); do echo "file '$PWD/$d/part.mp4'"; done > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy video.mp4
+          cat parts/part-*/part.log | grep -E "QA_|\[kit\]|\[words\]|no clip|overlay replay|bind pose" > qa.txt || true
+          ls -la video.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.name }}
+          path: |
+            video.mp4
+            qa.txt
+          retention-days: 14
