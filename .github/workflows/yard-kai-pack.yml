@@ -1,0 +1,25 @@
+name: yard-kai-pack
+# Склейка кусков yard-kai/final в один mp4 и выдача одним zip-артефактом
+on:
+  push:
+    paths: ['yard-kai/final/PACK']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd yard-kai/final
+          cat yard_kai_full.mp4.part* > yard_kai_full.mp4
+          sha256sum -c SHA256.txt
+          ls -la yard_kai_full.mp4
+          mkdir -p ../../pack && mv yard_kai_full.mp4 ../../pack/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yard-Kai-full
+          path: pack/yard_kai_full.mp4
+          compression-level: 0
+          retention-days: 90
