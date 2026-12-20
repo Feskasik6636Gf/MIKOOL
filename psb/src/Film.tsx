@@ -1,7 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {BG, FPS, H, IN, ORANGE, OUT, W, ez, fontFace, lerp, warp} from './lib';
-import {S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11} from './scenes';
+import {S10} from './scenes';
+import {S1, S2, S3, S4, S5, S6, S7, S8, S9, S11} from './scenes3d';
 
 export const DURATION = 45 * FPS;
 

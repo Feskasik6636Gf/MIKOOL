@@ -126,7 +126,7 @@ export const S2: React.FC<P> = ({T}) => {
 };
 
 // ===================== S3: Внутри — цемент, вода и гранулы =====================
-const Pill: React.FC<{T: number; at: number; y: number; label: string; icon: React.ReactNode}> = ({T, at, y, label, icon}) => {
+export const Pill: React.FC<{T: number; at: number; y: number; label: string; icon: React.ReactNode}> = ({T, at, y, label, icon}) => {
   const p = sp(T, at, {damping: 15, stiffness: 160});
   const chk = ez(T, at + 0.25, at + 0.55, OUT);
   return (
