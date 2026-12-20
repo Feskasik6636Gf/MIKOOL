@@ -6,8 +6,10 @@ export const W = 1080;
 export const H = 1920;
 export const ORANGE = '#FF6A13';
 export const INK = '#1E1D1B';
-export const GREY = '#8D8983';
-export const BG = '#ECE9E4';
+export const GREY = '#56606B';
+import themeData from './theme.json';
+export const THEME = themeData;
+export const BG = THEME.mid;
 export const FONT = 'InterV';
 
 export const fontFace = `@font-face{font-family:${FONT};src:url(${staticFile('Inter.ttf')}) format('truetype');font-weight:100 900;}`;

@@ -9,7 +9,7 @@ import {ThreeCanvas} from '@remotion/three';
 import {staticFile, useCurrentFrame} from 'remotion';
 import {EffectComposer, DepthOfField, Vignette, Noise, ToneMapping} from '@react-three/postprocessing';
 import {ToneMappingMode} from 'postprocessing';
-import {FPS, H, MB, W, clamp, rnd, sp} from './lib';
+import {FPS, THEME, H, MB, W, clamp, rnd, sp} from './lib';
 
 export type V3 = [number, number, number];
 
@@ -66,9 +66,9 @@ const Backdrop3D: React.FC = () => {
     cv.height = 960;
     const g = cv.getContext('2d')!;
     const lg = g.createLinearGradient(0, 0, 0, 960);
-    lg.addColorStop(0, '#F1EEEA');
-    lg.addColorStop(0.45, '#ECE9E4');
-    lg.addColorStop(1, '#DCD7D0');
+    lg.addColorStop(0, THEME.top);
+    lg.addColorStop(0.45, THEME.mid);
+    lg.addColorStop(1, THEME.bot);
     g.fillStyle = lg;
     g.fillRect(0, 0, 540, 960);
     const rg = g.createRadialGradient(270, 1080, 40, 270, 1080, 560);
@@ -111,10 +111,10 @@ const Floor: React.FC<{center: V3; radius?: number}> = ({center, radius = 5}) =>
     dg.fillStyle = '#808080';
     dg.fillRect(0, 0, 1024, 1024);
     dg.globalCompositeOperation = 'screen';
-    dg.fillStyle = '#b9b4ad';
+    dg.fillStyle = '#b4b4b4';
     dg.fillRect(0, 0, 1024, 1024);
     dg.globalCompositeOperation = 'multiply';
-    dg.fillStyle = '#f3e9de';
+    dg.fillStyle = THEME.floor;
     dg.fillRect(0, 0, 1024, 1024);
     const d = new THREE.CanvasTexture(dc);
     d.wrapS = d.wrapT = THREE.RepeatWrapping;
@@ -165,7 +165,7 @@ export const Stage: React.FC<{
         <Rig cam={cam} look={look} fov={fov} roll={roll} />
         <Backdrop3D />
         <Env intensity={env} />
-        <hemisphereLight args={['#fff6ec', '#b9ab9b', 0.55]} />
+        <hemisphereLight args={['#fff6ec', THEME.ground, 0.55]} />
         <directionalLight position={[3, 1.5, 4]} intensity={0.6} color="#f4f6ff" />
         <directionalLight position={[look[0] + 0.5, 2.2, look[2] - 4]} intensity={1.3} color="#ff9a50" />
         <Clip />

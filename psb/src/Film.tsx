@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
-import {BG, FPS, H, IN, ORANGE, OUT, W, ez, fontFace, lerp, warp} from './lib';
+import {BG, THEME, FPS, H, IN, ORANGE, OUT, W, ez, fontFace, lerp, warp} from './lib';
 import {S10} from './scenes';
 import {S1, S2, S3, S4, S5, S6, S7, S8, S9, S11} from './scenes3d';
 
@@ -64,7 +64,7 @@ const Backdrop: React.FC<{T: number}> = ({T}) => {
   // усиление тепла в «тёплых» местах
   const warm = 0.55 + 0.25 * ez(T, 12.5, 14.5) - 0.25 * ez(T, 16.5, 17.3) + 0.35 * ez(T, 38.5, 41) + 0.08 * Math.sin(T * 1.3);
   return (
-    <AbsoluteFill style={{background: `linear-gradient(180deg, #F1EEEA 0%, ${BG} 45%, #DCD7D0 100%)`}}>
+    <AbsoluteFill style={{background: `linear-gradient(180deg, ${THEME.top} 0%, ${BG} 45%, ${THEME.bot} 100%)`}}>
       <div style={{position: 'absolute', left: -200, right: -200, bottom: -520, height: 1100, borderRadius: '50%', background: `radial-gradient(ellipse at 50% 50%, rgba(255,120,30,${0.55 * warm}) 0%, rgba(255,140,60,${0.25 * warm}) 35%, rgba(255,160,90,0) 70%)`, filter: 'blur(30px)'}} />
       <svg width={W} height={H} style={{position: 'absolute', inset: 0, opacity: 0.08, mixBlendMode: 'multiply'}}>
         <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={Math.floor(T * FPS) % 7} /><feColorMatrix type="saturate" values="0" /></filter>
