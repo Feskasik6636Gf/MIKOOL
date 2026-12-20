@@ -5,11 +5,53 @@ import * as THREE from 'three';
 import {clamp, ez, FONT, GREY, IN, INK, Kinetic, lerp, ORANGE, OUT, rnd, sp, Tag} from './lib';
 import {Pill} from './scenes';
 import {S4World, S6World, S8World} from './scenes3d';
-import {boxGeo, Mats, Model, Particles, PSB, Stage, useMats, V3, Win} from './three';
+import {boxGeo, camBlur, Mats, Model, Particles, PSB, Stage, useMats, V3, Win} from './three';
 
 type P = {T: number};
 const orbit = (r: number, ang: number, y: number, c: V3 = [0, 0, 0]): V3 => [c[0] + Math.sin(ang) * r, y, c[2] + Math.cos(ang) * r];
 const IO = Easing.bezier(0.75, 0, 0.25, 1);
+
+// ---------- кинокамера: ключи [t, r, az, el, lx, ly, lz] в сферических координатах вокруг точки взгляда ----------
+type CK = [number, number, number, number, number, number, number];
+const CEASE = Easing.bezier(0.6, 0, 0.3, 1);
+const rigAt = (t: number, keys: CK[]) => {
+  let a = keys[0], b = keys[0], k = 0;
+  if (t >= keys[keys.length - 1][0]) a = b = keys[keys.length - 1];
+  else
+    for (let i = 1; i < keys.length; i++)
+      if (t < keys[i][0]) {
+        a = keys[i - 1]; b = keys[i];
+        k = t <= a[0] ? 0 : CEASE(clamp((t - a[0]) / (b[0] - a[0])));
+        break;
+      }
+  const v = a.map((x, i) => lerp(x, b[i], k));
+  const [, r, az, el, lx, ly, lz] = v;
+  const look: V3 = [lx, ly, lz];
+  const cam: V3 = [lx + Math.sin(az) * Math.cos(el) * r, ly + Math.sin(el) * r, lz + Math.cos(az) * Math.cos(el) * r];
+  return {cam, look, r};
+};
+/** удар: короткая затухающая тряска камеры */
+const shake = (T: number, hits: [number, number][]): V3 => {
+  let x = 0, y = 0;
+  for (const [at, amp] of hits) {
+    const t = T - at;
+    if (t < 0 || t > 0.6) continue;
+    const e = Math.exp(-t * 9) * amp;
+    x += Math.sin(t * 70) * e; y += Math.cos(t * 55) * e;
+  }
+  return [x, y, 0];
+};
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+/** Stage, управляемый ключами камеры, с моушн-блюром движения */
+const CamStage: React.FC<{T: number; keys: CK[]; fov?: number; hits?: [number, number][]; blurK?: number; children: React.ReactNode; [k: string]: any}> = ({T, keys, fov = 32, hits = [], blurK = 0.1, children, ...rest}) => {
+  const {cam, look, r} = rigAt(T, keys);
+  const camF = (t: number) => rigAt(t, keys).cam;
+  return (
+    <Stage cam={add(cam, shake(T, hits))} look={look} fov={fov} zoom={1} blur={camBlur(camF, T, r, fov, blurK)} {...rest}>
+      {children}
+    </Stage>
+  );
+};
 
 // ---------- материалы крыши ----------
 const useRoofMats = (mats: Mats) =>
@@ -142,21 +184,23 @@ const R1World: React.FC<P> = ({T}) => {
   );
 };
 export const R1: React.FC<P> = ({T}) => {
-  const k = ez(T, 5.2, 8.4, IO);
-  const camAt = (t: number): V3 => {
-    const kk = ez(t, 5.2, 8.4, IO);
-    const o = orbit(lerp(9.2, 6.4, kk), 0.55 + t * 0.03, lerp(4.4, 7.2, kk));
-    return o;
-  };
+  const keys: CK[] = [
+    [0, 12.5, -0.75, 0.06, 0, 1.6, 0],
+    [1.8, 14, 0.3, 0.35, 0, 1.35, 0],
+    [3.6, 10.5, 0.9, 1.2, 0, 2.4, 0],
+    [4.0, 13, 1.2, 0.1, 0, 1.9, 0],
+    [5.3, 14, 1.5, 0.25, 0, 1.7, 0],
+    [8.3, 7.5, 2.2, 0.85, 0, 2.5, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, lerp(1.0, 2.3, k), 0]} fov={32} shadowBox={7} floorR={8} motes={0} zoom={1.6}>
+      <CamStage T={T} keys={keys} fov={32} hits={[]} shadowBox={7} floorR={8} motes={0}>
         <R1World T={T} />
-      </Stage>
+      </CamStage>
       <div style={{position: 'absolute', inset: 0, opacity: 1 - ez(T, 5.0, 5.35)}}>
         <Kinetic T={T} at={0.35} words={[{w: 'Плоская'}, {w: 'крыша.', c: ORANGE}]} size={110} y={210} />
-        <Tag T={T} at={1.95} text="зимой — холод сверху" x={120} y={1560} size={56} color="#1F5FA8" />
-        <Tag T={T} at={3.95} text="летом — жара" x={120} y={1650} size={56} color="#C2410C" />
+        <Tag T={T} at={1.95} text="зимой — холод сверху" x={120} y={350} size={56} color="#1F5FA8" />
+        <Tag T={T} at={3.95} text="летом — жара" x={120} y={430} size={56} color="#C2410C" />
       </div>
       <Kinetic T={T} at={5.45} words={[{w: 'А'}, {w: 'если'}, {w: 'залить'}, {w: 'её…'}]} size={84} weight={650} color={GREY} y={230} out={8.15} />
       <Kinetic T={T} at={7.0} words={[{w: 'полистиролбетоном?', c: ORANGE}]} size={92} y={340} out={8.15} />
@@ -210,12 +254,17 @@ const R2World: React.FC<P> = ({T}) => {
   );
 };
 export const R2: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => orbit(8.2 - ez(t, 8.3, 13.8) * 0.5, 0.75 + (t - 8.3) * 0.045, 7.4);
+  const keys: CK[] = [
+    [8.3, 8.0, 2.2, 0.85, 0, 2.45, 0],
+    [10.0, 3.3, 1.3, 0.35, -0.45, 2.45, 0],
+    [11.4, 3.6, 0.6, 0.5, 0, 2.45, 0],
+    [13.8, 8.8, -0.3, 1.1, 0, 2.4, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 2.3, 0]} fov={32} shadowBox={6} floorR={8} motes={0} zoom={1.45}>
+      <CamStage T={T} keys={keys} fov={32} hits={[]} shadowBox={6} floorR={8} motes={0}>
         <R2World T={T} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={8.5} words={[{w: 'Насосом'}, {w: '—'}, {w: 'прямо'}, {w: 'на'}, {w: 'кровлю', c: ORANGE}]} size={86} y={200} />
       <Pill T={T} at={11.25} y={1380} label="Без мешков" icon={<NoIcon />} />
       <Pill T={T} at={12.65} y={1530} label="Без швов" icon={<NoIcon />} />
@@ -281,13 +330,18 @@ const R3World: React.FC<P> = ({T}) => {
   );
 };
 export const R3: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => [0.9 + (t - 13.8) * 0.05, 1.05, 3.4];
+  const keys: CK[] = [
+    [13.8, 2.2, -1.0, 0.15, -0.2, 0.15, 0],
+    [15.0, 3.2, -0.45, 0.25, 0, 0.22, 0],
+    [16.3, 3.5, 0.25, 0.3, 0, 0.25, 0],
+    [17.4, 3.3, 0.55, 0.45, 0, 0.25, 0],
+  ];
   const arrow = ez(T, 15.85, 16.3, OUT);
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.25, 0]} fov={30} shadowBox={3} zoom={1.7}>
+      <CamStage T={T} keys={keys} fov={30} hits={[[16.85, 0.025]]} shadowBox={3}>
         <R3World T={T} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={14.0} words={[{w: 'Один'}, {w: 'слой', c: ORANGE}]} size={110} y={200} />
       <Kinetic T={T} at={14.6} words={[{w: '—'}, {w: 'две'}, {w: 'задачи'}]} size={66} weight={600} color={GREY} y={340} />
       <Tag T={T} at={15.05} text="утеплитель" x={110} y={1290} size={54} color={INK} />
@@ -350,15 +404,20 @@ const R4World: React.FC<P> = ({T}) => {
   );
 };
 export const R4: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => [0.05 + (t - 17.4) * 0.04, 1.5, 3.6];
+  const keys: CK[] = [
+    [17.4, 3.6, 0.0, 1.3, 0, 0.1, 0],
+    [18.6, 3.0, -0.25, 0.4, 0, 0.15, 0],
+    [19.8, 2.0, -0.55, 0.15, -0.37, 0.15, 0],
+    [21.0, 2.0, 0.45, 0.2, 0.37, 0.15, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.2, 0]} fov={30} shadowBox={3} zoom={1.55}>
+      <CamStage T={T} keys={keys} fov={30} hits={[[17.55, 0.02]]} shadowBox={3}>
         <group scale={0.66}><R4World T={T} /></group>
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={17.55} words={[{w: 'Монолит'}, {w: 'без'}, {w: 'стыков', c: ORANGE}]} size={92} y={200} />
       {[{x: 290, t: 'плиты со стыками', c: '#2F6FB5'}, {x: 800, t: 'монолит', c: ORANGE}].map((c, i) => (
-        <div key={i} style={{position: 'absolute', left: c.x - 240, width: 480, top: 1150, textAlign: 'center', fontFamily: FONT, fontWeight: 650, fontSize: 40, color: c.c, opacity: ez(T, 18.0 + i * 0.15, 18.4 + i * 0.15)}}>{c.t}</div>
+        <div key={i} style={{position: 'absolute', left: c.x - 240, width: 480, top: 1150, textAlign: 'center', fontFamily: FONT, fontWeight: 650, fontSize: 40, color: c.c, opacity: ez(T, 18.0 + i * 0.15, 18.4 + i * 0.15) * (1 - ez(T, 19.3, 19.6))}}>{c.t}</div>
       ))}
       <Kinetic T={T} at={19.0} words={[{w: 'нет'}, {w: 'мостиков'}, {w: 'холода', c: ORANGE}]} size={84} y={1420} />
     </>
@@ -372,12 +431,15 @@ const R5World: React.FC<P> = ({T}) => {
   return <PSB mats={mats} hero w={0.6 * s + 0.001} h={0.3} d={0.25} pos={[0, 0.15, 0]} seed={9} />;
 };
 export const R5: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => orbit(1.25 - ez(t, 21, 23.5) * 0.35, -0.5 + (t - 21) * 0.18, 0.62);
+  const keys: CK[] = [
+    [21.0, 0.95, -0.5, 0.5, -0.15, 0.27, 0],
+    [23.3, 0.8, 0.45, 0.4, 0.15, 0.27, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.17, 0]} fov={30} shadowBox={2} zoom={1}>
+      <CamStage T={T} keys={keys} fov={30} hits={[]} shadowBox={2}>
         <R5World T={T} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={21.25} words={[{w: 'Внутри'}, {w: '—'}]} size={84} weight={650} color={GREY} y={220} />
       <Kinetic T={T} at={22.0} words={[{w: 'миллионы'}, {w: 'гранул', c: ORANGE}]} size={104} y={320} />
       <Tag T={T} at={23.1} text="пенополистирола" x={330} y={1560} size={52} color={INK} />
@@ -387,12 +449,16 @@ export const R5: React.FC<P> = ({T}) => {
 // гранула = воздух (S4World со сдвигом времени)
 const D6 = 11.15;
 export const R6: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => orbit(4.8 - ez(t, 23.2, 27) * 0.5, 0.35 + (t - 23) * 0.05, 1.1);
+  const keys: CK[] = [
+    [23.3, 4.5, 0.2, 0.15, 0, 0.6, 0],
+    [24.6, 2.6, 0.6, 0.22, 0, 0.62, 0],
+    [26.95, 1.35, 0.1, 0.05, 0, 0.62, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.3, 0]} fov={32} keyInt={2.0}>
+      <CamStage T={T} keys={keys} fov={32} hits={[]} keyInt={2.0}>
         <S4World T={T - D6} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={24.3} words={[{w: 'По'}, {w: 'сути'}, {w: '—'}, {w: 'это'}, {w: 'воздух', c: ORANGE}]} size={92} y={240} />
       <Kinetic T={T} at={25.8} words={[{w: 'в'}, {w: 'бетонной'}, {w: 'оболочке'}]} size={70} weight={600} color={GREY} y={1400} />
     </>
@@ -402,12 +468,16 @@ export const R6: React.FC<P> = ({T}) => {
 // ===================== R7: лёгкий — не нагружает перекрытие (весы, сдвиг) =====================
 const D7 = 6.0;
 export const R7: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => orbit(6.6, 0.18 - (t - 26.8) * 0.04, 1.5);
+  const keys: CK[] = [
+    [26.95, 5.0, -0.6, 0.05, 0, 0.72, 0],
+    [27.6, 6.4, 0.12, 0.12, 0, 0.78, 0],
+    [29.85, 5.8, 0.5, 0.3, 0, 0.78, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.78, 0]} fov={30} shadowBox={3} zoom={1.02}>
+      <CamStage T={T} keys={keys} fov={30} hits={[[27.55, 0.05]]} shadowBox={3}>
         <S6World T={T - D7} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={27.15} words={[{w: 'Лёгкий', c: ORANGE}]} size={120} y={200} />
       <Kinetic T={T} at={28.1} words={[{w: 'почти'}, {w: 'не'}, {w: 'нагружает'}]} size={70} weight={650} y={1540} />
       <Kinetic T={T} at={28.6} words={[{w: 'перекрытие'}]} size={70} weight={650} color={GREY} y={1630} />
@@ -418,12 +488,16 @@ export const R7: React.FC<P> = ({T}) => {
 // ===================== R8: не гниёт, не боится влаги и мороза (S8World, сдвиг) =====================
 const D8 = 1.3;
 export const R8: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => orbit(2.3, 0.6 + (t - 29.8) * 0.06, 1.2);
+  const keys: CK[] = [
+    [29.85, 2.3, -0.8, 0.45, 0, 0.2, 0],
+    [31.2, 1.9, 0.2, 0.35, 0, 0.2, 0],
+    [32.9, 2.5, 0.9, 0.25, 0, 0.1, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.02, 0]} fov={30} keyInt={2.2}>
+      <CamStage T={T} keys={keys} fov={30} hits={[]} keyInt={2.2}>
         <S8World T={T - D8} />
-      </Stage>
+      </CamStage>
       <Pill T={T} at={30.1} y={200} label="Не гниёт" icon={<svg width={46} height={50} viewBox="0 0 46 50"><path d="M23 3 L41 10 L41 24 C41 36 32 43 23 47 C14 43 5 36 5 24 L5 10 Z" fill="#7BC47F" /></svg>} />
       <Pill T={T} at={31.05} y={350} label="Не боится влаги" icon={<svg width={44} height={54} viewBox="0 0 44 54"><path d="M22 2 C30 16 40 26 40 36 A18 18 0 0 1 4 36 C4 26 14 16 22 2Z" fill="#4DA3FF" /></svg>} />
       <Pill T={T} at={32.2} y={500} label="И мороза" icon={<svg width={46} height={46} viewBox="-23 -23 46 46"><g stroke="#5AA8FF" strokeWidth={4} strokeLinecap="round">{[0, 60, 120].map((a) => <line key={a} x1={0} y1={-18} x2={0} y2={18} transform={`rotate(${a})`} />)}</g></svg>} />
@@ -457,15 +531,16 @@ const R9World: React.FC<P> = ({T}) => {
   );
 };
 export const R9: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => {
-    const k = ez(t, 32.9, 36.8, IO);
-    return orbit(lerp(5.4, 9.0, k), 0.4 + (t - 32.9) * 0.06, lerp(6.6, 3.6, k));
-  };
+  const keys: CK[] = [
+    [32.9, 7.5, 0.3, 1.4, 0.2, 2.45, -0.05],
+    [34.5, 7.5, 1.0, 1.2, 0.2, 2.45, -0.05],
+    [36.85, 15, 0.5, 0.2, 0, 1.3, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, lerp(2.4, 1.4, ez(T, 33, 36.8, IO)), 0]} fov={32} shadowBox={7} floorR={8} motes={0} zoom={1.55}>
+      <CamStage T={T} keys={keys} fov={32} hits={[]} shadowBox={7} floorR={8} motes={0}>
         <R9World T={T} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={33.2} words={[{w: 'Вода'}, {w: '—'}, {w: 'к'}, {w: 'воронкам'}]} size={86} y={200} />
       <Kinetic T={T} at={34.8} words={[{w: 'тепло'}, {w: '—'}, {w: 'в'}, {w: 'доме', c: ORANGE}]} size={100} y={1460} />
     </>
@@ -490,12 +565,16 @@ const R10World: React.FC<P> = ({T}) => {
   );
 };
 export const R10: React.FC<P> = ({T}) => {
-  const camAt = (t: number): V3 => orbit(9.6 - ez(t, 36.8, 43.5) * 1.2, 0.5 + (t - 36.8) * 0.045, 4.6);
+  const keys: CK[] = [
+    [36.85, 9.5, -0.9, 0.08, 0, 1.8, 0],
+    [38.6, 13.5, -0.2, 0.3, 0, 1.3, 0],
+    [43.5, 15.5, 0.65, 0.36, 0, 1.15, 0],
+  ];
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 1.05, 0]} fov={32} shadowBox={7} floorR={8} motes={0} zoom={1.6}>
+      <CamStage T={T} keys={keys} fov={32} hits={[]} shadowBox={7} floorR={8} motes={0}>
         <R10World T={T} />
-      </Stage>
+      </CamStage>
       <Kinetic T={T} at={37.0} words={[{w: 'Полистиролбетон'}]} size={104} y={220} />
       <Kinetic T={T} at={38.4} words={[{w: 'на'}, {w: 'крышу', c: ORANGE}]} size={104} y={340} />
       <Kinetic T={T} at={39.25} words={[{w: 'Тёплый'}, {w: 'верх'}, {w: '—'}]} size={76} weight={650} color={GREY} y={1480} />
