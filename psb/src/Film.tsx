@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
-import {BG, FPS, H, IN, ORANGE, OUT, W, ez, fontFace, lerp} from './lib';
+import {BG, FPS, H, IN, ORANGE, OUT, W, ez, fontFace, lerp, warp} from './lib';
 import {S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11} from './scenes';
 
 export const DURATION = 45 * FPS;
@@ -75,7 +75,7 @@ const Backdrop: React.FC<{T: number}> = ({T}) => {
 
 export const Film: React.FC = () => {
   const f = useCurrentFrame();
-  const T = f / FPS;
+  const T = warp(f / FPS);
   return (
     <AbsoluteFill style={{background: BG, overflow: 'hidden'}}>
       <style>{fontFace}</style>

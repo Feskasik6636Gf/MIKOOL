@@ -1,13 +1,36 @@
 #!/usr/bin/env python3
-"""Звук ролика: музыка и эффекты синтезируются здесь (без внешних сэмплов), голос — public/voice.mp3.
-  python3 tools/sound.py   ->  public/mix.m4a  (45 c, голос с 0.8 c)
+"""Звук ролика: музыка синтезируется здесь, эффекты — сэмплы из sfx/ (пак пользователя), голос — public/voice.mp3.
+Времена эффектов записаны во «времени сцен» и переводятся в время ролика по src/warp.json.
+  python3 tools/sound.py   ->  public/mix.m4a
 """
-import os, subprocess, numpy as np
+import os, json, subprocess, numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000
 DUR = 45.0
-VO_OFF = 0.8
+WARP = json.load(open(os.path.join(ROOT, 'src', 'warp.json')))
+VO_OFF = WARP['voiceOffset']
+ANC = np.array(WARP['anchors'])
+
+
+def W(t_old):
+    """время сцен -> время ролика"""
+    return float(np.interp(t_old, ANC[:, 0], ANC[:, 1]))
+
+
+_cache = {}
+
+
+def S(name, gain_db=0.0, maxlen=None):
+    if name not in _cache:
+        raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', os.path.join(ROOT, 'sfx', name + '.wav'), '-f', 'f64le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, dtype=np.float64).copy()
+        x /= (np.abs(x).max() + 1e-9)  # пик = 0 dBFS
+        _cache[name] = x
+    x = _cache[name]
+    if maxlen and len(x) > maxlen * SR:
+        x = x[:int(maxlen * SR)].copy(); f = int(0.15 * SR); x[-f:] *= np.linspace(1, 0, f)
+    return x * 10 ** (gain_db / 20)
 rng = np.random.default_rng(7)
 N = int(DUR * SR)
 
@@ -134,7 +157,7 @@ def music():
     nbeats = int(DUR / beat)
     for i in range(nbeats):
         tt = 0.8 + i * beat
-        if tt > 44 or 35.3 < tt < 38.1: continue
+        if tt > 44 or W(35.3) < tt < W(38.1): continue
         p = int(tt * SR)
         if p + len(k) < N: out[p:p + len(k)] += k
         ph = int((tt + beat / 2) * SR)
@@ -151,29 +174,45 @@ def place(buf, x, at, g=1.0):
 
 def sfx():
     b = np.zeros(N)
-    for at in (0.6, 1.9, 3.5): place(b, whoosh(0.4), at, 0.7)
-    place(b, pop(700), 0.95, 0.8); place(b, pop(850), 2.2, 0.6); place(b, pop(1000), 3.8, 0.6)
-    for at in (4.7, 7.3, 11.9, 20.6, 28.45): place(b, whoosh(0.5), at, 0.9)
-    for at in (16.8, 24.15, 26.75, 33.05): place(b, whoosh(0.5, up=True), at, 0.9)
-    place(b, thud(60, 0.6, 1.0), 5.12)
-    for at in (8.45, 9.2, 9.85): place(b, pop(900), at, 0.8); place(b, tick() * 2, at + 0.4)
-    place(b, rattle(1.7), 9.95, 0.9)
+    P = lambda x, at, g=1.0: place(b, x, W(at), g)
+    # S1: карточки влетают
+    for at in (0.62, 1.9, 3.5): P(S('swoosh', -6), at)
+    P(S('pop_in', -4), 0.95); P(S('pop_in', -6), 2.2); P(S('pop_in', -6), 3.8)
+    # перебивки
+    for at, nm in ((4.72, 'sweep'), (7.3, 'sweep'), (11.88, 'air'), (20.6, 'sweep'), (28.4, 'sweep')):
+        P(S(nm, -5), at)
+    for at in (16.75, 24.1, 26.72, 33.0): P(S('air2', -5), at)
+    # S2: блок падает
+    P(S('heavy_soft', -1), 5.1); P(S('impact_soft', -6), 5.12)
+    # S3: пилюли + гранулы
+    for at in (8.45, 9.2, 9.85): P(S('pop', -4), at); P(S('tick_soft', -6), at + 0.42)
+    rr = np.random.default_rng(3)
+    for i in range(28): P(S('pop_up', -16 - rr.uniform(0, 6)), 9.95 + rr.uniform(0, 1.6))
+    for at in (10.1, 10.6, 11.1): P(S('stones', -14), at)
+    # счётчики
     for at, n in ((13.8, 1.0), (19.0, 0.9), (21.15, 0.9), (25.65, 1.0), (31.45, 1.0)):
-        for i in range(14): place(b, tick(), at + (i / 14) ** 1.6 * n, 1.0)
-    place(b, thud(45, 0.7, 0.6), 21.55)
-    for i in range(23): place(b, pop(1100 + (i % 5) * 80), 25.42 + i * 0.04, 0.35)
+        for i in range(14): P(S('tick', -9), at + (i / 14) ** 1.6 * n)
+    # S6: весы
+    P(S('creak', -10), 21.45); P(S('wood_hit', -6), 21.7)
+    # S7: кирпичи и стена
+    for i in range(23): P(S('chip', -12), 25.42 + i * 0.04)
     for r in range(7):
-        for kk in range(4): place(b, thud(80, 0.25, 0.25), 27.15 + r * 0.17 + kk * 0.035)
-    for at in (29.85, 31.15, 32.45): place(b, plink(), at, 0.9)
-    place(b, pop(600), 29.0); place(b, pop(700), 30.05); place(b, pop(800), 30.7)
+        for k in range(4): P(S('plank', -13), 27.15 + r * 0.17 + k * 0.035)
+    # S8: карточки, капли, галочка
+    P(S('swipe_q', -6), 29.0); P(S('swipe_q', -6), 30.05); P(S('swipe_q', -6), 30.7)
+    for at in (29.85, 31.15, 32.45): P(S('plop', -5), at)
+    P(S('tick_soft', -4), 30.55)
+    # S9: пила и раскол
     t = 33.45
     while t < 34.8:
-        place(b, saw_stroke(), t, 0.9); t += 1 / (2.6 * 2)
-    place(b, crack(), 34.88, 0.9)
-    place(b, whoosh(0.6, up=True), 35.2, 0.8)
-    for at in (35.5, 36.25, 37.2): place(b, slam(), at, 0.8)
-    place(b, riser(0.9), 37.3, 0.7)
-    place(b, thud(45, 1.2, 0.8), 38.12); place(b, chime(), 38.15, 1.0)
+        P(S('saw', -6), t); t += 1 / (2.6 * 2)
+    P(S('chop', -2), 34.88)
+    # S10: клякса + удары
+    P(S('woosh_long', -6), 35.25)
+    for at in (35.5, 36.25, 37.2): P(S('slam', -3), at)
+    P(S('rise', -8, 1.0), 37.2)
+    # S11: финал
+    P(S('cinema', -6, 2.5), 38.1); P(S('triangle', -10), 38.2); P(S('slide', -8), 39.2)
     return b
 
 
@@ -189,7 +228,7 @@ def main():
     # дакинг музыки под голос
     e = np.abs(v); w = int(0.15 * SR); e = np.convolve(e, np.ones(w) / w, mode='same')
     duck = 1 - 0.55 * np.clip(e / (e.max() * 0.25), 0, 1)
-    mix = v * 1.0 + m * duck * 0.9 + s * 0.42
+    mix = v * 1.0 + m * duck * 0.9 + s * 0.5
     mix /= np.abs(mix).max() / 0.92
     st = np.stack([mix, mix], 1).astype(np.float32)
     tmp = os.path.join(ROOT, 'public', 'mix.f32')

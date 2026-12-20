@@ -183,3 +183,15 @@ export const Shadow: React.FC<{x: number; y: number; w: number; o?: number}> = (
 export const Face: React.FC<{x: number; y: number; w: number; h: number; mat?: Mat; r?: number; style?: React.CSSProperties; tile?: number}> = ({x, y, w, h, mat = 'psb', r = 10, style, tile = 200}) => (
   <div style={{position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: r, background: faceBg(mat, 1), backgroundSize: `auto, ${tile}px ${tile}px, auto`, boxShadow: '0 24px 40px -20px rgba(60,40,20,0.45), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -6px 0 rgba(0,0,0,0.08)', ...style}} />
 );
+
+// ---------- тайм-варп: время ролика (под озвучку) -> время сцен ----------
+import warpData from './warp.json';
+const A = warpData.anchors as [number, number][];
+/** T нового ролика (сек) -> T, в котором написаны сцены */
+export const warp = (t: number) => {
+  for (let i = 1; i < A.length; i++) {
+    const [o0, n0] = A[i - 1], [o1, n1] = A[i];
+    if (t <= n1 || i === A.length - 1) return o0 + ((t - n0) / (n1 - n0)) * (o1 - o0);
+  }
+  return t;
+};
