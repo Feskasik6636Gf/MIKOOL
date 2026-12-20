@@ -333,7 +333,12 @@ const S6World: React.FC<P> = ({T}) => {
           {i === 0 ? (
             <PSB mats={mats} w={0.24} h={0.24} d={0.24} pos={[0, -0.42 + 0.12, 0]} rot={[0, 0.3, 0]} hero />
           ) : (
-            <mesh position={[0, -0.42 + 0.12, 0]} rotation={[0, -0.25, 0]} material={mats.brick} castShadow receiveShadow><boxGeometry args={[0.24, 0.24, 0.24]} /></mesh>
+            <group position={[0, -0.42, 0]} rotation={[0, -0.25, 0]}>
+              {Array.from({length: 8}, (_, j) => {
+                const lay = Math.floor(j / 2), side = j % 2;
+                return <Brick key={j} mats={mats} seed={40 + j} pos={lay % 2 ? [(side - 0.5) * 0.125, 0.033 + lay * 0.066, 0] : [0, 0.033 + lay * 0.066, (side - 0.5) * 0.125]} rot={[0, lay % 2 ? Math.PI / 2 : 0, 0]} />;
+              })}
+            </group>
           )}
         </group>
       ))}
@@ -366,9 +371,9 @@ const S7World: React.FC<P> = ({T}) => {
     const layer = Math.floor(i / 3), k = i % 3;
     const at = 25.4 + i * 0.04;
     if (T < at) continue;
-    const rotY = layer % 2 ? Math.PI / 2 : 0;
-    const pos: V3 = layer % 2 ? [0.42 + (k - 1) * 0.125, 0.033 + layer * 0.067, 0] : [0.42, 0.033 + layer * 0.067, (k - 1) * 0.125];
-    bricks.push(<Brick key={i} mats={mats} pos={[pos[0], pos[1] + dropIn(T, at, 0.8), pos[2]]} rot={[0, rotY + (k - 1) * 0.02, 0]} />);
+    const rotY = 0;
+    const pos: V3 = [0.42 + (layer % 2 ? 0.012 : -0.012), 0.033 + layer * 0.067, (k - 1) * 0.126];
+    bricks.push(<Brick key={i} mats={mats} seed={i} pos={[pos[0], pos[1] + dropIn(T, at, 0.8), pos[2]]} rot={[0, rotY + (rnd(i) - 0.5) * 0.04, 0]} />);
   }
   const wall: React.ReactNode[] = [];
   if (T > 26.6)

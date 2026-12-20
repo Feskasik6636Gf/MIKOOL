@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import {useLoader, useThree} from '@react-three/fiber';
 import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {ContactShadows, RoundedBox} from '@react-three/drei';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {ContactShadows} from '@react-three/drei';
 import {ThreeCanvas} from '@remotion/three';
 import {staticFile} from 'remotion';
 import {FPS, H, MB, W, clamp, rnd, sp} from './lib';
@@ -103,22 +104,29 @@ const prep = (ts0: any) => {
   return ts;
 };
 
-/** коробка с UV в метрах (текстура не растягивается на длинных гранях) */
-const geoCache = new Map<string, THREE.BoxGeometry>();
-export const boxGeo = (w: number, h: number, d: number, S = 0.5, seed = 0) => {
-  const key = [w, h, d, S, seed].join('|');
-  if (geoCache.has(key)) return geoCache.get(key)!;
-  const g = new THREE.BoxGeometry(w, h, d);
-  const uv = g.attributes.uv as THREE.BufferAttribute;
-  const dims: [number, number][] = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-  for (let f = 0; f < 6; f++) {
-    const ou = rnd(seed * 7 + f), ov = rnd(seed * 13 + f + 3);
-    for (let k = 0; k < 4; k++) {
-      const i = f * 4 + k;
-      uv.setXY(i, uv.getX(i) * (dims[f][0] / S) + ou, uv.getY(i) * (dims[f][1] / S) + ov);
-    }
+/** UV в метрах по доминирующей оси нормали (текстура не тянется, работает и на фасках) */
+const worldUV = (g: THREE.BufferGeometry, S: number, seed: number) => {
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const nor = g.attributes.normal as THREE.BufferAttribute;
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    let u: number, v: number, f: number;
+    if (nx >= ny && nx >= nz) { u = z; v = y; f = nor.getX(i) > 0 ? 0 : 1; }
+    else if (ny >= nz) { u = x; v = z; f = nor.getY(i) > 0 ? 2 : 3; }
+    else { u = x; v = y; f = nor.getZ(i) > 0 ? 4 : 5; }
+    uv[i * 2] = u / S + rnd(seed * 7 + f);
+    uv[i * 2 + 1] = v / S + rnd(seed * 13 + f + 3);
   }
-  uv.needsUpdate = true;
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+};
+const geoCache = new Map<string, THREE.BufferGeometry>();
+export const boxGeo = (w: number, h: number, d: number, S = 0.5, seed = 0, r = 0.004) => {
+  const key = [w, h, d, S, seed, r].join('|');
+  if (geoCache.has(key)) return geoCache.get(key)!;
+  const g = worldUV(r > 0 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, h / 3, w / 3, d / 3)) : new THREE.BoxGeometry(w, h, d), S, seed);
   geoCache.set(key, g);
   return g;
 };
@@ -129,77 +137,165 @@ export const useMats = () => {
   const b = prep(useLoader(THREE.TextureLoader, loadSet('brushed_concrete_2')));
   const w = prep(useLoader(THREE.TextureLoader, loadSet('brick_wall_02')));
   return useMemo(() => {
-    // запечённые гранулы поверх цементной текстуры (для дальних блоков)
-    const img = c[0].image as HTMLImageElement;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 1024;
-    const g = cv.getContext('2d')!;
-    g.drawImage(img, 0, 0, 1024, 1024);
-    g.fillStyle = 'rgba(205,207,210,0.45)';
-    g.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 2600; i++) {
-      const x = rnd(i * 1.7) * 1024, y = rnd(i * 2.9 + 5) * 1024, r = 3.5 + rnd(i * 4.1 + 1) * 6;
-      for (const [dx, dy] of [[0, 0], [1024, 0], [-1024, 0], [0, 1024], [0, -1024]]) {
-        if (x + dx < -20 || x + dx > 1044 || y + dy < -20 || y + dy > 1044) continue;
-        const gr = g.createRadialGradient(x + dx - r * 0.3, y + dy - r * 0.35, r * 0.1, x + dx, y + dy, r);
-        gr.addColorStop(0, '#ffffff');
-        gr.addColorStop(0.7, '#f1eee9');
-        gr.addColorStop(0.92, '#cfc9c0');
-        gr.addColorStop(1, 'rgba(120,110,100,0.6)');
-        g.fillStyle = gr;
-        g.beginPath();
-        g.arc(x + dx, y + dy, r, 0, Math.PI * 2);
-        g.fill();
-      }
+    const N = 1024;
+    const mk = () => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = N;
+      return [cv, cv.getContext('2d')!] as const;
+    };
+    // --- цементная матрица: нейтрально-серая, песок, поры ---
+    const [mcv, m] = mk();
+    m.drawImage(c[0].image as HTMLImageElement, 0, 0, N, N);
+    m.globalCompositeOperation = 'saturation';
+    m.fillStyle = '#808080';
+    m.fillRect(0, 0, N, N);
+    m.globalCompositeOperation = 'multiply';
+    m.fillStyle = '#c9cacb';
+    m.fillRect(0, 0, N, N);
+    m.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 60000; i++) {
+      const v = rnd(i * 0.37 + 9);
+      m.fillStyle = v < 0.5 ? `rgba(60,60,58,${0.12 + v * 0.3})` : `rgba(235,235,230,${0.08 + (v - 0.5) * 0.3})`;
+      const sz = 1 + rnd(i * 0.71) * 1.6;
+      m.fillRect(rnd(i * 1.13) * N, rnd(i * 2.17 + 1) * N, sz, sz);
     }
-    const baked = new THREE.CanvasTexture(cv);
-    baked.wrapS = baked.wrapT = THREE.RepeatWrapping;
-    baked.colorSpace = THREE.SRGBColorSpace;
-    baked.anisotropy = 8;
-    const psbBaked = new THREE.MeshStandardMaterial({map: baked, normalMap: c[1], roughnessMap: c[2], roughness: 1, color: '#d6dce2', normalScale: new THREE.Vector2(0.8, 0.8)});
-    const psbPlain = new THREE.MeshStandardMaterial({map: c[0], normalMap: c[1], roughnessMap: c[2], roughness: 1, color: '#c9d1d9', normalScale: new THREE.Vector2(1, 1)});
-    const bead = new THREE.MeshStandardMaterial({color: '#f4f3f0', roughness: 0.62});
-    const brick = new THREE.MeshStandardMaterial({map: b[0], normalMap: b[1], roughnessMap: b[2], roughness: 1, color: '#d46a46', normalScale: new THREE.Vector2(1.2, 1.2)});
+    const pore = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+      const gr = g.createRadialGradient(x + r * 0.2, y + r * 0.2, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(25,25,24,0.95)');
+      gr.addColorStop(0.7, 'rgba(50,50,48,0.7)');
+      gr.addColorStop(1, 'rgba(90,90,88,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    for (let i = 0; i < 900; i++) pore(m, rnd(i * 3.3 + 2) * N, rnd(i * 5.1 + 7) * N, 1.2 + rnd(i * 2.2) ** 2 * 4.5);
+    const matrix = new THREE.CanvasTexture(mcv);
+    // --- запечённые плотные гранулы (для дальних блоков) ---
+    const [bcv, g] = mk();
+    g.drawImage(mcv, 0, 0);
+    const drawBead = (x: number, y: number, r: number, cutFlat: boolean, k: number) => {
+      for (const [dx, dy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N], [N, N], [-N, -N], [N, -N], [-N, N]]) {
+        const X = x + dx, Y = y + dy;
+        if (X < -20 || X > N + 20 || Y < -20 || Y > N + 20) continue;
+        // тень-ободок
+        g.fillStyle = 'rgba(40,40,38,0.45)';
+        g.beginPath();
+        g.arc(X + r * 0.12, Y + r * 0.14, r * 1.06, 0, Math.PI * 2);
+        g.fill();
+        if (cutFlat) {
+          g.fillStyle = `rgb(${236 + (k % 12)},${234 + (k % 12)},${228 + (k % 10)})`;
+          g.beginPath();
+          g.arc(X, Y, r, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = 'rgba(200,198,192,0.5)';
+          for (let j = 0; j < 4; j++) g.fillRect(X + (rnd(k + j) - 0.5) * r, Y + (rnd(k + j + 9) - 0.5) * r, 1.3, 1.3);
+        } else {
+          const gr = g.createRadialGradient(X - r * 0.35, Y - r * 0.4, r * 0.05, X, Y, r);
+          gr.addColorStop(0, '#ffffff');
+          gr.addColorStop(0.55, '#f3f1ec');
+          gr.addColorStop(0.9, '#cfcac2');
+          gr.addColorStop(1, '#b0aba3');
+          g.fillStyle = gr;
+          g.beginPath();
+          g.arc(X, Y, r, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    };
+    for (let i = 0; i < 7600; i++) {
+      const r = 4 + rnd(i * 4.1 + 1) ** 1.5 * 7.5;
+      drawBead(rnd(i * 1.7) * N, rnd(i * 2.9 + 5) * N, r, rnd(i * 6.3) < 0.3, i);
+    }
+    const baked = new THREE.CanvasTexture(bcv);
+    // --- керамический кирпич: обожжённая глина, зерно, пятна, раковины ---
+    const [kcv, k] = mk();
+    const base = k.createLinearGradient(0, 0, N, N);
+    base.addColorStop(0, '#b4502f');
+    base.addColorStop(0.5, '#a84529');
+    base.addColorStop(1, '#b85a36');
+    k.fillStyle = base;
+    k.fillRect(0, 0, N, N);
+    k.globalAlpha = 0.35;
+    k.globalCompositeOperation = 'multiply';
+    k.drawImage(b[0].image as HTMLImageElement, 0, 0, N, N);
+    k.globalCompositeOperation = 'source-over';
+    k.globalAlpha = 1;
+    for (let i = 0; i < 40; i++) {
+      const x = rnd(i * 9.1) * N, y = rnd(i * 4.4) * N, r = 60 + rnd(i * 2.2) * 160;
+      const gr = k.createRadialGradient(x, y, 0, x, y, r);
+      const dark = rnd(i * 7.7) < 0.5;
+      gr.addColorStop(0, dark ? 'rgba(90,30,15,0.22)' : 'rgba(215,120,80,0.18)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      k.fillStyle = gr;
+      k.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (let i = 0; i < 34000; i++) {
+      const v = rnd(i * 0.53 + 3);
+      k.fillStyle = v < 0.45 ? `rgba(70,22,10,${0.15 + v * 0.4})` : v < 0.9 ? `rgba(230,150,110,${0.1 + (v - 0.45) * 0.3})` : 'rgba(30,20,15,0.6)';
+      const sz = 1.5 + rnd(i * 0.91) * 3.5;
+      k.fillRect(rnd(i * 1.31) * N, rnd(i * 2.71 + 4) * N, sz, sz);
+    }
+    for (let i = 0; i < 520; i++) pore(k, rnd(i * 3.9 + 1) * N, rnd(i * 6.1 + 2) * N, 1 + rnd(i * 1.9) ** 2 * 4);
+    const brickTex = new THREE.CanvasTexture(kcv);
+    for (const t of [matrix, baked, brickTex]) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+    }
+    const psbBaked = new THREE.MeshStandardMaterial({map: baked, normalMap: c[1], roughnessMap: c[2], roughness: 1, color: '#ffffff', normalScale: new THREE.Vector2(0.9, 0.9)});
+    const psbPlain = new THREE.MeshStandardMaterial({map: matrix, normalMap: c[1], roughnessMap: c[2], roughness: 1, color: '#ffffff', normalScale: new THREE.Vector2(1.3, 1.3)});
+    const bead = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.68});
+    const brickVar = ['#ffffff', '#f3ddd3', '#ffe9df', '#e6c6b8', '#f7d2c0'].map(
+      (col) => new THREE.MeshStandardMaterial({map: brickTex, normalMap: b[1], roughnessMap: b[2], roughness: 1, color: col, normalScale: new THREE.Vector2(2.6, 2.6)}),
+    );
+    const brick = brickVar[0];
     const brickWall = new THREE.MeshStandardMaterial({map: w[0], normalMap: w[1], roughnessMap: w[2], roughness: 1});
     const metal = new THREE.MeshStandardMaterial({color: '#d4d7dc', metalness: 1, roughness: 0.28});
     const steel = new THREE.MeshStandardMaterial({color: '#b8bdc3', metalness: 0.55, roughness: 0.42});
     const darkMetal = new THREE.MeshStandardMaterial({color: '#3a3d42', metalness: 0.9, roughness: 0.35});
     const roof = new THREE.MeshStandardMaterial({color: '#c94a1c', metalness: 0.35, roughness: 0.45});
     const glow = new THREE.MeshStandardMaterial({color: '#ffcf8a', emissive: '#ffae4a', emissiveIntensity: 2.2, side: THREE.DoubleSide});
-    return {psbBaked, psbPlain, bead, brick, brickWall, metal, steel, darkMetal, roof, glow};
+    return {psbBaked, psbPlain, bead, brick, brickVar, brickWall, metal, steel, darkMetal, roof, glow};
   }, [c, b, w]);
 };
 export type Mats = ReturnType<typeof useMats>;
 
 // ---------------- блок полистиролбетона ----------------
-const beadGeo = new THREE.SphereGeometry(1, 12, 9);
+const beadGeo = new THREE.SphereGeometry(1, 9, 7);
 /** 3D-гранулы на гранях блока (для крупных планов) */
-const Beads: React.FC<{w: number; h: number; d: number; mats: Mats; seed?: number; density?: number; faces?: string}> = ({w, h, d, mats, seed = 1, density = 5200, faces = 'xXyYzZ'}) => {
+const Beads: React.FC<{w: number; h: number; d: number; mats: Mats; seed?: number; density?: number; faces?: string}> = ({w, h, d, mats, seed = 1, density = 12500, faces = 'xXyYzZ'}) => {
   const mesh = useMemo(() => {
-    const list: {p: THREE.Vector3; r: number}[] = [];
-    const add = (n: number, f: (u: number, v: number, r: number) => THREE.Vector3) => {
+    const list: {p: THREE.Vector3; r: number; s: number}[] = [];
+    const add = (n: number, f: (u: number, v: number, r: number, s: number) => THREE.Vector3, du: number, dv: number) => {
       for (let i = 0; i < n; i++) {
         const k = list.length * 3.7 + seed * 101;
-        const r = 0.0025 + rnd(k) * 0.0035;
-        list.push({p: f(rnd(k + 1) - 0.5, rnd(k + 2) - 0.5, r), r});
+        const r = 0.0024 + rnd(k) ** 1.4 * 0.0042;
+        const s = 0.25 + rnd(k + 5) * 0.6; // доля, утопленная в матрицу (0.85 — почти срез)
+        const mu = (r + 0.004) / du, mv = (r + 0.004) / dv;
+        const u = (rnd(k + 1) - 0.5) * (1 - 2 * mu), v = (rnd(k + 2) - 0.5) * (1 - 2 * mv);
+        list.push({p: f(u, v, r, s), r, s});
       }
     };
-    const s = 0.45; // доля радиуса, утопленная в бетон
-    if (faces.includes('z')) add(Math.round(w * h * density), (u, v, r) => new THREE.Vector3(u * w, v * h, d / 2 - r * s));
-    if (faces.includes('Z')) add(Math.round(w * h * density), (u, v, r) => new THREE.Vector3(u * w, v * h, -d / 2 + r * s));
-    if (faces.includes('x')) add(Math.round(d * h * density), (u, v, r) => new THREE.Vector3(w / 2 - r * s, v * h, u * d));
-    if (faces.includes('X')) add(Math.round(d * h * density), (u, v, r) => new THREE.Vector3(-w / 2 + r * s, v * h, u * d));
-    if (faces.includes('y')) add(Math.round(w * d * density), (u, v, r) => new THREE.Vector3(u * w, h / 2 - r * s, v * d));
-    if (faces.includes('Y')) add(Math.round(w * d * density), (u, v, r) => new THREE.Vector3(u * w, -h / 2 + r * s, v * d));
+    if (faces.includes('z')) add(Math.round(w * h * density), (u, v, r, s) => new THREE.Vector3(u * w, v * h, d / 2 - r * s), w, h);
+    if (faces.includes('Z')) add(Math.round(w * h * density), (u, v, r, s) => new THREE.Vector3(u * w, v * h, -d / 2 + r * s), w, h);
+    if (faces.includes('x')) add(Math.round(d * h * density), (u, v, r, s) => new THREE.Vector3(w / 2 - r * s, v * h, u * d), d, h);
+    if (faces.includes('X')) add(Math.round(d * h * density), (u, v, r, s) => new THREE.Vector3(-w / 2 + r * s, v * h, u * d), d, h);
+    if (faces.includes('y')) add(Math.round(w * d * density), (u, v, r, s) => new THREE.Vector3(u * w, h / 2 - r * s, v * d), w, d);
+    if (faces.includes('Y')) add(Math.round(w * d * density), (u, v, r, s) => new THREE.Vector3(u * w, -h / 2 + r * s, v * d), w, d);
     const m = new THREE.InstancedMesh(beadGeo, mats.bead, list.length);
     const o = new THREE.Object3D();
+    const col = new THREE.Color();
     list.forEach((b, i) => {
       o.position.copy(b.p);
       o.scale.setScalar(b.r);
+      o.rotation.set(rnd(i) * 3, rnd(i + 1) * 3, 0);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
+      const t = rnd(i * 1.9 + seed);
+      col.setRGB(0.93 + t * 0.07, 0.925 + t * 0.07, 0.9 + t * 0.08);
+      m.setColorAt(i, col);
     });
-    m.castShadow = false;
     m.receiveShadow = true;
     return m;
   }, [w, h, d, mats, seed, density, faces]);
@@ -215,8 +311,8 @@ export const PSB: React.FC<{
   </group>
 );
 
-export const Brick: React.FC<{mats: Mats; pos?: V3; rot?: V3; scale?: number}> = ({mats, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1}) => (
-  <RoundedBox args={[0.25, 0.065, 0.12]} radius={0.005} smoothness={2} position={pos} rotation={rot} scale={scale} material={mats.brick} castShadow receiveShadow />
+export const Brick: React.FC<{mats: Mats; pos?: V3; rot?: V3; scale?: number; seed?: number}> = ({mats, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, seed = 0}) => (
+  <mesh geometry={boxGeo(0.25, 0.065, 0.12, 0.45, seed, 0.005)} material={mats.brickVar[Math.floor(rnd(seed * 3.3 + 1) * mats.brickVar.length)]} position={pos} rotation={rot} scale={scale} castShadow receiveShadow />
 );
 
 // ---------------- модели Poly Haven ----------------
