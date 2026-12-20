@@ -349,15 +349,15 @@ export const S6: React.FC<P> = ({T}) => {
   const camAt = (t: number): V3 => orbit(6.6, 0.18 - (t - 20.8) * 0.04, 1.5);
   return (
     <>
-      <Stage cam={camAt(T)} look={[0, 0.78, 0]} fov={30} shadowBox={3}>
+      <Stage cam={camAt(T)} look={[0, 0.78, 0]} fov={30} shadowBox={3} zoom={1.02}>
         <S6World T={T} />
       </Stage>
       <div style={{position: 'absolute', left: 0, right: 0, top: 160, display: 'flex', justifyContent: 'center'}}>
         <Roller T={T} at={21.15} to={3} size={260} prefix="×" />
       </div>
       <Kinetic T={T} at={21.55} words={[{w: 'легче', c: ORANGE}, {w: 'кирпича'}]} size={92} y={450} />
-      <Tag T={T} at={21.8} text="≈500 кг/м³" x={120} y={1500} size={44} color={INK} />
-      <Tag T={T} at={21.9} text="≈1800 кг/м³" x={660} y={1560} size={44} color={INK} />
+      <Tag T={T} at={21.8} text="≈500 кг/м³" x={130} y={1040} size={44} color={INK} />
+      <Tag T={T} at={21.9} text="≈1800 кг/м³" x={740} y={1180} size={44} color={INK} />
       <Kinetic T={T} at={22.6} words={[{w: 'меньше', c: ORANGE}, {w: 'нагрузка'}, {w: 'на'}, {w: 'фундамент'}]} size={58} weight={650} y={1720} />
     </>
   );

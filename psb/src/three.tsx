@@ -7,7 +7,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {ContactShadows} from '@react-three/drei';
 import {ThreeCanvas} from '@remotion/three';
 import {staticFile, useCurrentFrame} from 'remotion';
-import {EffectComposer, DepthOfField, Vignette, Noise, ToneMapping} from '@react-three/postprocessing';
+import {EffectComposer, DepthOfField, Vignette, ToneMapping} from '@react-three/postprocessing';
 import {ToneMappingMode} from 'postprocessing';
 import {FPS, THEME, H, MB, W, clamp, rnd, sp} from './lib';
 
@@ -156,8 +156,13 @@ const Motes: React.FC<{center: V3; size?: number}> = ({center, size = 2}) => {
 };
 
 export const Stage: React.FC<{
-  cam: V3; look: V3; fov?: number; roll?: number; blur?: [number, number]; children: React.ReactNode; keyPos?: V3; keyInt?: number; env?: number; contact?: number; shadowBox?: number; focus?: number; bokeh?: number; floorR?: number; motes?: number;
-}> = ({cam, look, fov = 38, roll, blur = [0, 0], children, keyPos = [-2.4, 4.2, 1.2], keyInt = 2.4, env = 0.95, contact = 0.5, shadowBox = 3, focus, bokeh = 3.5, floorR = 5, motes = 2}) => {
+  cam: V3; look: V3; fov?: number; roll?: number; blur?: [number, number]; children: React.ReactNode; keyPos?: V3; keyInt?: number; env?: number; contact?: number; shadowBox?: number; focus?: number; bokeh?: number; floorR?: number; motes?: number; zoom?: number;
+}> = ({cam: cam0, look, fov = 38, roll, blur = [0, 0], children, keyPos = [-2.4, 4.2, 1.2], keyInt = 2.4, env = 0.95, contact = 0, shadowBox = 3, focus, bokeh = 0.6, floorR = 5, motes = 2, zoom = 1.25}) => {
+  // отодвигаем камеру, чтобы всё помещалось в вертикальный кадр
+  const cam: V3 = [look[0] + (cam0[0] - look[0]) * zoom, look[1] + (cam0[1] - look[1]) * zoom, look[2] + (cam0[2] - look[2]) * zoom];
+  // привязка источника тени к сетке текселей — тени не дрожат
+  const texel = (shadowBox * 2) / 4096;
+  const sx = Math.round(look[0] / texel) * texel, sz = Math.round(look[2] / texel) * texel;
   const dist = focus ?? Math.hypot(cam[0] - look[0], cam[1] - look[1], cam[2] - look[2]);
   return (
     <MB bx={blur[0]} by={blur[1]}>
@@ -171,14 +176,14 @@ export const Stage: React.FC<{
         <Clip />
         <directionalLight
           castShadow
-          position={[look[0] + keyPos[0], keyPos[1], look[2] + keyPos[2]]}
-          target-position={[look[0], 0, look[2]]}
+          position={[sx + keyPos[0], keyPos[1], sz + keyPos[2]]}
+          target-position={[sx, 0, sz]}
           intensity={keyInt}
           color="#fff3e6"
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={[4096, 4096]}
           shadow-bias={-0.0003}
           shadow-normalBias={0.01}
-          shadow-radius={8}
+          shadow-radius={4}
           shadow-camera-left={-shadowBox}
           shadow-camera-right={shadowBox}
           shadow-camera-top={shadowBox}
@@ -191,9 +196,8 @@ export const Stage: React.FC<{
         {motes > 0 && <Motes center={look} size={motes} />}
         {children}
         <EffectComposer multisampling={4} enableNormalPass={false}>
-          <DepthOfField worldFocusDistance={dist} worldFocusRange={dist * 0.35} bokehScale={bokeh} resolutionScale={0.75} />
+          <DepthOfField worldFocusDistance={dist} worldFocusRange={dist * 0.7} bokehScale={bokeh} resolutionScale={1} />
           <Vignette offset={0.32} darkness={0.35} />
-          <Noise opacity={0.03} premultiply />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>
       </ThreeCanvas>
