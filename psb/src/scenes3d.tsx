@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {Easing} from 'remotion';
 import * as THREE from 'three';
-import {ez, FONT, GREY, IN, INK, Kinetic, lerp, ORANGE, OUT, rnd, Roller, sp, Tag} from './lib';
+import {clamp, ez, FONT, GREY, IN, INK, Kinetic, lerp, ORANGE, OUT, rnd, Roller, sp, Tag} from './lib';
 import {Pill} from './scenes';
 import {Brick, camBlur, House, Model, Particles, PSB, Stage, useMats, V3} from './three';
 
@@ -494,6 +494,11 @@ const S9World: React.FC<P> = ({T}) => {
     const vx = (rnd(i) - 0.5) * 0.5, vz = (rnd(i + 1) - 0.5) * 0.8, vy = 0.3 + rnd(i + 2) * 0.5;
     return {p: [vx * t, 0.3 - cut * 0.2 + vy * t - 2.5 * t * t, vz * t] as V3, r: 0.0035 * (1 - t / 0.8)};
   });
+  const pile = Array.from({length: 260}, (_, i) => {
+    const k = clamp((cut * 1.15 - i / 260) * 6, 0, 1);
+    const a = rnd(i + 7) * Math.PI * 2, rr = Math.pow(rnd(i + 9), 0.7) * 0.2;
+    return {p: [Math.cos(a) * rr * 0.6, 0.002, Math.sin(a) * rr + 0.18] as V3, r: 0.003 * k};
+  });
   const halves = split > 0.001;
   return (
     <>
@@ -516,6 +521,11 @@ const S9World: React.FC<P> = ({T}) => {
         <Model name="handsaw_wood" scale={1.05} />
       </group>
       <Particles items={dust} material={mats.bead} />
+      <Particles items={pile} material={mats.bead} />
+      {/* реквизит */}
+      <group position={[-0.62, 0, 0.32]} rotation={[0, 0.7, 0]}><Model name="trowel_01" /></group>
+      <group position={[0.75, 0, -0.45]} rotation={[0, -0.5, 0]}><Model name="garden_gloves_01" /></group>
+      <group position={[-0.5, 0, -0.42]} rotation={[0, 0.3, 0]}><Model name="measuring_tape_01" /></group>
     </>
   );
 };

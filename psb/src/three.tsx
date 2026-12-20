@@ -6,7 +6,9 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {ContactShadows} from '@react-three/drei';
 import {ThreeCanvas} from '@remotion/three';
-import {staticFile} from 'remotion';
+import {staticFile, useCurrentFrame} from 'remotion';
+import {EffectComposer, DepthOfField, Vignette, Noise, ToneMapping} from '@react-three/postprocessing';
+import {ToneMappingMode} from 'postprocessing';
 import {FPS, H, MB, W, clamp, rnd, sp} from './lib';
 
 export type V3 = [number, number, number];
@@ -55,41 +57,149 @@ export const camBlur = (camAt: (t: number) => V3, T: number, dist: number, fov: 
   return [Math.min(45, Math.abs(a[0] - b[0]) * pxPerM * k + Math.abs(a[2] - b[2]) * pxPerM * 0.15 * k), Math.min(45, Math.abs(a[1] - b[1]) * pxPerM * k)];
 };
 
+/** фон студии внутри 3D: тёплый светло-серый + оранжевое свечение снизу */
+const Backdrop3D: React.FC = () => {
+  const {scene} = useThree();
+  const tex = useMemo(() => {
+    const cv = document.createElement('canvas');
+    cv.width = 540;
+    cv.height = 960;
+    const g = cv.getContext('2d')!;
+    const lg = g.createLinearGradient(0, 0, 0, 960);
+    lg.addColorStop(0, '#F1EEEA');
+    lg.addColorStop(0.45, '#ECE9E4');
+    lg.addColorStop(1, '#DCD7D0');
+    g.fillStyle = lg;
+    g.fillRect(0, 0, 540, 960);
+    const rg = g.createRadialGradient(270, 1080, 40, 270, 1080, 560);
+    rg.addColorStop(0, 'rgba(255,120,30,0.42)');
+    rg.addColorStop(0.45, 'rgba(255,140,60,0.18)');
+    rg.addColorStop(1, 'rgba(255,160,90,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 540, 960);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useLayoutEffect(() => {
+    scene.background = tex;
+    return () => {
+      scene.background = null;
+    };
+  }, [scene, tex]);
+  return null;
+};
+
+/** пол: шлифованный бетон, растворяется в фоне по краям */
+const Floor: React.FC<{center: V3; radius?: number}> = ({center, radius = 5}) => {
+  const ts = useLoader(THREE.TextureLoader, loadSet('concrete_floor_02')) as THREE.Texture[];
+  const {mat} = useMemo(() => {
+    const [, n, r] = ts.map((t) => {
+      const c = t.clone();
+      c.wrapS = c.wrapT = THREE.RepeatWrapping;
+      c.repeat.set(radius * 1.2, radius * 1.2);
+      c.anisotropy = 8;
+      c.needsUpdate = true;
+      return c;
+    });
+    // светлый тёплый бетон: обесцвеченная и осветлённая фототекстура
+    const dc = document.createElement('canvas');
+    dc.width = dc.height = 1024;
+    const dg = dc.getContext('2d')!;
+    dg.drawImage(ts[0].image as HTMLImageElement, 0, 0, 1024, 1024);
+    dg.globalCompositeOperation = 'saturation';
+    dg.fillStyle = '#808080';
+    dg.fillRect(0, 0, 1024, 1024);
+    dg.globalCompositeOperation = 'screen';
+    dg.fillStyle = '#b9b4ad';
+    dg.fillRect(0, 0, 1024, 1024);
+    dg.globalCompositeOperation = 'multiply';
+    dg.fillStyle = '#f3e9de';
+    dg.fillRect(0, 0, 1024, 1024);
+    const d = new THREE.CanvasTexture(dc);
+    d.wrapS = d.wrapT = THREE.RepeatWrapping;
+    d.repeat.set(radius * 1.2, radius * 1.2);
+    d.colorSpace = THREE.SRGBColorSpace;
+    d.anisotropy = 8;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 256;
+    const g = cv.getContext('2d')!;
+    const rg = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+    rg.addColorStop(0, '#fff');
+    rg.addColorStop(0.35, '#bbb');
+    rg.addColorStop(0.8, '#000');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 256, 256);
+    const alpha = new THREE.CanvasTexture(cv);
+    const mat = new THREE.MeshStandardMaterial({map: d, normalMap: n, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: r, roughness: 0.8, color: '#ffffff', alphaMap: alpha, transparent: true, depthWrite: false, envMapIntensity: 0.7});
+    return {mat};
+  }, [ts, radius]);
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[center[0], 0, center[2]]} material={mat} receiveShadow renderOrder={-1}>
+      <planeGeometry args={[radius * 2.4, radius * 2.4]} />
+    </mesh>
+  );
+};
+
+/** пылинки в воздухе, медленно дрейфуют, ловят свет */
+const Motes: React.FC<{center: V3; size?: number}> = ({center, size = 2}) => {
+  const f = useCurrentFrame();
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({color: '#fff6ea', transparent: true, opacity: 0.55}), []);
+  const items = Array.from({length: 110}, (_, i) => {
+    const t = f / FPS;
+    const x = center[0] + (rnd(i) - 0.5) * size * 2 + Math.sin(t * 0.3 + i) * 0.05;
+    const y = 0.05 + ((rnd(i + 1) * size * 1.2 + t * (0.01 + rnd(i + 2) * 0.03)) % (size * 1.2));
+    const z = center[2] + (rnd(i + 3) - 0.5) * size * 2 + Math.cos(t * 0.25 + i) * 0.05;
+    return {p: [x, y, z] as V3, r: 0.0012 + rnd(i + 4) * 0.002};
+  });
+  return <Particles items={items} material={mat} />;
+};
+
 export const Stage: React.FC<{
-  cam: V3; look: V3; fov?: number; roll?: number; blur?: [number, number]; children: React.ReactNode; shadowOpacity?: number; keyPos?: V3; keyInt?: number; env?: number; contact?: number; shadowBox?: number;
-}> = ({cam, look, fov = 38, roll, blur = [0, 0], children, shadowOpacity = 0.28, keyPos = [-2.4, 4.2, 1.2], keyInt = 2.4, env = 0.95, contact = 0.5, shadowBox = 3}) => (
-  <MB bx={blur[0]} by={blur[1]}>
-    <ThreeCanvas width={W} height={H} style={{position: 'absolute', inset: 0}} gl={{antialias: true, alpha: true, preserveDrawingBuffer: true}} shadows camera={{fov, near: 0.02, far: 80, position: cam}}>
-      <Rig cam={cam} look={look} fov={fov} roll={roll} />
-      <Env intensity={env} />
-      <hemisphereLight args={['#fff6ec', '#b9ab9b', 0.55]} />
-      <directionalLight position={[3, 1.5, 4]} intensity={0.6} color="#f4f6ff" />
-      <Clip />
-      <directionalLight
-        castShadow
-        position={keyPos}
-        intensity={keyInt}
-        color="#fff3e6"
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.01}
-        shadow-radius={8}
-        shadow-camera-left={-shadowBox}
-        shadow-camera-right={shadowBox}
-        shadow-camera-top={shadowBox}
-        shadow-camera-bottom={-shadowBox}
-        shadow-camera-near={0.5}
-        shadow-camera-far={20}
-      />
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[60, 60]} />
-        <shadowMaterial opacity={shadowOpacity} color="#3a2a1c" />
-      </mesh>
-      {contact > 0 && <ContactShadows position={[0, 0.0015, 0]} scale={8} blur={2.2} opacity={contact} far={0.8} resolution={1024} color="#2b1e12" frames={Infinity} />}
-      {children}
-    </ThreeCanvas>
-  </MB>
-);
+  cam: V3; look: V3; fov?: number; roll?: number; blur?: [number, number]; children: React.ReactNode; keyPos?: V3; keyInt?: number; env?: number; contact?: number; shadowBox?: number; focus?: number; bokeh?: number; floorR?: number; motes?: number;
+}> = ({cam, look, fov = 38, roll, blur = [0, 0], children, keyPos = [-2.4, 4.2, 1.2], keyInt = 2.4, env = 0.95, contact = 0.5, shadowBox = 3, focus, bokeh = 3.5, floorR = 5, motes = 2}) => {
+  const dist = focus ?? Math.hypot(cam[0] - look[0], cam[1] - look[1], cam[2] - look[2]);
+  return (
+    <MB bx={blur[0]} by={blur[1]}>
+      <ThreeCanvas width={W} height={H} style={{position: 'absolute', inset: 0}} gl={{antialias: false, alpha: false, preserveDrawingBuffer: true}} shadows camera={{fov, near: 0.02, far: 80, position: cam}}>
+        <Rig cam={cam} look={look} fov={fov} roll={roll} />
+        <Backdrop3D />
+        <Env intensity={env} />
+        <hemisphereLight args={['#fff6ec', '#b9ab9b', 0.55]} />
+        <directionalLight position={[3, 1.5, 4]} intensity={0.6} color="#f4f6ff" />
+        <directionalLight position={[look[0] + 0.5, 2.2, look[2] - 4]} intensity={1.3} color="#ff9a50" />
+        <Clip />
+        <directionalLight
+          castShadow
+          position={[look[0] + keyPos[0], keyPos[1], look[2] + keyPos[2]]}
+          target-position={[look[0], 0, look[2]]}
+          intensity={keyInt}
+          color="#fff3e6"
+          shadow-mapSize={[2048, 2048]}
+          shadow-bias={-0.0003}
+          shadow-normalBias={0.01}
+          shadow-radius={8}
+          shadow-camera-left={-shadowBox}
+          shadow-camera-right={shadowBox}
+          shadow-camera-top={shadowBox}
+          shadow-camera-bottom={-shadowBox}
+          shadow-camera-near={0.5}
+          shadow-camera-far={20}
+        />
+        <Floor center={look} radius={floorR} />
+        {contact > 0 && <ContactShadows position={[look[0], 0.002, look[2]]} scale={8} blur={2.2} opacity={contact} far={0.8} resolution={1024} color="#2b1e12" frames={Infinity} />}
+        {motes > 0 && <Motes center={look} size={motes} />}
+        {children}
+        <EffectComposer multisampling={4} enableNormalPass={false}>
+          <DepthOfField worldFocusDistance={dist} worldFocusRange={dist * 0.35} bokehScale={bokeh} resolutionScale={0.75} />
+          <Vignette offset={0.32} darkness={0.35} />
+          <Noise opacity={0.03} premultiply />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      </ThreeCanvas>
+    </MB>
+  );
+};
 
 // ---------------- текстуры ----------------
 const loadSet = (name: string) => [`tex/${name}_diff.jpg`, `tex/${name}_nor.jpg`, `tex/${name}_rough.jpg`].map((p) => staticFile(p));
@@ -136,6 +246,9 @@ export const useMats = () => {
   const c = prep(useLoader(THREE.TextureLoader, loadSet('concrete_wall_008')));
   const b = prep(useLoader(THREE.TextureLoader, loadSet('brushed_concrete_2')));
   const w = prep(useLoader(THREE.TextureLoader, loadSet('brick_wall_02')));
+  const rt = prep(useLoader(THREE.TextureLoader, loadSet('clay_roof_tiles')));
+  const gr = prep(useLoader(THREE.TextureLoader, loadSet('leafy_grass')));
+  const gv = prep(useLoader(THREE.TextureLoader, loadSet('gravel')));
   return useMemo(() => {
     const N = 1024;
     const mk = () => {
@@ -256,8 +369,16 @@ export const useMats = () => {
     const darkMetal = new THREE.MeshStandardMaterial({color: '#3a3d42', metalness: 0.9, roughness: 0.35});
     const roof = new THREE.MeshStandardMaterial({color: '#c94a1c', metalness: 0.35, roughness: 0.45});
     const glow = new THREE.MeshStandardMaterial({color: '#ffcf8a', emissive: '#ffae4a', emissiveIntensity: 2.2, side: THREE.DoubleSide});
-    return {psbBaked, psbPlain, bead, brick, brickVar, brickWall, metal, steel, darkMetal, roof, glow};
-  }, [c, b, w]);
+    const concrete = new THREE.MeshStandardMaterial({map: c[0], normalMap: c[1], roughnessMap: c[2], roughness: 1, color: '#b9bcbf'});
+    const glue = new THREE.MeshStandardMaterial({color: '#9fa2a4', roughness: 0.95});
+    const pvc = new THREE.MeshStandardMaterial({color: '#f6f6f4', roughness: 0.35});
+    const glass = new THREE.MeshPhysicalMaterial({color: '#a9c2d4', roughness: 0.04, metalness: 0.15, transparent: true, opacity: 0.42, clearcoat: 1});
+    const wood = new THREE.MeshStandardMaterial({color: '#7a5236', roughness: 0.55, normalMap: b[1], normalScale: new THREE.Vector2(0.3, 0.3)});
+    const roofTiles = new THREE.MeshStandardMaterial({map: rt[0], normalMap: rt[1], roughnessMap: rt[2], roughness: 1, color: '#ffffff', normalScale: new THREE.Vector2(1.4, 1.4)});
+    const grass = new THREE.MeshStandardMaterial({map: gr[0], normalMap: gr[1], roughnessMap: gr[2], roughness: 1});
+    const gravel = new THREE.MeshStandardMaterial({map: gv[0], normalMap: gv[1], roughnessMap: gv[2], roughness: 1});
+    return {psbBaked, psbPlain, bead, brick, brickVar, brickWall, metal, steel, darkMetal, roof, glow, concrete, glue, pvc, glass, wood, roofTiles, grass, gravel};
+  }, [c, b, w, rt, gr, gv]);
 };
 export type Mats = ReturnType<typeof useMats>;
 
@@ -356,23 +477,24 @@ export const Particles: React.FC<{items: {p: V3; r: number; o?: number}[]; mater
 // ---------------- дом из блоков ----------------
 /** список блоков дома: каждый с временем появления; окна — проёмы с тёплым светом */
 export const houseLayout = (() => {
-  const L = 2.4, Dp = 1.8, rows = 5, bh = 0.3, bl = 0.6, t = 0.25, gap = 0.006;
+  const L = 2.4, Dp = 1.8, rows = 5, bh = 0.3, t = 0.25, gap = 0.006;
   const blocks: {p: V3; ry: number; w: number; row: number}[] = [];
   const rowY = (r: number) => bh / 2 + r * (bh + gap);
+  const A = [0.3, 0.6, 0.6, 0.6, 0.3], B = [0.6, 0.6, 0.6, 0.6];
   for (let r = 0; r < rows; r++) {
     const y = rowY(r);
-    // фасад и задняя стена (вдоль X), перевязка швов
-    const segs = r % 2 ? [0.3, 0.6, 0.6, 0.6, 0.3] : [0.6, 0.6, 0.6, 0.6];
-    for (const [side, z] of [['front', Dp / 2 - t / 2], ['back', -Dp / 2 + t / 2]] as [string, number][]) {
+    for (const side of ['front', 'back']) {
+      const z = side === 'front' ? Dp / 2 - t / 2 : -Dp / 2 + t / 2;
+      const segs = side === 'front' ? (r < 4 ? A : B) : r % 2 ? A : B;
       let x = -L / 2;
       for (const sg of segs) {
         const cx = x + sg / 2;
         x += sg;
-        if (side === 'front' && r === 3 && Math.abs(Math.abs(cx) - 0.6) < 0.01) continue; // окна
+        if (side === 'front' && r <= 2 && Math.abs(cx) < 0.01) continue; // дверь
+        if (side === 'front' && (r === 2 || r === 3) && Math.abs(Math.abs(cx) - 0.6) < 0.01) continue; // окна
         blocks.push({p: [cx, y, z], ry: 0, w: sg - gap, row: r});
       }
     }
-    // торцы (вдоль Z) между фасадом и задней стеной
     const inner = Dp - 2 * t;
     const es = r % 2 ? [0.35, 0.6, inner - 0.95] : [inner - 0.95, 0.6, 0.35];
     for (const xs of [-1, 1]) {
@@ -384,55 +506,103 @@ export const houseLayout = (() => {
     }
   }
   blocks.sort((a, b) => a.row - b.row || a.p[0] - b.p[0]);
-  return {blocks, L, Dp, top: rows * (bh + gap), winY: rowY(3), t};
+  return {blocks, L, Dp, top: rows * (bh + gap), winY: (rowY(2) + rowY(3)) / 2, doorH: 3 * (bh + gap), t, rows};
 })();
 
-export const House: React.FC<{mats: Mats; build: number; glowK: number; roofK: number}> = ({mats, build, glowK, roofK}) => {
-  const {blocks, L, Dp, top} = houseLayout;
-  void Dp;
+const Win: React.FC<{mats: Mats; x: number; y: number; z: number; w: number; h: number; lit: number}> = ({mats, x, y, z, w, h, lit}) => {
+  const f = 0.05, dz = 0.07;
+  return (
+    <group position={[x, y, z]}>
+      {/* рама ПВХ */}
+      <mesh position={[0, h / 2 - f / 2, 0]} material={mats.pvc} castShadow><boxGeometry args={[w, f, dz]} /></mesh>
+      <mesh position={[0, -h / 2 + f / 2, 0]} material={mats.pvc} castShadow><boxGeometry args={[w, f, dz]} /></mesh>
+      <mesh position={[-w / 2 + f / 2, 0, 0]} material={mats.pvc} castShadow><boxGeometry args={[f, h, dz]} /></mesh>
+      <mesh position={[w / 2 - f / 2, 0, 0]} material={mats.pvc} castShadow><boxGeometry args={[f, h, dz]} /></mesh>
+      <mesh position={[0, 0, 0]} material={mats.pvc}><boxGeometry args={[0.035, h, dz * 0.8]} /></mesh>
+      {/* стекло и тёплый свет внутри */}
+      <mesh position={[0, 0, 0.005]} material={mats.glass}><planeGeometry args={[w - f, h - f]} /></mesh>
+      <mesh position={[0, 0, -0.06]}>
+        <planeGeometry args={[w - f, h - f]} />
+        <meshStandardMaterial color="#3a2a1e" emissive="#ffa040" emissiveIntensity={0.15 + lit * 2.2} />
+      </mesh>
+      {/* отлив */}
+      <mesh position={[0, -h / 2 - 0.012, 0.11]} material={mats.metal} castShadow><boxGeometry args={[w + 0.06, 0.015, 0.12]} /></mesh>
+    </group>
+  );
+};
+
+export const House: React.FC<{mats: Mats; build: number; glowK: number; roofK: number; yard?: boolean}> = ({mats, build, glowK, roofK, yard = true}) => {
+  const {blocks, L, Dp, top, t, winY, doorH} = houseLayout;
   const n = blocks.length;
-  const roofH = 0.9;
-  const slope = Math.hypot(L / 2 + 0.25, roofH);
-  const ang = Math.atan2(roofH, L / 2 + 0.25);
+  const roofH = 0.95, over = 0.3;
+  const run = L / 2 + over;
+  const slope = Math.hypot(run, roofH * (run / (L / 2)));
+  const ang = Math.atan2(roofH, L / 2);
+  const F = 0.25; // фундамент
+  const fin = build > 0.92 ? 1 : 0;
   return (
     <group>
-      {blocks.map((b, i) => {
-        const k = clamp(build * n * 1.25 - i * 1.0, 0, 1); // по очереди
-        if (k <= 0) return null;
-        const e = 1 - Math.pow(1 - k, 3);
-        return (
-          <group key={i} position={[b.p[0], b.p[1] + (1 - e) * 1.2, b.p[2]]} rotation={[0, b.ry, 0]}>
-            <mesh geometry={boxGeo(b.w, 0.3, 0.25, 0.5, i)} material={mats.psbBaked} castShadow receiveShadow />
-          </group>
-        );
-      })}
-      {/* окна: тёплый свет изнутри */}
-      {build > 0.75 && [-0.6, 0.6].map((x, i) => (
-        <mesh key={i} position={[x, houseLayout.winY, Dp / 2 - houseLayout.t + 0.02]} material={mats.glow}>
-          <planeGeometry args={[0.6, 0.3]} />
-        </mesh>
-      ))}
-      <pointLight position={[0, 0.8, 0]} intensity={glowK * 6} distance={4} color="#ffa040" />
-      {/* крыша */}
-      {roofK > 0 &&
-        [-1, 1].map((s) => (
-          <mesh key={s} position={[s * (L / 4 + 0.06), top + roofH / 2 + (1 - roofK) * 1.5, 0]} rotation={[0, 0, -s * ang]} material={mats.roof} castShadow receiveShadow>
-            <boxGeometry args={[slope + 0.05, 0.04, Dp + 0.5]} />
-          </mesh>
-        ))}
-      {roofK > 0 &&
-        [-1, 1].map((s) => {
-          const shape = new THREE.Shape();
-          shape.moveTo(-L / 2, 0);
-          shape.lineTo(L / 2, 0);
-          shape.lineTo(0, roofH - 0.05);
-          shape.lineTo(-L / 2, 0);
+      {yard && (
+        <>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.003, 0.3]} material={mats.grass} receiveShadow><planeGeometry args={[5.2, 4.6]} /></mesh>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.006, Dp / 2 + 1.0]} material={mats.gravel} receiveShadow><planeGeometry args={[0.7, 1.9]} /></mesh>
+          <group position={[-L / 2 - 0.55, 0, Dp / 2 + 0.25]} scale={0.28}><Model name="shrub_02" /></group>
+          <group position={[L / 2 + 0.5, 0, Dp / 2 + 0.1]} scale={0.24} rotation={[0, 1.2, 0]}><Model name="shrub_02" /></group>
+        </>
+      )}
+      {/* фундамент */}
+      <mesh position={[0, F / 2, 0]} geometry={boxGeo(L + 0.1, F, Dp + 0.1, 0.8, 7, 0.01)} material={mats.concrete} castShadow receiveShadow />
+      <group position={[0, F, 0]}>
+        {blocks.map((b, i) => {
+          const k = clamp(build * n * 1.25 - i * 1.0, 0, 1);
+          if (k <= 0) return null;
+          const e = 1 - Math.pow(1 - k, 3);
           return (
-            <mesh key={'g' + s} position={[0, top + (1 - roofK) * 1.5, s > 0 ? Dp / 2 - 0.25 : -Dp / 2]} material={mats.psbBaked} castShadow receiveShadow>
-              <extrudeGeometry args={[shape, {depth: 0.25, bevelEnabled: false}]} />
-            </mesh>
+            <group key={i} position={[b.p[0], b.p[1] + (1 - e) * 1.2, b.p[2]]} rotation={[0, b.ry, 0]}>
+              <mesh geometry={boxGeo(b.w, 0.3, 0.25, 0.5, i, 0.006)} material={mats.psbBaked} castShadow receiveShadow />
+              {k > 0.98 && <mesh position={[0, -0.003, 0]} material={mats.glue}><boxGeometry args={[b.w + 0.008, 0.306, 0.2]} /></mesh>}
+            </group>
           );
         })}
+        {fin > 0 && (
+          <>
+            {/* окна, дверь */}
+            {[-0.6, 0.6].map((x) => <Win key={x} mats={mats} x={x} y={winY} z={Dp / 2 - t / 2 + 0.02} w={0.6} h={0.6} lit={glowK} />)}
+            <group position={[0, doorH / 2, Dp / 2 - t / 2 + 0.03]}>
+              <mesh material={mats.pvc} castShadow><boxGeometry args={[0.6, doorH, 0.06]} /></mesh>
+              <mesh position={[0, -0.015, 0.02]} material={mats.wood} castShadow><boxGeometry args={[0.5, doorH - 0.08, 0.05]} /></mesh>
+              {[0.25, -0.15].map((yy) => <mesh key={yy} position={[0, yy, 0.047]} material={mats.wood}><boxGeometry args={[0.36, 0.22, 0.01]} /></mesh>)}
+              <mesh position={[0.18, -0.02, 0.06]} material={mats.metal}><boxGeometry args={[0.08, 0.015, 0.02]} /></mesh>
+            </group>
+            <mesh position={[0, 0.015, Dp / 2 + 0.12]} material={mats.concrete} castShadow receiveShadow><boxGeometry args={[0.9, 0.03, 0.35]} /></mesh>
+          </>
+        )}
+        <pointLight position={[0, 0.9, 0.2]} intensity={glowK * 8} distance={4} color="#ffa040" />
+        {/* крыша: черепица, свесы, фронтоны, труба */}
+        {roofK > 0 && (
+          <group position={[0, (1 - roofK) * 1.5, 0]}>
+            {[-1, 1].map((s) => (
+              <group key={s}>
+                <mesh position={[s * (run / 2 - over / 2 + 0.02), top + roofH / 2 - (over / (L / 2)) * roofH / 2 + 0.03, 0]} rotation={[0, 0, -s * ang]} geometry={boxGeo(slope, 0.05, Dp + 0.5, 0.6, 30 + s, 0.005)} material={mats.roofTiles} castShadow receiveShadow />
+              </group>
+            ))}
+            {[-1, 1].map((s) => {
+              const shape = new THREE.Shape();
+              shape.moveTo(-L / 2, 0);
+              shape.lineTo(L / 2, 0);
+              shape.lineTo(0, roofH - 0.04);
+              shape.lineTo(-L / 2, 0);
+              return (
+                <mesh key={'g' + s} position={[0, top, s > 0 ? Dp / 2 - t : -Dp / 2]} material={mats.psbBaked} castShadow receiveShadow>
+                  <extrudeGeometry args={[shape, {depth: t, bevelEnabled: false}]} />
+                </mesh>
+              );
+            })}
+            <mesh position={[0.55, top + roofH * 0.75, -0.3]} material={mats.brickWall} castShadow><boxGeometry args={[0.28, 0.7, 0.28]} /></mesh>
+            <mesh position={[0.55, top + roofH * 0.75 + 0.36, -0.3]} material={mats.concrete} castShadow><boxGeometry args={[0.34, 0.04, 0.34]} /></mesh>
+          </group>
+        )}
+      </group>
     </group>
   );
 };
