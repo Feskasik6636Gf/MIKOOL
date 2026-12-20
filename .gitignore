@@ -7,3 +7,4 @@ film/tools/bar/
 __pycache__/
 *.log
 /psb_*.mp4
+/roof_*.mp4
