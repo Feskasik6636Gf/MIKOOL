@@ -6,3 +6,4 @@ film/review/
 film/tools/bar/
 __pycache__/
 *.log
+/psb_*.mp4
