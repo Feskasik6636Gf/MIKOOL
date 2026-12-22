@@ -1,0 +1,8 @@
+# reference footage, audio and analysis stay local: this repository is public
+ref/
+frames/
+render/
+audio/
+analysis/
+*.blend1
+__pycache__/

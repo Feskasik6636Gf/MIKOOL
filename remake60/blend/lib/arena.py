@@ -1,0 +1,75 @@
+"""Arena set: bowl with 5 crowd tiers, LED boards, reflective floor, roof ring, scoreboard."""
+import bpy, math, os
+from mathutils import Vector as V
+import toon; from toon import _n, lin, emit
+TEX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','assets','tex')+'/'
+def grid(name,prof,mat,col,n=160,u=1.0,a0=0,a1=360,v=None):
+    """surface of revolution; prof [(r,z)], uv u repeats, v per profile point"""
+    vs=[];fs=[];uv=[]; v=v or [i/(len(prof)-1) for i in range(len(prof))]
+    for i in range(n+1):
+        t=math.radians(a0+(a1-a0)*i/n)
+        for r,z in prof: vs.append((r*math.cos(t),r*math.sin(t),z))
+    k=len(prof)
+    for i in range(n):
+        for j in range(k-1): fs.append((i*k+j,(i+1)*k+j,(i+1)*k+j+1,i*k+j+1)); uv+=[(i/n*u,v[j]),((i+1)/n*u,v[j]),((i+1)/n*u,v[j+1]),(i/n*u,v[j+1])]
+    me=bpy.data.meshes.new(name); me.from_pydata(vs,[],fs); l=me.uv_layers.new(); 
+    for q,c in zip(l.data,uv): q.uv=c
+    me.materials.append(mat); me.polygons.foreach_set('use_smooth',[True]*len(fs)); o=bpy.data.objects.new(name,me); col.objects.link(o); return o
+def crowd_mat(gain=1.0):
+    m=bpy.data.materials.new('crowd'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); L(e.outputs[0],o.inputs[0])
+    im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(TEX+'crowd.png',check_existing=True)
+    g=_n(nt,'ShaderNodeNewGeometry'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); at=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(s.outputs[1],at.inputs[0]); L(s.outputs[0],at.inputs[1])
+    # vertical light shafts: smooth 1-D noise over the angle, slightly slanted with height
+    sl=_n(nt,'ShaderNodeMath',operation='MULTIPLY_ADD'); sl.inputs[1].default_value=.006; L(s.outputs[2],sl.inputs[0]); L(at.outputs[0],sl.inputs[2])
+    nz=_n(nt,'ShaderNodeTexNoise',noise_dimensions='1D'); nz.inputs['Scale'].default_value=7.5; nz.inputs['Detail'].default_value=1; L(sl.outputs[0],nz.inputs['W'])
+    r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=.54; r.inputs[2].default_value=.80; r.inputs[4].default_value=.62; L(nz.outputs[0],r.inputs[0])
+    mx=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='SCREEN'); L(r.outputs[0],mx.inputs['Factor']); L(im.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=lin('#7FA0F2'); L(mx.outputs[2],e.inputs[0]); e.inputs[1].default_value=gain; return m
+def glossy_floor(name,tex,scale,refl=.42,rough=.16,tint='#C9D4FF',stretch=None):
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(tex,check_existing=True)
+    g=_n(nt,'ShaderNodeNewGeometry'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); at=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(s.outputs[1],at.inputs[0]); L(s.outputs[0],at.inputs[1]); last=im.outputs[0]
+    ln=_n(nt,'ShaderNodeVectorMath',operation='LENGTH'); L(g.outputs['Position'],ln.inputs[0]); fd=_n(nt,'ShaderNodeMapRange'); fd.inputs[1].default_value=3; fd.inputs[2].default_value=15; L(ln.outputs['Value'],fd.inputs[0])
+    for sc,cc,lo,hi,am in ((3.1,'#E0604E',.60,.72,.55),(5.3,'#9DC4FF',.52,.74,.60)):
+        nz=_n(nt,'ShaderNodeTexNoise',noise_dimensions='1D'); nz.inputs['Scale'].default_value=sc; nz.inputs['Detail'].default_value=0; L(at.outputs[0],nz.inputs['W']); r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=lo; r.inputs[2].default_value=hi; r.inputs[4].default_value=am; L(nz.outputs[0],r.inputs[0])
+        fm=_n(nt,'ShaderNodeMath',operation='MULTIPLY'); L(r.outputs[0],fm.inputs[0]); L(fd.outputs[0],fm.inputs[1]); mm=_n(nt,'ShaderNodeMix',data_type='RGBA'); L(fm.outputs[0],mm.inputs['Factor']); L(last,mm.inputs[6]); mm.inputs[7].default_value=lin(cc); last=mm.outputs[2]
+    L(last,e.inputs[0]); gl=_n(nt,'ShaderNodeBsdfAnisotropic'); gl.inputs['Color'].default_value=lin(tint); gl.inputs['Roughness'].default_value=rough
+    fr=_n(nt,'ShaderNodeLayerWeight'); fr.inputs[0].default_value=.35; mr=_n(nt,'ShaderNodeMapRange'); mr.inputs[3].default_value=refl*.35; mr.inputs[4].default_value=refl*1.5; L(fr.outputs['Facing'],mr.inputs[0])
+    mx=_n(nt,'ShaderNodeMixShader'); L(mr.outputs[0],mx.inputs[0]); L(e.outputs[0],mx.inputs[1]); L(gl.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0]); return m
+def text(body,size,mat,col,loc=(0,0,0),rot=(0,0,0),font='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',ext=0,sp=1.0):
+    c=bpy.data.curves.new('txt','FONT'); c.body=body; c.size=size; c.font=bpy.data.fonts.load(font,check_existing=True); c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=ext; c.space_character=sp; c.materials.append(mat); o=bpy.data.objects.new('txt_'+body[:8],c); o.location=loc; o.rotation_euler=rot; col.objects.link(o); return o
+def build(col=None,roof=True):
+    c=bpy.data.collections.new('ARENA'); (col or bpy.context.scene.collection).children.link(c)
+    fl=glossy_floor('arena_floor',TEX+'arena_floor.png',56); me=bpy.data.meshes.new('floor'); S=28; me.from_pydata([(-S,-S,0),(S,-S,0),(S,S,0),(-S,S,0)],[],[(0,1,2,3)]); l=me.uv_layers.new(); 
+    for q,u in zip(l.data,((0,0),(1,0),(1,1),(0,1))): q.uv=u
+    me.materials.append(fl); f=bpy.data.objects.new('arena_floor',me); c.objects.link(f)
+    cm=crowd_mat(); bm=emit('boards',tex=TEX+'boards.png'); fm=emit('fascia',tex=TEX+'fascia.png'); Rb=22.0
+    grid('boards',[(Rb,0),(Rb,1.05)],bm,c,u=-5); 
+    for i in range(5):
+        r0=Rb+.5+i*5.4; z0=1.15+i*4.0; grid(f'tier{i}',[(r0,z0),(r0+5.2,z0+2.9)],cm,c,u=-9-i*2,v=[.2*i,.2*i+.62])
+        grid(f'fascia{i}',[(r0+5.0,z0+2.85),(r0+5.0,z0+4.0)],fm,c,u=-12-i*2)
+    if roof:
+        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=Rb+27.5,21.2; r2,z2=24,30
+        grid('roof',[(r1,z1),(r2,z2)],rm,c,n=64); 
+        for k in range(40):
+            t0=k*9; w=.55; grid(f'rib{k}',[(r1-.3,z1),(r2+.2,z2-.2)],rb,c,n=1,a0=t0,a1=t0+w)
+        grid('ring',[(r2,z2),(r2,z2+1.7)],toon.emit('ringdark','#7C88C6'),c); lm=toon.emit('ringlamp','#F4FAFF',1.6)
+        for k in range(72): t=math.radians(k*5+1.2); grid(f'lamp{k}',[(r2-.15,z2+.25),(r2-.15,z2+1.45)],lm,c,n=2,a0=k*5+.5,a1=k*5+4.4)
+        import random; rd=random.Random(3); sm=toon.emit('star','#DCE4FF'); vs=[];fs=[]
+        for _ in range(260):
+            a=rd.random()*6.28; r=95*math.sqrt(rd.random()); q=rd.choice((.10,.14,.22)); x,y=r*math.cos(a),r*math.sin(a); n=len(vs); vs+=[(x-q,y,119),(x,y-q,119),(x+q,y,119),(x,y+q,119)]; fs.append((n,n+1,n+2,n+3))
+        me=bpy.data.meshes.new('stars'); me.from_pydata(vs,[],fs); me.materials.append(sm); c.objects.link(bpy.data.objects.new('stars',me)); 
+        me=bpy.data.meshes.new('sky'); me.from_pydata([(-160,-160,120),(160,-160,120),(160,160,120),(-160,160,120)],[],[(0,1,2,3)]); me.materials.append(toon.emit('nightsky','#0E1238')); c.objects.link(bpy.data.objects.new('sky',me))
+    return c
+def camera(name='CAM'):
+    c=bpy.data.cameras.new(name); o=bpy.data.objects.new(name,c); bpy.context.scene.collection.objects.link(o); c.sensor_width=36; c.clip_end=600; bpy.context.scene.camera=o; return o
+def aim(o,eye,tgt,fov=40,roll=0,f=None):
+    """fov: horizontal degrees"""
+    d=(V(tgt)-V(eye)); q=d.to_track_quat('-Z','Y'); m=q.to_matrix().to_4x4()
+    from mathutils import Matrix; m=m@Matrix.Rotation(math.radians(roll),4,'Z'); o.location=eye; o.rotation_mode='QUATERNION'; r=m.to_quaternion(); p=o.get('_q'); 
+    o.rotation_quaternion=r; o.data.lens=18/math.tan(math.radians(fov)/2)
+    if f is not None: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f); o.data.keyframe_insert('lens',frame=f)
+def blob(name,col,r=.42):
+    """soft contact shadow"""
+    m=bpy.data.materials.get('blob')
+    if not m:
+        m=bpy.data.materials.new('blob'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); t=_n(nt,'ShaderNodeBsdfTransparent'); e=_n(nt,'ShaderNodeEmission'); e.inputs[0].default_value=lin('#1B2150'); tc=_n(nt,'ShaderNodeTexCoord'); g=_n(nt,'ShaderNodeTexGradient',gradient_type='SPHERICAL'); mp=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); mp.inputs[2].default_value=.75; mp.inputs[4].default_value=.62; mx=_n(nt,'ShaderNodeMixShader'); L(tc.outputs['Object'],g.inputs[0]); L(g.outputs[1],mp.inputs[0]); L(mp.outputs[0],mx.inputs[0]); L(t.outputs[0],mx.inputs[1]); L(e.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0])
+    me=bpy.data.meshes.new(name); me.from_pydata([(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[],[(0,1,2,3)]); me.materials.append(m); o=bpy.data.objects.new(name,me); o.scale=(r,r*.62,1); o.location=(0,0,.006); col.objects.link(o); return o
