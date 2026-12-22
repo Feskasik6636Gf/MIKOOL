@@ -94,9 +94,11 @@ def towers():
                 q=r.random(); c='#F6E08A' if q<.11 else '#F0A65E' if q<.23 else '#86B4F0' if q<.31 else ['#3B3568','#4A3F74','#57487E','#333A78'][r.integers(4)]; x,y=i*W/n+18,j*h/n+16; d.rectangle((x,y,x+50,y+54),fill=H(c)); 
                 if q<.31: d.rectangle((x,y,x+50,y+16),fill=tuple(min(255,int(v*1.08)) for v in H(c)))
         im.save(O+f'tower{k}.png')
-def asphalt(name,base,spread,seed,W=2048,h=2048,streak=(3,40)):
-    r=np.random.default_rng(seed); n=lambda a,b:np.array(Image.fromarray((r.random((h//a,W//b))*255).astype('uint8')).resize((W,h),Image.BICUBIC),float)/255
-    k=.80+.22*n(*streak)+.16*n(8,170)+.10*n(300,300); Image.fromarray(np.clip(np.array(H(base),float)*k[...,None]+np.array(H(spread),float)*(n(256,256)[...,None]-.5)*.35,0,255).astype('uint8')).save(O+name+'.png')
+def asphalt(name,base,spread,seed,W=1024,h=1024,streak=(3,40)):
+    from scipy.ndimage import gaussian_filter as gf   # wraps, so the tile has no seams
+    r=np.random.default_rng(seed)
+    def n(a,b): q=gf(r.random((h,W)).astype('float32'),(a*.42,b*.42),mode='wrap'); return (q-q.mean())/q.std()
+    k=1+.055*n(*streak)+.035*n(6,150)+.03*n(120,160); Image.fromarray(np.clip(np.array(H(base),float)*k[...,None]+np.array(H(spread),float)*n(150,150)[...,None]*.03,0,255).astype('uint8')).save(O+name+'.png')
 def planks():
     r=np.random.default_rng(4); W,h=1024,1024; a=np.zeros((h,W,3)); 
     for j in range(8): a[j*128:(j+1)*128]=mixc(H('#5A5080'),H('#665A8C'),r.random())
@@ -165,7 +167,7 @@ def bus():
     im=Image.new('RGB',(1000,1000),H('#E2A128')); d=ImageDraw.Draw(im); d.rectangle((40,20,960,130),fill=nv); d.text((500,78),'07 DOWNTOWN',font=ImageFont.truetype(FB,84),fill=H('#F7D98A'),anchor='mm'); d.rounded_rectangle((50,150,950,530),26,fill=nv); d.rounded_rectangle((70,168,490,512),16,fill=H('#2F6E86')); d.rounded_rectangle((510,168,930,512),16,fill=H('#2F6E86'))
     for x in (70,510): d.polygon([(x+40,512),(x+170,512),(x+380,168),(x+250,168)],fill=H('#5BA0B4')); d.line((x+80,505,x+260,330),fill=nv,width=11)
     im.save(O+'bus_front.png')
-def roads(): asphalt('road_night','#3A3560','#5A4A80',2); asphalt('road_day','#6A4A70','#9A6078',3); asphalt('walk_night','#6E6288','#7A6A90',4,streak=(40,40)); asphalt('walk_day','#94707E','#A87A86',6,streak=(40,40)); asphalt('metal','#4A4E7E','#5A5A8A',9)
+def roads(): asphalt('road_night','#3A3560','#5A4A80',2); asphalt('road_day','#6A4A70','#9A6078',3); asphalt('walk_night','#6E6288','#7A6A90',4,streak=(40,40)); asphalt('walk_day','#94707E','#A87A86',6,streak=(40,40)); asphalt('metal','#5A6CAE','#6A78B8',9,streak=(3,60))
 def labels():
     im=Image.new('RGB',(512,130),H('#F6EDC2')); d=ImageDraw.Draw(im); heavy(d,(256,66),'PICKLES',150,H('#1F4A3A'),.62,im); im.save(O+'pickles.png')
     im=Image.new('RGB',(512,154),H('#0E4C54')); d=ImageDraw.Draw(im); heavy(d,(256,77),'MARKET',128,H('#FBE6B4'),.82,im); im.save(O+'market.png')

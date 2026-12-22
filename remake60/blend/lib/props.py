@@ -75,25 +75,26 @@ def bus(col,name='bus'):
         for yw in(-2.95,2.75):
             a=Mesh(); a.lathe((g*(w-.03),yw,.52),(g,0,0),[(0,.62),(.045,.62)],nv,32); a.obj(name+'_arch',col,e)
     return e
-def tower(col,name='tower',L=9.0,lamps=True):
+def tower(col,name='tower',L=9.0,lamps=True,sl=None):
     """light tower built of 4 segments along +Z; joints are empties to bend. returns [j0..j3]"""
-    js=[]; pm=T('pole','#7F86C2','#8E86BE'); pd=T('poled','#4F5590','#8E86BE'); ye=emit('pole_y','#F0B23E'); sl=[3.0,2.0,2.0,L-7.0]; par=None
+    js=[]; sl0=sl; pm=T('pole','#7F86C2','#8E86BE'); pd=T('poled','#4F5590','#8E86BE'); ye=emit('pole_y','#F0B23E'); sl=sl0 or [3.0,2.0,2.0,L-7.0]; par=None
     for i,l in enumerate(sl):
         e=empty(f'{name}_j{i}',col); 
         if par: e.parent=par; e.location=(0,0,sl[i-1])
-        r0,r1=.185-.012*i,.178-.012*i; m=Mesh(); m.cyl((0,0,-.05),(0,0,l+.05),r0,pm,20,r1); m.cyl((0,0,l-.09),(0,0,l+.06),r1+.022,pd,20)
+        r0,r1=.155-.010*i,.150-.010*i; m=Mesh(); m.cyl((0,0,-.05),(0,0,l+.05),r0,pm,20,r1); m.cyl((0,0,l-.09),(0,0,l+.06),r1+.022,pd,20)
         if i==0:
-            m.cyl((0,0,-.42),(0,0,.02),.215,pd,20)
-            for k in range(10): a=k*math.pi/5; m.box((.187*math.cos(a),.187*math.sin(a),.10),(.012,.05,.12),ye,Matrix.Rotation(a,3,'Z'))
+            m.cyl((0,0,-.42),(0,0,.02),.185,pd,20)
+            for k in range(10): a=k*math.pi/5; m.box((.157*math.cos(a),.157*math.sin(a),.10),(.012,.045,.12),ye,Matrix.Rotation(a,3,'Z'))
         for z in [.5+k*.5 for k in range(int(l/.5))]: m.cyl((0,0,z),(0,0,z+.02),r0+.004,pd,20)
         m.obj(f'{name}_s{i}',col,e,.014); par=e; js.append(e)
-    if lamps:
+    if lamps: lampbox(col,name+'_lamps',js[-1]).location=(0,0,sl[-1])
+    return js
+def lampbox(col,name='lampbox',parent=None):
         h=Mesh(); nv=T('lampbox','#22264C','#8E86B8'); w=emit('lampwhite','#FFFFF4',1.25); h.box((0,0,.75),(1.85,.24,1.55),nv,bev=.06)
         for a in(-.58,0,.58):
             for b in(.38,1.12):
                 for g in(1,-1): h.box((a,g*.125,b),(.50,.03,.62),w,bev=.012)
-        h.obj(name+'_lamps',col,js[-1],.02).location=(0,0,sl[-1])
-    return js
+        return h.obj(name,col,parent,.02)
 def scoreboard(col,c=(9.5,17.5,8.6),yaw=0,w=8.6,h=4.6,name='score',broken=False):
     """board faces -Y at yaw 0"""
     e=empty(name,col); e.location=c; e.rotation_euler=(0,0,R(yaw)); m=Mesh(); nv=T('sb_frame','#242A58','#8E86B8'); cy=emit('sb_cyan','#7FE3EE'); wh=emit('sb_wh','#FFFBEA',1.2); po=T('sb_pole','#F0B078','#8E6EA0'); pd=T('sb_pole2','#2A2C5A','#8E86B8')

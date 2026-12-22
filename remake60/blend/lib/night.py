@@ -9,7 +9,7 @@ FY=9.0; CURB=4.6
 SH=[('24 MART','#FFE9B0','ns_amber',('#8E3F5E','#EADFD0'),'#FFD98A'),('VINYL','#7FD8F2','ns_blue',None,'#62D2F0'),('ARCADE','#FFD79A','ns_blue',('#2E4C78','#D8D4E4'),'#F0A070'),('MOON CAFE','#FF9E72','ns_warm',('#8E3F5E','#EADFD0'),'#FF9E72'),('MARKET','#7FEBD0','ns_teal',None,'#62E0C4'),('NIGHT OWL','#FFE2A0','ns_warm',('#3C4C86','#E6DCC8'),'#FFD98A'),('METRO','#BFE0FF','ns_blue',('#3C4C86','#E6DCC8'),'#8FC8FF')]
 def build(walls=(1,1,1),stand=True,shops=True,lot=True,stop=True,front=()):
     c=bpy.data.collections.new('NIGHT'); bpy.context.scene.collection.children.link(c); A={'col':c}
-    road=toon.ground('road_n',TEX+'road_night.png',9,(.20,.92),.045,(.9,.35,7.0),'#C8C0F0',lines=[(1,-2.3,.10,'#E8925E',None,None),(1,-2.0,.10,'#E8925E',None,None)]+[(1,-4.0+k*1.02,.50,'#9C90C4',None,(-9.0,-4.6)) for k in range(9)]+[(0,3.0+3.3*k,.10,'#A79CCB',None,(5.6,11)) for k in range(12)])
+    road=toon.ground('road_n',TEX+'road_night.png',9,(.20,.92),.045,(.9,.35,7.0),'#C8C0F0',lines=[(1,-2.3,.10,'#E8925E',None,None),(1,-2.0,.10,'#E8925E',None,None)]+[(1,-4.0+k*1.02,.50,'#9C90C4',None,(-9.0,-4.6)) for k in range(9)]+[(0,3.7+3.0*k,.10,'#A79CCB',None,(3.6,9)) for k in range(6)])
     plane(c,-140,-40,90,60,0,road,'road')
     m=Mesh(); wk=toon.ground('walk_n',TEX+'walk_night.png',6,(.06,.45),.10,(.4,2,2),'#C8C0F0'); cb=T('curb','#7A6E9C','#8E86B8'); yl=emit('curb_y','#B98A3C'); m.quad((-140,CURB,.14),(-9.4,CURB,.14),(-9.4,FY+.2,.14),(-140,FY+.2,.14),wk); m.box((-74.7,CURB-.08,.07),(130.6,.16,.14),cb); [m.box((-13-9.1*k,CURB-.085,.075),(3.0,.17,.145),yl) for k in range(9)]; m.obj('walk',c,recalc=False)
     if shops:
@@ -26,9 +26,9 @@ def build(walls=(1,1,1),stand=True,shops=True,lot=True,stop=True,front=()):
         for k,(x,y,w,h) in enumerate(((-93,14,14,40),(-98,-4,18,52),(-95,-24,16,34),(-30,40,30,34),(-62,44,28,30))): tower(c,x,y,w,14,h,k%3)
         tlight(c,-10.0,CURB+.5); tlight(c,-61.5,CURB+.5) if 0 else None
     if lot:
-        cols=['#8E95C8','#23285A','#D9A13A','#2F55B8','#7E86C0','#B8385A','#23285A','#D9A13A','#2F55B8','#8E95C8','#B8385A']
+        cols=[('#8E95C8',5.2),('#23285A',8.2),('#D9A13A',11.2),('#2F55B8',14.2),('#8E95C8',17.2),('#7E86C0',20.35),('#2F55B8',22.65),('#B8385A',25.75),('#23285A',28.05),('#D9A13A',31.4)]
         A['cars']=[]
-        for i in range(11): o=props.car(c,cols[i],f'car{i}'); o.location=(4.65+3.3*i,8.6,0); A['cars'].append(o)
+        for i,(cc,cx) in enumerate(cols): o=props.car(c,cc,f'car{i}'); o.location=(cx,5.6,0); A['cars'].append(o)
         for k,(x,y,w,h) in enumerate(((2,30,17,44),(20,27,16,38),(37,32,17,50),(56,30,18,40))): tower(c,x,y,w,12,h,k%3)
         lamp(c,8,6.2); lamp(c,24,6.2); far_crowd(c)
         for x in(13.6,33.4): m=Mesh(); m.box((0,0,2.2),(.5,.5,4.4),T('col_n','#3F3A6C','#8E86B8')); m.box((0,0,3.2),(.53,.53,.5),emit('cyb','#57C4E8')); o=m.obj('pil',c); o.location=(x,12.2,0)
@@ -61,17 +61,17 @@ def busstop(c):
     for (a,b,k) in(((.62,2.15),(1.05,1.98),'#C8433E'),((1.05,1.98),(1.30,2.12),'#2F8F96'),((.70,1.98),(1.28,1.86),'#2A2450')): m.cyl((a[0],.918,a[1]),(b[0],.918,b[1]),.022,emit('bs'+k,k),6)
     for k in range(6): m.box((.92,.918,1.55-.085*k),(.62-.10*(k%3),.006,.035),emit('ps_ln','#2A1F48'))
     m.box((-1.0,.92,1.55),(.78,.01,1.35),emit('bs_or','#F6A42E')); m.obj('bs_body',c,e,.010); t=text('07',.62,emit('ps_ln','#2A1F48'),c,(-1.0,.912,1.75),(R(90),0,0)); t.parent=e
-    s=Mesh(); s.box((0,-1.02,3.12),(4.5,.16,.78),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e,.012); t=text('07   BUS STOP',.56,emit('bs_t','#FFF2C0',1.1),c,(0,-1.112,3.12),(R(90),0,0)); t.parent=e
+    s=Mesh(); s.box((0,-1.02,3.12),(4.5,.16,.78),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e,.012); t=text('07  BUS STOP',.70,emit('bs_t','#FFF2C0',1.1),c,(0,-1.112,3.12),(R(90),0,0)); t.parent=e
     g=Mesh(); g.box((-1.88,.08,1.40),(.05,1.65,2.3),T('bs_g2','#2A6EA0','#8E86C8')); [g.box((-1.91,-.15+.17*k,1.7),(.012,.05,.55),cy,Matrix.Rotation(R(18),3,'X')) for k in range(3)]; g.box((-1.91,.08,1.05),(.012,1.5,.04),cy); A=g.obj('bs_glass',c,e); return {'e':e,'glass':A}
-def wall(c,x,i,y0=-1.4,y1=7.2,h=6.2,th=.85,hole=(1.7,1.55),seed=0):
+def wall(c,x,i,y0=.3,y1=8.0,h=6.2,th=.85,hole=(2.2,1.55),seed=0):
     """concrete-plank wall across the street. solid parts + loose blocks in the hole. returns dict"""
-    e=empty(f'wall{i}',c); e.location=(x,0,0); rd=random.Random(20+i+seed); pl=T('wall_p','#615588','#8A80BC'); pd=T('wall_d','#514878','#8A80BC'); band=('#E58A34','#46B4DC','#E58A34')[i]; bm=T('band'+band,band,'#A88AB0'); wt=emit('wall_w','#FFF6DC'); bz,by=.62,.96
+    e=empty(f'wall{i}',c); e.location=(x,0,0); rd=random.Random(20+i+seed); pl=T('wall_p','#635789','#B0A4CC'); pd=T('wall_d','#5C5083','#B0A4CC'); band=('#E58A34','#46B4DC','#E58A34')[i]; bm=T('band'+band,band,'#A88AB0'); wt=emit('wall_w','#FFF6DC'); bz,by=.62,.96
     ny=int(round((y1-y0)/by)); nz=int(round(h/bz)); m=Mesh(); L=[]
     for a in range(ny):
         for b in range(nz):
-            p=V((0,y0+(a+.5)*by,(b+.5)*bz)); mt=bm if b==5 else (pl if (a+b)%3 else pd); d=math.hypot((p.y-hole[0])/1.55,(p.z-hole[1])/1.75)
-            if d<1.0: L.append((p,mt,b))
-            else: m.box(p,(th,by*.995,bz*.99),mt)
+            p=V((0,y0+(a+.5)*by,(b+.5)*bz)); mt=bm if b==5 else (pl if (a+b)%3 else pd); loose=a>=1
+            if loose: L.append((p,mt,b))
+            else: m.box(p,(th,by*.995,bz*.99),mt); [m.box(p+V((0,0,q)),(th+.012,by*.93,.012),T('wall_l','#4C4272','#B0A4CC')) for q in(-.10,.13)] if (a*3+b)%4==0 else None
     for b in(2.1,3.4,4.7): 
         for s in(1,-1): m.box((s*.10,y0-.012,b+s*0),(.30,.02,.07),wt,Matrix.Rotation(R(38 if s>0 else -38),3,'Y')) if 0 else None
         m.box((-.02,y0-.012,b+.085),(.26,.02,.075),wt,Matrix.Rotation(R(-38),3,'Y')); m.box((-.02,y0-.012,b-.085),(.26,.02,.075),wt,Matrix.Rotation(R(38),3,'Y'))
@@ -84,13 +84,13 @@ def burst(blocks,c0,t0,f0,f1,v=(-7,0,2.2),spread=4.5,g=16,seed=1,origin=(0,0,0))
     """ballistic debris in the parent's space; frame t0 = hit"""
     rd=random.Random(seed); c0=V(c0)
     for o in blocks:
-        p0=V(o['r']); d=(p0-c0); d=d.normalized() if d.length>.01 else V((0,0,1)); vel=V(v)*rd.uniform(.35,1.1)+d*spread*rd.uniform(.4,1.1)+V((rd.uniform(-1,1),rd.uniform(-1.4,.8),rd.uniform(0,2.6))); w=V((rd.uniform(-7,7),rd.uniform(-7,7),rd.uniform(-7,7)))
+        p0=V(o['r']); d=(p0-c0); d=d.normalized() if d.length>.01 else V((0,0,1)); fo=1/(1+((p0-c0).length/2.6)**2); vel=V(v)*rd.uniform(.35,1.1)*fo+d*spread*rd.uniform(.4,1.1)*(.35+.65*fo)+V((rd.uniform(-1,1),rd.uniform(-1.4,.8),rd.uniform(0,2.6))); w=V((rd.uniform(-7,7),rd.uniform(-7,7),rd.uniform(-7,7)))
         for f in range(f0,f1+1):
             t=max(0,(f-t0)/30); z=p0.z+vel.z*t-g*t*t/2; zz=max(z,.22); tg=t if z>.22 else t; k=1.0
             if z<.22: # slide to rest
                 th=(vel.z+math.sqrt(vel.z**2+2*g*(p0.z-.22)))/g; dt=t-th; k=(th+(1-math.exp(-5*dt))/5)/t
             q=p0+V((vel.x,vel.y,0))*t*k; o.location=(q.x,q.y,zz); a=t*k; o.rotation_euler=(w.x*a,w.y*a,w.z*a); o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
-def row(c,name,n=7,w=8.6,parent=None):
+def row(c,name,n=7,w=6.4,parent=None):
     """bench of seats on a deck with the yellow edge: deck top z=0, front edge at y=-1.0, faces -Y"""
     e=empty(name,c); e.parent=parent; m=Mesh(); og=T('dk_o','#C8762E','#A8809C'); yl=emit('dk_y','#FFC94A'); bt=emit('dk_b','#FFE2A8'); un=T('dk_u','#7E78B4','#8A80BC'); st=T('seat','#27408E','#8A86C8',.0); sb=T('seat_b','#1E3278','#8A86C8'); dk=T('dk_t','#4A4684','#8A80BC'); rl=T('rail','#8E88C0','#8A80BC')
     m.box((0,0,-.07),(w,2.0,.14),dk); m.box((0,-1.03,-.09),(w+.06,.10,.26),og); m.box((0,-1.04,.035),(w+.08,.12,.035),yl); [m.box((-w/2+w*(k+.5)/12,-1.085,-.10),(.05,.02,.05),bt) for k in range(12)]; m.box((0,.05,-.19),(w-.2,1.8,.10),un)
@@ -103,8 +103,8 @@ def grandstand(c,x=36.5,y=5.6):
     for gx in(-4.0,4.0):
         for gy,h in((-.6,3.2),(4.2,5.4)): m.box((gx,gy,h/2),(.22,.22,h),p)
         m.cyl((gx*.98,-.6,1.7),(gx*.72,-.6,3.1),.07,br,8)
-    m.box((0,5.4,2.4),(11,.3,4.8),bk); m.box((0,4.9,2.55),(8.8,.14,1.15),sg); m.box((7.6,4.8,2.2),(4.2,.6,4.4),bk); m.box((8.2,4.45,1.9),(1.5,.06,2.1),T('st_door','#24608C','#8A80BC')); m.box((6.4,4.45,3.65),(6,.08,.10),emit('cyb','#57C4E8'))
-    m.obj('stand_m',c,e); t=text('END ZONE  07',.92,emit('bs_t','#FFF2C0',1.1),c,(0,4.82,2.55),(R(90),0,0)); t.parent=e
+    m.box((0,5.4,2.4),(11,.3,4.8),bk); m.box((0,4.9,2.15),(10.2,.14,1.75),sg); m.box((7.6,4.8,2.2),(4.2,.6,4.4),bk); m.box((8.2,4.45,1.9),(1.5,.06,2.1),T('st_door','#24608C','#8A80BC')); m.box((6.4,4.45,3.65),(6,.08,.10),emit('cyb','#57C4E8'))
+    m.obj('stand_m',c,e); t=text('END ZONE  07',1.42,emit('bs_t','#FFF2C0',1.1),c,(0,4.82,2.15),(R(90),0,0)); t.parent=e
     rows=[row(c,f'row{k}',parent=e) for k in range(4)]
     for k,r in enumerate(rows): r.location=(0,-.2+1.35*k,3.35+.72*k)
     return {'e':e,'rows':rows}

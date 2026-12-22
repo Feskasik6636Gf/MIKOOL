@@ -45,7 +45,7 @@ def toon(name,col,shade='#B08FC4',hl=0.0,thr=-.05,tint=True,tex=None):
     sh=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); sh.inputs['Factor'].default_value=1; L(src,sh.inputs[6]); sh.inputs[7].default_value=lin(shade)
     mx=_n(nt,'ShaderNodeMix',data_type='RGBA'); L(st.outputs[0],mx.inputs['Factor']); L(sh.outputs[2],mx.inputs[6]); L(src,mx.inputs[7]); last=mx.outputs[2]
     if hl:
-        s2=_n(nt,'ShaderNodeMapRange'); s2.inputs[1].default_value=.90; s2.inputs[2].default_value=.915; L(dot.outputs['Value'],s2.inputs[0]); s2.inputs[4].default_value=hl
+        s2=_n(nt,'ShaderNodeMapRange'); s2.inputs[1].default_value=.925; s2.inputs[2].default_value=.95; L(dot.outputs['Value'],s2.inputs[0]); s2.inputs[4].default_value=hl
         h=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='SCREEN'); L(s2.outputs[0],h.inputs['Factor']); L(last,h.inputs[6]); h.inputs[7].default_value=(1,1,1,1); last=h.outputs[2]
     if tint:
         t=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); t.inputs['Factor'].default_value=1; L(last,t.inputs[6]); L(lg.outputs['Tint'],t.inputs[7]); last=t.outputs[2]

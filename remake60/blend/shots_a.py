@@ -1,0 +1,203 @@
+"""Shots 1-21: arena."""
+import bpy, math
+from mathutils import Vector as V, Matrix, Euler
+import toon, props, arena
+from anim import *
+CR=(0,0,0)
+def base(S,crater=True,score=52,roof=True,light=(-.40,-.62,.68),tint='#FFFFFF'):
+    arena.build(roof=roof); toon.set_light(light,tint); toon.set_fog('#4A55A0',14,95,.34); 
+    if score: S.sb=props.scoreboard(S.col,(19.6*math.sin(R(score)),19.6*math.cos(R(score)),7.8),-score)
+    if crater: S.cr=props.crater(S.col,c=CR)
+def bus_rig(S): b=props.bus(S.col); b.rotation_mode='XYZ'; return b
+def rot(z=0,x=0,y=0): return Euler((R(x),R(y),R(z)),'XYZ').to_matrix().to_4x4()
+def smear(S,a,sd,rng,back=.55):
+    """marks frames where the post stage draws the translucent fist trail"""
+    def up(f):
+        if rng[0]<=f<=rng[1]: S.track(f'sm_{a.name}_{sd}_h',a.palm(sd,(0,.05,0)).translation); S.track(f'sm_{a.name}_{sd}_e',a.pt('fa'+sd,(0,-.12,0)))
+    S.on(up)
+def glow(S,a,K,pt=lambda a:a.CM and (a.W@a.CM@V((0,-.16,1.10))),col='#B58CFF',r=.62,name='glow'):
+    """energy light on the body; K {frame: power}"""
+    def up(f):
+        k=curve(K,f); p=pt(a); toon.set_light(glow=(p,col,r,k)); S.key and [bpy.data.node_groups['SHOT_LIGHT'].nodes['GK'].outputs[0].keyframe_insert('default_value',frame=f),bpy.data.node_groups['SHOT_LIGHT'].nodes['GPOS'].inputs[0].keyframe_insert('default_value',frame=f)]
+        if k>.03: S.track(name,p); S.pts[name][f].append(round(k,3))
+    S.on(up)
+# rival fighting poses (right hand leads towards the hero, body turned to camera)
+RG=P(GUARD,hL=(.13,-.33,1.20),eL=(.8,.4,-1.2),hR=(-.13,-.52,1.36),eye='angry',mouth='grit',fL=(.13,.24,0,0,20),fR=(-.10,-.30,0,0,0),head=(-4,0,20),chest=(12,0,0))
+RCR=P(RG,hR=(-.06,-.98,1.36),hL=(.14,-.24,1.30),chest=(20,0,24),pelvis=(6,0,10),hip=(0,-.08,-.08),head=(-14,0,0))   # right straight
+RCL=P(RG,hL=(.02,-.92,1.36),hR=(-.17,-.24,1.36),chest=(20,0,-20),pelvis=(6,0,-10),hip=(0,-.08,-.08),head=(-14,0,36))  # left straight
+def s01(S):
+    base(S,False); b=bus_rig(S); R0=(4.6,2.0,0); r=S.actor('rival',{1:P(STAND,pos=R0,yaw=-40,hL=(.22,-.10,1.72),hR=(-.22,-.10,1.72),eye='angry',mouth='grit',sL='open',sR='open'),20:P(hL=(.36,-.14,1.62),hR=(-.42,-.30,1.36),yaw=-38,chest=(-6,0,0),fL=(.24,.12,0,0,20),fR=(-.26,-.20,0,0,-10),hip=(0,0,-.10)),25:P(hR=(-.62,-.22,1.18),hL=(.40,-.10,1.58),chest=(-4,8,0)),49:P(hR=(-.60,-.30,1.14),hL=(.46,-.02,1.62),chest=(-10,10,10),hip=(.03,.05,-.12)),53:P(hL=(.10,-.60,1.50),chest=(18,0,-20),hip=(0,-.10,-.10),yaw=-60),60:P(hL=(.05,-.70,1.20))})
+    h=S.actor('hero',{1:P(STAND,pos=(-6.2,-5.0,0),yaw=70)}); 
+    def bm(f):
+        # x,y on screen, frame height at the bus depth, heading, pitch (nose up), roll of the belly towards the camera
+        x,y,Hb,yw,pit,rol=curve({1:(.62,.545,16,-90,0,0),14:(.62,.50,12.5,-90,1,0),18:(.60,.36,8.6,-96,6,8),25:(.60,.20,6.2,-104,15,20),36:(.60,.18,5.3,-106,16,24),49:(.62,.10,4.7,-106,10,24),52:(.60,.12,5.4,-104,6,20),55:(.52,.22,7.0,-70,2,12),60:(.46,.32,7.6,-56,3,6)},f)
+        S.put(b,mat=Matrix.Translation(S.world(x,y,Hb))@rot(yw)@Matrix.Rotation(R(-pit),4,'X')@Matrix.Rotation(R(-rol),4,'Y')@Matrix.Translation((0,0,-1.75)))
+    S.on(bm); glow(S,r,{1:0,26:0,34:.5,49:.95,52:.4,55:0}); S.on(lambda f:S.track('palmL',r.palm('L').translation)); S.on(lambda f:S.track('feet',(R0[0],R0[1]-.3,0)))
+    S.camera({1:dict(P=R0,az=6,el=13,H=15.5,at=(.60,.62),fov=46,roll=0),12:dict(H=13.5,at=(.60,.62),az=4),17:dict(H=9,at=(.58,.72),az=-2,el=2),21:dict(H=4.6,at=(.52,.98),az=-6,el=-9,roll=5),25:dict(H=2.75,at=(.50,1.30),el=-13,roll=6),36:dict(H=2.05,at=(.50,1.55),roll=4),49:dict(H=1.70,at=(.44,1.72),az=-8,roll=2),54:dict(H=4.6,at=(.62,1.0),el=-6,az=6,roll=0),60:dict(H=15.0,at=(.885,.74),az=24,el=-3,roll=-2)})
+    S.meta=dict(phone=(1,12),live=(1,49),lower=(1,20))
+def s02(S):
+    base(S,False); b=bus_rig(S); H=(-1.0,0,0); hand=('w',-.38,-.12,1.66); BY=-75
+    h=S.actor('hero',{61:P(STAND,pos=H,yaw=46,hL=(.02,-.62,1.40),oL=((0,-.3,1),(0,-1,.2)),sL='open',hR=(-.24,.02,.74),fL=(.10,-.36,0,0,6),fR=(-.08,.32,0,14,-10),eye='calm'),63:P(hL=hand,hip=(0,.05,-.05)),65:P(hL=hand,hip=(0,.24,-.20),chest=(-8,0,10),hR=(-.46,.10,.98),fL=(.12,-.30,0,0,8),fR=(-.10,.42,0,10,-20)),69:P(hL=hand,hip=(0,.26,-.20),hR=(-.45,.16,.86)),77:P(hL=hand,hip=(0,.08,-.04),chest=(0,0,6),hR=(-.25,.06,.74))})
+    def bm(f):
+        x,y,z,pit,yw=curve({61:(2.5,1.0,1.3,4,-4),63:(.06,.05,.42,2,0),65:(-.10,-.05,.44,-3,0),69:(0,0,.38,0,0),77:(.05,.03,.34,0,0)},f); d=V((math.sin(R(BY)),-math.cos(R(BY)),0)); c=V((-.36,-.12,0))-d*4.86+V((x,y,z)); S.put(b,mat=Matrix.Translation(c)@rot(BY+yw)@Matrix.Rotation(R(-pit),4,'X')); props.spin(b,S.col,f*.10,f if S.key else None)
+    S.on(bm); S.on(lambda f:S.track('hit',(-.36,-.2,1.6))); S.on(lambda f:S.track('ground',(-1.0,-.3,0)))
+    S.camera({61:dict(P=(-1,0,.9),az=0,el=2,H=3.05,at=(.385,.62),fov=36,roll=0),64:dict(at=(.40,.62)),69:dict(H=3.20,at=(.34,.63)),77:dict(H=3.18,at=(.355,.62))}); S.meta=dict(shake=[(63,.022,3)],flash=(63,))
+def s03(S):
+    base(S,False); b=bus_rig(S); H=(-1.0,0,0); BY=-66; d=V((math.sin(R(BY)),-math.cos(R(BY)),0)); hp=V((-.48,-.12,1.68)); piv=V((-.48,-.12,0))-d*4.80
+    def bm(f):
+        pit=curve({78:0,90:-2,95:-7,99:-30},f); up=curve({78:0,90:.03,99:.10},f); M=Matrix.Translation(piv+V((0,0,up)))@rot(BY); q=Matrix.Translation((0,-4.7,1.5))@Matrix.Rotation(R(-pit),4,'X')@Matrix.Translation((0,4.7,-1.5)); S.bM=M@q; S.put(b,mat=S.bM)
+    S.on(bm)
+    def hk(f):
+        p=keyed({78:P(STAND,pos=H,yaw=34,hip=(0,.04,-.03),chest=(2,0,8),head=(0,0,4),eye='calm'),90:P(hip=(0,.02,-.02)),99:P(hip=(0,-.06,-.20),chest=(10,-6,14),head=(-6,6,-10))},f); t=curve({78:0,90:.03,99:.10},f); return P(p,hL=('w',hp.x+t*.5,hp.y,hp.z+t),oL=((-.05,-.2,1),(0,-1,.1)),sL='open')
+    S.actor('hero',fn=hk); S.on(lambda f:S.track('hit',tuple(hp)))
+    S.camera({78:dict(P=(-1,0,1.505),az=2,el=-5,H=1.10,at=(.36,.44),fov=34,roll=0),90:dict(at=(.33,.42),el=-7),95:dict(at=(.31,.49),roll=-1),99:dict(at=(.27,.64),el=-13,roll=-6,H=1.12)})
+def s04(S):
+    base(S,False); b=bus_rig(S); H=(-1.2,0,0)
+    h=S.actor('hero',{100:P(STAND,pos=H,yaw=60,hR=(-.10,-.30,1.70),hL=(.26,-.20,1.55),sR='open',sL='open',hip=(0,-.04,-.10),chest=(-8,0,0),fL=(.12,-.28,0,0,8),fR=(-.10,.28,0,12,-20)),103:P(hR=(-.08,-.48,1.78),hL=(.18,-.42,1.74),hip=(0,-.05,.02),chest=(-14,0,0),head=(-16,0,0)),110:P(hR=(-.10,-.52,1.70)),120:P(hR=(-.16,-.40,1.50),hL=(.2,-.2,1.3))})
+    def bm(f):
+        x,y,z,pit,rol,yw=curve({100:(1.2,3.2,5.6,-46,0,-70),102:(2.6,5.4,10.5,-62,14,-54),104:(6.0,11.0,19,-80,30,-30),108:(13.5,34,62,-130,80,20),112:(21,75,150,-200,120,60),120:(24,90,190,-240,150,80)},f); S.put(b,mat=Matrix.Translation((x,y,z))@rot(yw)@Matrix.Rotation(R(rol),4,'Y')@Matrix.Rotation(R(-pit),4,'X')@Matrix.Translation((0,0,-1.6)),vis=f<113); S.track('star',(x,y,z))
+    S.on(bm)
+    S.camera({100:dict(P=(-1.2,0,1.2),az=14,el=-8,H=4.6,at=(.39,.66),fov=74,roll=0),102:dict(el=-18,at=(.38,.78)),104:dict(H=5.0,el=-34,at=(.375,.99),az=20),108:dict(H=5.2,el=-41,at=(.36,.965),az=24),120:dict(H=5.3,el=-42,at=(.38,.95),az=25)})
+FALL=P(STAND,hL=(.10,-.26,1.74),hR=(-.12,-.16,1.66),eL=(.8,-.2,.2),eR=(-.8,-.2,.2),fL=(.10,-.30,.42,20,6),fR=(-.10,.46,.30,58,-6),hip=(0,0,0),chest=(6,0,0),eye='angry',mouth='grit')
+def s05(S):
+    base(S,False); S.actor('hero',{121:P(STAND,pos=(-6.4,-3.8,0),yaw=70)}); r=S.actor('rival',{121:P(FALL,pos=(0,0,15.5),yaw=-38),128:P(pos=(0,0,9.0),yaw=-46,fL=(.10,-.36,.36,20,6)),134:P(pos=(0,0,3.6),yaw=-62,hL=(.08,-.36,1.68),fL=(.10,-.34,.30,10,6),fR=(-.10,.40,.34,60,-6))},shadow=False)
+    S.camera({121:dict(P=lambda f:(0,0,r.p['pos'][2]+1.15),az=6,el=-42,H=2.75,at=(.49,.47),fov=50,roll=0),126:dict(el=-30,at=(.50,.42),H=2.55),130:dict(el=-13,at=(.47,.40),H=2.35),134:dict(el=0,at=(.40,.53),H=2.05,roll=1)}); S.meta=dict(mb=(0,-26,121,134),speed=(121,134))
+def s06(S):
+    base(S,True,False,False); r=S.actor('rival',{135:P(FALL,pos=(.15,.55,4.4),yaw=-40),143:P(pos=(.10,.35,2.9),hL=(.16,-.36,1.45),hR=(-.18,-.34,1.40),hip=(0,0,-.1),chest=(16,0,0)),150:P(pos=(.0,.05,.6),hL=(.22,-.44,.70),hR=(-.24,-.42,.72),hip=(0,0,-.25),chest=(38,0,0),fL=(.18,-.20,.2,0,20),fR=(-.18,.20,.2,20,-20)),152:P(pos=(0,-.05,-.42),hL=(.30,-.42,.50),hR=(-.30,-.42,.50),hip=(0,.05,-.34),chest=(40,0,0),fL=(.24,-.05,0,0,30),fR=(-.24,.2,0,30,-20)),160:P(pos=(0,-.05,-.45),chest=(28,0,0),hip=(0,.05,-.32))})
+    S.on(lambda f:S.put(S.cr,vis=f>=152,scale=curve({151:.3,152:.75,154:1.06,157:1.0},f)))
+    H0=(-1.0,-.45,0); S.actor('hero',{135:P(STAND,pos=(-1.0,-.2,0),yaw=80,hL=(.3,-.3,1.1),hR=(-.35,-.2,1.0),hip=(0,.1,-.26),fL=(.14,-.38,0,0,8),fR=(-.12,.42,0,20,-20)),143:P(pos=(-1.25,-.3,0)),149:P(pos=(-1.75,-.4,0),hip=(0,.2,-.34),chest=(-14,0,0)),153:P(pos=(-2.35,-.5,0),hip=(0,.05,-.30),chest=(8,0,0),hL=(.25,-.42,1.0),hR=(-.25,-.38,1.0)),160:P(pos=(-2.55,-.55,0),hip=(0,0,-.10),yaw=66)})
+    rk=[props.rock(S.col,f'dr{i}',.10+.10*((i*7)%5)/5,i) for i in range(34)]
+    def dm(f):
+        for i,o in enumerate(rk):
+            t=max(0,(f-152)/30); a=i*2.4; v=(1.4+.9*((i*13)%7)/7); z=.2+(4.6+3.0*((i*5)%6)/6)*t-9*t*t; rr=1.0+v*t*2.0; S.put(o,(rr*math.cos(a),rr*math.sin(a),max(z,.05)),(t*300+i*40,t*200,0),vis=f>=152)
+    S.on(dm); S.on(lambda f:S.track('ctr',CR))
+    S.camera({135:dict(P=(0,0,0),az=8,el=60,H=9.6,at=(.655,.60),fov=36,roll=-4),142:dict(H=8.6,at=(.63,.62)),150:dict(H=7.4,at=(.63,.58),el=57),153:dict(H=7.2,at=(.53,.58)),160:dict(H=6.9,at=(.52,.57),el=55)}); S.meta=dict(shake=[(152,.02,3)],flash=())
+def s07(S):
+    base(S,score=0); k=props.heldrock(S.col); r=S.actor('rival',fn=lambda f:P(STAND,pos=tuple(curve({161:(-1.02,-1.28,-1.02),165:(-.92,-1.28,-1.25),168:(-.4,-1.3,-1.6),181:(-.4,-1.3,-3)},f)),yaw=-84,eye='angry',mouth='grit',head=(-22,0,14)),shadow=False)
+    WK=P(STAND,pos=(-2.5,.0,0),yaw=30,eye='calm'); w=lambda ph,**q:P({k_:v for k_,v in walk(ph).items()},**q)
+    h=S.actor('hero',{161:P(w(.10),pos=(-2.65,.35,0),yaw=28,hR=(-.20,-.30,1.08),sR='open',oR=((.2,-.5,.6),(0,-1,0)),eye='calm',mouth='line'),165:P(w(.35),pos=(-2.50,.10,0),hR=(-.16,-.34,1.16),sR='open'),169:P(STAND,pos=(-2.42,-.02,0),yaw=30,hL=(.17,-.40,1.26),sL='grip',hR=STAND['hR'],sR='fist'),181:P(hL=(.18,-.40,1.25),head=(0,0,2))})
+    def rm(f):
+        t=min(1,(f-161)/7); q=h.palm('L',(0,.04,0)).translation; a=V((-1.2,-1.2,.9)); p=a.lerp(q+V((.02,-.05,.10)),t**1.3)+V((0,0,.9*math.sin(math.pi*t)*(1-t*.4))); S.put(k,p,(-8,10+(1-t)*500,20+(1-t)*300))
+    S.on(rm); rk=[props.rock(S.col,f'dr{i}',.06+.12*((i*7)%5)/5,i+3) for i in range(22)]
+    def dm(f):
+        for i,o in enumerate(rk): t=(f-161)/30+.16; x=-3.9+5.2*((i*11)%22)/22; y=-1.6+3.6*((i*5)%7)/7; z=2.0+1.1*((i*3)%5)/5-1.0*t-4.2*t*t; S.put(o,(x,y,z),(t*200+i*50,t*160,i*30),vis=z>.05)
+    S.on(dm)
+    S.camera({161:dict(P=lambda f:(curve({161:-2.65,165:-2.50,169:-2.42},f),curve({161:.35,165:.10,169:-.02},f),1.25),az=2,el=5,H=2.10,at=(.265,.36),fov=36,roll=5),165:dict(H=1.78,at=(.36,.55),roll=4),169:dict(H=1.36,at=(.42,.61),el=2,roll=2,az=0),181:dict(H=1.31,at=(.44,.64),roll=0,az=-2)})
+def s08(S):
+    base(S,False,0); k=props.heldrock(S.col); h=S.actor('hero',{182:P(STAND,pos=(-2.42,0,0),yaw=30,hL=(.14,-.42,1.06),sL='open',oL=((.1,-1,.2),(0,.0,1)),hR=(-.26,0,.78),mouth='talk',head=(4,0,6)),186:P(mouth='smirk'),187:P(hL=(.15,-.42,1.07)),190:P(hL=(.20,-.40,.90),oL=((.3,-1,-.5),(0,-.5,1)),mouth='line'),192:P(hL=(.26,-.36,.90),oL=((.4,-1,.2),(0,0,1)),head=(4,0,0))})
+    def rm(f):
+        q=h.palm('L',(0,.05,0)).translation+V((0,-.01,.13)); t=max(0,(f-188)/30); S.put(k,q+V((.10*t*8,-.1*t,-6*t*t*2.6)) if f>188 else q,(-6,8+t*420,20),vis=f<192)
+    S.on(rm); S.camera({182:dict(P=(-2.42,0,1.505),az=-4,el=9,H=1.24,at=(.485,.40),fov=32,roll=0),192:dict(at=(.485,.385),H=1.22,el=8)})
+def prof(p,dy,dc):
+    """legs closer to profile, chest turned back to the camera"""
+    q=P(p)
+    if 'yaw' in q: q['yaw']+=dy
+    if 'chest' in q: c=q['chest']; q['chest']=(c[0],c[1],c[2]+dc)
+    return q
+def swap(p):
+    """same pose, gestures done by the other arm"""
+    q=P(p)
+    for a in 'hoes':
+        for x,y in(('L','R'),('R','L')):
+            q.pop(a+x,None)
+            if a+y in p:
+                v=p[a+y]; q[a+x]=v if a=='s' or v is None else tuple((-t[0],)+tuple(t[1:]) for t in v) if a=='o' else ((v[0],-v[1])+tuple(v[2:]) if isinstance(v[0],str) else (-v[0],)+tuple(v[1:]))
+    if 'yaw' in q: q['yaw']=q['yaw']-10
+    return q
+def fight(S,hk,rk,cam,sm=(),score=52,**k):
+    base(S,score=score); h=S.actor('hero',{f:prof(swap(p),12,-16) for f,p in hk.items()}); r=S.actor('rival',{f:prof(p,-16,20) for f,p in rk.items()}); S.camera(cam); [smear(S,r,sd,g) for sd,g in sm]; return h,r
+HS=P(STAND,eye='calm',mouth='line')
+DODGE=P(HS,hip=(0,.06,-.28),chest=(-30,0,0),pelvis=(-10,0,0),head=(26,0,0),hL=(.20,-.22,.82),hR=(-.20,-.20,.80),fL=(.11,-.42,0,0,8),fR=(-.10,.26,0,20,-12))
+DUCK=P(HS,hip=(0,.04,-.42),chest=(18,0,0),pelvis=(6,0,0),head=(-16,0,0),hL=(.22,-.34,.80),hR=(-.22,-.10,.78),fL=(.12,-.34,0,0,8),fR=(-.12,.38,0,40,-12))
+def s09(S):
+    fight(S,{193:P(HS,pos=(-2.95,0,0),yaw=66,hR=(-.12,-.46,.98),sR='open',fL=(.09,-.26,0,0,6),fR=(-.09,.22,0,10,-10)),201:P(hR=(-.16,-.20,.80),sR='fist',yaw=58),210:P(hR=(-.14,-.16,.80),yaw=55,fL=(.09,-.20,0,0,6))},
+    {193:P(RG,pos=(-1.05,.1,.02),yaw=-68,hR=(-.20,-.52,1.05),hL=(.30,.05,1.05),hip=(0,.05,-.16),chest=(14,0,0),sR='open'),196:P(pos=(-1.10,.1,.10),hR=(-.18,-.70,.86),chest=(30,0,20),hip=(0,0,-.36),hL=(.34,.10,.92)),200:P(pos=(-1.25,.1,.22),hR=(-.12,-.80,1.05),chest=(24,0,24),hip=(0,-.10,-.24),fR=(-.10,-.42,0,0,0),fL=(.12,.56,-.05,30,30),sR='fist'),205:P(pos=(-1.55,.1,.30),hR=(-.14,-.52,1.30),hL=(.20,-.18,1.36),chest=(12,0,10),hip=(0,-.05,-.10),fL=(.14,.44,.10,50,20)),210:P(RG,pos=(-1.62,.1,.30),yaw=-64,hip=(0,0,-.05))},
+    {193:dict(P=(-1.9,0,1.1),az=2,el=-6,H=3.45,at=(.475,.62),fov=36,roll=-7),201:dict(roll=-5,at=(.46,.63),el=-4,H=3.2),210:dict(roll=0,at=(.485,.60),el=-2,H=3.15)})
+def s10(S):
+    fight(S,{211:P(HS,pos=(-2.95,0,0),yaw=66,hR=(-.10,-.44,.98),sR='open'),217:P(hR=(-.08,-.52,1.08)),221:P(hR=(-.10,-.44,1.06)),224:P(DODGE,yaw=66,hip=(0,.10,-.36),chest=(-34,0,0)),232:P(DODGE,yaw=62,chest=(-22,0,0),hip=(0,.05,-.26))},
+    {211:P(RG,pos=(-1.75,.1,.30),yaw=-66),220:P(RG,chest=(4,0,-12)),223:P(RCR,hR=(-.06,-.92,1.36)),226:P(RCR),229:P(RG,hR=(-.10,-.60,1.34),chest=(16,0,8)),232:P(RG,hip=(0,-.04,-.10),chest=(14,0,6))},
+    {211:dict(P=(-2.0,0,1.1),az=3,el=0,H=3.55,at=(.575,.56),fov=36,roll=-1),221:dict(at=(.55,.58),el=3,H=3.4),226:dict(roll=-8,el=7,at=(.53,.62)),232:dict(roll=-10,el=9,at=(.52,.63),H=3.35)},[('R',(222,227))])
+def s11(S):
+    fight(S,{233:P(HS,pos=(-2.95,0,0),yaw=64,hR=(-.12,-.40,1.04),fR=(-.08,.26,0,10,-10),fL=(.1,-.22,0,0,6)),238:P(hR=(-.10,-.46,1.10)),243:P(DUCK,yaw=64),247:P(DUCK,yaw=66,hR=(-.10,-.62,.80),sR='open'),252:P(DUCK,yaw=60,hip=(0,.02,-.48)),257:P(DUCK,yaw=60,hR=(-.14,-.42,.95),hip=(0,.02,-.36))},
+    {233:P(RG,pos=(-1.72,.1,.30),yaw=-64),239:P(RG,chest=(2,0,-10)),243:P(RCR,hR=(-.06,-.90,1.36),hL=(.16,-.12,1.50)),247:P(RG,hR=(-.12,-.50,1.35),chest=(18,0,10),hip=(0,-.06,-.10)),252:P(RCR,chest=(26,0,28)),257:P(RG,chest=(18,0,8),hip=(0,-.10,-.10))},
+    {233:dict(P=(-2.0,0,1.1),az=5,el=-9,H=3.05,at=(.56,.61),fov=36,roll=1),243:dict(H=2.75,at=(.60,.60),el=-7),257:dict(H=2.65,at=(.61,.66),el=-5,roll=0)},[('R',(242,245)),('R',(250,254))])
+def s12(S):
+    fight(S,{258:P(DUCK,pos=(-2.95,-.2,0),yaw=66,hip=(0,.05,-.40)),263:P(DODGE,yaw=66,chest=(-28,0,0),hip=(0,.10,-.38)),268:P(DODGE,yaw=60,chest=(-18,0,0),hip=(0,.05,-.20)),274:P(HS,yaw=58,hR=(-.10,-.50,1.0),sR='open',hip=(0,0,-.10),fR=(-.1,.3,0,15,-10)),279:P(HS,hR=(-.06,-.62,1.08),hip=(0,0,-.12)),284:P(DUCK,yaw=64,hR=(-.10,-.50,1.0),sR='open')},
+    {258:P(RG,pos=(-1.72,.05,.28),yaw=-64,hR=(-.18,-.46,1.28),hL=(.20,-.25,1.0),hip=(0,0,-.16)),262:P(RCR,hip=(0,-.06,-.14)),267:P(RG,hR=(-.12,-.55,1.34),hip=(0,-.04,-.14)),274:P(RG),279:P(RCR,hR=(-.08,-.72,1.30),chest=(18,0,16)),283:P(RCR),284:P(RCR)},
+    {258:dict(P=(-2.0,0,1.0),az=8,el=33,H=3.6,at=(.50,.50),fov=36,roll=6),265:dict(el=30,at=(.50,.53),roll=3),274:dict(el=16,at=(.485,.56),roll=0,H=3.35),284:dict(el=8,at=(.55,.60),roll=-4,H=3.15)},[('R',(261,265)),('R',(281,284))])
+def s13(S):
+    fight(S,{285:P(DUCK,pos=(-2.95,-.1,0),yaw=66,hR=(-.14,-.40,1.0)),290:P(DUCK,hR=(-.08,-.62,1.05),sR='open',hip=(0,.05,-.44)),295:P(DODGE,yaw=60,hR=(-.10,-.50,.95),sR='open',hip=(0,.10,-.42)),301:P(DUCK,yaw=56,chest=(-6,0,0),hR=(-.02,-.58,.95),hip=(0,.05,-.44)),306:P(DUCK,yaw=60,hR=(-.06,-.60,1.06)),311:P(DUCK,yaw=56,chest=(-4,0,0),hR=(-.05,-.56,1.02))},
+    {285:P(RCR,pos=(-1.72,.05,.28),yaw=-46,hL=(.40,-.05,1.24)),290:P(RCL,hL=(-.06,-.52,1.36),hip=(0,0,-.05)),295:P(RG,hR=(-.24,-.42,1.26),hL=(.18,-.36,1.30)),301:P(RG,hR=(-.20,-.50,1.30),chest=(18,0,8),hip=(0,-.08,-.10)),305:P(RCR,chest=(24,0,30),hR=(-.04,-.88,1.42)),311:P(RG,hip=(0,0,-.05),yaw=-42)},
+    {285:dict(P=(-2.0,0,1.1),az=8,el=10,H=3.0,at=(.52,.66),fov=36,roll=-3),295:dict(at=(.52,.64),H=2.75,el=8,roll=0),311:dict(H=2.55,at=(.53,.66),el=5,roll=1,az=4)},[('R',(285,287)),('L',(288,292)),('R',(303,308))])
+def s14(S):
+    fight(S,{312:P(DUCK,pos=(-2.95,-.1,0),yaw=52,chest=(-6,0,0),hR=(-.06,-.52,.96),sR='open',hip=(0,.05,-.34)),317:P(DODGE,yaw=60,chest=(-20,0,8),hip=(0,.12,-.40)),321:P(DODGE,yaw=58,chest=(-20,0,6),hip=(0,.10,-.38)),326:P(HS,yaw=54,hR=(-.04,-.52,.96),sR='open',chest=(-10,0,0),hip=(0,.05,-.12)),330:P(HS,yaw=58,hR=(-.06,-.50,1.02),hL=(.05,-.42,1.02),sL='open',sR='open',hip=(0,0,-.04),chest=(0,0,0))},
+    {312:P(RG,pos=(-1.70,.05,.28),yaw=-64,hR=(-.24,-.40,1.24)),316:P(RCR),320:P(RCR,hL=(.14,-.1,1.3)),324:P(RG,pos=(-1.55,.05,.28)),330:P(RG,pos=(-1.10,.1,.28))},
+    {312:dict(P=(-2.95,-.1,1.505),az=0,el=6,H=2.0,at=(.36,.55),fov=32,roll=1),317:dict(at=(.33,.58),H=1.95),323:dict(at=(.38,.46)),330:dict(at=(.52,.28),H=1.72,el=5)},[('R',(314,322))])
+def _pole(S,js,base,dirv,bends=(0,0,0),roll=0):
+    """tower with its foot at base pointing along dirv; bends in degrees around local Y"""
+    d=V(dirv).normalized(); x=V((0,1,0)).cross(d); x=x.normalized() if x.length>.05 else V((1,0,0)); y=d.cross(x); M=Matrix((x,y,d)).transposed().to_4x4(); S.put(js[0],mat=Matrix.Translation(base)@M@Matrix.Rotation(R(roll),4,'Z'))
+    for j,b in zip(js[1:],bends): S.put(j,rot=(0,b,0))
+HOLD=P(RG,mouth='grit',sL='grip',sR='grip')
+def s15(S):
+    base(S,score=0); js=props.tower(S.col); h=S.actor('hero',{331:P(HS,pos=(-3.35,-.3,0),yaw=42),341:P(yaw=46,hR=(-.26,.02,.76)),352:P(yaw=48)})
+    pk={331:((-1.95,-.05,.30),(0,0,1)),341:((-1.95,-.05,.34),(.10,0,1)),345:((-1.95,-.05,.36),(.14,0,1)),348:((-2.05,-.05,.62),(.36,0,1)),352:((-2.25,-.05,1.05),(.72,0,1))}
+    def pm(f): b=curve({k:v[0] for k,v in pk.items()},f); d=curve({k:v[1] for k,v in pk.items()},f); S.pb,S.pd=V(b),V(d).normalized(); _pole(S,js,b,d)
+    S.on(pm)
+    def rk(f):
+        pm(f); q=keyed({331:P(HOLD,pos=(-1.42,.12,.28),yaw=-72,hip=(0,0,-.03),fR=(-.10,-.30,0,0,0),fL=(.14,.28,0,10,20)),341:P(hip=(0,.02,-.24),chest=(22,0,0),yaw=-60),345:P(hip=(0,.02,-.26),chest=(22,0,0)),349:P(hip=(0,.05,-.04),chest=(4,0,0)),352:P(hip=(0,.05,-.02),chest=(-2,0,0),yaw=-66)},f); lo=curve({331:1.05,341:.80,348:.72,352:.55},f); a=S.pb+S.pd*lo+V((.10,-.14,0)); b=S.pb+S.pd*(lo+.52)+V((.10,-.14,0)); return P(q,hR=('w',*a),hL=('w',*b))
+    S.actor('rival',fn=rk)
+    S.on(lambda f:S.track('ground',(-1.9,-.3,.2)))
+    S.camera({331:dict(P=(-2.0,0,1.1),az=6,el=-10,H=3.65,at=(.47,.66),fov=46,roll=-3),341:dict(H=3.5,at=(.45,.64)),352:dict(H=3.9,at=(.43,.86),el=-14,roll=0)}); S.meta=dict(shake=[(346,.012,3)],flash=(346,))
+def _swing(S,f):
+    """light tower swung like a bat; bends against the hero's forearm from 386"""
+    x,y,z=curve({353:(-1.35,-.35,1.0),371:(-1.3,-.4,1.15),379:(-1.25,-.35,1.25),384:(-1.1,-.5,1.35),386:(-1.0,-.5,1.40),397:(-1.0,-.5,1.30)},f); a,h=curve({353:(48,0),362:(46,0),371:(62,6),379:(103,10),384:(150,8),386:(164,4),389:(168,3),397:(170,3)},f); return V((x,y,z)),V((math.cos(R(a)),math.sin(R(h))*.3,math.sin(R(a))))
+def s16(S):
+    base(S); js=props.tower(S.col); jb=props.tower(S.col,'tb',sl=(1.9,1.0,1.0,1.2))
+    def pm(f):
+        b,d=_swing(S,f)
+        if f>=386: b=V((-.85,.05,curve({386:1.10,397:.92},f))); d=(V((-2.45,.05,1.58))-b).normalized(); bn=curve({386:(-6,-8,-6),389:(-34,-24,-10),397:(-46,-30,20)},f)
+        else: bn=(0,0,0)
+        S.pb,S.pd=b,d; _pole(S,js,b-d*.55,d,(0,0,0)); _pole(S,jb,b-d*.1,d,bn); S.put(js[0],vis=f<386); S.put(jb[0],vis=f>=386)
+    S.on(pm)
+    h=S.actor('hero',{353:P(HS,pos=(-2.75,-.2,0),yaw=50),379:P(yaw=56,hR=(-.24,-.06,.82)),384:P(hR=(-.16,-.36,1.30),hL=(.20,-.30,1.20),hip=(0,.02,-.08)),386:P(hR=(-.10,-.42,1.46),hL=(.16,-.36,1.44),hip=(0,.06,-.16),chest=(-6,0,10),fL=(.12,-.24,0,0,6),fR=(-.12,.34,0,12,-20)),397:P(hR=(-.10,-.42,1.40),hL=(.14,-.36,1.42),hip=(0,.05,-.12))})
+    def rk(f):
+        pm(f); q=keyed({353:P(HOLD,pos=(-.95,.05,.05),yaw=-69,hip=(0,0,-.08),chest=(0,0,-14)),371:P(chest=(-4,0,-18),pos=(-1.0,.05,.22)),379:P(pos=(-1.05,.05,.28),chest=(4,0,0),fR=(-.12,-.40,0,0,0)),386:P(pos=(-1.15,.05,.28),chest=(22,0,16),hip=(0,-.04,-.14)),397:P(chest=(20,0,14),hip=(0,-.04,-.14))},f); a=S.pb-S.pd*.05; b=S.pb+S.pd*.42; return P(q,hR=('w',*b),hL=('w',*a))
+    r=S.actor('rival',fn=rk); S.on(lambda f:S.track('hit',(-2.45,-.5,1.6)))
+    S.camera({353:dict(P=(-1.6,0,1.0),az=14,el=26,H=8.8,at=(.46,.62),fov=46,roll=3),362:dict(H=7.4,el=17,at=(.45,.62)),371:dict(H=6.0,el=-4,at=(.45,.76),roll=0,az=8),379:dict(H=5.2,el=2,at=(.50,.68),az=5),386:dict(H=4.7,el=6,at=(.46,.66),az=3,roll=-2),397:dict(H=4.55,el=6,at=(.455,.67),roll=0)}); S.meta=dict(shake=[(386,.02,3)],flash=(386,))
+def _bent(S,js,f,K):
+    x,z,a,b1,b2,b3=curve(K,f); d=V((-math.cos(R(a)),0,math.sin(R(a)))); S.pb,S.pd=V((x,.12,z)),d; _pole(S,js,(x,.12,z),d,(b1,b2,b3))
+BT=(1.72,.62,.62,.9)
+def s17(S):
+    base(S); js=props.tower(S.col,sl=BT,lamps=False); lb=props.lampbox(S.col); lb.scale=(.62,)*3; S.on(lambda f:S.put(lb,curve({398:(-3.6,1.0,.25),401:(-2.0,1.3,-.35),403:(-1.75,1.2,-.42),422:(-1.62,1.2,-.36)},f),curve({398:(0,14,-20),403:(0,2,8),422:(0,4,10)},f)))
+    K={398:(-.98,.62,33,-58,-50,-40),403:(-.92,1.12,12,-40,-46,-26),410:(-.92,1.18,10,-42,-46,-26),417:(-.96,1.02,18,-50,-48,-30),422:(-.99,.74,30,-60,-50,-44)}
+    S.on(lambda f:_bent(S,js,f,K))
+    h=S.actor('hero',{398:P(HS,pos=(-2.62,-.12,0),yaw=48,hR=(-.14,-.36,1.42),hL=(.14,-.40,1.40),hip=(0,.04,-.10),chest=(-6,0,6),sR='open'),403:P(hR=(-.12,-.38,1.24),hL=(.18,-.34,1.52)),410:P(hR=(-.10,-.40,1.20),hL=(.18,-.34,1.54)),422:P(hR=(-.12,-.40,1.24),hL=(.16,-.36,1.46))})
+    r=S.actor('rival',{398:P(RG,pos=(-1.10,.10,.28),yaw=-70,hR=(-.16,-.64,1.12),hL=(.24,-.30,.95),chest=(22,0,16),hip=(0,-.05,-.12)),403:P(hR=(-.10,-.60,.98),chest=(16,0,10)),410:P(hR=(-.12,-.50,.96),chest=(12,0,8)),422:P(hR=(-.14,-.70,1.10),chest=(20,0,14),hL=(.20,-.55,1.05))})
+    S.camera({398:dict(P=(-2.62,-.12,1.505),az=3,el=8,H=2.35,at=(.41,.44),fov=36,roll=0),410:dict(H=2.2,at=(.455,.41),el=3),422:dict(H=2.35,at=(.455,.41),el=5,roll=1)})
+def s18(S):
+    base(S,score=0); js=props.tower(S.col,sl=BT,lamps=False); lb=props.lampbox(S.col); lb.scale=(.62,)*3; S.on(lambda f:S.put(lb,curve({423:(-1.75,1.2,-.36),434:(-.9,1.4,-.32),439:(-.35,1.6,.0),450:(-.30,1.6,-.15)},f),curve({423:(0,4,10),439:(0,-8,-16),450:(0,-2,-20)},f)))
+    K={423:(-.99,.74,30,-60,-50,-44),428:(-1.0,.66,30,-60,-50,-44),434:(-1.35,.28,10,-20,-20,-20),439:(-1.65,.16,0,-2,-4,0),450:(-1.65,.16,0,0,0,0)}
+    S.on(lambda f:_bent(S,js,f,K)); h=S.actor('hero',{423:P(HS,pos=(-2.62,-.12,0),yaw=50,hR=(-.12,-.40,1.24),hL=(.16,-.36,1.46)),429:P(hR=(-.14,-.36,1.12),hL=(.20,-.30,1.30)),436:P(hR=(-.10,-.32,1.00),hL=(.22,-.2,.95)),445:P(hR=(-.26,-.04,.78),hL=(.26,-.04,.78)),450:P(yaw=46)})
+    r=S.actor('rival',{423:P(RG,pos=(-1.10,.10,.28),yaw=-70,hR=(-.14,-.66,1.10),chest=(18,0,14),hip=(0,-.05,-.12)),434:P(hR=(-.12,-.72,1.12)),450:P(hR=(-.14,-.66,1.08),chest=(20,0,12))})
+    S.camera({423:dict(P=(-2.0,0,1.0),az=3,el=4,H=3.75,at=(.48,.62),fov=36,roll=0),436:dict(H=3.65,at=(.48,.62)),450:dict(H=3.6,at=(.47,.63))})
+def s19(S):
+    base(S); r=S.actor('rival',{451:P(RG,pos=(-1.10,.10,.28),yaw=-38,hR=(-.24,-.1,.95),hL=(.24,-.1,.95),chest=(4,0,0)),456:P(yaw=-40,chest=(8,0,2))},shadow=False)
+    S.camera({451:dict(P=(-1.10,.10,.28+1.485*1.27),az=-6,el=8,H=.98,at=(.50,.49),fov=33,roll=-3),456:dict(at=(.485,.51),H=1.06,roll=-4,az=-2)})
+def s20(S):
+    base(S); h=S.actor('hero',{457:P(HS,pos=(-2.62,-.12,0),yaw=44),460:P(chest=(4,0,0)),462:P(chest=(-6,0,-6),hip=(0,.05,-.02),head=(8,0,6),eye='half'),466:P(chest=(-4,0,-10),hip=(0,.06,-.06),yaw=52,eye='calm')})
+    def rk(f):
+        x=curve({457:-1.42,459:-1.55,461:-1.62,466:-1.72},f); t=curve({457:(-1.98,-.42,1.12),459:(-2.36,-.42,1.26),461:(-2.42,-.36,1.22),466:(-2.42,-.36,1.18)},f); return P(RG,pos=(x,.10,.10),yaw=-62,chest=(18,0,22),hip=(0,-.06,-.10),hR=('w',*t),hL=(.26,-.20,1.0),mouth='grit',eye='angry')
+    S.actor('rival',fn=rk); S.on(lambda f:S.track('hit',(-2.42,-.4,1.2)))
+    S.camera({457:dict(P=(-2.62,-.12,1.50),az=-6,el=4,H=1.22,at=(.535,.21),fov=34,roll=3),459:dict(H=1.05,at=(.53,.17)),461:dict(H=.76,at=(.49,.16),roll=1),463:dict(H=.76,at=(.50,.16)),466:dict(H=1.04,at=(.47,.24),roll=0,az=0)}); S.meta=dict(shake=[(460,.012,2)])
+def grab(ph,sp=1.0):
+    """rival runs holding the hero by the collar"""
+    return P(run(ph,stride=.80,lift=.36,lean=26),hR=(-.10,-.64,.98),hL=(.10,-.60,.96),sL='grip',sR='grip',eye='angry',mouth='grit')
+CARRY=P(HS,hip=(0,.05,0),hL=(.12,-.34,1.18),hR=(-.16,-.36,1.16),sL='open',sR='open',fL=(.09,-.16,.16,24,6),fR=(-.09,.30,.22,52,-6),chest=(-10,0,0),pelvis=(-8,0,0),head=(12,0,0))
+def carry(S,x0,v,f0,z=0,ph0=0,y=0,yr=-62,yh=60,gap=.80,rate=.085,lift=.16):
+    """hero is pushed along -X in front of the running rival; returns fn(f)->x"""
+    X=lambda f:x0-v*(f-f0)
+    r=S.actor('rival',fn=lambda f:P(grab(ph0+(f-f0)*rate),pos=(X(f)+gap*.62,y+.08,z),yaw=yr)); w=lambda f:math.sin((f-f0)*.55)
+    h=S.actor('hero',fn=lambda f:P(CARRY,pos=(X(f)-gap*.38,y-.06,z+lift+.03*w(f)),yaw=yh,fL=(.09,-.16+.10*w(f),.10,24+20*w(f),6),fR=(-.09,.26-.12*w(f),.16,46-14*w(f),-6))); return X,h,r
+def s21(S):
+    base(S,score=0); X,h,r=carry(S,-2.05,.16,467,.0,.10,rate=.075,lift=.06)
+    S.camera({467:dict(P=lambda f:(X(f),0,1.15),az=-2,el=-13,H=2.95,at=(.51,.54),fov=48,roll=2),471:dict(at=(.49,.57),H=3.1),475:dict(at=(.49,.63),H=3.3,roll=0)}); S.meta=dict(mb=(26,0,467,475),speed=(469,475))

@@ -41,7 +41,7 @@ class Actor:
         r=s.r0; x,z=x,z; y=math.sqrt(max(r*r-x*x-z*z,1e-6)); p=V((x,-y,z)); return s.H0+(p+p.normalized()*off)*s.c['hs']
     def hv(s,p): return s.H0+V(p)*s.c['hs']
     def tprof(s):
-        w=s.c['w']; z0=.60 if s.c['cut']=='tunic' else .745
+        w=s.c['w']; z0=.60 if s.c['cut']=='tunic' else .725
         lo=[(z0,.160*w,.118),(z0+.008,.182*w,.138),(z0+.05,.190*w,.146)] if z0<.7 else [(z0,.150*w,.112),(z0+.010,.172*w,.132),(z0+.035,.182*w,.140)]
         return lo+[(.86,.186*w,.143),(.98,.185*w,.142),(1.10,.183*w,.140),(1.175,.176*w,.132),(1.225,.152*w,.116),(1.255,.110*w,.094),(1.268,.080,.078)]
     def torsoS(s,u,z):
@@ -67,7 +67,7 @@ class Actor:
         v,f=sellipsoid(s.H0,[s.r0*c['hs']]*3,1,1,40,24); B.add(v,f,M['skin'],'head')
         for sd,g in(('L',1),('R',-1)): s.arm_mesh(B,D,sd,g,gaunt); s.leg_mesh(B,D,sd,g)
         s.costume(B,D); s.headgear(B,D)
-        s.body=B.build(n+'_body',s.arm,s.col); s.detail=D.build(n+'_detail',s.arm,s.col); s.ot=.0100/ (s.k**.5); toon.outline(s.body,s.ot); s.addrim(s.body)
+        s.body=B.build(n+'_body',s.arm,s.col); s.detail=D.build(n+'_detail',s.arm,s.col); s.ot=.0165/ (s.k**.5); toon.outline(s.body,s.ot); s.addrim(s.body)
         s.hands(); s.face()
     def addrim(s,o,extra=.0030):
         if not s.rimc: return
@@ -77,7 +77,7 @@ class Actor:
         J=s.J;M=s.M;c=s.c; x0=J['sh'].x-.035; xe=J['sh'].x+J['ua']; xw=xe+J['fa']; z=J['sh'].z; bl=lambda x:(lambda t:t*t*(3-2*t))(min(max((x-xe+.075)/.15,0),1)); W=lambda x:{'fa'+sd:bl(x),'ua'+sd:1-bl(x)}
         prof=[(x0-.03,.030),(x0-.02,.052),(x0+.005,.068),(x0+.05,.076),(x0+.15,.074),(xe-.075,.072),(xe-.05,.070),(xe-.025,.068),(xe,.067),(xe+.025,.068),(xe+.05,.070)]
         if gaunt:
-            f0=[(xe-.06,.050),(xe-.02,.056),(xe,.056),(xe+.03,.058),(xe+.07,.066),(xe+.13,.064),(xw-.03,.056),(xw+.004,.052)]
+            f0=[(xe-.06,.056),(xe-.02,.062),(xe,.063),(xe+.03,.066),(xe+.07,.072),(xe+.13,.071),(xw-.03,.064),(xw+.004,.058)]
             v,f=loft([sring((g*x,0,z),r,r,(0,1,0),(0,0,1),18) for x,r in f0]); B.add(v,f,M['skin'],[W(x) for x,_ in f0 for _ in range(18)])
             rr=[sring((g*x,0,z),r*1.05,r*1.05,(0,1,0),(0,0,1),18) for x,r in prof]; jag=sring((g*(xe+.062),0,z),.076,.076,(0,1,0),(0,0,1),18)
             for j,p in enumerate(jag): p.x+=g*(.036 if j%3==0 else -.012 if j%3==1 else .006)
@@ -142,24 +142,26 @@ class Actor:
         c=s.c;h=c['hat'];M=s.M;hs=c['hs']; hv=s.hv; tilt=lambda d:Matrix.Rotation(R(d),3,'X'); add=lambda P,rr,mat,sm=True:P.add([hv(q) for r in rr for q in r],loft(rr)[1],mat,'head',sm)
         circ=lambda z,r,n=36,m=None,cy=0:[(m or Matrix.Identity(3))@V((r*math.sin(2*math.pi*j/n),cy-r*math.cos(2*math.pi*j/n),z)) for j in range(n)]
         if h=='beanie':
-            m=tilt(-7); hm=T(s.name+'_hat',c['hatc'],'#B09AA0',.16,thr=-.25); hd=T(s.name+'_cuff',c['hatd'],'#A8909C',thr=-.25)
+            m=tilt(-7); hm=T(s.name+'_hat',c['hatc'],'#B09AA0',.055,thr=-.25); hd=T(s.name+'_cuff',c['hatd'],'#A8909C',thr=-.25)
             dome=[(z,math.sqrt(max(1-(z/.232)**2,0))*.219) for z in (.03,.06,.09,.12,.15,.175,.195,.212,.224,.231)]; add(B,[circ(z,r,36,m) for z,r in dome],hm)
-            add(B,[circ(z,r,36,m) for z,r in((-.036,.206),(-.044,.218),(-.030,.230),(.0,.234),(.035,.230),(.052,.222),(.056,.205))],hd)
+            add(B,[circ(z,r,36,m) for z,r in((-.026,.206),(-.034,.218),(-.022,.230),(.0,.234),(.035,.230),(.052,.222),(.056,.205))],hd)
             v,f=sellipsoid((0,0,0),(.040,.040,.036),1,1,20,12); v=[hv(m@(V(p)+V((0,0,.252)))) for p in v]; B.add(v,f,hm,'head')
             if s.kind=='hero':
                 S=lambda u,z:(hv(m@V((.2335*math.sin(R(u)),-.2335*math.cos(R(u)),z))),V((math.sin(R(u)),-math.cos(R(u)),0)))
-                for u in range(-174,186,12): v,f=ribbon(S,[(u,-.022+.007*i+(u%5)*.0015) for i in range(6)],.0045,.0028); D.add(v,f,M['line'],'head')
+                for u in range(-174,186,12): v,f=ribbon(S,[(u,-.014+.007*i+(u%5)*.0015) for i in range(6)],.0045,.0028); D.add(v,f,M['line'],'head')
                 wh=T('earbud','#FFFFFF','#C8C4D8')
                 for g in(1,-1):
                     v,f=sellipsoid(hv((g*.203,-.045,-.066)),(.020,.026,.026),1,1,16,10); B.add(v,f,wh,'head'); v,f=loft(tube(hv((g*.214,-.052,-.072)),hv((g*.206,-.058,-.140)),round_prof(.07,.0125,3),10)); B.add(v,f,wh,'head')
         elif h=='spikes':
-            hr=T('rival_hair','#7B49E0','#9A8CC8',thr=.05); hl=emit('rival_hair_l','#B98CFF'); hd=T('rival_hair_d','#5B2FBE','#9A8CC8')
-            tips=[((-.215,-.135,.205),.10),((.215,-.135,.205),.10),((-.06,-.12,.315),.11),((.13,-.05,.355),.115),((-.17,.05,.325),.11),((.26,.06,.305),.11),((.02,.12,.365),.115),((-.27,.12,.215),.10),((.28,.15,.185),.10),((-.13,.23,.285),.11),((.13,.25,.265),.11),((0,.30,.17),.11)]
-            for i,(t,w) in enumerate(tips):
-                t=V(t); d=t.normalized(); b=d*.150; a=d.cross(V((0,0,1))); a=a.normalized() if a.length>.05 else V((1,0,0)); e=a.cross(d); base=[b+a*w,b+e*w*.9,b-a*w,b-e*w*.9]; pts=[hv(q) for q in base+[t]]; B.add(pts,[[0,1,4],[1,2,4],[2,3,4],[3,0,4],[3,2,1,0]],hr if i%3 else hd,'head',False)
-                q=[b+a*w*.55-e*w*.62,b-a*w*.35-e*w*.78,t*.93]; c0=sum(q,V())/3; D.add([hv(p+(V((0,-.004,.004)))-e*.006) for p in q],[[0,1,2]],hl,'head',False) if i<9 else None
+            hr=T('rival_hair','#7B49E0','#9A8CC8',thr=.05); hl=T('rival_hair_l','#B98CFF','#9A8CC8',thr=-.5); hd=T('rival_hair_d','#5B2FBE','#9A8CC8')
+            def spike(t,w,yb,k=1.0):
+                t=V((t[0]*.96+.02,t[1],.10+(t[2]-.10)*(.62 if k else .52))); d=t.normalized(); b=V((d.x*.150,yb,.050+d.z*.105)); a=d.cross(V((0,1,0))).normalized(); e=V((0,1,0)); base=[b+a*w,b+e*w*.75,b-a*w,b-e*w*.75]; pts=[hv(q) for q in base+[t]]
+                for tri in ([0,1,4],[1,2,4],[2,3,4],[3,0,4]):
+                    c0=[pts[i] for i in tri]; n=(c0[1]-c0[0]).cross(c0[2]-c0[0]).normalized(); m0=sum(c0,V())/3; n=n if n.dot(m0-s.H0)>0 else -n; B.add(c0,[[0,1,2]],hl if (n.x<-.05 and n.y<.2 and k>0) else hd if n.y>.35 else hr,'head',False)
+            for t,w,yb in (((-.235,-.10,.205),.105,-.07),((-.135,-.09,.335),.115,-.08),((.035,-.06,.330),.115,-.08),((.185,-.04,.405),.120,-.06),((.285,-.02,.275),.115,-.03),((.265,.05,.120),.095,.04)): spike(t,w,yb)
+            for t,w,yb in (((-.20,.14,.26),.11,.09),((-.05,.17,.35),.12,.10),((.13,.17,.36),.12,.10),((.25,.18,.22),.11,.12),((-.20,.24,.12),.10,.14),((.05,.28,.20),.12,.15),((.18,.27,.08),.10,.15)): spike(t,w,yb,0)
             v,f=sellipsoid(hv((0,.012,.045)),(.200*hs,.200*hs,.190*hs),1,1,20,12); B.add(v,f,hd,'head')
-            m=tilt(-9); bd=T('rival_band','#9BE6F7','#8FA8DC',thr=-.3); add(B,[circ(z,r,12,m) for z,r in((.078,.205),(.076,.218),(.112,.216),(.112,.195))],bd,False)
+            m=tilt(-9); bd=T('rival_band','#9BE6F7','#8FA8DC',thr=-.3); add(B,[circ(z,r,12,m) for z,r in((.070,.205),(.068,.219),(.120,.215),(.120,.193))],bd,False)
             v,f=sellipsoid(hv((.198,-.040,-.010)),(.016,.016,.016),1,1,14,8); ear=emit('rival_ear','#8FEBFF'); B.add(v,f,ear,'head'); v,f=sellipsoid(hv((-.198,-.040,-.010)),(.016,.016,.016),1,1,14,8); B.add(v,f,ear,'head')
             S=lambda x,z:(s.hp(x,z,.004),(s.hp(x,z,1)-s.H0).normalized()); D.add(*ribbon(S,[(.128+.004*i-.004*i*i/9,.040-.0125*i) for i in range(9)],.012,.001),emit('scar','#8AA0D8'),'head')
         elif h=='helmet':
@@ -234,21 +236,21 @@ class Actor:
                     sk=o.shape_key_add(name=kk)
                     for i,q in enumerate(pos(pts)): sk.data[i].co=q
             return o
-        riv=s.kind=='rival'; ex,ez={'hero':(.068,-.058),'rival':(.070,.000),'kid':(.066,-.062),'old':(.068,.004)}.get(s.kind,(.060,.010) if rnd else (.064,-.045))
+        riv=s.kind=='rival'; ex,ez={'hero':(.070,-.064),'rival':(.076,-.004),'kid':(.066,-.062),'old':(.068,.004)}.get(s.kind,(.060,.010) if rnd else (.064,-.045))
         E=dict(EYES)
         if rnd: E['calm']=(.030,.026,.026,0); E['open']=(.032,.030,.030,0)
         if s.kind=='kid': E['calm']=(.046,.012,.036,-.22); E['open']=E['calm']; E['wide']=(.048,.030,.040,-.1); E['sad']=(.046,.004,.030,-.35)
         if s.kind=='old': E['calm']=(.046,.004,.028,-.10); E['half']=(.046,.002,.016,-.10)
-        if riv: E['wide']=(.036,.036,.036,0)
+        if riv: E['wide']=(.040,.040,.040,0); E['angry']=(.053,.004,.031,.44)
         for sg,sd in((1,'L'),(-1,'R')): s.Fc['eye'+sd]=make(f'{n}_eye{sd}',{k:eye(sg,p) for k,p in E.items()},sg*ex,ez,emit(n+'_eye',c['eye']),.004,'calm')
         if riv or rnd:   # iris
             z0={'closed','happy','squeeze','blink'}
             for sg,sd in((1,'L'),(-1,'R')):
-                ir={k:eye(sg,((.0125,.0165,.0165,0) if riv else (.0115,.014,.014,0)) if k not in z0 else (.0004,.0004,.0004,0),1,dx=(.004*-sg if riv else .010),dz=-.006 if riv and k!='wide' else 0) for k in E}
+                ir={k:eye(sg,((.0165,.0215,.0215,0) if riv else (.0115,.014,.014,0)) if k not in z0 else (.0004,.0004,.0004,0),1,dx=(.004*-sg if riv else .010),dz=-.006 if riv and k!='wide' else 0) for k in E}
                 s.Fc['eyeI'+sd]=make(f'{n}_iris{sd}',ir,sg*ex+(0 if riv else 0),ez,emit(n+'_iris','#9C96E8' if riv else '#1B1826'),.0062,'calm')
         if riv:   # heavy brows
             for sg,sd in((1,'L'),(-1,'R')):
-                br={k:[(x,(.58 if k!='wide' else -.1)*x*sg+(.012 if k!='wide' else .055)+t) for x,t in [(.062*(-1+2*i/(K-1)),.0105) for i in range(K)]+[(.062*(1-2*i/(K-1)),-.0075) for i in range(K)]] for k in E}
+                br={k:[(x,(.58 if k!='wide' else -.1)*x*sg+(.017 if k!='wide' else .062)+t) for x,t in [(.076*(-1+2*i/(K-1)),.0125) for i in range(K)]+[(.076*(1-2*i/(K-1)),-.0075) for i in range(K)]] for k in E}
                 s.Fc['eyeB'+sd]=make(f'{n}_brow{sd}',br,sg*ex,ez,emit(n+'_brow','#0D0B14'),.0070,'calm')
         if rnd: # cheeks
             p=Part(); ch=emit(n+'_cheek','#8A4A5E')
@@ -257,12 +259,13 @@ class Actor:
         def mouth(ins,dz=0,sq=1.0,only=None):
             o={}
             for k,(w,h_,sl,cv) in MOUTH.items():
+                if s.kind=='rival': w,h_=w*1.18,h_*1.22
                 w2,h2=max(w-ins,.0004),max(h_*sq-ins,.0002)
                 if only and k not in only: w2,h2=.0004,.0002
                 e=.45 if k=='grit' else .8; q=[2*math.pi*j/N for j in range(N)]; cp=lambda v,e:math.copysign(abs(v)**e,v)
                 o[k]=[(w2*cp(math.cos(t),e),h2*cp(math.sin(t),e)+sl*w2*cp(math.cos(t),e)+cv*((w2*math.cos(t)/.034)**2-.4)+(dz if k in('yell','talk','open') else 0)) for t in q]
             return o
-        mx,mz={'hero':(.018,-.140),'rival':(-.004,-.085),'kid':(.006,-.138),'old':(.0,-.122)}.get(s.kind,(0,-.062) if rnd else (0,-.13))
+        mx,mz={'hero':(.018,-.140),'rival':(-.004,-.100),'kid':(.006,-.138),'old':(.0,-.122)}.get(s.kind,(0,-.062) if rnd else (0,-.13))
         ops={'yell','talk','open','oh'}
         s.Fc['mouthA']=make(n+'_mouthA',mouth(0),mx,mz,emit(n+'_mouth',c['mouth']),.004,'line'); s.Fc['mouthB']=make(n+'_mouthB',mouth(.0045,-.006 if s.kind in('rival','old') else 0,1,ops),mx,mz,emit(n+'_mouthin','#17111C'),.0060,'line')
         s.Fc['mouthC']=make(n+'_mouthC',mouth(.012,-.020,.75,{'yell','talk'}),mx,mz,emit(n+'_tongue','#7B4FC0' if riv else '#B4596A'),.0075,'line')
@@ -276,8 +279,8 @@ class Actor:
     # ---------- posing
     def solve(s,p):
         J=s.J; M={}; g=lambda k,d: d if p.get(k) is None else p[k]; eul=lambda t: Euler((R(t[0]),R(t[1]),R(t[2])),'XYZ').to_matrix().to_4x4()
-        hip=V(g('hip',(0,0,0))); PM=Matrix.Translation(hip+V((0,0,J['hipz'])))@eul(g('pelvis',(0,0,0)))@Matrix.Translation(-V((0,0,J['hipz']))); M['pelvis']=PM@s.rest['pelvis']; cv=J['chest']
-        CM=PM@Matrix.Translation(cv)@eul(g('chest',(0,0,0)))@Matrix.Translation(-cv); M['chest']=CM@s.rest['chest']; s.CM=CM
+        hip=V(g('hip',(0,0,0))); pv=g('pelvis',(0,0,0)); c0=g('chest',(0,0,0)); pv=(pv[0]+c0[0]*.7,pv[1]+c0[1]*.6,pv[2]+c0[2]*.25); PM=Matrix.Translation(hip+V((0,0,J['hipz'])))@eul(pv)@Matrix.Translation(-V((0,0,J['hipz']))); M['pelvis']=PM@s.rest['pelvis']; cv=J['chest']
+        ch=(c0[0]*.3,c0[1]*.4,c0[2]*.75); CM=PM@Matrix.Translation(cv)@eul(ch)@Matrix.Translation(-cv); M['chest']=CM@s.rest['chest']; s.CM=CM
         nk=J['neck']; HM=CM@Matrix.Translation(nk)@eul(g('head',(0,0,0)))@Matrix.Translation(-nk); M['head']=HM@s.rest['head']; s.HM=HM
         def ik(P,Q,l1,l2,h):
             d=Q-P; L=d.length; y=d/L if L>1e-6 else V((0,0,-1)); mx=(l1+l2)*.999; st=1.0; L=max(L,.05)
@@ -286,7 +289,7 @@ class Actor:
             return P+y*(a*ca)+h*(a*math.sqrt(max(0,1-ca*ca))),Q,h
         def seg(A,B,h,l0): return frame(A,B-A,h)@Matrix.Diagonal((1,(B-A).length/l0,1,1))
         for sd,sg in(('L',1),('R',-1)):
-            S=CM@V((sg*J['sh'].x,0,J['sh'].z)); t=g('h'+sd,('c',sg*.29,-.03,.76)); t=CM@V(t[1:]) if len(t)==4 else V(t)
+            S=CM@V((sg*J['sh'].x,0,J['sh'].z)); t=g('h'+sd,('c',sg*.24,-.03,.71)); t=CM@V(t[1:]) if len(t)==4 else V(t)
             E,Q,h=ik(S,t,J['ua'],J['fa'],CM.to_3x3()@V(g('e'+sd,(sg*.8,1,-.5)))); M['ua'+sd]=seg(S,E,h,J['ua']); M['fa'+sd]=seg(E,Q,h,J['fa']); o=g('o'+sd,None)
             if o and V(o[0]).length>.01: X=V(o[1])*(-sg); y=V(o[0]).normalized(); M['ha'+sd]=frame(Q,y,X.cross(y))
             else: M['ha'+sd]=frame(Q,Q-E,h)
