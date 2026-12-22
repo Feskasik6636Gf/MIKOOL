@@ -51,5 +51,5 @@ def build(lit=(15,24),mul='#FFFFFF',near=False,far=True,tint=None):
     for k in range(16): x=-46+k*6.4; h=rd.uniform(9,24) if abs(x+3)>9 else rd.uniform(5,8); y=118+rd.uniform(0,20); b.box((x,y,h/2),(6.6,8,h),emit(f'far{k%3}',('#B8708E','#C47E92','#A8668C')[k%3]))
     b.obj('far',c); s=Mesh(); s.quad((-170,185,-6),(170,185,-6),(170,185,110),(-170,185,110),emit('sky_s',tex=TEX+'sky_sunset.png',fogged=False)); s.quad((-90,-60,-6),(-90,185,-6),(-90,185,110),(-90,-60,110),emit('sky_s'),((-.6,0),(.0,0),(.0,1),(-.6,1))); s.obj('sky',c,recalc=False)
     bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#B0708E'); toon.set_light((-.70,-.35,.62),tint or '#FFF2EA'); toon.set_fog('#F0A08C',22,120,.80); return A
-def bridge(c,y=22,h=5.4):
-    m=Mesh(); d=T('br','#4A3050','#A08AB0'); m.box((-3,y,h+1.6),(26,7,3.2),d); [m.box((x,y,h/2),(1.0,6.4,h),d) for x in(-9.4,5.6)]; return m.obj('bridge',c)
+def bridge(c,y=22,h=5.4,right=True):
+    m=Mesh(); d=T('br','#4A3050','#A08AB0'); m.box((-3,y,h+1.6),(26,7,3.2),d); [m.box((x,y,h/2),(1.0,6.4,h),d) for x in((-9.4,5.6) if right else (-9.4,))]; return m.obj('bridge',c)

@@ -4,8 +4,8 @@ from mathutils import Vector as V, Matrix, Euler
 import toon, props, arena
 from anim import *
 CR=(0,0,0)
-def base(S,crater=True,score=52,roof=True,light=(-.40,-.62,.68),tint='#FFFFFF'):
-    arena.build(roof=roof); toon.set_light(light,tint); toon.set_fog('#4A55A0',14,95,.34); 
+def base(S,crater=True,score=52,roof=True,light=(-.40,-.62,.68),tint='#FFFFFF',ring=(24,37)):
+    arena.build(roof=roof,ring=ring); toon.set_light(light,tint); toon.set_fog('#4A55A0',14,95,.34); 
     if score: S.sb=props.scoreboard(S.col,(19.6*math.sin(R(score)),19.6*math.cos(R(score)),7.8),-score)
     if crater: S.cr=props.crater(S.col,c=CR)
 def bus_rig(S): b=props.bus(S.col); b.rotation_mode='XYZ'; return b

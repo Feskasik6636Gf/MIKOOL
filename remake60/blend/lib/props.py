@@ -156,7 +156,7 @@ def truck(col,name='truck'):
     for x in(-.52,.52):
         m.box((x,yC-.28,1.95),(.50,.20,.72),s1,bev=.07); m.box((x,yC-.39,1.93),(.33,.03,.55),s2,bev=.01); m.box((x,yC-.28,2.45),(.34,.15,.21),s1,bev=.05)
         for k in range(4): m.box((x,yC-.41,1.74+k*.12),(.31,.012,.014),s1)
-    c=V((-.50,yF+.62,1.93)); ax=V((0,-.90,.42)).normalized(); a,b=perp(ax); pts=[c+(a*math.cos(2*math.pi*k/22)+b*math.sin(2*math.pi*k/22))*.235 for k in range(22)]
+    c=V((.50,yF+.62,1.93)); ax=V((0,-.90,.42)).normalized(); a,b=perp(ax); pts=[c+(a*math.cos(2*math.pi*k/22)+b*math.sin(2*math.pi*k/22))*.235 for k in range(22)]
     for k in range(22): m.cyl(pts[k],pts[(k+1)%22],.028,nv,8)
     for q in(0,7,15): m.cyl(c,pts[q],.022,nv,8)
     m.ball(c,.055,nv,12); m.cyl(c,c-V((0,-.05,.4)),.03,nv,8)

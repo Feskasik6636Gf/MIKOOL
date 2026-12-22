@@ -26,7 +26,7 @@ def crowd_mat(gain=1.0):
     mx=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='SCREEN'); L(r.outputs[0],mx.inputs['Factor']); L(im.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=lin('#7FA0F2'); L(mx.outputs[2],e.inputs[0]); e.inputs[1].default_value=gain; return m
 def glossy_floor(name='arena_floor'):
     """metal-grain floor with ring markings; coloured light columns only show at grazing angles"""
-    m=toon.ground(name,TEX+'metal.png',7.5,(.10,.62),.10,(0,1,1),'#C9D4FF',mul='#D2E2F6'); nt=m.node_tree; L=nt.links.new; fg=[n for n in nt.nodes if n.type=='GROUP'][0]; src=fg.inputs[0].links[0].from_socket
+    m=toon.ground(name,TEX+'metal.png',7.5,(.10,.62),.10,(0,1,1),'#C9D4FF',mul='#C4D4EE'); nt=m.node_tree; L=nt.links.new; fg=[n for n in nt.nodes if n.type=='GROUP'][0]; src=fg.inputs[0].links[0].from_socket
     g=_n(nt,'ShaderNodeNewGeometry'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); at=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(s.outputs[1],at.inputs[0]); L(s.outputs[0],at.inputs[1]); cb=_n(nt,'ShaderNodeCombineXYZ'); L(s.outputs[0],cb.inputs[0]); L(s.outputs[1],cb.inputs[1]); ln=_n(nt,'ShaderNodeVectorMath',operation='LENGTH'); L(cb.outputs[0],ln.inputs[0]); rad=ln.outputs['Value']
     M=lambda op,a,b=0:(lambda n:([L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x) for i,x in enumerate((a,b))],n.outputs[0])[1])(_n(nt,'ShaderNodeMath',operation=op))
     def mix(f,a,b,t='MIX'):
@@ -35,16 +35,16 @@ def glossy_floor(name='arena_floor'):
         return n.outputs[2]
     band=lambda r,w:M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',rad,r)),w/2)
     dk=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); dk.inputs[1].default_value=10; dk.inputs[2].default_value=21; dk.inputs[4].default_value=.72; L(rad,dk.inputs[0]); src=mix(dk.outputs[0],src,lin('#3A4680'))
-    ds=M('LESS_THAN',M('FRACT',M('ADD',M('MULTIPLY',at.outputs[0],240/6.2832),M('MULTIPLY',rad,.75))),.52); src=mix(M('MULTIPLY',band(10.9,.62),ds),src,lin('#F09A86'))
+    ds=M('LESS_THAN',M('FRACT',M('ADD',M('MULTIPLY',at.outputs[0],240/6.2832),M('MULTIPLY',rad,.75))),.52); src=mix(M('MULTIPLY',band(10.9,.74),ds),src,lin('#F09A86'))
     for r,w,c in((10.25,.16,'#7FD6F2'),(8.15,.045,'#8FA6E2'),(7.95,.045,'#8FA6E2'),(1.75,.040,'#7C96DA'),(14.5,.07,'#8FA6E2')): src=mix(M('MULTIPLY',band(r,w),.85),src,lin(c))
     sI=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Incoming'],sI.inputs[0]); aI=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(sI.outputs[1],aI.inputs[0]); L(sI.outputs[0],aI.inputs[1])   # columns follow the view direction like real reflections
     lw=_n(nt,'ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; gz=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); gz.inputs[1].default_value=.38; gz.inputs[2].default_value=.90; L(lw.outputs['Facing'],gz.inputs[0])
-    for sc,cc,lo,hi,am in ((5.2,'#B4746C',.60,.68,.50),(9.5,'#6A92E4',.52,.74,.42)):
+    for sc,cc,lo,hi,am in ((5.2,'#C4846E',.57,.68,.62),(9.5,'#7CA6F4',.50,.74,.60)):
         nz=_n(nt,'ShaderNodeTexNoise',noise_dimensions='1D'); nz.inputs['Scale'].default_value=sc; nz.inputs['Detail'].default_value=0; L(aI.outputs[0],nz.inputs['W']); r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=lo; r.inputs[2].default_value=hi; r.inputs[4].default_value=am; L(nz.outputs[0],r.inputs[0]); src=mix(M('MULTIPLY',M('MULTIPLY',r.outputs[0],gz.outputs[0]),M('GREATER_THAN',rad,2.0)),src,lin(cc))
     L(src,fg.inputs[0]); em=[n for n in nt.nodes if n.type=='EMISSION'][0]; out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0]; L(em.outputs[0],out.inputs[0]); return m   # reference floor shows light columns only, no mirror image
 def text(body,size,mat,col,loc=(0,0,0),rot=(0,0,0),font='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',ext=0,sp=1.0):
     c=bpy.data.curves.new('txt','FONT'); c.body=body; c.size=size; c.font=bpy.data.fonts.load(font,check_existing=True); c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=ext; c.space_character=sp; c.materials.append(mat); o=bpy.data.objects.new('txt_'+body[:8],c); o.location=loc; o.rotation_euler=rot; col.objects.link(o); return o
-def build(col=None,roof=True):
+def build(col=None,roof=True,ring=(24,37)):
     c=bpy.data.collections.new('ARENA'); (col or bpy.context.scene.collection).children.link(c)
     fl=glossy_floor(); me=bpy.data.meshes.new('floor'); S=28; me.from_pydata([(-S,-S,0),(S,-S,0),(S,S,0),(-S,S,0)],[],[(0,1,2,3)]); l=me.uv_layers.new(); 
     for q,u in zip(l.data,((0,0),(1,0),(1,1),(0,1))): q.uv=u
@@ -55,7 +55,7 @@ def build(col=None,roof=True):
         r0=Rb+.5+i*5.4; z0=1.35+i*5.1; grid(f'tier{i}',[(r0,z0),(r0+5.2,z0+3.7)],cm,c,u=-7-i*1.6,v=[.2*i,.2*i+.62])
         grid(f'fascia{i}',[(r0+5.0,z0+3.6),(r0+5.0,z0+5.1)],fm,c,u=-10-i*2)
     if roof:
-        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=Rb+27.5,26.8; r2,z2=24,37
+        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=Rb+27.5,26.8; r2,z2=ring
         grid('roof',[(r1,z1),(r2,z2)],rm,c,n=64); 
         for k in range(40):
             t0=k*9; w=.55; grid(f'rib{k}',[(r1-.3,z1),(r2+.2,z2-.2)],rb,c,n=1,a0=t0,a1=t0+w)

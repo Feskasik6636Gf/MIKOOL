@@ -1,0 +1,140 @@
+"""Shots 40-51: arena finale, broken roof, match cut through the eye, market."""
+import bpy, math, random
+from mathutils import Vector as V, Matrix, Euler
+import toon, props, arena, city, actor
+from toon import toon as T, emit, _n
+from anim import *
+from shots_a import base, rot, smear, glow, HS, RG, CR, prof
+RIM='#C98E5E'
+def board(S,loc,yaw=0,**k): S.sb=props.scoreboard(S.col,loc,yaw,**k); return S.sb
+def board_view(S,f,x,y,H,yaw,**k):
+    """scoreboard placed by its position in the frame f"""
+    S._c=S.cam_at(f); S._v=S.view(S._c); return board(S,tuple(S.world(x,y,H)),yaw,**k)
+EYE=lambda a,sg=-1:tuple(a.W@(a.HM@a.hp(sg*.070,-.066)))
+def s40(S):
+    base(S,False,0); board(S,(5.6,11.0,9.5),-14); r=S.actor('rival',{841:P(RG,pos=(0,0,0),yaw=-20,hR=(-.34,-.12,.80),hL=(.34,-.05,.84),eL=(1,.4,.1),eR=(-1,.4,.1),head=(2,0,-10),chest=(6,0,0),hip=(0,0,-.06)),848:P(hip=(0,0,-.14),chest=(12,0,0),hR=(-.36,-.14,.78),hL=(.36,-.06,.86)),853:P(hR=(-.50,-.30,.86),hL=(.42,-.02,.92),chest=(10,-6,8),hip=(0,0,-.08)),857:P(hR=(-.66,-.34,.98),hL=(.46,-.06,.98),chest=(8,-8,10),hip=(0,0,-.05)),862:P(hR=(-.68,-.32,1.02),hL=(.48,-.04,1.0))})
+    glow(S,r,{841:0,846:.12,852:.55,857:.9,862:1.0},col='#A8B4FF',r=.40)
+    S.camera({841:dict(P=lambda f:r.p['pos'][:2]+(1.72,),az=0,el=-6,H=1.50,at=(.50,.46),fov=27,roll=1),849:dict(H=1.62,at=(.50,.47)),857:dict(H=1.98,at=(.505,.42),el=-8,roll=-2),862:dict(H=2.02,at=(.49,.42))}); S.meta=dict(shine=['glow'])
+def dash(ph):
+    """rival sprint with the lead arm thrown forward every second step"""
+    return P(run(ph,stride=1.0,lift=.38,lean=34,bob=.07),eye='angry',mouth='grit',head=(-26,0,0))
+def s41(S):
+    base(S,False,0); X=lambda f:curve({863:3.0,866:2.9,888:-4.6},f)
+    def fn(f):
+        q=dash((f-866)/14.0+.1); a=curve({863:0,866:0,871:1,875:1,878:0,880:.2,884:1,888:1},f); q=P(q,pos=(X(f),0,0),yaw=-66)
+        q['hR']=tuple(u*(1-a)+v*a for u,v in zip((-.16,-.30,1.06),(-.16,-.82,1.36))); q['hL']=tuple(u*(1-a)+v*a for u,v in zip((.10,-.42,1.02),(.26,.22,1.06)))
+        if f<866: q=P(q,fL=(.10,-.24,0,0,0),fR=(-.10,.62,.10,62,-6),hip=(0,.02,-.38),chest=(30,0,0))
+        return q
+    r=S.actor('rival',fn=fn); glow(S,r,{863:.6,868:.8,874:.35,882:.6,888:1.0},col='#A8B4FF',r=.40)
+    S.camera({863:dict(P=lambda f:(X(f),0,1.1),az=2,el=-9,H=4.15,at=(.555,.535),fov=33,roll=-7),872:dict(at=(.535,.53),H=4.1,roll=-9),880:dict(at=(.52,.56),roll=-6),888:dict(at=(.52,.57),H=4.2,roll=-6)}); S.meta=dict(mb=(14,0,867,888),speed=(867,888),haze=(867,),shine=['glow'],shake=[(867,.01,3)])
+def s42(S):
+    base(S,True,0); S.cr.location=(-1.2,-2.9,-.10); board(S,(-2.5,5.6,5.6),0); Y=lambda f:3.9-.10*(f-889)
+    r=S.actor('rival',fn=lambda f:P(dash((f-889)/13+.35),pos=(0,Y(f),0),yaw=-8,chest=(20,0,0),head=(-20,0,0),hR=(-.30,-.30,1.12),hL=(.30,-.22,1.06))); glow(S,r,{889:.9,896:1},col='#A8B4FF',r=.40)
+    S.camera({889:dict(P=(0,3.5,1.15),az=0,el=-3,H=5.3,at=(.505,.575),fov=36,roll=0),896:dict(at=(.51,.60))}); S.meta=dict(shine=['glow'],speed=(890,896))
+ORG='#FF4A16'
+def s43(S):
+    base(S,False,0); h=S.actor('hero',{897:P(HS,pos=(0,0,0),yaw=18,hR=(-.22,-.12,.82),eR=(-1,.6,0),hL=(.34,-.26,1.22),eL=(.8,.2,-1),head=(2,0,6),chest=(0,2,8)),903:P(hR=(-.30,-.06,.86),hL=(.38,-.24,1.30),chest=(-2,3,10)),912:P(hR=(-.44,-.06,.90),hL=(.42,-.20,1.36),chest=(-4,3,8),yaw=14)})
+    glow(S,h,{897:0,900:.25,903:.6,906:.45,912:1.0},pt=lambda a:a.W@a.CM@V((-.01,-.15,1.10)),col=ORG,r=.46,name='spark')
+    S.camera({897:dict(P=(0,0,1.10),az=0,el=9,H=1.72,at=(.49,.72),fov=33,roll=-4),903:dict(H=1.50,at=(.485,.64),roll=-1),912:dict(H=1.32,at=(.485,.62),el=7,roll=4)}); S.meta=dict(spark='chest')
+def energy(S,h,f):
+    c=h.W@h.CM@V((-.01,-.15,1.10)); sh=h.pt('uaR',(0,.02,0))+V((.0,-.07,0)); el=h.pt('faR',(0,-.02,0))+V((0,-.06,0)); ha=h.palm('R',(0,.04,0)).translation+V((0,-.04,0)); return V(curve({913:tuple(c),915:tuple(c.lerp(sh,.75)),918:tuple(el),920:tuple(el.lerp(ha,.35)),923:tuple(el.lerp(ha,.85)),925:tuple(ha)},f))
+def s44(S):
+    base(S,False,0); h=S.actor('hero',{913:P(HS,pos=(0,0,0),yaw=30,hR=(-.42,-.12,.86),eR=(-1,.4,-.2),hL=(.42,-.14,1.44),eL=(.7,.3,-1),chest=(0,-14,6),pelvis=(0,-10,0),head=(0,6,-4)),918:P(hR=(-.52,-.08,1.08),eR=(-.4,.2,-1),chest=(0,-16,6)),925:P(hR=(-.52,.04,1.18),eR=(-.3,.3,-1),chest=(0,-18,4),pelvis=(0,-14,0),hL=(.48,-.12,1.46))})
+    def pt(a): return energy(S,a,S.f)
+    glow(S,h,{913:1.1,925:.9},pt=pt,col=ORG,r=.40,name='spark'); S.on(lambda f:[S.track(n,p) for n,p in(('en_c',h.W@h.CM@V((-.01,-.15,1.10))),('en_s',h.pt('uaR')),('en_e',h.pt('faR')),('en_h',h.palm('R').translation))])
+    S.camera({913:dict(P=(0,0,1.10),az=-2,el=6,H=.84,at=(.50,.42),fov=27,roll=5),918:dict(H=.86,at=(.62,.44),roll=1),925:dict(H=.86,at=(.70,.46),roll=-3)}); S.meta=dict(spark='arm')
+def s45(S):
+    base(S,False,0); h=S.actor('hero',{926:P(HS,pos=(0,0,0),yaw=78,fR=(-.09,.10,0,0,-8),fL=(.09,-.12,.30,10,6),hip=(0,-.06,-.02)),928:P(fL=(.09,-.26,.22,-10,6),hip=(0,-.12,-.05)),930:P(fL=(.09,-.46,0,0,6),fR=(-.09,.10,0,0,-8),hip=(0,-.20,-.10)),932:P(hip=(0,-.24,-.12),fR=(-.09,.10,0,4,-8))},shadow=True)
+    S.on(lambda f:S.track('step',(.46,-.09,.02))); S.camera({926:dict(P=(0,0,.25),az=0,el=5,H=.74,at=(.44,.50),fov=27,roll=-2),930:dict(at=(.40,.42)),932:dict(at=(.40,.42))}); S.meta=dict(puffs=[(930,'step',.16)])
+def s46(S):
+    base(S,True,0,light=(-.45,-.66,.60)); S.cr.location=(2.0,2.4,0); S.cr.scale=(.8,)*3; BL=(-.02,-.10,1.36)
+    r=S.actor('rival',{933:P(RG,pos=(.34,-.7,0),yaw=-56,hR=(-.14,-.40,1.44),hL=(.06,-.40,1.56),eL=(1,.2,-.5),eR=(-1,.2,-.6),head=(4,0,-10),chest=(0,0,0),hip=(0,0,-.02),fL=(.14,.22,0,0,20),fR=(-.12,-.22,0,0,0)),940:P(chest=(0,0,4)),942:P(eye='wide',mouth='line',pos=(.42,-.6,.02),hR=(-.20,-.30,1.40),hL=(.44,.0,1.38),sL='open',chest=(4,0,0),hip=(0,.10,0),head=(-8,0,0)),943:P(pos=(.72,-.5,.06),hip=(0,.22,.0),chest=(26,0,0),pelvis=(14,0,0),hL=(.52,-.10,1.30),hR=(-.06,-.62,1.20),fL=(.14,-.05,0,0,20),fR=(-.12,-.36,0,-10,0)),944:P(pos=(2.6,.4,1.2),vis=True)})
+    r.keys[945]=P(pos=(7,1,3)); 
+    def rk(f): p=keyed(r.keys,f); p['vis']=f<=944; return p
+    r.fn=rk
+    h=S.actor('hero',{933:P(HS,pos=(-1.12,-.35,0),yaw=30,hip=(0,.0,-.22),pelvis=(0,-14,0),chest=(0,-20,8),head=(0,20,-6),hR=(-.66,.10,.84),eR=(-.3,.3,-1),hL=(.50,-.22,1.42),eL=(.6,.3,-1),fL=(.30,-.20,0,0,20),fR=(-.02,.24,0,20,-10)),936:P(hR=(-.65,.12,.84)),938:P(hip=(0,0,-.12),pelvis=(0,0,0),chest=(4,0,0),head=(0,0,0),hR=(-.36,-.10,1.16),hL=(.40,-.10,1.30),pos=(-1.0,-.35,0)),940:P(pos=(-1.0,-.35,0),yaw=62,hip=(0,-.16,-.16),chest=(16,0,26),pelvis=(6,0,10),head=(-10,0,-24),hR=(-.02,-.84,1.24),hL=(.24,.16,1.0),fL=(.10,-.42,0,0,6),fR=(-.10,.44,0,24,-14)),943:P(hR=(-.02,-.86,1.26)),946:P(hR=(-.02,-.86,1.26),pos=(-.98,-.35,0))})
+    glow(S,h,{933:.9,936:.8,938:1.1,940:.6,943:.3,946:0},pt=lambda a:a.palm('R',(0,.04,0)).translation+V((0,-.05,0)),col=ORG,r=.40,name='spark'); S.on(lambda f:S.track('hit',(-.24,-.12,1.24)))
+    S.camera({933:dict(P=(-.40,0,1.15),az=0,el=-5,H=2.55,at=(.45,.50),fov=25,roll=2),938:dict(at=(.45,.51),roll=1),940:dict(H=2.5,at=(.46,.49),roll=0),946:dict(H=2.55,at=(.46,.52),roll=0)})
+    S.meta=dict(shake=[(940,.03,3)],haze=(940,),negative=941,ringwave=(942,'hit'),burst=(940,'hit'),paledust=(940,946),mb=(18,0,944,946),spark='fist')
+def s47(S):
+    base(S,True,0,ring=(26,28.4)); E=V((0,-20,1.7)); S.cr.location=(5.1,9.6,0); a0=R(10.6); 
+    S.camera({947:dict(P=tuple(E+V((math.sin(R(36.6))*math.cos(a0),math.cos(R(36.6))*math.cos(a0),math.sin(a0)))*20),az=36.6,el=-10.6,H=15.36,at=(.5,.5),fov=42,roll=0),962:dict(at=(.5,.505))}); board_view(S,950,.965,.30,9.2,-95)
+    S.actor('hero',{947:P(HS,pos=(4.4,9.6,0),yaw=70,hR=(-.02,-.86,1.26),fL=(.10,-.42,0,0,6),fR=(-.10,.44,0,24,-14))})
+    def fly(f):
+        x,y,H=curve({947:(.44,.505,44),950:(.51,.47,38),956:(.62,.42,28),962:(.735,.365,19)},f); p=S.world(x,y,H) if hasattr(S,'_c') else V((0,0,3)); return P(FLY,pos=tuple(p),yaw=80,rot=(-70,0,0))
+    S.actor('rival',fn=fly,shadow=False); S.on(lambda f:S.track('crater',(5.1,9.6,.2))); S.meta=dict(floorwave=(947,'crater'))
+FLY=P(STAND,hL=(.34,-.40,1.10),hR=(-.34,-.40,1.10),fL=(.12,-.34,.30,0,10),fR=(-.12,-.26,.26,0,-10),hip=(0,.10,0),chest=(26,0,0),eye='wide',mouth='open')
+def holed(S,name='sb_hole',c=(0,0)):
+    """scoreboard face with a jagged hole; the value node RAD (metres) opens it"""
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); mxs=_n(nt,'ShaderNodeMixShader'); tr=_n(nt,'ShaderNodeBsdfTransparent'); e=_n(nt,'ShaderNodeEmission'); L(mxs.outputs[0],o.inputs[0]); L(e.outputs[0],mxs.inputs[1]); L(tr.outputs[0],mxs.inputs[2])
+    im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(props.TEX+'score.png',check_existing=True); tc=_n(nt,'ShaderNodeTexCoord'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(tc.outputs['Object'],s.inputs[0])
+    M=lambda op,a,b=0:(lambda n:([L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x) for i,x in enumerate((a,b))],n.outputs[0])[1])(_n(nt,'ShaderNodeMath',operation=op))
+    x=M('SUBTRACT',s.outputs[0],c[0]); z=M('SUBTRACT',s.outputs[2],c[1]); d=M('SQRT',M('ADD',M('MULTIPLY',x,x),M('MULTIPLY',z,z))); a=M('ARCTAN2',z,x); R_=_n(nt,'ShaderNodeValue'); R_.name='RAD'; nt.nodes['RAD'].outputs[0].default_value=-1
+    tri=lambda k,ph:M('ABSOLUTE',M('SUBTRACT',M('FRACT',M('ADD',M('MULTIPLY',a,k/6.28318),ph)),.5)); jag=M('ADD',M('MULTIPLY',tri(11,.2),.36),M('MULTIPLY',tri(5,.6),.30)); rr=M('MULTIPLY',R_.outputs[0],M('ADD',.78,jag)); g=M('SUBTRACT',d,rr)
+    L(M('LESS_THAN',g,0),mxs.inputs[0]); rim=_n(nt,'ShaderNodeMix',data_type='RGBA'); L(M('MULTIPLY',M('LESS_THAN',g,.085),M('GREATER_THAN',R_.outputs[0],.02)),rim.inputs[0]); L(im.outputs[0],rim.inputs[6]); rim.inputs[7].default_value=toon.lin('#FFC27A'); L(rim.outputs[2],e.inputs[0]); return m
+def s48(S):
+    base(S,False,0); c=(0,2.0,9.0); bk=board(S,c,0,broken=True); fr=props.Mesh(); w,h=8.6,4.6; mt=holed(S,c=(.22,-.12)); fr.quad((-w/2+.28,.02,-h/2+.28),(w/2-.28,.02,-h/2+.28),(w/2-.28,.02,h/2-.28),(-w/2+.28,.02,h/2-.28),mt); fp=fr.obj('face',S.col,bk,recalc=False); val=mt.node_tree.nodes['RAD'].outputs[0]; ctr=V(c)+V((.22,0,-.12))
+    def hole(f):
+        val.default_value=curve({971:0,972:.52,975:1.05,976:1.10,979:3.0,981:5.2,983:7},f) if f>971 else -1
+        if S.key: val.keyframe_insert('default_value',frame=f)
+        S.put(fp,vis=f<=981)
+    S.on(hole); rd=random.Random(5); cr=props.Mesh(); cm=emit('crack','#7E88C8')
+    for i in range(13):
+        a=i*2*math.pi/13+rd.uniform(-.2,.2); p=V((.22,-.03,-.12)); d=0
+        for k in range(rd.randint(3,6)):
+            q=p+V((math.cos(a),0,math.sin(a)))*rd.uniform(.28,.52); t=.016*(1-k/8); n=V((-math.sin(a),0,math.cos(a)))*t
+            if abs(q.x)<w/2-.35 and abs(q.z)<h/2-.35: cr.quad(p-n,q-n*.7,q+n*.7,p+n,cm)
+            else: break
+            p=q; a+=rd.uniform(-.5,.5)
+    ck=cr.obj('cracks',S.col,bk,recalc=False); S.on(lambda f:S.put(ck,vis=971<=f<=979))
+    r=S.actor('rival',fn=lambda f:P(FLY,pos=tuple(V(curve({963:(-1.45,-.4,8.55),971:(-.10,1.5,8.85),976:(.20,3.4,8.9),986:(.5,14,9)},f))-V((0,0,.35))),yaw=172,rot=(-60+4*(f-963),0,-50),vis=f<982),shadow=False); r.k=.62; r.arm.scale=(.62,)*3
+    ob=[]; ms=[emit('db_a','#FFE7B4'),emit('db_b','#F2B878'),emit('db_c','#2A2E66'),emit('db_d','#5F88CC'),emit('db_e','#1C1E48'),emit('db_f','#FFF6DC')]
+    for i in range(190):
+        s=rd.uniform(.08,.27); m=props.Mesh(); n=rd.choice((4,4,3)); q=rd.random()*6.28; pts=[(s*math.cos(q+6.28*k/n)*rd.uniform(.8,1.2),0,s*math.sin(q+6.28*k/n)*rd.uniform(.8,1.2)) for k in range(n)]; m.poly(pts,(0,.04,0),ms[rd.choice((0,0,1,2,2,3,3,4,5))]); early=i<14
+        p0=ctr+V((rd.uniform(-.5,.5),0,rd.uniform(-.5,.5))) if early else V(c)+V((rd.uniform(-w/2,w/2)*.92,0,rd.uniform(-h/2,h/2)*.92)); d=p0-ctr; t0=rd.choice((972,973,974)) if early else 976+d.length*.8; v=V((d.x*rd.uniform(.5,1.6),rd.uniform(-7,1.5),d.z*rd.uniform(.3,1.5)+rd.uniform(.2,3.4))); ob.append((m.obj(f'pc{i}',S.col),p0,v,t0,[rd.uniform(-700,700) for _ in range(3)]))
+    def dm(f):
+        for o,p,v,t0,w_ in ob: t=(f-t0)/30; S.put(o,tuple(p+v*max(t,0)+V((0,0,-3.6*max(t,0)**2))),tuple(x*max(t,0) for x in w_),vis=t>=0)
+    S.on(dm); S.on(lambda f:S.track('hit',tuple(ctr)))
+    S.camera({963:dict(P=c,az=0,el=3,H=6.0,at=(.535,.52),fov=30,roll=5),975:dict(H=5.9,at=(.545,.49),roll=3),980:dict(at=(.54,.49),roll=1,H=6.1),994:dict(H=6.3,at=(.545,.50),roll=-4)}); S.meta=dict(haze=(976,),burst=(976,'hit'),shake=[(976,.02,4)],streaks=(963,971),sparklines=(977,994,'hit'))
+def sky(S):
+    c=S.col; m=emit('neb',tex=props.TEX+'sky_neb.png',fogged=False); arena.grid('neb',[(170,-10),(165,40),(140,90),(90,130),(20,150),(.1,152)],m,c,n=48,u=2,v=[0,.25,.5,.75,.95,1]); rd=random.Random(8); st=props.Mesh(); sm=emit('stw','#E6ECFF',fogged=False)
+    for i in range(420):
+        a=rd.random()*6.28; e=R(rd.uniform(8,88)); d=V((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e))); x=V((-math.sin(a),math.cos(a),0)); y=d.cross(x); q=rd.choice((.12,.12,.2,.32)); p=d*135; st.add([p+x*q,p+y*q,p-x*q,p-y*q],[[0,1,2,3]],sm)
+    st.obj('stars',c,recalc=False)
+def s49(S,phones=True):
+    base(S,False,0,roof=False); sky(S); E=V((0,-35,14)); d=V((0,math.cos(R(14)),math.sin(R(14)))); S.camera({995:dict(P=tuple(E+d*33.3),az=0,el=-14,H=38.4,at=(.5,.5),fov=60,roll=0),1020:dict(H=37.4,at=(.5,.502))}); board(S,(9.5,13,5.0),-20,broken=True,w=7.6,h=5.0)
+    rd=random.Random(11); mts=[(T('slab_a','#7A7EB4','#8A90C8',thr=.2),),(T('slab_b','#53588E','#8A90C8',thr=.2),),(T('slab_c','#363B6E','#8A90C8',thr=.2),)]; sl=[]
+    # x, y on screen, frame height there, size, angles
+    for i,(x,y,H,sx,sz,ax,ay,az) in enumerate(((.10,.10,36,8,3.4,40,30,20),(.05,.25,34,6,2.4,-20,20,10),(.03,.33,38,9,3,20,8,-20),(.17,.30,40,7,3.2,30,-20,15),(.14,.20,44,2.0,1.6,0,60,0),(.24,.28,46,7,1.0,20,-24,20),(.30,.40,48,5.4,3.4,25,-30,40),(.36,.34,46,5,1.6,10,-16,0),(.41,.42,50,5,2.4,40,20,30),(.50,.45,52,6,3,30,-60,20),(.55,.42,50,5.4,2.2,20,-36,10),(.60,.33,46,8,1.8,20,30,-10),(.70,.35,40,10,3.0,26,26,0),(.72,.30,42,8,1.4,20,22,0),(.80,.20,34,9,4.4,60,-70,10),(.85,.10,34,7,4.4,30,-20,30),(.64,.40,50,4,1.6,10,40,0),(.92,.03,32,8,4,20,40,20))):
+        m=props.Mesh(); a,b,c_=mts[0][0],mts[1][0],mts[2][0]; sx*=1.45; sz*=1.45; m.box((0,0,0),(sx,.55,sz),(a,b,c_)[i%3]); m.box((0,-.30,sz*.40),(sx*.96,.10,sz*.10),(b,c_,a)[i%3]); m.box((0,-.30,-sz*.40),(sx*.96,.10,sz*.10),(b,c_,a)[i%3]); o=m.obj(f'slab{i}',S.col,None,.10); sl.append((o,x,y,H,sx,sz,(ax,ay,az),[rd.uniform(-10,10) for _ in range(3)]))
+    S._c=S.cam_at(995); S._v=S.view(S._c); W0=[S.world(x,y,H) for _,x,y,H,*_r in sl]
+    def dr(f):
+        t=(f-995)/25
+        for i,((o,x,y,H,sx,sz,an,w),p) in enumerate(zip(sl,W0)):
+            S.put(o,tuple(p+V((math.sin(i*2.1)*1.0*t,0,-.8*t+math.cos(i*1.7)*.8*t))),tuple(a+b*t for a,b in zip(an,w)))
+            if i in(0,3,4,5,7,10,11,13,16): S.track(f'spk{i}',o.location+Euler([R(q) for q in o.rotation_euler]).to_matrix()@V((sx*.48,-.4,sz*.4)) if 0 else o.location+o.rotation_euler.to_matrix()@V((sx*.48,-.4,sz*.4)))
+    S.on(dr); pcs=[]
+    for i in range(40): q=rd.uniform(.10,.26); m=props.Mesh(); m.box((0,0,0),(q,.05,q),emit(('dba','dbb','dbc')[i%3],('#FFE7B4','#F2B878','#8FB0F0')[i%3])); pcs.append((m.obj(f'cf{i}',S.col),V((9.5+rd.uniform(-7,5),12+rd.uniform(-3,3),rd.uniform(3,14))),rd.uniform(1.0,2.4),rd.uniform(100,400)))
+    S.on(lambda f:[S.put(o,(p.x,p.y,max(.1,p.z-v*(f-995)/30)),(v*90*(f-995)/30,w*(f-995)/30,0)) for o,p,v,w in pcs])
+    if phones:
+        nv=emit('php_n','#1A1838',fogged=False); ed=emit('php_e','#8C86C0',fogged=False); fn=emit('php_f','#2A2838',fogged=False); sc=emit('php_s',tex=props.TEX+'phone_view.png',fogged=False); rec=emit('php_r','#FF4A4A',fogged=False)
+        for i,(x,y,w,t0) in enumerate(((.225,.86,.275,1001),(.535,.955,.20,1006),(.83,.80,.265,997))):
+            e=props.empty(f'cam{i}',S.col); m=props.Mesh(); H=1.0; W=H*16/9; pw=w*W; ph=pw*.56; m.box((0,0,0),(pw,.02,ph),nv,bev=.012); m.quad((-pw*.455,-.0125,-ph*.42),(pw*.455,-.0125,-ph*.42),(pw*.455,-.0125,ph*.42),(-pw*.455,-.0125,ph*.42),sc); m.box((-pw*.42,-.013,ph*.33),(.010,.004,.010),rec); m.box((0,.03,-ph*.9),(pw*1.02,.02,ph*1.3),fn); m.obj(f'cam{i}_b',S.col,e,.004,'#C9BFA8' if 0 else '#6E6AA8'); q=props.Mesh(); q.ball((pw*.52,-.02,-ph*.12),(ph*.09,ph*.06,ph*.16),fn); q.obj(f'cam{i}_f',S.col,e,.004)
+            def up(f,e=e,x=x,y=y,t0=t0): v=curve({t0:.42,t0+9:-.015,t0+13:0},f); g=S.world(x,y+v+.006*math.sin(f*.25+x*9),1.0); a=R(14); S.put(e,mat=Matrix.Translation(g)@Matrix.Rotation(a,4,'X'),vis=f>=t0)
+            S.on(up)
+    S.meta=dict(sparkle=[f'spk{i}' for i in(0,3,4,5,7,10,11,13,16)])
+def s50(S):
+    base(S,False,0); h=S.actor('hero',{1021:P(HS,pos=(0,0,0),yaw=34,hL=(.50,-.40,1.24),eL=(1,.2,-.7),hR=(-.24,-.06,.76),head=(2,0,4),chest=(0,0,4)),1030:P(hL=(.34,-.52,1.24),yaw=26),1036:P(hL=(.42,-.46,1.34),yaw=26,chest=(0,0,2)),1042:P(hL=(.62,-.30,1.36),yaw=24,chest=(0,0,0),head=(4,-6,2)),1056:P(hL=(.62,-.30,1.36),head=(3,-8,0))}); h.facecam=0
+    E=lambda f:EYE(h); S.on(lambda f:[S.track(n,EYE(h,g)) for n,g in(('eyeR',-1),('eyeL',1))]+[S.track('eyeA',tuple(h.W@(h.HM@h.hp(-.115,-.066)))),S.track('eyeB',tuple(h.W@(h.HM@h.hp(-.025,-.066))))])
+    S.camera({1021:dict(P=E,az=-2,el=-2,H=2.10,at=(.465,.335),fov=27,roll=0),1030:dict(H=1.95,at=(.475,.385)),1036:dict(H=1.50,at=(.48,.385)),1040:dict(H=1.02,at=(.485,.45)),1044:dict(H=.54,at=(.49,.485),roll=-3),1050:dict(H=.215,at=(.50,.46),roll=-2,az=0),1053:dict(H=.108,at=(.50,.50),roll=0),1056:dict(H=.041,at=(.50,.37))}); S.cams=(S.cams[0],False); S.meta=dict(eyecut=(1049,1056))
+def s51(S):
+    import market
+    S.rim=RIM; S.A=market.build(); j,l=props.jar(S.col); GZ=.24; JX=lambda f:curve({1057:.05,1095:.06,1111:.05,1114:.08,1118:.22,1122:.26},f); sh=lambda f:math.sin(f*2.6)*curve({1057:0,1076:.2,1082:1,1100:1,1106:.2,1109:0},f)
+    def jm(f): S.put(j,(JX(f)+.004*sh(f),-.34,.98),(0,1.5*sh(f),-6 if f<1112 else 4),1.14)
+    S.on(jm); jt=lambda f:(JX(f)+.004*sh(f),-.34)
+    def fn(f):
+        q=keyed({1057:P(HS,pos=(-.02,.06,GZ),yaw=6,hip=(0,0,-.02),chest=(6,0,0),head=(2,-4,-6),eL=(1,.3,-.4),eR=(-1,.3,-.4)),1070:P(chest=(6,-2,0)),1078:P(chest=(10,-10,6),head=(6,-14,-8),hip=(-.02,0,-.06)),1090:P(chest=(14,-12,8),head=(8,-16,-10),hip=(-.03,0,-.12)),1096:P(chest=(12,-6,4),head=(8,-8,-6),hip=(0,0,-.10),eye='calm'),1103:P(chest=(6,0,0),head=(2,0,-8),hip=(0,0,-.02)),1110:P(head=(4,2,-8)),1116:P(chest=(8,-6,-4),head=(6,4,8),hip=(0,0,-.06)),1122:P(chest=(8,-8,-6),head=(8,2,6),hip=(-.02,0,-.09))},f)
+        x,y=jt(f); s=sh(f); a=curve({1108:0,1111:.45,1116:1},f); top=V((x-.06+.006*s,y-.09,1.285+.004*s)); tb=V((-.50,-.40,1.035)); mid=V((-.16,-.42,1.25)); p=top.lerp(tb,a)+(mid-top.lerp(tb,.4))*math.sin(math.pi*a)*.5
+        q['hR']=('w',*p); q['sR']='fist' if f<1108 else 'open'; q['oR']=((1,-.35,-.15),(0,-1,.1)) if f<1108 else ((-.3,-1,-.1),(0,0,1)); q['hL']=('w',x+.17,y-.07,1.10); q['sL']='fist'; q['oL']=((-1,-.35,.1),(0,-1,.1)); q['eye']='calm'; return q
+    h=S.actor('hero',fn=fn,shadow=False); S.on(lambda f:S.track('jar',(JX(f),-.34,1.13)))
+    S.camera({1057:dict(P=(.055,-.34,1.135),az=0,el=8,H=.47,at=(.47,.57),fov=56,roll=2),1060:dict(H=.48,at=(.50,.57)),1063:dict(P=(.03,-.10,1.30),H=.42,at=(.5,.5)),1066:dict(P=lambda f:tuple(h.pt('head',(0,.0,0))) if 0 else (0.0,.0,1.47+GZ),H=.56,at=(.53,.56),el=5),1070:dict(P=(0,0,1.47+GZ),H=.86,at=(.51,.20),el=6),1076:dict(H=1.16,at=(.51,.24),roll=0),1084:dict(H=1.46,at=(.505,.32),el=8),1096:dict(H=1.50,at=(.49,.31)),1106:dict(H=1.40,at=(.50,.31)),1111:dict(H=1.44,at=(.50,.34)),1122:dict(H=1.44,at=(.46,.35))}); S.meta=dict(eyeopen=(1057,1062),shine_glass=(1056,1064),dof=1)
