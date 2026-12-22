@@ -1,0 +1,19 @@
+{
+ "post": {
+  "haze_color": [
+   213,
+   193,
+   160
+  ],
+  "dust_color": [
+   214,
+   186,
+   164
+  ],
+  "bloom": 0.42,
+  "bloom_threshold": 168,
+  "aperture": 0.05,
+  "dof_max": 0.0115,
+  "motion_blur": 0.14
+ }
+}

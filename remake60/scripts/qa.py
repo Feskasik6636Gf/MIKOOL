@@ -3,7 +3,7 @@ import sys,glob,json,os
 from PIL import Image,ImageDraw
 D,sh,out=sys.argv[1:4]; w=int(sys.argv[4]) if len(sys.argv)>4 else 330; h=w*9//16; ST=json.load(open('blend/shots.json')); a,b=(sh.split('-')+[sh])[:2]; rows=[]
 for n in range(int(a),int(b)+1):
-    F=[f for f in range(ST[n-1][0],ST[n-1][1]+1) if os.path.exists(f'{D}/f_{f:04d}.png')]; rows.append((n,F))
+    F=[f for f in range(ST[n-1][0],ST[n-1][1]+1) if os.path.exists(f'{D}/f_{f:04d}.png')]; F and rows.append((n,F))
 C=max(len(F) for _,F in rows); I=Image.new('RGB',(C*w,len(rows)*(2*h+4)),(255,255,255))
 for i,(n,F) in enumerate(rows):
     for j,f in enumerate(F):

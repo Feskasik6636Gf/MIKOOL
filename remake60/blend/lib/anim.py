@@ -87,9 +87,9 @@ class Shot:
     def __init__(s,n,a,b,W=1920,Hh=1080): s.n,s.a,s.b=n,a,b; s.act=[]; s.ups=[]; s.cams=None; s.tr={}; s.meta={}; s.pts={}; s.f=a; s.W,s.Hh=W,Hh; s.key=False; s.col=bpy.context.scene.collection
     def cam_obj(s):
         c=bpy.data.cameras.new('CAM'); o=bpy.data.objects.new('CAM',c); s.col.objects.link(o); c.sensor_width=36; c.clip_start=.05; c.clip_end=800; bpy.context.scene.camera=o; s.cam_o=o
-    def actor(s,kind,keys=None,fn=None,name=None,shadow=True,rim='shot',ground=0.0):
+    def actor(s,kind,keys=None,fn=None,name=None,shadow=True,rim='shot',ground=0.0,k=None):
         """keys {frame: pose} or fn(f)->pose"""
-        a=Actor(kind,name,rim=getattr(s,'rim',None) if rim=='shot' else rim); a.keys=keys; a.fn=fn; a.ground=ground; a.blob=blob(a.name+'_sh',s.col,.42*a.k) if shadow else None; s.act.append(a); return a
+        a=Actor(kind,name,rim=getattr(s,'rim',None) if rim=='shot' else rim); a.keys=keys; a.fn=fn; k and (setattr(a,'k',k),setattr(a.arm,'scale',(k,)*3)); a.ground=ground; a.blob=blob(a.name+'_sh',s.col,.42*a.k) if shadow else None; s.act.append(a); return a
     def on(s,fn): s.ups.append(fn); return fn
     def camera(s,K,lin=False):
         """K {frame: dict(P=(x,y,z) or fn(f), az, el, H, at=(x,y), fov=vertical deg, roll)}; values carry over"""
@@ -132,6 +132,7 @@ class Shot:
         for i in range(3): m[i][0],m[i][1],m[i][2]=r[i],u[i],-d[i]
         o=s.cam_o; o.rotation_mode='QUATERNION'; o.location=e; o.rotation_quaternion=m.to_quaternion(); o.data.lens=18/(math.tan(R(c['fov'])/2)*16/9)
         if key: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f); o.data.keyframe_insert('lens',frame=f)
+        s.pts.setdefault('cam',{})[f]=[round(c['H']/2/math.tan(R(c['fov'])/2),4),round(c['H'],4)]
         for u_ in s.ups: u_(f)
     def put(s,ob,loc=None,rot=None,scale=None,mat=None,vis=None):
         """place an object for the current frame (rot in degrees)"""

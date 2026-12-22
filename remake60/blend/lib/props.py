@@ -38,13 +38,13 @@ def outline(o,t,col=LK):
     me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); d=bpy.data.objects.new(o.name+'_o',me); o.users_collection[0].objects.link(d); d.parent=o; toon.shell(d,t,col); return d
 def empty(name,col): e=bpy.data.objects.new(name,None); col.objects.link(e); return e
 def tx(name,shade='#A89AC4',**k): return T('tx_'+name,'#FFFFFF',shade,tex=TEX+name+'.png',**k)
-def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False):
+def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False,cap=True):
     """rotating wheel, axis x; side = outward x direction. returns the object to spin around its local x"""
     m=Mesh(); tyre=T('tyre','#23203A','#8A84A8'); h=T('hub',hub,'#8E86B4'); d=T('hubdark','#4A4870','#8E86B4'); y=T('hubcap','#EDAE3C','#B08A94'); x=V((side,0,0)); q=V((0,0,0))
     m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.04,r),(w/2,r*.94),(w/2,r*.70)],tyre,40); m.lathe(q,x,[(w/2-.01,r*.70),(w/2+.012,r*.68),(w/2+.012,r*.58),(w/2-.03,r*.55),(w/2-.03,.01)],h,36)
     for k in range(8):
         a=k*math.pi/4; m.box(x*(w/2-.022)+V((0,math.cos(a),math.sin(a)))*r*.40,(.012,r*.13,r*.13),d,Matrix.Rotation(a,3,'X'))
-    m.lathe(q,x,[(w/2-.03,r*.22),(w/2+.03,r*.21),(w/2+.035,r*.16)],h,24); m.lathe(q,x,[(w/2+.03,r*.13),(w/2+.05,r*.12),(w/2+.052,.01)],y,20); o=m.obj(name,col,parent,.014); o.location=c; return o
+    m.lathe(q,x,[(w/2-.03,r*.22),(w/2+.03,r*.21),(w/2+.035,r*.16)],h,24); cap and m.lathe(q,x,[(w/2+.03,r*.13),(w/2+.05,r*.12),(w/2+.052,.01)],y,20); o=m.obj(name,col,parent,.014); o.location=c; return o
 def bus(col,name='bus'):
     """front faces -Y; origin on the ground under the middle. returns empty"""
     e=empty(name,col); L,W,z0,z1=9.6,2.5,.62,3.02; y0,y1=-L/2,L/2; w=W/2; m=Mesh(); ye=T('bus_y','#D8962A','#A8828C'); nv=T('bus_n','#22264C','#8E86B8'); si=tx('bus_side','#B09CC0'); fr=tx('bus_front','#B09CC0'); gr=T('bus_g','#5C5E92','#8E86B8'); st=emit('bus_stripe','#5E6EB4')
@@ -70,10 +70,10 @@ def bus(col,name='bus'):
     for k in range(5): m.box((-.8+k*.4,fc(1)+.02,z1+.10),(.12,.10,.05),am)
     b=m.obj(name+'_body',col,e,.022); from arena import text
     t=text('A 7100',.17,emit('plate_t','#1C1A30'),col,(0,y0-.184,.70),(R(90),0,0)); t.parent=e
-    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.10),yw,.50),side=g).name for i,(g,yw) in enumerate(((1,-2.95),(-1,-2.95),(1,2.75),(-1,2.75)))]
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.10),yw,.58),.62,.34,side=g,hub='#8F8DB4',cap=False).name for i,(g,yw) in enumerate(((1,-2.90),(-1,-2.90),(1,3.17),(-1,3.17)))]
     for g in(1,-1):
-        for yw in(-2.95,2.75):
-            a=Mesh(); a.lathe((g*(w-.03),yw,.52),(g,0,0),[(0,.62),(.045,.62)],nv,32); a.obj(name+'_arch',col,e)
+        for yw in(-2.90,3.17):
+            a=Mesh(); a.lathe((g*(w-.03),yw,.60),(g,0,0),[(0,.76),(.045,.76)],nv,32); a.obj(name+'_arch',col,e)
     return e
 def tower(col,name='tower',L=9.0,lamps=True,sl=None):
     """light tower built of 4 segments along +Z; joints are empties to bend. returns [j0..j3]"""
@@ -176,7 +176,7 @@ def truck(col,name='truck'):
         for q in(yF+.95,2.05): m.lathe((g*(w-.02),q,.52),(g,0,0),[(0,.60),(.055,.60)],nv,32)
     m.obj(name+'_body',col,e,.013); from arena import text
     t=text('B7  218',.155,emit('plate_t','#1C1A30'),col,(0,yF-.238,.70),(R(90),0,0)); t.parent=e
-    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.47),.47,.26,g,'#A8A6CC').name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.43),.43,.26,g,'#A8A6CC').name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
 def spin(e,col,ang,f=None):
     for n in e['w']: o=bpy.data.objects[n]; o.rotation_euler[0]=ang; f is not None and o.keyframe_insert('rotation_euler',frame=f)
 def car(col,color,name='car',k=1.0,back=True):
@@ -192,16 +192,16 @@ def car(col,color,name='car',k=1.0,back=True):
     m.obj(name+'_b',col,e,.014); e.scale=(k,)*3; return e
 def jar(col,name='jar',parent=None,h=.27,r=.088,split=True):
     """origin at the bottom centre; label faces -Y. returns (jar, lid)"""
-    e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#86C23A','#8FA070',.0,thr=-.2); g2=emit('jar_hl','#D6F58A'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#5F9A2C','#8FA070')
-    m.lathe((0,0,0),(0,0,1),[(0,r*.86),(.012,r*.97),(.03,r),(h*.80,r),(h*.88,r*.90),(h*.93,r*.80),(h,r*.80)],g1,32)
-    m.lathe((0,0,0),(0,0,1),[(h*.24,r+.0005),(h*.241,r+.003),(h*.70,r+.003),(h*.701,r+.0005)],lb,32)
+    e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#74A04C','#8FA070',.0,thr=-.25); g2=emit('jar_hl','#A9C47C'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#4F7A3A','#8FA070')
+    m.lathe((0,0,0),(0,0,1),[(0,r*.94),(.006,r*.99),(.014,r),(h*.875,r),(h*.90,r*.97),(h*.905,r*.88),(h,r*.88)],g1,32)
+    m.lathe((0,0,0),(0,0,1),[(h*.27,r+.0005),(h*.271,r+.003),(h*.68,r+.003),(h*.681,r+.0005)],lb,32)
     for a,b,z0,z1 in((-62,-50,.03,h*.22),(-62,-50,h*.73,h*.82),(-44,-38,.03,h*.22),(48,56,.03,h*.20)):
         P=lambda t,z:((r+.0012)*math.sin(R(t)),-(r+.0012)*math.cos(R(t)),z); m.quad(P(a,z0),P(b,z0),P(b,z1),P(a,z1),g2)
-    m.obj(name+'_b',col,e,.0065); n=11; W=.150; q=Mesh(); H=h*.20
+    m.obj(name+'_b',col,e,.0065); n=11; W=.128; q=Mesh(); H=h*.20
     for i in range(n):
         t0,t1=[(-W/2+W*k/n)/(r+.004) for k in(i,i+1)]; P=lambda t,z:((r+.0042)*math.sin(t),-(r+.0042)*math.cos(t),z); q.quad(P(t0,h*.47-H/2),P(t1,h*.47-H/2),P(t1,h*.47+H/2),P(t0,h*.47+H/2),emit('pickles',tex=TEX+'pickles.png'),((i/n,0),((i+1)/n,0),((i+1)/n,1),(i/n,1)))
-    q.obj(name+'_t',col,e,recalc=False); l=empty(name+'_lid',col); l.parent=e; l.location=(0,0,h*.955); k=Mesh(); yl=T('jar_lid','#F2B832','#B8909A',thr=-.3); yd=emit('jar_lidl','#C98A22'); k.lathe((0,0,0),(0,0,1),[(0,r*.96),(.004,r*1.0),(.042,r*1.0),(.050,r*.94)],yl,32)
-    for i in range(26): t=2*math.pi*i/26; k.box(((r*1.003)*math.sin(t),-(r*1.003)*math.cos(t),.022),(.0035,.003,.030),yd,Matrix.Rotation(t,3,'Z'))
+    q.obj(name+'_t',col,e,recalc=False); l=empty(name+'_lid',col); l.parent=e; l.location=(0,0,h*.955); k=Mesh(); yl=T('jar_lid','#E3A63C','#B8909A',thr=-.3); yd=emit('jar_lidl','#C98A22'); k.lathe((0,0,0),(0,0,1),[(0,r*.96),(.004,r*1.0),(.042,r*1.0),(.050,r*.94)],yl,32)
+    for i in range(16): t=2*math.pi*i/16; k.box(((r*1.003)*math.sin(t),-(r*1.003)*math.cos(t),.022),(.0022,.003,.022),yd,Matrix.Rotation(t,3,'Z'))
     k.obj(name+'_l',col,l,.0065); return e,l
 def bag(col,name='bag'):
     e=empty(name,col); m=Mesh(); b=T('bag_b','#D49A5E','#B08A98',thr=-.3); s=T('bag_s','#A86A48','#B08A98'); t=T('bag_t','#F0D9A8','#C0A0A0',thr=-.4); w,d,h=.30,.20,.33

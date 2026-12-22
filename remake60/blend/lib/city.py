@@ -10,7 +10,7 @@ FN='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 def etx(n): return emit('et_'+n,tex=TEX+n+'.png')
 def shop(col,x0,w,name,sign_col,glass,awn=None,border=None,day=False,fac='fac_night',depth=9.0,H=13.5,sgn_bg=None,parent=None,post=None):
     """one shop front from x0 to x0+w at y=0, facing -Y"""
-    e=parent; m=Mesh(); pil=T('pil_d' if day else 'pil_n','#7A3E50' if day else '#1C1838','#9A84B0'); trim=T('trim_d' if day else 'trim_n','#1F5A62' if day else '#241F48','#8E86B8'); bg=T(sgn_bg or ('sg_d' if day else 'sg_n'),sgn_bg or ('#1C4852' if day else '#171433'),'#9A90B8'); bd=emit('bd_'+(border or sign_col),border or sign_col,1.05)
+    e=parent; m=Mesh(); pil=T('pil_d' if day else 'pil_n','#5A2E48' if day else '#1C1838','#9A84B0'); trim=T('trim_d' if day else 'trim_n','#1F5A62' if day else '#241F48','#8E86B8'); bg=T(sgn_bg or ('sg_d' if day else 'sg_n'),sgn_bg or ('#1B4A5C' if day else '#171433'),'#9A90B8'); bd=emit('bd_'+(border or sign_col),border or sign_col,1.05)
     z0,z1=(.75,3.35) if day else (.42,3.40)
     m.quad((x0+.28,-.02,z0),(x0+w-.28,-.02,z0),(x0+w-.28,-.02,z1),(x0+.28,-.02,z1),etx(glass)); m.box((x0+w/2,-.06,z0/2),(w,.24,z0),trim)
     for a in(x0,x0+w): m.box((a,-.14,1.8),(.46,.42,3.6),pil); 
@@ -20,14 +20,14 @@ def shop(col,x0,w,name,sign_col,glass,awn=None,border=None,day=False,fac='fac_ni
     if not day:
         for z in(zs-hs/2+.07,zs+hs/2-.07): m.box((x0+w/2,-.655,z),(w-.42,.02,.045),bd)
         for a in(x0+.22,x0+w-.22): m.box((a,-.655,zs),(.045,.02,hs-.10),bd)
-    else: m.box((x0+w/2,-.655,zs+hs/2-.05),(w-.36,.02,.05),emit('dneon','#8FE8D0')); m.box((x0+w/2,-.66,zs-hs/2+.06),(w-.36,.02,.05),emit('dneon','#8FE8D0'))
+    else: m.box((x0+w/2,-.655,zs+hs/2-.05),(w-.36,.02,.032),emit('dneon','#C4DCA4')); m.box((x0+w/2,-.66,zs-hs/2+.06),(w-.36,.02,.032),emit('dneon','#C4DCA4'))
     if awn:
         n=int(w/.42); a0,a1=[emit('aw_'+c,c) for c in awn]; b0,b1=[emit('awb_'+c,props_dark(c)) for c in awn]
         for i in range(n):
             u,v_=x0+.15+(w-.3)*i/n,x0+.15+(w-.3)*(i+1)/n; q=(a0,a1)[i%2]; m.quad((u,-1.42,3.18),(v_,-1.42,3.18),(v_,-.60,3.60),(u,-.60,3.60),q); m.quad((u,-1.42,2.98),(v_,-1.42,2.98),(v_,-1.42,3.18),(u,-1.42,3.18),(b0,b1)[i%2])
-    if fac: rep=w/10; m.quad((x0,.02,4.55),(x0+w,.02,4.55),(x0+w,.02,H),(x0,.02,H),etx(fac),((0,0),(rep,0),(rep,1),(0,1))); m.box((x0+w/2,-.10,H+.12),(w,.5,.34),trim); m.box((x0+w/2,-.06,4.62),(w,.30,.16),trim)
+    if fac: rep=w/14; m.quad((x0,.02,4.55),(x0+w,.02,4.55),(x0+w,.02,H),(x0,.02,H),etx(fac),((0,0),(rep,0),(rep,(H-4.55)/11.5),(0,(H-4.55)/11.5))); m.box((x0+w/2,-.10,H+.12),(w,.5,.34),trim); m.box((x0+w/2,-.06,4.62),(w,.30,.16),trim)
     o=m.obj('shop_'+name,col,e,recalc=False)
-    t=text(name,.62 if not day else .66,emit('st_'+sign_col,sign_col,1.1),col,(x0+w/2,-.665 if not day else -.668,zs-.01),(R(90),0,0),sp=1.12 if not day else 1.25); t.parent=e; return o
+    t=text(name,.62 if not day else .78,emit('st_'+sign_col,sign_col,1.1),col,(x0+w/2,-.665 if not day else -.668,zs-.01),(R(90),0,0),sp=1.12 if not day else (1.0 if 'CORNER' in name else 1.12)); t.parent=e; return o
 def props_dark(c,k=.72): return '#'+''.join(f'{int(int(c[i:i+2],16)*k):02X}' for i in(1,3,5))
 def poster(col,x,y,z,c,parent=None,yaw=0,w=.62,h=1.0,name='poster'):
     m=Mesh(); a,b=c; m.box((0,0,0),(w+.09,.06,h+.09),T('pst_f','#1C1838','#8E86B8')); m.quad((-w/2,-.034,-h/2),(w/2,-.034,-h/2),(w/2,-.034,h/2),(-w/2,-.034,h/2),emit('ps_'+a,a)); m.add([(.17*math.cos(t),-.037,.20+.17*math.sin(t)) for t in [2*math.pi*k/24 for k in range(24)]],[list(range(24))],emit('ps_'+b,b))

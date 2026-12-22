@@ -49,26 +49,25 @@ def score():
 def mixc(a,b,t): a,b=np.array(a,float),np.array(b,float); return a*(1-t)+b*t
 def vgrad(W,h,stops):
     y=np.linspace(0,1,h); c=np.stack([np.interp(y,[s for s,_ in stops],[H(k)[i] for _,k in stops]) for i in range(3)],1); return np.repeat(c[:,None],W,1)
-def night_shop(name,top,mid,low,shelf,seed,W=1400,h=560):
-    """glass front at night: glow, shelves with silhouettes, mullions, diagonal light rays"""
-    r=np.random.default_rng(seed); a=vgrad(W,h,[(0,top),(.25,mid),(1,low)]); xx=np.linspace(0,1,W); glow=np.zeros((h,W))
-    for c in (.17,.5,.83): glow+=np.exp(-((xx[None]-c)/.10)**2)*np.exp(-(np.linspace(0,1,h)[:,None]/.38)**2)
-    a=a+glow[...,None]*np.array([46,40,24]); im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); S=H(shelf)
-    for k,y in enumerate((150,255,360,465)):
-        x=6
+def night_shop(name,top,mid,low,seed,W=1800,h=640,n=6):
+    """glass front at night: bright strip on top, calm glass below with faint shelves, few mullions, slanted reflections"""
+    r=np.random.default_rng(seed); a=vgrad(W,h,[(0,top),(.20,top),(.235,mid),(.55,mid),(1,low)]).astype(float); xx=np.linspace(0,1,W)
+    g=np.exp(-((xx*n%1-.5)/.42)**2); a*=(.90+.12*g)[None,:,None]; k=np.ones((h,W))
+    for y in(330,410,490,570):
+        x=4
         while x<W:
-            w=int(r.integers(12,38)); hh=int(r.integers(18,62)); 
-            if r.random()<.86: d.rectangle((x,y-hh,x+w,y),fill=tuple(int(v*(1-.06*k)) for v in S))
-            x+=w+int(r.integers(1,8))
-        d.rectangle((0,y,W,y+7),fill=tuple(int(v*.72) for v in S))
-    ov=Image.new('RGBA',(W,h),(0,0,0,0)); o=ImageDraw.Draw(ov); 
-    for x,w in ((120,90),(260,34),(620,120),(800,30),(1150,80),(1270,26)): o.polygon([(x+230,0),(x+230+w,0),(x+w-40,h),(x-40,h)],fill=(255,240,220,34))
-    im=Image.alpha_composite(im.convert('RGBA'),ov).convert('RGB'); d=ImageDraw.Draw(im); M=H('#1E1836')
-    for k in range(9): x=int(k*W/8); d.rectangle((x-6,0,x+6,h),fill=M)
-    d.rectangle((0,86,W,95),fill=M); d.rectangle((0,0,W,10),fill=M); d.rectangle((0,h-16,W,h),fill=M)
-    for x in (int(W/2)-24,int(W/2)+18): d.rounded_rectangle((x,250,x+7,390),3,fill=H('#C9B59A'))
+            w=int(r.integers(14,46)); hh=int(r.integers(20,52))
+            if r.random()<.88: k[y-hh:y,x:x+w]=.84
+            x+=w+int(r.integers(2,10))
+        k[y:y+7]=.76
+    a*=k[...,None]; yy=np.arange(h)[:,None]
+    for x,w,q in((250,120,.20),(410,34,.14),(1010,150,.20),(1200,40,.14),(1640,90,.16)): m=(np.arange(W)[None]>x+(h-yy)*.36)&(np.arange(W)[None]<x+w+(h-yy)*.36); a=np.where(m[...,None],a+(np.array([255,244,226])-a)*q,a)
+    im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); M=H('#211B3C')
+    for i in range(n+1): x=int(W*i/n); d.rectangle((x-6,0,x+6,h),fill=M)
+    d.rectangle((0,int(h*.215),W,int(h*.215)+13),fill=M); d.rectangle((0,0,W,7),fill=M); d.rectangle((0,h-12,W,h),fill=M)
+    for x in(W//2-34,W//2+34): d.rounded_rectangle((x-6,300,x+6,430),5,fill=H('#D8C8B8'))
     im.save(O+name+'.png')
-def nshops(): night_shop('ns_warm','#F2B873','#C98350','#6E4436','#5E3B35',1); night_shop('ns_amber','#FFD58A','#D99A55','#7A4C38','#6B4538',2); night_shop('ns_teal','#8FE0D2','#4C9C98','#234C5A','#2A5560',3); night_shop('ns_blue','#A9C4E8','#6C85B8','#353E6A','#3F4872',4)
+def nshops(): night_shop('ns_warm','#FFD694','#C98450','#80503A',1); night_shop('ns_amber','#FFE7A4','#D8A05A','#8E5E40',2); night_shop('ns_teal','#A6F4DE','#3F9490','#24505C',3); night_shop('ns_blue','#A4DCEC','#7278AC','#444472',4)
 def brick(name,c,line,W=1024,h=1024,var=10,bw=64,bh=26,seed=5):
     r=np.random.default_rng(seed); im=Image.new('RGB',(W,h),H(line)); d=ImageDraw.Draw(im); C=np.array(H(c),float)
     for j in range(h//bh+1):
@@ -106,39 +105,49 @@ def planks():
     for j in range(8): a[j*128:j*128+5]=H('#3A3260')
     for x in (0,340,690): a[:,x:x+4]=H('#40376A')
     Image.fromarray(np.clip(a,0,255).astype('uint8')).save(O+'planks.png')
-def day_shop(name,kind,W=1600,h=620,seed=1):
-    r=np.random.default_rng(seed); pal={'market':[(0,'#FFE3AE'),(.4,'#E7AE80'),(1,'#8C5B62')],'bakery':[(0,'#FFE9B8'),(.5,'#F0BE86'),(1,'#A9705E')],'records':[(0,'#C89CF0'),(.5,'#9466CE'),(1,'#54408E')],'flora':[(0,'#FFDDB8'),(.5,'#EDA988'),(1,'#8E5C6A')],'cafe':[(0,'#FFE0A8'),(.5,'#DFA374'),(1,'#7E5360')]}[kind]
-    a=vgrad(W,h,pal); xx=np.linspace(0,1,W); 
-    for c in (.14,.38,.62,.86): a+=(np.exp(-((xx[None]-c)/.07)**2)*np.exp(-((np.linspace(0,1,h)[:,None]-.2)/.25)**2))[...,None]*np.array([40,36,22])
+def day_shop(name,kind,W=1800,h=620,seed=1,n=5):
+    """shop window at sunset: muted back wall, lamps, shelves, thin dark frame"""
+    r=np.random.default_rng(seed); q=lambda c,v=.10:tuple(int(np.clip(z*(1+r.uniform(-v,v)),0,255)) for z in H(c))
+    pal={'market':[(0,'#C09074'),(.4,'#A87866'),(1,'#7A5660')],'bakery':[(0,'#E8BE90'),(.45,'#CFA07E'),(1,'#93685F')],'records':[(0,'#B48AE0'),(.5,'#8A60C4'),(1,'#54408E')],'flora':[(0,'#E4B496'),(.5,'#C9927E'),(1,'#86586A')],'cafe':[(0,'#E6B98A'),(.5,'#C48F6E'),(1,'#7E5360')]}[kind]
+    a=vgrad(W,h,pal); xx=np.linspace(0,1,W); yy=np.linspace(0,1,h)[:,None]
+    for c in(.1,.3,.5,.7,.9): a+=(np.exp(-((xx[None]-c)/.075)**2)*np.exp(-((yy-.24)/.24)**2))[...,None]*np.array([44,40,26])
     im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im)
     if kind=='market':
-        cols=['#C9503E','#E0A23C','#6E9E48','#3F8E92','#D9CBA0','#A9443E','#4C8260']
-        for y in (170,270,370,470):
-            x=8
+        cols=['#A8604C','#C08E50','#2F6C7C','#3F8A88','#C9AE88','#8E4A4E','#4F7F7A','#D09A5A']
+        d.rectangle((0,0,150,h),fill=H('#7E444E')); [d.rectangle((g*34-(17 if t%2 else 0)+2,t*18+2,g*34+15,t*18+15),fill=q('#8E4E54',.06)) for t in range(35) for g in range(5)]
+        for y in(150,235,320,405):
+            x=170
             while x<W:
-                c=H(cols[r.integers(len(cols))]); n=int(r.integers(2,6)); w=int(r.integers(26,40))
-                for _ in range(n): d.rectangle((x,y-62,x+w-3,y),fill=tuple(int(v*(.80+.2*r.random())) for v in c)); d.rectangle((x+4,y-44,x+w-7,y-24),fill=tuple(min(255,int(v*1.25)) for v in c)); x+=w
-                x+=int(r.integers(4,14))
-            d.rectangle((0,y,W,y+10),fill=H('#A86E52'))
+                c=cols[r.integers(len(cols))]; w=int(r.integers(16,27)); hh=int(r.integers(44,58)); d.rectangle((x,y-hh,x+w,y),fill=q(c)); d.rectangle((x,y-hh+10,x+w,y-hh+14),fill=q('#D8C09A',.05)) if r.random()<.4 else None; x+=w+(2 if r.random()<.9 else 14)
+            d.rectangle((150,y,W,y+9),fill=H('#8FA0A0'))
+        x=20
+        while x<W:
+            c=['#C8503E','#D9A43C','#7E9A4C','#D9A43C'][int(x/430)%4]; w=40; d.rounded_rectangle((x,h-120,x+w,h-60),6,fill=q(c,.05)); d.rectangle((x,h-104,x+w,h-82),fill=H('#E6CFA8')); d.rounded_rectangle((x-2,h-128,x+w+2,h-114),4,fill=q('#D9A43C',.05)); x+=w+int(r.integers(5,12))
+        d.rectangle((0,h-62,W,h),fill=H('#8A5240')); d.rectangle((0,h-62,W,h-56),fill=H('#B87850'))
     elif kind=='records':
-        for y in (300,420,520):
-            for x in range(10,W,34): hh=int(r.integers(20,60)); d.rectangle((x,y-hh,x+26,y),fill=tuple(int(v*(.8+.3*r.random())) for v in H('#B79AE0')))
+        for y in(330,430,530):
+            for x in range(10,W,30): hh=int(r.integers(24,56)); d.rectangle((x,y-hh,x+22,y),fill=q('#9C7ACC',.16))
             d.rectangle((0,y,W,y+8),fill=H('#5D4596'))
-        for x in (260,700,1240): d.ellipse((x-62,190,x+62,314),fill=H('#241C40')); d.ellipse((x-22,230,x+22,274),fill=H('#56D3D8')); d.ellipse((x-7,245,x+7,259),fill=H('#FFF')if 0 else (250,245,255))
+        for x in(280,900,1480): d.ellipse((x-62,170,x+62,294),fill=H('#241C40')); d.ellipse((x-22,210,x+22,254),fill=H('#56D3D8')); d.ellipse((x-7,225,x+7,239),fill=H('#FAF5FF'))
     else:
-        for y in (190,300,410,505):
-            for x in range(14,W,30):
-                if r.random()<.8: hh=int(r.integers(24,66)); w=int(r.integers(14,26)); d.rounded_rectangle((x,y-hh,x+w,y),5,fill=tuple(int(v) for v in mixc(pal and H(pal[2][1]),H(pal[1][1]),r.random()*.7)))
-            d.rectangle((0,y,W,y+8),fill=tuple(int(v*.9) for v in H(pal[2][1])))
-        if kind=='bakery': d.rounded_rectangle((90,150,330,430),8,fill=H('#2E4A5A')); f=ImageFont.truetype(FB,30); d.text((210,185),'SPECIALS',font=f,fill=H('#E8DDC0'),anchor='mm'); [d.rectangle((130,225+i*34,130+int(r.integers(80,160)),231+i*34),fill=H('#C9C2A8')) for i in range(5)]
-    lamp=H('#2B2440')
-    for x in (230,610,990,1370): d.line((x,0,x,80),fill=lamp,width=5); d.polygon([(x-34,112),(x+34,112),(x+14,78),(x-14,78)],fill=lamp); d.rectangle((x-30,112,x+30,118),fill=H('#FFF2C4'))
-    ov=Image.new('RGBA',(W,h),(0,0,0,0)); o=ImageDraw.Draw(ov)
-    for x,w in ((160,70),(700,110),(1180,60)): o.polygon([(x+200,0),(x+200+w,0),(x+w-30,h),(x-30,h)],fill=(255,240,225,28))
-    im=Image.alpha_composite(im.convert('RGBA'),ov).convert('RGB'); d=ImageDraw.Draw(im); fr=H('#2F3A52')
-    for k in range(5): x=int(k*W/4); d.rectangle((x-9,0,x+9,h),fill=fr)
-    d.rectangle((0,0,W,12),fill=fr); d.rectangle((0,h-14,W,h),fill=fr); im.save(O+name+'.png')
-def dshops(): [day_shop('ds_'+k,k,seed=i) for i,k in enumerate(('market','bakery','records','flora','cafe'))]
+        for y in(205,300,395,490):
+            x=14
+            while x<W: w=int(r.integers(14,30)); hh=int(r.integers(22,60)); r.random()<.8 and d.rounded_rectangle((x,y-hh,x+w,y),4,fill=tuple(int(v*.86) for v in mixc(H(pal[2][1]),H(pal[1][1]),.35+.35*r.random()))); x+=w+int(r.integers(4,14))
+            d.rectangle((0,y,W,y+7),fill=tuple(int(v*.92) for v in H(pal[2][1])))
+        d.rectangle((0,h-90,W,h),fill=tuple(int(v*.80) for v in H(pal[2][1])))
+        if kind=='bakery':
+            d.rounded_rectangle((60,110,300,430),8,fill=H('#2A4658')); f=ImageFont.truetype(FB,34); d.text((180,150),'SPECIALS',font=f,fill=H('#BFD0C4'),anchor='mm'); [d.rectangle((100,195+t*36,100+int(r.integers(80,160)),201+t*36),fill=H('#9FB0B0')) for t in range(6)]
+    lamp=H('#2B3A4C')
+    for c in(.1,.3,.5,.7,.9): x=int(W*c); d.line((x,0,x,92),fill=lamp,width=4); d.polygon([(x-44,128),(x+44,128),(x+15,90),(x-15,90)],fill=lamp); d.rectangle((x-38,128,x+38,135),fill=H('#FFE9B8'))
+    a=np.asarray(im).astype(float)
+    for x,w in((260,90),(980,130),(1560,70)): m=(np.arange(W)[None]>x+(1-yy)*h*.4)&(np.arange(W)[None]<x+w+(1-yy)*h*.4); a=np.where(m[...,None],a+(np.array([255,232,214])-a)*.12,a)
+    im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); fr=H('#28384E')
+    for t in range(n+1): x=int(t*W/n); d.rectangle((x-7,0,x+7,h),fill=fr)
+    d.rectangle((0,0,W,12),fill=fr); d.rectangle((0,h-12,W,h),fill=fr); im.save(O+name+'.png')
+def door():
+    """brick bay with a glazed shop door"""
+    W,h=520,700; im=brick('','#8E4C54','#6A3644',W,h,6,40,18,4); d=ImageDraw.Draw(im); tl=H('#245A66'); d.rectangle((170,60,500,h),fill=H('#1E3040')); d.rectangle((186,76,484,h),fill=tl); d.rectangle((214,110,456,470),fill=H('#7E6A70')); d.polygon([(240,470),(330,470),(456,230),(456,110),(430,110)],fill=H('#96808A')); d.rectangle((214,500,456,h-30),fill=H('#1C4A56')); d.rectangle((222,330,234,440),fill=H('#E0C088')); d.rectangle((0,0,16,h),fill=H('#E0A070')); d.rectangle((506,0,W,h),fill=H('#E0A070')); im.save(O+'ds_door.png')
+def dshops(): [day_shop('ds_'+k,k,seed=i) for i,k in enumerate(('market','bakery','records','flora','cafe'))]; door()
 def facades(): facade('fac_night','#4A4068','#3A3158','#2A2348',['#F8DE8C','#F0B070','#E8906A','#FFE9A6'],3); facade('fac_day','#7E4F6E','#6A4262','#3A2A4E',['#F7D08A','#F2B078'],8,p=.30,sill='#A87890'); facade('fac_day2','#5E4468','#4E3A5C','#33284A',['#F7D08A','#F2B078'],9,p=.24,sill='#8E6E90')
 def sky():
     """sunset sky: gradient + stepped cumulus shapes"""
@@ -153,17 +162,24 @@ def sky():
         im.paste(Image.new('RGB',(W,h),H(col)),(0,0),m)
     im.save(O+'sky_sunset.png')
 def bus():
-    W,h=2400,620; im=Image.new('RGB',(W,h),H('#E2A128')); d=ImageDraw.Draw(im); nv=H('#22264C'); f=ImageFont.truetype(FB,118)
-    d.rectangle((0,0,W,34),fill=H('#D8932A')); d.rectangle((0,34,W,300),fill=nv)
-    d.rectangle((0,300,W,322),fill=H('#F3E8CF')); d.rectangle((0,322,W,348),fill=H('#F3E8CF')); d.rectangle((0,348,W,366),fill=H('#B5402E')); d.rectangle((0,520,W,538),fill=nv); d.rectangle((0,538,W,h),fill=H('#C98A22'))
-    def win(x0,x1): 
-        d.rounded_rectangle((x0,60,x1,282),14,fill=H('#2F6E86')); d.polygon([(x0+30,282),(x0+110,282),(x1-40,60),(x1-120,60)],fill=H('#5FA3B8')); d.rectangle((x0+6,66,x1-6,84),fill=H('#7FC0CE')); d.arc((x0+20,160,x1-20,330),180,360,fill=H('#4C8CA2'),width=14)
-    xs=[(330,600),(630,900),(1380,1640),(1670,1930),(1960,2200),(2225,2380)]; [win(*x) for x in xs]
-    for x0 in (60,930): d.rectangle((x0,48,x0+240 if x0==60 else x0+420,h-36),fill=H('#1D2146'))
-    for x0,x1 in ((74,172),(188,286),(950,1130),(1150,1330)): d.rounded_rectangle((x0,70,x1,h-120),8,fill=H('#2C6A82')); d.polygon([(x0+10,h-130),(x0+45,h-130),(x1-10,80),(x1-45,80)],fill=H('#4F93A8')); d.rectangle((x0,h-112,x1,h-62),fill=H('#8C93B4'))
-    for x0 in (60,930): d.rectangle((x0+10,h-50,(x0+230 if x0==60 else x0+410),h-38),fill=H('#FFC861'))
-    d.rectangle((1430,378,2330,510),fill=nv); d.text((1880,446),'CITY TRANSIT',font=f,fill=H('#F7E6B4'),anchor='mm'); d.rectangle((340,378,900,510),fill=nv); f2=ImageFont.truetype(FB,72); d.text((620,446),'CITY TRANSIT',font=f2,fill=H('#F7E6B4'),anchor='mm')
-    d.rectangle((1395,390,1402,500),fill=H('#A8701E')); d.rectangle((320,390,326,500),fill=H('#A8701E')); im.save(O+'bus_side.png')
+    W,h=2400,620; im=Image.new('RGB',(W,h),H('#DC9A2A')); d=ImageDraw.Draw(im); nv=H('#1E1F40'); gl=H('#2A5468'); lt=H('#5E93AC')
+    d.rectangle((0,0,W,18),fill=H('#B9BAD8')); d.rectangle((0,18,W,312),fill=nv); d.rectangle((0,322,W,374),fill=H('#F3E8CF')); d.rectangle((0,374,W,398),fill=H('#B5402E')); d.rectangle((0,560,W,584),fill=nv)
+    m=Image.new('L',(W,h),0); q=ImageDraw.Draw(m)
+    xs=((360,620),(640,930),(950,1240),(1260,1550),(1826,2080),(2100,2340)); [q.rounded_rectangle((a,44,b,294),12,fill=255) for a,b in xs]
+    g=Image.new('RGB',(W,h),gl); e=ImageDraw.Draw(g)
+    for w_,c in((74,H('#3B6D84')),(38,lt)): e.line([(x,170+92*np.sin(x/118.)) for x in range(300,W,6)],fill=c,width=w_,joint='curve')
+    for x in(420,1010,1900): e.polygon([(x,300),(x+90,300),(x+190,40),(x+100,40)],fill=H('#7FB9CC'))
+    for a,b in xs: e.rectangle((a+14,60,b-14,72),fill=H('#E9F0C8'))
+    im.paste(g,(0,0),m)
+    for x0,x1 in((46,318),(1572,1804)):
+        d.rectangle((x0,30,x1,h-14),fill=nv); mid=(x0+x1)//2
+        for a,b in((x0+14,mid-6),(mid+6,x1-14)): d.rounded_rectangle((a,54,b,h-110),8,fill=gl); d.polygon([(a+8,h-130),(a+38,h-130),(b-6,120),(b-36,120)],fill=H('#437389')); d.rectangle((a,h-104,b,h-62),fill=H('#A9AECB'))
+        d.rectangle((x0+10,h-46,x1-10,h-26),fill=H('#FFC24E'))
+    d.rectangle((400,40,640,128),fill=nv); d.text((520,86),'07',font=ImageFont.truetype(FB,84),fill=H('#F4B43C'),anchor='mm')
+    d.rectangle((800,412,1500,548),fill=nv); d.text((1150,482),'CITY TRANSIT',font=ImageFont.truetype(FB,104),fill=H('#F7EBC8'),anchor='mm')
+    for x in(770,1530): d.rectangle((x-4,420,x+4,540),fill=H('#8E5A1C'))
+    for k in range(5): d.rectangle((2240,424+k*24,2360,434+k*24),fill=H('#7A4E1E'))
+    im.save(O+'bus_side.png')
     im=Image.new('RGB',(1000,1000),H('#E2A128')); d=ImageDraw.Draw(im); d.rectangle((40,20,960,130),fill=nv); d.text((500,78),'07 DOWNTOWN',font=ImageFont.truetype(FB,84),fill=H('#F7D98A'),anchor='mm'); d.rounded_rectangle((50,150,950,530),26,fill=nv); d.rounded_rectangle((70,168,490,512),16,fill=H('#2F6E86')); d.rounded_rectangle((510,168,930,512),16,fill=H('#2F6E86'))
     for x in (70,510): d.polygon([(x+40,512),(x+170,512),(x+380,168),(x+250,168)],fill=H('#5BA0B4')); d.line((x+80,505,x+260,330),fill=nv,width=11)
     im.save(O+'bus_front.png')

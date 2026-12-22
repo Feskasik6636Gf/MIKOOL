@@ -12,7 +12,7 @@ def board_view(S,f,x,y,H,yaw,**k):
     S._c=S.cam_at(f); S._v=S.view(S._c); return board(S,tuple(S.world(x,y,H)),yaw,**k)
 EYE=lambda a,sg=-1:tuple(a.W@(a.HM@a.hp(sg*.070,-.066)))
 def s40(S):
-    base(S,False,0); board(S,(5.6,11.0,9.5),-14); r=S.actor('rival',{841:P(RG,pos=(0,0,0),yaw=-20,hR=(-.34,-.12,.80),hL=(.34,-.05,.84),eL=(1,.4,.1),eR=(-1,.4,.1),head=(2,0,-10),chest=(6,0,0),hip=(0,0,-.06)),848:P(hip=(0,0,-.14),chest=(12,0,0),hR=(-.36,-.14,.78),hL=(.36,-.06,.86)),853:P(hR=(-.50,-.30,.86),hL=(.42,-.02,.92),chest=(10,-6,8),hip=(0,0,-.08)),857:P(hR=(-.66,-.34,.98),hL=(.46,-.06,.98),chest=(8,-8,10),hip=(0,0,-.05)),862:P(hR=(-.68,-.32,1.02),hL=(.48,-.04,1.0))})
+    base(S,False,0); board(S,(5.6,11.0,9.5),-14); r=S.actor('rival',{841:P(RG,pos=(0,0,0),yaw=-20,hR=(-.34,-.12,.80),hL=(.34,-.05,.84),eL=(1,.4,.1),eR=(-1,.4,.1),head=(2,0,-10),chest=(6,0,0),hip=(0,0,-.06)),848:P(hip=(0,0,-.14),chest=(12,0,0),hR=(-.36,-.14,.78),hL=(.36,-.06,.86)),853:P(hR=(-.42,-.26,.84),hL=(.38,-.06,.88),chest=(10,-6,8),hip=(0,0,-.08)),857:P(hR=(-.46,-.32,.90),hL=(.42,-.08,.90),chest=(8,-8,10),hip=(0,0,-.05)),862:P(hR=(-.48,-.32,.92),hL=(.44,-.06,.92))})
     glow(S,r,{841:0,846:.12,852:.55,857:.9,862:1.0},col='#A8B4FF',r=.40)
     S.camera({841:dict(P=lambda f:r.p['pos'][:2]+(1.72,),az=0,el=-6,H=1.50,at=(.50,.46),fov=27,roll=1),849:dict(H=1.62,at=(.50,.47)),857:dict(H=1.98,at=(.505,.42),el=-8,roll=-2),862:dict(H=2.02,at=(.49,.42))}); S.meta=dict(shine=['glow'])
 def dash(ph):
@@ -26,7 +26,7 @@ def s41(S):
         if f<866: q=P(q,fL=(.10,-.24,0,0,0),fR=(-.10,.62,.10,62,-6),hip=(0,.02,-.38),chest=(30,0,0))
         return q
     r=S.actor('rival',fn=fn); glow(S,r,{863:.6,868:.8,874:.35,882:.6,888:1.0},col='#A8B4FF',r=.40)
-    S.camera({863:dict(P=lambda f:(X(f),0,1.1),az=2,el=-9,H=4.15,at=(.555,.535),fov=33,roll=-7),872:dict(at=(.535,.53),H=4.1,roll=-9),880:dict(at=(.52,.56),roll=-6),888:dict(at=(.52,.57),H=4.2,roll=-6)}); S.meta=dict(mb=(14,0,867,888),speed=(867,888),haze=(867,),shine=['glow'],shake=[(867,.01,3)])
+    S.camera({863:dict(P=lambda f:(X(f),0,1.1),az=2,el=-9,H=3.35,at=(.555,.535),fov=33,roll=-7),872:dict(at=(.535,.53),H=3.3,roll=-9),880:dict(at=(.52,.56),roll=-6),888:dict(at=(.52,.57),H=3.4,roll=-6)}); S.meta=dict(mb=(14,0,867,888),speed=(867,888),haze=(867,),shine=['glow'],shake=[(867,.01,3)])
 def s42(S):
     base(S,True,0); S.cr.location=(-1.2,-2.9,-.10); board(S,(-2.5,5.6,5.6),0); Y=lambda f:3.9-.10*(f-889)
     r=S.actor('rival',fn=lambda f:P(dash((f-889)/13+.35),pos=(0,Y(f),0),yaw=-8,chest=(20,0,0),head=(-20,0,0),hR=(-.30,-.30,1.12),hL=(.30,-.22,1.06))); glow(S,r,{889:.9,896:1},col='#A8B4FF',r=.40)
@@ -35,26 +35,26 @@ ORG='#FF4A16'
 def s43(S):
     base(S,False,0); h=S.actor('hero',{897:P(HS,pos=(0,0,0),yaw=18,hR=(-.22,-.12,.82),eR=(-1,.6,0),hL=(.34,-.26,1.22),eL=(.8,.2,-1),head=(2,0,6),chest=(0,2,8)),903:P(hR=(-.30,-.06,.86),hL=(.38,-.24,1.30),chest=(-2,3,10)),912:P(hR=(-.44,-.06,.90),hL=(.42,-.20,1.36),chest=(-4,3,8),yaw=14)})
     glow(S,h,{897:0,900:.25,903:.6,906:.45,912:1.0},pt=lambda a:a.W@a.CM@V((-.01,-.15,1.10)),col=ORG,r=.46,name='spark')
-    S.camera({897:dict(P=(0,0,1.10),az=0,el=9,H=1.72,at=(.49,.72),fov=33,roll=-4),903:dict(H=1.50,at=(.485,.64),roll=-1),912:dict(H=1.32,at=(.485,.62),el=7,roll=4)}); S.meta=dict(spark='chest')
+    S.camera({897:dict(P=(0,0,1.10),az=0,el=9,H=1.62,at=(.49,.72),fov=33,roll=-4),903:dict(H=1.32,at=(.485,.60),roll=-1),912:dict(H=1.08,at=(.485,.58),el=7,roll=4)}); S.meta=dict(spark='chest')
 def energy(S,h,f):
     c=h.W@h.CM@V((-.01,-.15,1.10)); sh=h.pt('uaR',(0,.02,0))+V((.0,-.07,0)); el=h.pt('faR',(0,-.02,0))+V((0,-.06,0)); ha=h.palm('R',(0,.04,0)).translation+V((0,-.04,0)); return V(curve({913:tuple(c),915:tuple(c.lerp(sh,.75)),918:tuple(el),920:tuple(el.lerp(ha,.35)),923:tuple(el.lerp(ha,.85)),925:tuple(ha)},f))
 def s44(S):
     base(S,False,0); h=S.actor('hero',{913:P(HS,pos=(0,0,0),yaw=30,hR=(-.42,-.12,.86),eR=(-1,.4,-.2),hL=(.42,-.14,1.44),eL=(.7,.3,-1),chest=(0,-14,6),pelvis=(0,-10,0),head=(0,6,-4)),918:P(hR=(-.52,-.08,1.08),eR=(-.4,.2,-1),chest=(0,-16,6)),925:P(hR=(-.52,.04,1.18),eR=(-.3,.3,-1),chest=(0,-18,4),pelvis=(0,-14,0),hL=(.48,-.12,1.46))})
     def pt(a): return energy(S,a,S.f)
     glow(S,h,{913:1.1,925:.9},pt=pt,col=ORG,r=.40,name='spark'); S.on(lambda f:[S.track(n,p) for n,p in(('en_c',h.W@h.CM@V((-.01,-.15,1.10))),('en_s',h.pt('uaR')),('en_e',h.pt('faR')),('en_h',h.palm('R').translation))])
-    S.camera({913:dict(P=(0,0,1.10),az=-2,el=6,H=.84,at=(.50,.42),fov=27,roll=5),918:dict(H=.86,at=(.62,.44),roll=1),925:dict(H=.86,at=(.70,.46),roll=-3)}); S.meta=dict(spark='arm')
+    S.camera({913:dict(P=(0,0,1.10),az=-2,el=6,H=.84,at=(.50,.30),fov=27,roll=5),918:dict(H=.86,at=(.62,.31),roll=1),925:dict(H=.86,at=(.70,.30),roll=-3)}); S.meta=dict(spark='arm')
 def s45(S):
     base(S,False,0); h=S.actor('hero',{926:P(HS,pos=(0,0,0),yaw=78,fR=(-.09,.10,0,0,-8),fL=(.09,-.12,.30,10,6),hip=(0,-.06,-.02)),928:P(fL=(.09,-.26,.22,-10,6),hip=(0,-.12,-.05)),930:P(fL=(.09,-.46,0,0,6),fR=(-.09,.10,0,0,-8),hip=(0,-.20,-.10)),932:P(hip=(0,-.24,-.12),fR=(-.09,.10,0,4,-8))},shadow=True)
-    S.on(lambda f:S.track('step',(.46,-.09,.02))); S.camera({926:dict(P=(0,0,.25),az=0,el=5,H=.74,at=(.44,.50),fov=27,roll=-2),930:dict(at=(.40,.42)),932:dict(at=(.40,.42))}); S.meta=dict(puffs=[(930,'step',.16)])
+    S.on(lambda f:S.track('step',(.46,-.09,.02))); S.camera({926:dict(P=(0,0,.25),az=0,el=5,H=.95,at=(.44,.56),fov=27,roll=-2),930:dict(at=(.42,.50)),932:dict(at=(.42,.50))}); S.meta=dict(puffs=[(930,'step',.16)])
 def s46(S):
     base(S,True,0,light=(-.45,-.66,.60)); S.cr.location=(2.0,2.4,0); S.cr.scale=(.8,)*3; BL=(-.02,-.10,1.36)
-    r=S.actor('rival',{933:P(RG,pos=(.34,-.7,0),yaw=-56,hR=(-.14,-.40,1.44),hL=(.06,-.40,1.56),eL=(1,.2,-.5),eR=(-1,.2,-.6),head=(4,0,-10),chest=(0,0,0),hip=(0,0,-.02),fL=(.14,.22,0,0,20),fR=(-.12,-.22,0,0,0)),940:P(chest=(0,0,4)),942:P(eye='wide',mouth='line',pos=(.42,-.6,.02),hR=(-.20,-.30,1.40),hL=(.44,.0,1.38),sL='open',chest=(4,0,0),hip=(0,.10,0),head=(-8,0,0)),943:P(pos=(.72,-.5,.06),hip=(0,.22,.0),chest=(26,0,0),pelvis=(14,0,0),hL=(.52,-.10,1.30),hR=(-.06,-.62,1.20),fL=(.14,-.05,0,0,20),fR=(-.12,-.36,0,-10,0)),944:P(pos=(2.6,.4,1.2),vis=True)})
+    r=S.actor('rival',{933:P(RG,pos=(.22,-.7,0),yaw=-56,hR=(-.14,-.40,1.44),hL=(.06,-.40,1.56),eL=(1,.2,-.5),eR=(-1,.2,-.6),head=(4,0,-10),chest=(0,0,0),hip=(0,0,-.02),fL=(.14,.22,0,0,20),fR=(-.12,-.22,0,0,0)),940:P(chest=(0,0,4)),942:P(eye='wide',mouth='line',pos=(.42,-.6,.02),hR=(-.20,-.30,1.40),hL=(.44,.0,1.38),sL='open',chest=(4,0,0),hip=(0,.10,0),head=(-8,0,0)),943:P(pos=(.72,-.5,.06),hip=(0,.22,.0),chest=(26,0,0),pelvis=(14,0,0),hL=(.52,-.10,1.30),hR=(-.06,-.62,1.20),fL=(.14,-.05,0,0,20),fR=(-.12,-.36,0,-10,0)),944:P(pos=(2.6,.4,1.2),vis=True)})
     r.keys[945]=P(pos=(7,1,3)); 
     def rk(f): p=keyed(r.keys,f); p['vis']=f<=944; return p
     r.fn=rk
     h=S.actor('hero',{933:P(HS,pos=(-1.12,-.35,0),yaw=30,hip=(0,.0,-.22),pelvis=(0,-14,0),chest=(0,-20,8),head=(0,20,-6),hR=(-.66,.10,.84),eR=(-.3,.3,-1),hL=(.50,-.22,1.42),eL=(.6,.3,-1),fL=(.30,-.20,0,0,20),fR=(-.02,.24,0,20,-10)),936:P(hR=(-.65,.12,.84)),938:P(hip=(0,0,-.12),pelvis=(0,0,0),chest=(4,0,0),head=(0,0,0),hR=(-.36,-.10,1.16),hL=(.40,-.10,1.30),pos=(-1.0,-.35,0)),940:P(pos=(-1.0,-.35,0),yaw=62,hip=(0,-.16,-.16),chest=(16,0,26),pelvis=(6,0,10),head=(-10,0,-24),hR=(-.02,-.84,1.24),hL=(.24,.16,1.0),fL=(.10,-.42,0,0,6),fR=(-.10,.44,0,24,-14)),943:P(hR=(-.02,-.86,1.26)),946:P(hR=(-.02,-.86,1.26),pos=(-.98,-.35,0))})
-    glow(S,h,{933:.9,936:.8,938:1.1,940:.6,943:.3,946:0},pt=lambda a:a.palm('R',(0,.04,0)).translation+V((0,-.05,0)),col=ORG,r=.40,name='spark'); S.on(lambda f:S.track('hit',(-.24,-.12,1.24)))
-    S.camera({933:dict(P=(-.40,0,1.15),az=0,el=-5,H=2.55,at=(.45,.50),fov=25,roll=2),938:dict(at=(.45,.51),roll=1),940:dict(H=2.5,at=(.46,.49),roll=0),946:dict(H=2.55,at=(.46,.52),roll=0)})
+    glow(S,h,{933:.9,936:.8,938:1.1,940:.6,943:.3,946:0},pt=lambda a:a.palm('R',(0,.04,0)).translation+V((0,-.05,0)),col=ORG,r=.40,name='spark'); S.on(lambda f:S.track('hit',(.02,-.12,1.28)))
+    S.camera({933:dict(P=(-.40,0,1.15),az=0,el=-5,H=2.55,at=(.45,.46),fov=25,roll=2),938:dict(at=(.45,.46),roll=1),940:dict(H=2.5,at=(.46,.44),roll=0),946:dict(H=2.55,at=(.46,.45),roll=0)})
     S.meta=dict(shake=[(940,.03,3)],haze=(940,),negative=941,ringwave=(942,'hit'),burst=(940,'hit'),paledust=(940,946),mb=(18,0,944,946),spark='fist')
 def s47(S):
     base(S,True,0,ring=(26,28.4)); E=V((0,-20,1.7)); S.cr.location=(5.1,9.6,0); a0=R(10.6); 
@@ -136,5 +136,5 @@ def s51(S):
         q=keyed({1057:P(HS,pos=(-.02,.06,GZ),yaw=6,hip=(0,0,-.02),chest=(6,0,0),head=(2,-4,-6),eL=(1,.3,-.4),eR=(-1,.3,-.4)),1070:P(chest=(6,-2,0)),1078:P(chest=(10,-10,6),head=(6,-14,-8),hip=(-.02,0,-.06)),1090:P(chest=(14,-12,8),head=(8,-16,-10),hip=(-.03,0,-.12)),1096:P(chest=(12,-6,4),head=(8,-8,-6),hip=(0,0,-.10),eye='calm'),1103:P(chest=(6,0,0),head=(2,0,-8),hip=(0,0,-.02)),1110:P(head=(4,2,-8)),1116:P(chest=(8,-6,-4),head=(6,4,8),hip=(0,0,-.06)),1122:P(chest=(8,-8,-6),head=(8,2,6),hip=(-.02,0,-.09))},f)
         x,y=jt(f); s=sh(f); a=curve({1108:0,1111:.45,1116:1},f); top=V((x-.06+.006*s,y-.09,1.285+.004*s)); tb=V((-.50,-.40,1.035)); mid=V((-.16,-.42,1.25)); p=top.lerp(tb,a)+(mid-top.lerp(tb,.4))*math.sin(math.pi*a)*.5
         q['hR']=('w',*p); q['sR']='fist' if f<1108 else 'open'; q['oR']=((1,-.35,-.15),(0,-1,.1)) if f<1108 else ((-.3,-1,-.1),(0,0,1)); q['hL']=('w',x+.17,y-.07,1.10); q['sL']='fist'; q['oL']=((-1,-.35,.1),(0,-1,.1)); q['eye']='calm'; return q
-    h=S.actor('hero',fn=fn,shadow=False); S.on(lambda f:S.track('jar',(JX(f),-.34,1.13)))
-    S.camera({1057:dict(P=(.055,-.34,1.135),az=0,el=8,H=.47,at=(.47,.57),fov=56,roll=2),1060:dict(H=.48,at=(.50,.57)),1063:dict(P=(.03,-.10,1.30),H=.42,at=(.5,.5)),1066:dict(P=lambda f:tuple(h.pt('head',(0,.0,0))) if 0 else (0.0,.0,1.47+GZ),H=.56,at=(.53,.56),el=5),1070:dict(P=(0,0,1.47+GZ),H=.86,at=(.51,.20),el=6),1076:dict(H=1.16,at=(.51,.24),roll=0),1084:dict(H=1.46,at=(.505,.32),el=8),1096:dict(H=1.50,at=(.49,.31)),1106:dict(H=1.40,at=(.50,.31)),1111:dict(H=1.44,at=(.50,.34)),1122:dict(H=1.44,at=(.46,.35))}); S.meta=dict(eyeopen=(1057,1062),shine_glass=(1056,1064),dof=1)
+    h=S.actor('hero',fn=fn,shadow=False); S.on(lambda f:S.track('jar',(JX(f),-.34,1.13))); S.on(lambda f:[S.track('eyeA',tuple(h.W@(h.HM@h.hp(-.115,-.066)))),S.track('eyeB',tuple(h.W@(h.HM@h.hp(-.025,-.066))))])
+    S.camera({1057:dict(P=(.055,-.34,1.135),az=0,el=8,H=.47,at=(.47,.57),fov=56,roll=2),1060:dict(H=.48,at=(.50,.57)),1061:dict(P=lambda f:EYE(h),H=.050,at=(.50,.50),el=0,az=0),1062:dict(H=.075,at=(.49,.51)),1063:dict(H=.108,at=(.49,.53)),1064:dict(H=.20,at=(.50,.50)),1066:dict(P=lambda f:tuple(h.pt('head',(0,.0,0))) if 0 else (0.0,.0,1.47+GZ),H=.56,at=(.53,.40),el=5),1070:dict(P=(0,0,1.47+GZ),H=.86,at=(.51,.20),el=6),1076:dict(H=1.16,at=(.51,.24),roll=0),1084:dict(H=1.46,at=(.505,.32),el=8),1096:dict(H=1.50,at=(.49,.31)),1106:dict(H=1.40,at=(.50,.31)),1111:dict(H=1.44,at=(.50,.34)),1122:dict(H=1.44,at=(.46,.35))}); S.meta=dict(eyeopen=(1057,1062),shine_glass=(1056,1064),dof=.6); S.on(lambda f:S.track('focus',(JX(f),-.34,1.13) if f<=1060 else tuple(h.pt('head'))))
