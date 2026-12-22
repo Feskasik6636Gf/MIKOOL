@@ -15,18 +15,32 @@ def grid(name,prof,mat,col,n=160,u=1.0,a0=0,a1=360,v=None):
     me=bpy.data.meshes.new(name); me.from_pydata(vs,[],fs); l=me.uv_layers.new(); 
     for q,c in zip(l.data,uv): q.uv=c
     me.materials.append(mat); me.polygons.foreach_set('use_smooth',[True]*len(fs)); o=bpy.data.objects.new(name,me); col.objects.link(o); return o
-def crowd_mat(gain=1.0):
-    m=bpy.data.materials.new('crowd'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); L(e.outputs[0],o.inputs[0])
-    im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(TEX+'crowd.png',check_existing=True)
-    g=_n(nt,'ShaderNodeNewGeometry'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); at=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(s.outputs[1],at.inputs[0]); L(s.outputs[0],at.inputs[1])
-    # vertical light shafts: smooth 1-D noise over the angle, slightly slanted with height
-    sl=_n(nt,'ShaderNodeMath',operation='MULTIPLY_ADD'); sl.inputs[1].default_value=.006; L(s.outputs[2],sl.inputs[0]); L(at.outputs[0],sl.inputs[2])
-    nz=_n(nt,'ShaderNodeTexNoise',noise_dimensions='1D'); nz.inputs['Scale'].default_value=7.5; nz.inputs['Detail'].default_value=1; L(sl.outputs[0],nz.inputs['W'])
-    r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=.54; r.inputs[2].default_value=.80; r.inputs[4].default_value=.62; L(nz.outputs[0],r.inputs[0])
-    mx=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='SCREEN'); L(r.outputs[0],mx.inputs['Factor']); tn=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); tn.inputs[0].default_value=1; L(im.outputs[0],tn.inputs[6]); tn.inputs[7].default_value=lin('#D6EEFF'); L(tn.outputs[2],mx.inputs[6]); mx.inputs[7].default_value=lin('#7FA0F2'); L(mx.outputs[2],e.inputs[0]); e.inputs[1].default_value=gain; return m
+def shafts(m,src,amt,col):
+    """soft light columns standing on the stands, the same angles for crowd, balconies and their reflection"""
+    nt=m.node_tree; L=nt.links.new; g=_n(nt,'ShaderNodeNewGeometry'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); at=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(s.outputs[1],at.inputs[0]); L(s.outputs[0],at.inputs[1])
+    sl=_n(nt,'ShaderNodeMath',operation='MULTIPLY_ADD'); sl.inputs[1].default_value=.0035; L(s.outputs[2],sl.inputs[0]); L(at.outputs[0],sl.inputs[2])
+    nz=_n(nt,'ShaderNodeTexNoise',noise_dimensions='1D'); nz.inputs['Scale'].default_value=9.; nz.inputs['Detail'].default_value=0; L(sl.outputs[0],nz.inputs['W']); r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=.60; r.inputs[2].default_value=.90; r.inputs[4].default_value=amt; L(nz.outputs[0],r.inputs[0])
+    fl=_n(nt,'ShaderNodeTexNoise',noise_dimensions='3D'); fl.inputs['Scale'].default_value=.22; L(g.outputs['Position'],fl.inputs[0]); fr=_n(nt,'ShaderNodeMapRange'); fr.inputs[1].default_value=.3; fr.inputs[2].default_value=.65; fr.inputs[3].default_value=.15; L(fl.outputs[0],fr.inputs[0]); q=_n(nt,'ShaderNodeMath',operation='MULTIPLY'); L(r.outputs[0],q.inputs[0]); L(fr.outputs[0],q.inputs[1])
+    mx=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='SCREEN'); L(q.outputs[0],mx.inputs['Factor']); L(src,mx.inputs[6]); mx.inputs[7].default_value=lin(col); return mx.outputs[2],g
+def tex_mat(name,tex,amt=.9,col='#6F96F4',gain=1.,vary=0):
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); L(e.outputs[0],o.inputs[0]); im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(TEX+tex,check_existing=True); src=im.outputs[0]
+    if vary:   # groups of seats are lighter or darker
+        g=_n(nt,'ShaderNodeNewGeometry'); n=_n(nt,'ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.42; L(g.outputs['Position'],n.inputs[0]); r=_n(nt,'ShaderNodeMapRange'); r.inputs[1].default_value=.35; r.inputs[2].default_value=.65; r.inputs[3].default_value=1-vary; r.inputs[4].default_value=1+vary*.6; L(n.outputs[0],r.inputs[0]); v=_n(nt,'ShaderNodeVectorMath',operation='SCALE'); L(src,v.inputs[0]); L(r.outputs[0],v.inputs[3]); src=v.outputs[0]
+    c,_=shafts(m,src,amt,col); L(c,e.inputs[0]); e.inputs[1].default_value=gain; return m
+def crowd_mat(gain=1.0): return tex_mat('crowd','crowd.png',.62,'#4C74E8',gain,.32)
+import json as _j
+try: SET=_j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','arena_set.json')))
+except OSError: SET=dict(Rb=25.48,hb=1.38,R=[29.82,34.13,38.49,42.9,47.36],z=[5.81,11.44,16.97,22.37,27.66])
+def bowl(c,a0=0,a1=360,tiers=5,k=1.0,pre=''):
+    """boards, stands and balconies; sizes solved from the reference (blend/arena_set.json), k scales the whole bowl"""
+    cm=bpy.data.materials.get('crowd') or crowd_mat(); bm=bpy.data.materials.get('boards') or tex_mat('boards','boards.png',.18); fm=bpy.data.materials.get('fascia') or tex_mat('fascia','fascia.png',.55,'#A9A2F0'); u=(a1-a0)/360; Rb,hb=SET['Rb'],1.12; o=[grid(pre+'boards',[(Rb*k,0),(Rb*k,hb*k)],bm,c,u=-10*u,a0=a0,a1=a1,n=int(160*u)+2)]; r0,z0=Rb+.15,hb-.02
+    for i in range(tiers):
+        r1,zl=SET['R'][i],SET['z'][i]; g=1+.05*i; zt,zb=zl+.235*g+1.05*g,zl-.235*g-.62*g; L=math.hypot(r1+.35-r0,zb-z0); n=round(2*math.pi*(r0+r1)/2/.345/128); o.append(grid(f'{pre}tier{i}',[(r0*k,z0*k),((r1+.35)*k,(zb+.25)*k)],cm,c,u=-n*u,v=[.21*i,.21*i+L/.30/32],a0=a0,a1=a1,n=int(160*u)+2))
+        o.append(grid(f'{pre}fascia{i}',[(r1*k,zb*k),(r1*k,zt*k)],fm,c,u=-round(2*math.pi*r1/38)*u,a0=a0,a1=a1,n=int(160*u)+2)); o.append(grid(f'{pre}apron{i}',[((r1+.6)*k,zb*k),(r1*k,zb*k)],toon.emit('apron','#1A1A44'),c,a0=a0,a1=a1,n=int(160*u)+2)); r0,z0=r1+.05,zt-.02
+    return o,(r0,z0)
 def glossy_floor(name='arena_floor'):
     """metal-grain floor with ring markings; coloured light columns only show at grazing angles"""
-    m=toon.ground(name,TEX+'metal.png',7.5,(.10,.62),.10,(0,1,1),'#C9D4FF',mul='#C4D4EE'); nt=m.node_tree; L=nt.links.new; fg=[n for n in nt.nodes if n.type=='GROUP'][0]; src=fg.inputs[0].links[0].from_socket
+    RZ=SET.get("Rz",11.); m=toon.ground(name,TEX+'metal.png',7.5,(.10,.62),.10,(0,1,1),'#C9D4FF',mul='#C4D4EE'); nt=m.node_tree; L=nt.links.new; fg=[n for n in nt.nodes if n.type=='GROUP'][0]; src=fg.inputs[0].links[0].from_socket
     g=_n(nt,'ShaderNodeNewGeometry'); s=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); at=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(s.outputs[1],at.inputs[0]); L(s.outputs[0],at.inputs[1]); cb=_n(nt,'ShaderNodeCombineXYZ'); L(s.outputs[0],cb.inputs[0]); L(s.outputs[1],cb.inputs[1]); ln=_n(nt,'ShaderNodeVectorMath',operation='LENGTH'); L(cb.outputs[0],ln.inputs[0]); rad=ln.outputs['Value']
     M=lambda op,a,b=0:(lambda n:([L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x) for i,x in enumerate((a,b))],n.outputs[0])[1])(_n(nt,'ShaderNodeMath',operation=op))
     def mix(f,a,b,t='MIX'):
@@ -34,13 +48,19 @@ def glossy_floor(name='arena_floor'):
         for i,x in((0,f),(6,a),(7,b)): L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x)
         return n.outputs[2]
     band=lambda r,w:M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',rad,r)),w/2)
-    dk=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); dk.inputs[1].default_value=10; dk.inputs[2].default_value=21; dk.inputs[4].default_value=.72; L(rad,dk.inputs[0]); src=mix(dk.outputs[0],src,lin('#3A4680'))
-    ds=M('LESS_THAN',M('FRACT',M('ADD',M('MULTIPLY',at.outputs[0],240/6.2832),M('MULTIPLY',rad,.75))),.52); src=mix(M('MULTIPLY',band(10.9,.74),ds),src,lin('#F09A86'))
-    for r,w,c in((10.25,.16,'#7FD6F2'),(8.15,.045,'#8FA6E2'),(7.95,.045,'#8FA6E2'),(1.75,.040,'#7C96DA'),(14.5,.07,'#8FA6E2')): src=mix(M('MULTIPLY',band(r,w),.85),src,lin(c))
+    def rng(x,a,b,c,d_):
+        n=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); L(x,n.inputs[0]); [setattr(n.inputs[k+1],'default_value',v) for k,v in enumerate((a,b,c,d_))]; return n.outputs[0]
+    def noise(vec,sc,det=0,dim='3D'):
+        n=_n(nt,'ShaderNodeTexNoise',noise_dimensions=dim); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=det; L(vec,n.inputs['W' if dim=='1D' else 0]); return n.outputs[0]
+    # brushed metal: long thin streaks across the view, two sizes
+    sv=lambda a,b:(lambda n:(L(g.outputs['Position'],n.inputs[0]),setattr(n.inputs[1],'default_value',(a,b,1)),n.outputs[0])[2])(_n(nt,'ShaderNodeVectorMath',operation='MULTIPLY')); st1,st2=noise(sv(.55,13),1.),noise(sv(1.6,42),1.); stk=M('ADD',M('MULTIPLY',rng(st1,.30,.70,-1,1),.55),M('MULTIPLY',rng(st2,.30,.70,-1,1),.45))
+    src=mix(rng(rad,10,24,0,.62),src,lin('#3C4683'))
+    ds=M('LESS_THAN',M('FRACT',M('ADD',M('MULTIPLY',at.outputs[0],190/6.2832),M('MULTIPLY',rad,.85))),.50); src=mix(M('MULTIPLY',band(RZ+.10,.78),ds),src,lin('#F0A088')); src=mix(M('MULTIPLY',band(RZ+.10,.78),M('SUBTRACT',1,ds)),src,lin('#3A3A6C'))
+    for r,w,c,q in((RZ-.42,.13,'#7FD6F2',.95),(RZ+.62,.05,'#8FA6E2',.6),(5.6,.05,'#9FB6EE',.55),(3.6,.035,'#9FB6EE',.45),(RZ+4.6,.10,'#7C8ACC',.6),(RZ+8.2,.13,'#7C8ACC',.6)): src=mix(M('MULTIPLY',band(r,w),q),src,lin(c))
     sI=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Incoming'],sI.inputs[0]); aI=_n(nt,'ShaderNodeMath',operation='ARCTAN2'); L(sI.outputs[1],aI.inputs[0]); L(sI.outputs[0],aI.inputs[1])   # columns follow the view direction like real reflections
-    lw=_n(nt,'ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; gz=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); gz.inputs[1].default_value=.38; gz.inputs[2].default_value=.90; L(lw.outputs['Facing'],gz.inputs[0])
-    for sc,cc,lo,hi,am in ((5.2,'#C4846E',.57,.68,.62),(9.5,'#7CA6F4',.50,.74,.60)):
-        nz=_n(nt,'ShaderNodeTexNoise',noise_dimensions='1D'); nz.inputs['Scale'].default_value=sc; nz.inputs['Detail'].default_value=0; L(aI.outputs[0],nz.inputs['W']); r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=lo; r.inputs[2].default_value=hi; r.inputs[4].default_value=am; L(nz.outputs[0],r.inputs[0]); src=mix(M('MULTIPLY',M('MULTIPLY',r.outputs[0],gz.outputs[0]),M('GREATER_THAN',rad,2.0)),src,lin(cc))
+    lw=_n(nt,'ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; gz=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); gz.inputs[1].default_value=.38; gz.inputs[2].default_value=.92; L(lw.outputs['Facing'],gz.inputs[0]); brk=rng(stk,-.9,.7,.45,1.25)
+    for sc,cc,lo,hi,am in ((3.4,'#C07A72',.50,.80,.62),(4.6,'#5FA0FF',.46,.82,.78)): src=mix(M('MINIMUM',M('MULTIPLY',M('MULTIPLY',M('MULTIPLY',rng(noise(aI.outputs[0],sc,0,'1D'),lo,hi,0,am),gz.outputs[0]),M('GREATER_THAN',rad,1.45)),brk),.9),src,lin(cc))
+    sb=_n(nt,'ShaderNodeVectorMath',operation='SCALE'); L(src,sb.inputs[0]); L(M('ADD',1.0,M('MULTIPLY',stk,.13)),sb.inputs[3]); src=sb.outputs[0]
     src=mix(M('MULTIPLY',gz.outputs[0],.20),src,lin('#A29CC4')); L(src,fg.inputs[0]); em=[n for n in nt.nodes if n.type=='EMISSION'][0]; out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0]; L(em.outputs[0],out.inputs[0]); return m   # reference floor shows light columns only, no mirror image
 def text(body,size,mat,col,loc=(0,0,0),rot=(0,0,0),font='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',ext=0,sp=1.0):
     c=bpy.data.curves.new('txt','FONT'); c.body=body; c.size=size; c.font=bpy.data.fonts.load(font,check_existing=True); c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=ext; c.space_character=sp; c.materials.append(mat); o=bpy.data.objects.new('txt_'+body[:8],c); o.location=loc; o.rotation_euler=rot; col.objects.link(o); return o
@@ -49,13 +69,9 @@ def build(col=None,roof=True,ring=(24,37)):
     fl=glossy_floor(); me=bpy.data.meshes.new('floor'); S=28; me.from_pydata([(-S,-S,0),(S,-S,0),(S,S,0),(-S,S,0)],[],[(0,1,2,3)]); l=me.uv_layers.new(); 
     for q,u in zip(l.data,((0,0),(1,0),(1,1),(0,1))): q.uv=u
     me.materials.append(fl); f=bpy.data.objects.new('arena_floor',me); c.objects.link(f)
-    cm=crowd_mat(); bm=emit('boards',tex=TEX+'boards.png'); fm=emit('fascia',tex=TEX+'fascia.png'); Rb=22.0
-    grid('boards',[(Rb,0),(Rb,1.25)],bm,c,u=-5); 
-    for i in range(5):
-        r0=Rb+.5+i*5.4; z0=1.35+i*5.1; grid(f'tier{i}',[(r0,z0),(r0+5.2,z0+3.7)],cm,c,u=-7-i*1.6,v=[.2*i,.2*i+.62])
-        grid(f'fascia{i}',[(r0+5.0,z0+3.6),(r0+5.0,z0+5.1)],fm,c,u=-10-i*2)
+    Rb=SET['Rb']; _,(rt,zt)=bowl(c)
     if roof:
-        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=Rb+27.5,26.8; r2,z2=ring
+        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=rt+4.5,zt+2.6; ring=(rt*.50,zt+9.5) if ring==(24,37) else ring; r2,z2=ring
         grid('roof',[(r1,z1),(r2,z2)],rm,c,n=64); 
         for k in range(40):
             t0=k*9; w=.55; grid(f'rib{k}',[(r1-.3,z1),(r2+.2,z2-.2)],rb,c,n=1,a0=t0,a1=t0+w)

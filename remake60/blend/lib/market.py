@@ -38,15 +38,18 @@ def build():
             q=cs[(i//2+r*2)%5]; x=X-.57+.19*i; s.lathe((x,ys-.12,z+.026),(0,0,1),[(0,.062),(.012,.070),(.16,.070),(.185,.052),(.20,.052)],T('pj'+q,q,'#A890B0'),14); s.lathe((x,ys-.12,z+.226),(0,0,1),[(0,.058),(.035,.058)],hd,14); s.box((x,ys-.193,z+.105),(.075,.012,.075),emit('mk_lab','#FFF0D0')); s.box((x,ys-.20,z+.105),(.034,.006,.034),T('pj'+q,q,'#A890B0'))
     s.obj('mk_shelf',c,None,.007); g=Mesh(); g.box((X-.02,ys-.28,2.62),(1.46,.16,.40),T('mk_sg','#0E4C54','#8E8AB4'),bev=.05); [g.box((X-.02,ys-.365,2.62+q),(1.34,.012,.018),ln) for q in(-.165,.165)]; g.obj('mk_sign',c,None,.012)
     t=Mesh(); t.quad((X-.42,ys-.372,2.50),(X+.38,ys-.372,2.50),(X+.38,ys-.372,2.74),(X-.42,ys-.372,2.74),emit('mk_mt',tex=TEX+'market.png')); t.obj('mk_mt',c,recalc=False)
+    M=lambda c0,k,d=(0,0,0):Matrix.Translation(V(c0)+V(d))@Matrix.Scale(k,4)@Matrix.Translation(-V(c0))
+    for n in('mk_shelf','mk_sign','mk_mt'): o=bpy.data.objects[n]; o.matrix_basis=M((-.82,ys,2.12),1.37,(0 if n=='mk_shelf' else .16,0,-.32 if n=='mk_shelf' else -.68))@o.matrix_basis
     # counter, register, crate
     k=Mesh(); k.quad((-4,-1.4,.98),(4,-1.4,.98),(4,-.17,.98),(-4,-.17,.98),emit('mk_ct',tex=TEX+'counter.png'),((0,0),(2,0),(2,.6),(0,.6))); k.box((0,-.16,.94),(8,.03,.08),w2); k.box((0,-.8,.45),(8,1.2,.9),nv); k.obj('mk_counter',c)
     r=Mesh(); b=T('rg_b','#2FB8C0','#8E8AC0'); n=T('rg_n','#17213F','#8E8AB4'); X=1.12; yy=-.55; r.box((X,yy,1.02),(.82,.56,.10),n,bev=.03); r.box((X,yy+.05,1.14),(.76,.44,.17),b,bev=.04); r.poly([(X-.36,yy-.20,1.20),(X-.36,yy+.18,1.20),(X-.36,yy+.18,1.31)],(.72,0,0),b); r.box((X-.10,yy+.12,1.38),(.09,.07,.26),n); r.box((X-.10,yy+.08,1.63),(.62,.10,.34),n,bev=.05); r.box((X-.10,yy+.02,1.63),(.52,.02,.25),T('rg_s','#0E3A48','#8E8AB4'),bev=.01)
     for i in range(6):
         for j in range(3): r.box((X-.25+.10*i,yy-.13+.09*j,1.235+.026*j),(.078,.066,.03),emit('rg_k','#FFF4DC'))
     r.box((X+.30,yy+.10,1.42),(.18,.02,.26),emit('rg_p','#FFF4DC')); [r.box((X+.30,yy+.085,1.48-.04*i),(.12,.006,.010),emit('rg_l','#B09AA0')) for i in range(5)]
-    r.obj('mk_reg',c,None,.011); text('$ 2.99',.155,emit('rg_t','#A8F5B8',1.15),c,(X-.10,yy+.008,1.625),(R(90),0,0))
+    o1=r.obj('mk_reg',c,None,.011); o2=text('$ 2.99',.155,emit('rg_t','#A8F5B8',1.15),c,(X-.10,yy+.008,1.625),(R(90),0,0))
+    for o in(o1,o2): o.matrix_basis=M((1.12,-.55,.98),.70,(-.14,0,0))@o.matrix_basis
     q=Mesh(); X=-1.28; yy=-.72
     for i in range(3): q.box((X,yy-.30,1.05+.13*i),(.80,.035,.115),w2); [q.box((X+g*.40,yy,1.05+.13*i),(.035,.60,.115),w2) for g in(1,-1)]
     for g in(1,-1): q.box((X+g*.37,yy-.33,1.18),(.07,.03,.42),T('mk_w3','#9A5A34','#B08898')); [q.ball((X+g*.37,yy-.35,1.05+.13*i),.013,nv,8) for i in range(3)]
     for i in range(18): a=i%5; q.ball((X-.30+.155*a+.05*((i//5)%2),yy-.18+.14*(i//5),1.34+.075*math.sin(i*2.1)+.05*(i//5)),.095,T('fr_y','#F6B63A','#C08A98',.3) if i%3 else T('fr_o','#F08A2E','#C08A98',.3),12)
-    q.obj('mk_crate',c,None,.011); toon.set_light((-.40,-.65,.65),'#FFF6EC'); toon.set_fog('#F0A08C',50,120,0); bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#F0B090'); return A
+    o=q.obj('mk_crate',c,None,.011); o.matrix_basis=M((-1.28,-.72,.98),.86,(.20,0,-.02))@o.matrix_basis; toon.set_light((-.40,-.65,.65),'#FFF6EC'); toon.set_fog('#F0A08C',50,120,0); bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#F0B090'); return A

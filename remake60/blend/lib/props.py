@@ -108,18 +108,18 @@ def scoreboard(col,c=(9.5,17.5,8.6),yaw=0,w=8.6,h=4.6,name='score',broken=False)
         for z in(h/2+.13,-h/2-.13): m.box((-w/2+w*(k+.5)/n,.1,z),(w/n*.72,.16,.10),wh)
     for g in(-1,1): m.cyl((g*w*.34,.28,-h/2),(g*w*.34,.28,-c[2]),.13,pd,12); m.box((g*w*.34-.12,.14,(-h/2-c[2])/2),(.05,.05,c[2]-h/2),emit('sb_edge','#F2A878'))
     m.obj(name+'_b',col,e,.03); return e
-def crater(col,name='crater',R0=1.25,R1=2.05,c=(0,0,0),dark=True,seed=4):
-    e=empty(name,col); e.location=c; rd=random.Random(seed); m=Mesh(); a=T('cr_a','#4B4A78','#8478A8'); b=T('cr_b','#5A5786','#8478A8'); d=T('cr_c','#3C3B66','#8478A8'); n=26; hole=emit('cr_hole','#0F0E22')
+def crater(col,name='crater',R0=.84,R1=1.40,c=(0,0,0),dark=True,seed=4):
+    e=empty(name,col); e.location=c; rd=random.Random(seed); m=Mesh(); a=T('cr_a','#3C3C64','#5C5684'); b=T('cr_b','#464670','#5C5684'); d=T('cr_c','#32314F','#5C5684'); n=26; hole=emit('cr_hole','#0F0E22')
     m.add([(R0*1.10*math.cos(2*math.pi*k/40),R0*1.10*math.sin(2*math.pi*k/40),.012) for k in range(40)],[list(range(40))],hole)
-    for ring,(ra,rb,h0,h1) in enumerate(((R0*.92,R0*1.28,.30,.42),(R0*1.24,R1*.86,.24,.34),(R1*.82,R1*1.04,.10,.18))):
+    for ring,(ra,rb,h0,h1) in enumerate(((R0*.94,R0*1.24,.17,.27),(R0*1.20,R1*.90,.14,.22),(R1*.84,R1*1.05,.05,.10))):
         k=0; ang=rd.random()
         while k<2*math.pi:
             da=(.20+.16*rd.random())*(1.25-.18*ring); a0,a1=ang+k+.012,ang+min(k+da,2*math.pi)-.012; k+=da; h=h0+(h1-h0)*rd.random(); tilt=rd.uniform(-.05,.10); ra2,rb2=ra+rd.uniform(-.05,.05),rb+rd.uniform(-.06,.10)
             P=lambda r,t,z:(r*math.cos(t),r*math.sin(t),z); m.add([P(ra2,a0,0),P(rb2,a0,0),P(rb2,a1,0),P(ra2,a1,0),P(ra2,a0,h+tilt),P(rb2,a0,h*.62),P(rb2,a1,h*.62),P(ra2,a1,h+tilt)],[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],rd.choice((a,a,b,d)))
-    o=m.obj(name+'_rock',col,e,.012)
+    o=m.obj(name+'_rock',col,e,.005)
     ck=Mesh(); lk=emit('crack','#171630')
     for k in range(15):
-        t=2*math.pi*(k+rd.random()*.6)/15; p=V((math.cos(t),math.sin(t),0))*R1*.98; w=.055; pts=[p]; q=t
+        t=2*math.pi*(k+rd.random()*.6)/15; p=V((math.cos(t),math.sin(t),0))*R1*.98; w=.030; pts=[p]; q=t
         for _ in range(5): q+=rd.uniform(-.6,.6); pts.append(pts[-1]+V((math.cos(q),math.sin(q),0))*rd.uniform(.12,.30)); 
         vs=[];fs=[]
         for i,p in enumerate(pts):
@@ -190,14 +190,14 @@ def car(col,color,name='car',k=1.0,back=True):
     for g in(1,-1):
         for y in(-1.25,1.25): m.lathe((g*(w-.10),y,.33),(g,0,0),[(-.1,.33),(.10,.33),(.11,.24),(.115,.10)],T('tyre','#23203A','#8A84A8'),20)
     m.obj(name+'_b',col,e,.014); e.scale=(k,)*3; return e
-def jar(col,name='jar',parent=None,h=.27,r=.088,split=True):
+def jar(col,name='jar',parent=None,h=.27,r=.088,split=True,market=False):
     """origin at the bottom centre; label faces -Y. returns (jar, lid)"""
-    e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#74A04C','#8FA070',.0,thr=-.25); g2=emit('jar_hl','#A9C47C'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#4F7A3A','#8FA070')
-    m.lathe((0,0,0),(0,0,1),[(0,r*.94),(.006,r*.99),(.014,r),(h*.875,r),(h*.90,r*.97),(h*.905,r*.88),(h,r*.88)],g1,32)
+    e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#9CCB3C' if market else '#74A04C','#8FA070',.0,thr=-.25); g2=emit('jar_hl','#DDF59A' if market else '#A9C47C'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#4F7A3A','#8FA070')
+    m.lathe((0,0,0),(0,0,1),[(0,r*.86),(.012,r*.97),(.03,r),(h*.80,r),(h*.88,r*.90),(h*.93,r*.80),(h,r*.80)] if market else [(0,r*.94),(.006,r*.99),(.014,r),(h*.875,r),(h*.90,r*.97),(h*.905,r*.88),(h,r*.88)],g1,32)
     m.lathe((0,0,0),(0,0,1),[(h*.27,r+.0005),(h*.271,r+.003),(h*.68,r+.003),(h*.681,r+.0005)],lb,32)
     for a,b,z0,z1 in((-62,-50,.03,h*.22),(-62,-50,h*.73,h*.82),(-44,-38,.03,h*.22),(48,56,.03,h*.20)):
         P=lambda t,z:((r+.0012)*math.sin(R(t)),-(r+.0012)*math.cos(R(t)),z); m.quad(P(a,z0),P(b,z0),P(b,z1),P(a,z1),g2)
-    m.obj(name+'_b',col,e,.0065); n=11; W=.128; q=Mesh(); H=h*.20
+    m.obj(name+'_b',col,e,.0065); n=11; W=.112 if market else .128; q=Mesh(); H=h*(.13 if market else .20)
     for i in range(n):
         t0,t1=[(-W/2+W*k/n)/(r+.004) for k in(i,i+1)]; P=lambda t,z:((r+.0042)*math.sin(t),-(r+.0042)*math.cos(t),z); q.quad(P(t0,h*.47-H/2),P(t1,h*.47-H/2),P(t1,h*.47+H/2),P(t0,h*.47+H/2),emit('pickles',tex=TEX+'pickles.png'),((i/n,0),((i+1)/n,0),((i+1)/n,1),(i/n,1)))
     q.obj(name+'_t',col,e,recalc=False); l=empty(name+'_lid',col); l.parent=e; l.location=(0,0,h*.955); k=Mesh(); yl=T('jar_lid','#E3A63C','#B8909A',thr=-.3); yd=emit('jar_lidl','#C98A22'); k.lathe((0,0,0),(0,0,1),[(0,r*.96),(.004,r*1.0),(.042,r*1.0),(.050,r*.94)],yl,32)

@@ -170,7 +170,7 @@ class Frame:
     def glass(s,a,b):
         if not a<=s.f<=b: return
         t=s.f-a; H=s.H; W=s.W; q=np.linspace(0,1,24); y=.17+.05*math.sin(t*1.3); m,cx,cy,w=getattr(s,'_eye',(None,W/2,H/2,W)); z=min(1.,w/W*1.05) if m is not None else 1.; T=lambda p:np.stack([cx+(p[:,0]-W/2)*z,cy+(p[:,1]-H/2)*z],1); k0=s.im.copy()
-        arc=T(np.stack([q*W*1.1-.05*W,(y+.10*(q-.42)**2*2)*H],1)); s.strokes([(arc,9*z*H/1080,.9)],(255,255,250),9*z*H/1080,gain=1.7); hx=(.38+.10*t)%1.0; s.spot(cx+(hx-.5)*W*z,cy+(y+.02-.5)*H*z,.17*H*z,.030*H*z,(255,255,250),.85)
+        arc=T(np.stack([q*W*1.1-.05*W,(y+.10*(q-.42)**2*2)*H],1)); s.strokes([(arc,7*z*H/1080,.42)],(255,255,250),9*z*H/1080,gain=.7); hx=(.38+.10*t)%1.0; s.spot(cx+(hx-.5)*W*z,cy+(y+.02-.5)*H*z,.17*H*z,.030*H*z,(255,255,250),.85)
         for u,v in((.62+.03*t,.30),(.70+.03*t,.18)): d=T(np.stack([(u+.30*q)*W,(.16+q*.86)*H],1)); s.strokes([(d,16*z*H/1080,v)],(255,255,250),10*z*H/1080)
         if m is not None: s.im=k0*(1-m[...,None])+s.im*m[...,None]
     def cream(s,k): d=np.hypot((s.xx*s.H/s.W-.5)*1.25,(s.yy-.5)*1.05); s.over((255,240,214),k*ss(.38,.80,d))

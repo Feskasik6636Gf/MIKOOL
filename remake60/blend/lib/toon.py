@@ -12,12 +12,13 @@ def light_group():
     g=bpy.data.node_groups.get('SHOT_LIGHT')
     if g: return g
     g=bpy.data.node_groups.new('SHOT_LIGHT','ShaderNodeTree')
-    for nm,ty in (('Dir','NodeSocketVector'),('Tint','NodeSocketColor'),('GlowPos','NodeSocketVector'),('GlowCol','NodeSocketColor'),('GlowR','NodeSocketFloat'),('GlowK','NodeSocketFloat')):
+    for nm,ty in (('Dir','NodeSocketVector'),('Tint','NodeSocketColor'),('GlowPos','NodeSocketVector'),('GlowCol','NodeSocketColor'),('GlowR','NodeSocketFloat'),('GlowK','NodeSocketFloat'),('CDir','NodeSocketVector'),('CRight','NodeSocketVector'),('CUp','NodeSocketVector')):
         g.interface.new_socket(nm,in_out='OUTPUT',socket_type=ty)
     o=_n(g,'NodeGroupOutput')
     d=_n(g,'ShaderNodeCombineXYZ',name='DIR'); p=_n(g,'ShaderNodeCombineXYZ',name='GPOS')
     t=_n(g,'ShaderNodeRGB',name='TINT'); c=_n(g,'ShaderNodeRGB',name='GCOL'); r=_n(g,'ShaderNodeValue',name='GR'); k=_n(g,'ShaderNodeValue',name='GK')
-    for i,x in enumerate((d,t,p,c,r,k)): g.links.new(x.outputs[0],o.inputs[i])
+    q=[_n(g,'ShaderNodeCombineXYZ',name=z) for z in('CDIR','CRIGHT','CUP')]
+    for i,x in enumerate((d,t,p,c,r,k,*q)): g.links.new(x.outputs[0],o.inputs[i])
     set_light((-.45,-.55,.70)); t.outputs[0].default_value=(1,1,1,1); c.outputs[0].default_value=(1,.4,.05,1); r.outputs[0].default_value=1; k.outputs[0].default_value=0
     return g
 def set_light(d=None,tint=None,glow=None):
@@ -30,14 +31,31 @@ def set_light(d=None,tint=None,glow=None):
         p,c,r,k=glow
         for i in range(3): n['GPOS'].inputs[i].default_value=p[i]
         n['GCOL'].outputs[0].default_value=lin(c); n['GR'].outputs[0].default_value=r; n['GK'].outputs[0].default_value=k
-def toon(name,col,shade='#B08FC4',hl=0.0,thr=-.05,tint=True,tex=None):
+CAM=False   # True while characters are built: their light, shine and contour lines follow the camera
+def set_cam(d,r,u,key=None,ld=(-.62,.55,.38)):
+    """camera forward/right/up -> light from the upper left of the picture"""
+    n=bpy.data.node_groups['SHOT_LIGHT'].nodes; v=[r[i]*ld[0]-d[i]*ld[1]+u[i]*ld[2] for i in range(3)]; l=math.sqrt(sum(x*x for x in v))
+    for nm,w in(('CDIR',[x/l for x in v]),('CRIGHT',r),('CUP',u)):
+        for i in range(3): n[nm].inputs[i].default_value=w[i]; key is not None and n[nm].inputs[i].keyframe_insert('default_value',frame=key)
+def _arc(nt,geo,lg,src,col,r0,r1,a0,a1,k,fade=None):
+    """painted mark in the picture plane of a ball: ring r0..r1 (parts of the radius), angles a0..a1 in degrees (0 right, 90 up)"""
+    L=nt.links.new; dt=[]
+    for s_ in('CRight','CUp'): q=_n(nt,'ShaderNodeVectorMath',operation='DOT_PRODUCT'); L(geo.outputs['Normal'],q.inputs[0]); L(lg.outputs[s_],q.inputs[1]); dt.append(q.outputs['Value'])
+    m=lambda op,a,b=0.0,cl=False:(lambda n:([L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x) for i,x in enumerate((a,b))],n.outputs[0])[1])(_n(nt,'ShaderNodeMath',operation=op,use_clamp=cl))
+    rad=m('SQRT',m('ADD',m('MULTIPLY',dt[0],dt[0]),m('MULTIPLY',dt[1],dt[1]))); c=math.radians((a0+a1)/2); h=math.radians((a1-a0)/2)
+    x=m('ADD',m('MULTIPLY',dt[0],math.cos(c)),m('MULTIPLY',dt[1],math.sin(c))); y=m('SUBTRACT',m('MULTIPLY',dt[1],math.cos(c)),m('MULTIPLY',dt[0],math.sin(c))); an=m('ARCTAN2',y,x)
+    st=lambda v,e,w,s=1: m('MULTIPLY_ADD' if 0 else 'ADD',m('MULTIPLY',m('SUBTRACT',v,e),s/w),.5,True)
+    f=m('MULTIPLY',m('MULTIPLY',st(rad,r0,.018),st(rad,r1,.018,-1)),m('MULTIPLY',st(an,-h,.05),st(an,h,.05,-1)))
+    if fade: f=m('MULTIPLY',f,m('ADD',m('MULTIPLY',an,fade/h),1-abs(fade),True))
+    x=_n(nt,'ShaderNodeMix',data_type='RGBA'); L(m('MULTIPLY',f,k),x.inputs['Factor']); L(src,x.inputs[6]); x.inputs[7].default_value=lin(col); return x.outputs[2]
+def toon(name,col,shade='#B08FC4',hl=0.0,thr=-.05,tint=True,tex=None,arcs=()):
     """col: base hex; shade: multiply colour of the shadow step; hl: strength of the narrow highlight step."""
     m=bpy.data.materials.get(name)
     if m: return m
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new
     o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); geo=_n(nt,'ShaderNodeNewGeometry')
     lg=_n(nt,'ShaderNodeGroup'); lg.node_tree=light_group()
-    dot=_n(nt,'ShaderNodeVectorMath',operation='DOT_PRODUCT'); L(geo.outputs['Normal'],dot.inputs[0]); L(lg.outputs['Dir'],dot.inputs[1])
+    dot=_n(nt,'ShaderNodeVectorMath',operation='DOT_PRODUCT'); L(geo.outputs['Normal'],dot.inputs[0]); L(lg.outputs['CDir' if CAM else 'Dir'],dot.inputs[1])
     st=_n(nt,'ShaderNodeMapRange'); st.inputs[1].default_value=thr-.012; st.inputs[2].default_value=thr+.012; L(dot.outputs['Value'],st.inputs[0])
     base=_n(nt,'ShaderNodeRGB'); base.outputs[0].default_value=lin(col); src=base.outputs[0]
     if tex:
@@ -47,6 +65,7 @@ def toon(name,col,shade='#B08FC4',hl=0.0,thr=-.05,tint=True,tex=None):
     if hl:
         s2=_n(nt,'ShaderNodeMapRange'); s2.inputs[1].default_value=.925; s2.inputs[2].default_value=.95; L(dot.outputs['Value'],s2.inputs[0]); s2.inputs[4].default_value=hl
         h=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='SCREEN'); L(s2.outputs[0],h.inputs['Factor']); L(last,h.inputs[6]); h.inputs[7].default_value=(1,1,1,1); last=h.outputs[2]
+    for a_ in arcs: last=_arc(nt,geo,lg,last,*a_)
     if tint:
         t=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); t.inputs['Factor'].default_value=1; L(last,t.inputs[6]); L(lg.outputs['Tint'],t.inputs[7]); last=t.outputs[2]
     # energy glow falloff

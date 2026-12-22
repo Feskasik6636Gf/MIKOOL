@@ -26,6 +26,7 @@ def curve(K,f,lin=False):
         return _pchip(xs,[K[x] for x in xs],f)
     n=max(len(K[x]) for x in xs); g=lambda x,i: K[x][i] if i<len(K[x]) else 0.0
     return tuple(curve({x:g(x,i) for x in xs},f,lin) for i in range(n))
+DRIFT=dict(hero=5,rival=4,kid=5,old=5,woman=4,man=4)   # degrees
 STEP={'eye','mouth','sL','sR'}; HAND={'hL','hR'}
 class Pose(dict):
     def __or__(s,o): d=Pose(s); d.update(o); return d
@@ -110,6 +111,9 @@ class Shot:
     def view(s,c):
         az,el=R(c['az']),R(c['el']); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); a=R(c['roll']); r2=r*math.cos(a)+u*math.sin(a); u2=u*math.cos(a)-r*math.sin(a)
         H=c['H']; D=H/2/math.tan(R(c['fov'])/2); eye=V(c['P'])-d*D-r2*((c['at'][0]-.5)*H*16/9)+u2*((c['at'][1]-.5)*H); return eye,d,r2,u2
+    def measured(s,K,f,v):
+        """camera solved from the reference {frame: eye az el ro lt}; between and outside the solved frames it is interpolated"""
+        X=sorted(K); g=lambda k,i=None:curve({x:(K[x][k] if i is None else K[x][k][i]) for x in X},max(X[0],min(X[-1],f)),True); az,el,a=g('az'),g('el'),g('ro'); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); return (V([g('eye',i) for i in range(3)]),d,r*math.cos(a)+u*math.sin(a),u*math.cos(a)-r*math.sin(a)),2*math.degrees(math.atan(math.exp(g('lt'))))
     def proj(s,p):
         """world -> (x,y) in frame fractions, depth, frame height at that depth"""
         e,d,r,u=s._v; q=V(p)-e; z=q.dot(d); H=2*max(z,.01)*math.tan(R(s._c['fov'])/2); return (.5+q.dot(r)/(H*16/9),.5-q.dot(u)/H,z,H)
@@ -123,14 +127,22 @@ class Shot:
             p=a.fn(f) if a.fn else keyed(a.keys,f); a.p=p; vis=p.get('vis',True)
             fc=getattr(a,'facecam',.45)
             if fc and s.cams: el=curve({x:v['el'] for x,v in s.cams[0].items()},f); hd=p.get('head',(0,0,0)); p['head']=(hd[0]-max(-9,min(14,fc*el)),hd[1],hd[2])   # faces turn a little towards the camera
+            if a.kind in DRIFT:   # small free wandering of the face details; measured values below win
+                sd=sum(map(ord,a.name)); am=DRIFT[a.kind]
+                for i,b in enumerate(('eyL','eyR','mth','erL','erR','brL','brR')):
+                    w=lambda j,T:math.sin(2*math.pi*(f/T)+sd*.7+i*2.1+j*1.3); e=1 if b[:2]!='ey' else .55; a.kind!='rival' and p.setdefault(b,(am*e*(.6*w(0,31)+.4*w(1,17)),am*.6*e*(.6*w(2,27)+.4*w(3,14)),am*.5*w(4,37)))
+            mc=getattr(s,'moc',None) and s.moc.get(a.name,{}).get(str(f))
+            if mc: p.update({k_:tuple(v_) if isinstance(v_,list) else v_ for k_,v_ in mc.items()})   # captured motion replaces the keyed pose
             if vis!=getattr(a,'_vis',True) or key: a.show(vis,k); a._vis=vis
             if vis is not False: a.apply(p,k)
             if a.blob:
                 a.blob.hide_render=vis is False; W=a.arm.matrix_basis if 0 else a.world(p); h=W@V((p.get('hip',(0,0,0))[0],p.get('hip',(0,0,0))[1],0.0)); lo=min((W@V(p.get(q,(0,0,0))[:3])).z for q in('fL','fR'))-a.ground; g=max(.15,1-lo*.28); a.blob.location=(h.x,h.y,a.ground+.007); a.blob.scale=(.46*a.k*g,.30*a.k*g,1)
                 if key: a.blob.keyframe_insert('location',frame=f); a.blob.keyframe_insert('scale',frame=f)
-        s._c=c=s.cam_at(f); s._v=(e,d,r,u)=s.view(c); m=Matrix.Identity(4)
+        s._c=c=s.cam_at(f); s._v=(e,d,r,u)=s.view(c); kc=getattr(s,'kcam',None)
+        if kc: (s._v,c['fov'])=s.measured(kc,f,s._v); e,d,r,u=s._v
+        m=Matrix.Identity(4)
         for i in range(3): m[i][0],m[i][1],m[i][2]=r[i],u[i],-d[i]
-        o=s.cam_o; o.rotation_mode='QUATERNION'; o.location=e; o.rotation_quaternion=m.to_quaternion(); o.data.lens=18/(math.tan(R(c['fov'])/2)*16/9)
+        toon.set_cam(d,r,u,k); [a.billboard(e,d,r,u,k) for a in s.act if getattr(a,'_vis',True) is not False and hasattr(a,'W')]; o=s.cam_o; o.rotation_mode='QUATERNION'; o.location=e; o.rotation_quaternion=m.to_quaternion(); o.data.lens=18/(math.tan(R(c['fov'])/2)*16/9)
         if key: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f); o.data.keyframe_insert('lens',frame=f)
         s.pts.setdefault('cam',{})[f]=[round(c['H']/2/math.tan(R(c['fov'])/2),4),round(c['H'],4)]
         for u_ in s.ups: u_(f)
@@ -149,13 +161,14 @@ def _hand(a,sd,v,p,W):
         if v[0]=='c': return a.CM@V(v[1:4])
         if v[0]=='h': return a.HM@V(v[1:4])
     return V(v)
+FACE_REST=dict(erL=(78,0,0),erR=(-78,0,0))
 def _apply(a,p,f=None):
     W=a.world(p); q=Pose(p)
     if any(isinstance(p.get(h,(0,))[0],str) for h in('hL','hR')):
         a.solve({k:v for k,v in p.items() if k not in('hL','hR')})
         for h in('hL','hR'):
             if h in p: q[h]=tuple(_hand(a,h[1],p[h],p,W))
-    a.pose(q,f); a.W=W; a.Ms=a.solve(q)
+    a.pose(q,f); a.W=W; a.Ms=a.solve(q); a.q=q
 def _palm(a,sd,off=(0,.055,0)):
     """world matrix at the palm: y along the hand"""
     return a.W@a.Ms['ha'+sd]@Matrix.Translation(off)

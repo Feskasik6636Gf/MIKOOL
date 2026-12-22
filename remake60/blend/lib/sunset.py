@@ -23,8 +23,8 @@ def fruit(c,y,w,kind,parent=None,x=FX-.95):
 def build(lit=(15,24),mul='#8C7496',near=False,far=True,tint=None):
     c=bpy.data.collections.new('SUNSET'); bpy.context.scene.collection.children.link(c); A={'col':c}
     rd=random.Random(3); dl=lambda x:(1,x)
-    road=toon.ground('road_d',TEX+'road_day.png',9,(.30,.92),.025,(.22,2.2,.5),'#E6C8F0',lines=[(0,-3.05,.11,'#F2B45A',None,None),(0,-2.75,.11,'#F2B45A',None,None),(0,2.9,.09,'#E8C0C0',None,None),(0,-8.6,.09,'#E8C0C0',None,None)],dapple=(.62,(1.6,.75),.545,'#7C5A86',.72),lit=(1,lit[0],lit[1],'#DDA072') if lit else None,mul=mul)
-    plane(c,-60,-60,60,190,0,road,'road'); m=Mesh(); wk=toon.ground('walk_d',TEX+'walk_day.png',5,(.10,.70),.03,(.12,2,2),'#E6C8F0',lines=[(1,-40+1.6*k,.03,'#6E4A72',None,None) for k in range(80)] if 0 else [],mul='#D8B4D8'); cb=T('curb_d','#A8789C','#A890C0')
+    road=toon.ground('road_d',TEX+'road_day.png',9,(.30,.92),.025,(.22,2.2,.5),'#E6C8F0',lines=[(0,-3.05,.11,'#F2B45A',None,None),(0,-2.75,.11,'#F2B45A',None,None),(0,2.9,.09,'#E8C0C0',None,None),(0,-8.6,.09,'#E8C0C0',None,None)],dapple=(1.05,(1.7,.75),.535,'#7C5A86',.66),lit=(1,lit[0],lit[1],'#DDA072') if lit else None,mul=mul)
+    plane(c,-60,-60,60,190,0,road,'road'); m=Mesh(); wk=toon.ground('walk_d',TEX+'walk_day.png',5,(.10,.70),.03,(.12,2,2),'#E6C8F0',lines=[(1,-40+1.6*k,.03,'#6E4A72',None,None) for k in range(80)] if 0 else [],mul='#D8B4D8'); cb=T('curb_d','#8E6E8C','#A890C0')
     for a,b in((CX,FX+.3),(-13.2,-9.2)): m.quad((a,-60,.14),(b,-60,.14),(b,170,.14),(a,170,.14),wk)
     m.box((CX-.09,55,.07),(.18,230,.145),cb); m.box((-9.2+.09,55,.07),(.18,230,.145),cb); m.obj('walk_d',c,recalc=False)
     g=empty('shops',c); g.location=(FX,0,.12); g.rotation_euler[2]=R(-90)   # local x -> -Y, local -Y -> -X
