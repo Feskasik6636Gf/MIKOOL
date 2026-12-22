@@ -78,18 +78,18 @@ def s06(S):
 def s07(S):
     base(S,score=0); k=props.heldrock(S.col); r=S.actor('rival',fn=lambda f:P(STAND,pos=tuple(curve({161:(-1.30,-1.18,-.80),165:(-1.0,-1.28,-1.0),168:(-.4,-1.3,-1.6),181:(-.4,-1.3,-3)},f)),yaw=-84,eye='angry',mouth='grit',head=(-22,0,14)),shadow=False)
     WK=P(STAND,pos=(-2.5,.0,0),yaw=30,eye='calm'); w=lambda ph,**q:P({k_:v for k_,v in walk(ph).items()},**q)
-    h=S.actor('hero',{161:P(w(.10),pos=(-2.65,.35,0),yaw=28,hR=(-.20,-.30,1.08),sR='open',oR=((.2,-.5,.6),(0,-1,0)),eye='calm',mouth='line'),165:P(w(.35),pos=(-2.50,.10,0),hR=(-.16,-.34,1.16),sR='open'),169:P(STAND,pos=(-2.42,-.02,0),yaw=30,hL=(.13,-.42,1.32),sL='grip',hR=STAND['hR'],sR='fist'),181:P(hL=(.13,-.42,1.32),head=(0,0,2))})
+    h=S.actor('hero',{161:P(w(.10),pos=(-2.65,.35,0),yaw=28,hR=(-.20,-.30,1.08),sR='open',oR=((.2,-.5,.6),(0,-1,0)),eye='calm',mouth='line'),165:P(w(.35),pos=(-2.50,.10,0),hR=(-.16,-.34,1.16),sR='open'),169:P(STAND,pos=(-2.42,-.02,0),yaw=30,hL=(.20,-.20,1.26),sL='grip',oL=((.1,-.3,1),(0,-1,0)),hR=STAND['hR'],sR='fist'),181:P(hL=(.20,-.20,1.26),head=(0,0,2))})
     def rm(f):
-        t=min(1,(f-161)/7); q=h.palm('L',(0,.04,0)).translation; a=V((-1.2,-1.2,.9)); p=a.lerp(q+V((.02,-.05,.10)),t**1.3)+V((0,0,.9*math.sin(math.pi*t)*(1-t*.4))); S.put(k,p,(-8,10+(1-t)*500,20+(1-t)*300),.74)
+        x,y=curve({161:(.60,.41),163:(.555,.455),165:(.50,.475),167:(.53,.52),169:(.56,.58),171:(.57,.61),176:(.598,.645),181:(.61,.67)},f); t=min(1,(f-161)/8); D=S.proj(h.W@V((h.p.get('hip',(0,0,0))[0],h.p.get('hip',(0,0,0))[1],1.3)))[2]; D=min(D-.2,S.proj(h.palm('L',(0,.05,0)).translation)[2]-.10); S.put(k,S.world(x,y,D*2*math.tan(R(S._c['fov'])/2)),(-8,10+(1-t)*500,20+(1-t)*300),.50)
     S.on(rm); rk=[props.rock(S.col,f'dr{i}',.06+.12*((i*7)%5)/5,i+3) for i in range(22)]
     def dm(f):
         for i,o in enumerate(rk): t=(f-161)/30+.16; x=-3.9+5.2*((i*11)%22)/22; y=-1.6+3.6*((i*5)%7)/7; z=2.0+1.1*((i*3)%5)/5-1.0*t-4.2*t*t; S.put(o,(x,y,z),(t*200+i*50,t*160,i*30),vis=z>.05)
     S.on(dm)
     S.camera({161:dict(P=lambda f:(curve({161:-2.65,165:-2.50,169:-2.42},f),curve({161:.35,165:.10,169:-.02},f),1.25),az=2,el=5,H=1.95,at=(.25,.36),fov=36,roll=5),165:dict(H=1.70,at=(.36,.55),roll=4),169:dict(H=1.36,at=(.42,.61),el=2,roll=2,az=0),181:dict(H=1.31,at=(.44,.64),roll=0,az=-2)})
 def s08(S):
-    base(S,False,0); k=props.heldrock(S.col); h=S.actor('hero',{182:P(STAND,pos=(-2.42,0,0),yaw=30,hL=(.14,-.42,1.06),sL='open',oL=((.1,-1,.2),(0,.0,1)),hR=(-.26,0,.78),mouth='talk',head=(4,0,6)),186:P(mouth='smirk'),187:P(hL=(.15,-.42,1.07)),190:P(hL=(.20,-.40,.90),oL=((.3,-1,-.5),(0,-.5,1)),mouth='line'),192:P(hL=(.26,-.36,.90),oL=((.4,-1,.2),(0,0,1)),head=(4,0,0))})
+    base(S,False,0); k=props.heldrock(S.col); h=S.actor('hero',{182:P(STAND,pos=(-2.42,0,0),yaw=30,hL=(.16,-.24,1.06),sL='grip',oL=((.5,-.6,.3),(0,.0,1)),hR=(-.26,0,.78),mouth='smirk',head=(4,0,6)),186:P(mouth='smirk'),187:P(hL=(.17,-.24,1.07)),190:P(hL=(.20,-.24,.90),oL=((.3,-1,-.5),(0,-.5,1)),mouth='line'),192:P(hL=(.26,-.22,.90),oL=((.4,-1,.2),(0,0,1)),head=(4,0,0))})
     def rm(f):
-        q=h.palm('L',(0,.05,0)).translation+V((0,-.01,.13)); t=max(0,(f-188)/30); S.put(k,q+V((.10*t*8,-.1*t,-6*t*t*2.6)) if f>188 else q,(-6,8+t*420,20),.78,vis=f<192)
+        x,y=curve({182:(.65,.75),185:(.665,.76),188:(.672,.80),190:(.69,.90),191:(.70,.985),192:(.705,1.08)},f); t=max(0,(f-186)/30); D=S.proj(h.W@V((h.p.get('hip',(0,0,0))[0],h.p.get('hip',(0,0,0))[1],1.3)))[2]; D=min(D-.2,S.proj(h.palm('L',(0,.05,0)).translation)[2]-.10); S.put(k,S.world(x,y,D*2*math.tan(R(S._c['fov'])/2)),(-6,8+t*300,20),.52)
     S.on(rm); S.camera({182:dict(P=(-2.42,0,1.505),az=-4,el=9,H=1.24,at=(.485,.40),fov=32,roll=0),192:dict(at=(.485,.385),H=1.22,el=8)})
 def prof(p,dy,dc):
     """legs closer to profile, chest turned back to the camera"""

@@ -1,0 +1,3 @@
+#!/bin/bash
+# motion solver over many shots on all cores: scripts/mocall.sh shots...
+export IT=${IT:-260} OMP_NUM_THREADS=1; printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'python3 scripts/10_mocap.py render/dump {} 2>/dev/null' | sort -n

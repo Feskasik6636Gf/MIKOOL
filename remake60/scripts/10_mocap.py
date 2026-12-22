@@ -46,7 +46,9 @@ def sides(C,F,sx,Pr,ref,Lm):
                 elif np.hypot(*(p[g+1]-p[g+2]))>1.32*Lm[i,l2]: c[g+2,2]=0
             out[i,ix]=c; s=bk[s,i]
     return out
-MUTE={(7,'hero'):[(i,161,181) for i in(8,10)]}   # readings known to be wrong: COCO point, first and last frame
+MUTE={(7,'hero'):[(i,168,181) for i in(8,10)],(8,'hero'):[(i,182,192) for i in(8,10)]}
+FRONT={(44,'hero')}   # body is seen from the front although the reading says from behind
+SHIFT={(7,'hero'):[(9,168,181,-10,70)],(8,'hero'):[(9,182,192,-30,20)]}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     F=sorted(map(int,act['fr'])); T=len(F); J=act['J']; q=[act['fr'][str(f)] for f in F]; tt=lambda x:V(np.array(x),dtype=torch.float32); W=tt([z['W'] for z in q]); C=[cam[str(f)] for f in F]; e,d,r,u=[tt([c[i] for c in C]) for i in range(4)]; fv=torch.tan(torch.deg2rad(tt([c[4] for c in C]))/2)*2
     P0={m:tt([z[m] for z in q]) for m in('hip','pelvis','chest','head','hL','hR','eL','eR','fL','fR','kL','kR')}
@@ -57,6 +59,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     K=np.zeros((T,17,3)); 
     for i,f in enumerate(F):
         if str(f) in kp: K[i]=np.array(kp[str(f)])
+    if (n,a) in FRONT: K=K[:,[0,2,1,4,3,6,5,8,7,10,9,12,11,14,13,16,15]]; alt=None
     C_=[K]
     if alt:
         for m in(0,1):
@@ -72,7 +75,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
             for m in('fL','fR'): P[m][:,:3]+=dv; P0[m][:,:3]+=dv
     j0,_,_=fk(P0,J); sx=(pr(j0['shL'])[0]-pr(j0['shR'])[0])[:,0].detach().numpy()
     dx=(K[:,5,0]-K[:,6,0])/1080; hx=(K[:,11,0]-K[:,12,0])/1080; ref=np.hypot(K[:,5,0]-K[:,11,0],K[:,5,1]-K[:,11,1]).clip(20)/1080
-    Pr=np.zeros((T,17,2)); hx_=[g_['r']/1080 if (g_:=hd.get(str(f))) and not g_['edge'] else np.nan for f in F]; hr_=.205*{'hero':.74,'rival':.78}.get(act['kind'],.9)*act['k']; h0_=pr(j0['neck'])[1].detach().numpy()
+    Pr=np.zeros((T,17,2)); hx_=[g_['r']/1080 if (g_:=hd.get(str(f))) and not g_['edge'] else np.nan for f in F]; hr_=.205*{'hero':.74,'rival':.83}.get(act['kind'],.9)*act['k']; h0_=pr(j0['neck'])[1].detach().numpy()
     if np.isnan(hx_).all():   # head never seen: size from the longest limbs of the reading
         q=np.full(T,np.nan)
         for i in range(T):
@@ -84,6 +87,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     w4=K[:,[5,6,11,12],2]+1e-3; off=((K[:,[5,6,11,12],:2]/1080-Pr[:,[5,6,11,12]])*w4[...,None]).sum(1)/w4.sum(1)[:,None]; K=sides(np.stack(C_),F,sx,Pr+off[:,None],ref,Lm)
     Y=tt(K[:,:,:2]/1080); S=tt(np.clip((K[:,:,2]-.30)/.40,0,1)**1.3)
     for i_,f0,f1 in MUTE.get((n,a),()): S[[f0<=f<=f1 for f in F],i_]=0
+    for i_,f0,f1,x_,y_ in SHIFT.get((n,a),()): m_=torch.tensor([f0<=f<=f1 for f in F]); Y[m_,i_,0]+=x_/1080; Y[m_,i_,1]+=y_/1080
     # out-of-frame points carry no information
     S=S*((Y[...,0]>.012)&(Y[...,0]<A-.012)&(Y[...,1]>.012)&(Y[...,1]<.986)).float()
     if corr is not None:
@@ -96,7 +100,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
             fc=K[i,:5]; fc=fc[fc[:,2]>.30]
             if len(fc)==0 or np.hypot(*(fc[:,:2].mean(0)-np.array(g['c'])))>1.5*g['r']: g=None
         if g: HC[i]=[g['c'][0]/1080,g['c'][1]/1080,g['r']/1080,g['roll'],0 if g['edge'] else 1]
-    HC=tt(HC); sm=tt([1.0]*T); th=torch.deg2rad(HC[:,3]); hr=(.205*{'hero':.74,'rival':.78}.get(act['kind'],.9))*act['k']
+    HC=tt(HC); sm=tt([1.0]*T); th=torch.deg2rad(HC[:,3]); hr=(.205*{'hero':.74,'rival':.83}.get(act['kind'],.9))*act['k']
     seen=float((S[:,5:].sum(1)>1.2).float().mean()); vis=(S[:,5:].sum(1)>.8).float()
     if seen<.15: return None,seen
     lr={'hip':.012,'pelvis':1.4,'chest':1.8,'head':1.4,'h':.014,'e':.05,'f':.014,'k':.05}; opt=torch.optim.Adam([{'params':[v],'lr':lr.get(m) or lr[m[0]]} for m,v in P.items()])
@@ -140,6 +144,8 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
         for s in'LR': z=P['f'+s][:,2]; L=L+((1-air)*z.clamp(max=0)**2).sum()*60+((1-air)*pl[s]*z**2).sum()*4.0
         L=L+(torch.relu(st-1.0)**2).sum()*30+((1-S[:,[5,6,11,12]].max(1)[0])*(P['hip'][:,2]-P0['hip'][:,2])**2).sum()*12
         if int(ok.sum())>=3: L=L+((torch.log(c[:,2])-torch.log(zt))**2).sum()*6
+        # limbs outside the picture stay where the keyed pose has them, relative to the hips
+        dh=P['hip']-P0['hip']; L=L+sum(((1-S[:,i_])[:,None]*(P[m_][:,:3]-P0[m_][:,:3]-dh)**2).sum()*w_ for m_,i_,w_ in(('hL',9,1.6),('hR',10,1.6),('fL',15,.8),('fR',16,.8)))
         # smooth over time, more where nothing is seen
         L=L+acc(P['hip'])*8+acc(P['pelvis'])*.0035+acc(P['chest'])*.0035+acc(P['head'])*.0035+sum(acc(P[m][:,:3])*2.2 for m in('hL','hR','fL','fR'))+sum(acc(nz(P[m]))*1.2 for m in('eL','eR','kL','kR'))+sum(acc(P['f'+s][:,3:])*.0012 for s in'LR')
         L.backward(); opt.step()
@@ -150,6 +156,15 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
         for m,i in KP.items(): x=(pr(j[m])[0][:,:2]-Y[:,i]).norm(dim=-1); er.append(x[S[:,i]>.5].numpy())
         er=np.concatenate(er) if er else np.zeros(1); 
         out={str(f):{m:[round(float(x),4) for x in P[m][i]] for m in P} for i,f in enumerate(F)}
+        # what is left between the rig's head and the measured drawing: right, down (head radii), log size, tilt
+        if a in('hero','rival'):
+            c,hh=pr(j['head']); up=ap(W[:,:3,:3]/sc,ap(RH,V([0.,0.,1.]).expand(T,3))); ro=torch.rad2deg(torch.atan2((up*r).sum(-1),(up*u).sum(-1))); rr=hr/hh; ho={}
+            for i,f in enumerate(F):
+                g=hd.get(str(f))
+                if g and float(HC[i,2])>0 and HC[i,4]>=0 and g.get('q',1)>.6: q=g['r']/1080; ho[f]=((g['c'][0]/1080-float(c[i,0]))/q,(g['c'][1]/1080-float(c[i,1]))/q,math.log(q/float(rr[i])),(g['roll']-float(ro[i])+180)%360-180)
+            if ho:
+                X=sorted(ho); M_=np.array([ho[x] for x in X]); M_[:,:2]=M_[:,:2].clip(-.7,.7); M_[:,2]=M_[:,2].clip(-.22,.22); M_[:,3]=M_[:,3].clip(-60,60)
+                for f in F: w=max(0,1-max(0,min(abs(f-x) for x in X)-3)/8); out[str(f)]['ho']=[round(float(np.interp(f,X,M_[:,j_]))*w,4) for j_ in range(4)]
         # face details
         if hd: face(out,F,hd,act['kind'])
     return out,(seen,float(np.median(er))*1080,float(np.percentile(er,90))*1080)

@@ -44,6 +44,17 @@ class Frame:
         (s.add if mode=='add' else s.over)(col,q)
     def spot(s,x,y,sx,sy,col,k,mode='add'):
         a=k*np.exp(-((s.xx*s.H-x)/sx)**2-((s.yy*s.H-y)/sy)**2); (s.add if mode=='add' else s.over)(col,a)
+    def rim(s):
+        """thin coloured light along the outline of every character: warm on the left, lavender on the right at sunset"""
+        p=f'{s.dir}/i_{s.f:04d}.png'; R=PRE['rim']; R=next((v for v in R.values() if any(a<=s.n<=b for a,b in v['shots'])),None)
+        if not R or not os.path.exists(p): return
+        i=cv2.imread(p,-1); i=i if i.ndim==2 else i[:,:,0]; i=np.round(i.astype(np.float32)/(65535 if i.dtype==np.uint16 else 255)*255).astype(np.int32); u=s.H/1080; base=s.im.copy()
+        for k in np.unique(i):
+            if k==0 or k>200: continue
+            m=(i==k); n=int(m.sum())
+            if n<60*u*u: continue
+            zc=float(np.median(s.z[m])); M=m.astype(np.float32); free=((s.z>zc+.12)&~m).astype(np.float32); h=float(np.ptp(np.nonzero(m.any(1))[0]))/s.H; g=min(1.6,max(.55,h/.62))**R.get('grow',.5)
+            for dx,dy,c,a,b in R['edges']: q=cv2.warpAffine(M,np.float32([[1,0,dx*u*g],[0,1,dy*u*g]]),(s.W,s.H),flags=cv2.INTER_LINEAR); q=gb(q,b*u) if b else q; s.over(c,np.clip(q*free,0,1)*a)
     # ---- lens
     def motion(s,mb):
         dx,dy,a,b=mb[:4]
@@ -228,6 +239,7 @@ class Frame:
         if 'starflash' in m and m['starflash'][0]<=f<=m['starflash'][1] and s.P('star'):
             a,b=m['starflash']; p=s.P('star'); k=math.sin(math.pi*min(1,(f-a+1)/(b-a+1)))**.6; s.local(p[0],p[1],.12,lambda X,Y:(np.exp(-(X/.042)**2-(Y/.0028)**2)+np.exp(-(X/.0028)**2-(Y/.042)**2)+1.2*np.exp(-(X*X+Y*Y)/.009**2)+.4*np.exp(-(X*X+Y*Y)/.03**2))*k,(236,240,255))
         if 'negative' in m and f==m['negative']: s.bloom(); s.negative(s.P('hit')); return s.out()
+        s.rim()
         if 'mb' in m: s.motion(m['mb'])
         if m.get('dof'): s.dof(m['dof'])
         if 'speed' in m: s.speed(*m['speed'],m.get('mb'))

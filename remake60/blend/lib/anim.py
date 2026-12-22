@@ -157,6 +157,7 @@ class Shot:
         s.pts.setdefault('cam',{})[f]=[round(c['H']/2/math.tan(R(c['fov'])/2),4),round(c['H'],4)]
         for u_ in s.ups: u_(f)
         for nm,q in(getattr(s,'place',None) or {}).items(): s.placed(nm,q,f)
+        if getattr(s,'turn',None) and 'bowlturn' in bpy.data.objects: s.put(bpy.data.objects['bowlturn'],rot=(0,0,-curve(s.turn,max(min(s.turn),min(max(s.turn),f)),True)))
     def put(s,ob,loc=None,rot=None,scale=None,mat=None,vis=None):
         """place an object for the current frame (rot in degrees)"""
         if mat is not None: l,q,sc=mat.decompose(); ob.rotation_mode='QUATERNION'; ob.location=l; ob.rotation_quaternion=q; s.key and (ob.keyframe_insert('location',frame=s.f),ob.keyframe_insert('rotation_quaternion',frame=s.f))

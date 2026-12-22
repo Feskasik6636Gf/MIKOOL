@@ -20,17 +20,15 @@ def led(a,x0,w,y0,y1,kind):
     """one lamp panel: sharp light edge on the left, two flat steps, glow at the right end"""
     B,D,G=[np.array(H(c),float) for c in((('#D92534','#A81D30','#E8B8C4') if kind=='r' else ('#1D62C0','#104A9C','#98DCF6')))]; n=int(w); u=(np.arange(n)+.5)/n; c=np.where(u[:,None]<.45,B,D); g=np.clip((u-.76)/.24,0,1)**2; c=c*(1-g[:,None]*.85)+G*g[:,None]*.85; c[u<.022]=G; x=(int(x0)+np.arange(n))%a.shape[1]; a[y0:y1,x]=c[None]
 def boards():
-    """panels at the floor: cream line, lamps and the name of the arena, light bars below"""
-    W,h=4096,144; a=np.zeros((h,W,3),float); a[:]=H('#20265A'); seg=[('t',500),('b',285),('b',235),('r',200),('r',180),('t',500),('r',250),('r',210),('b',270),('b',250),('b',150),('t',500),('b',240),('r',270)]; tot=sum(w for _,w in seg); x=0; T=[]
-    for t,w in seg:
-        w=w*W/tot
-        if t=='t': T.append((x,w))
-        else: led(a,x,w+1,12,112,t)
-        x+=w
-    a[:7]=H('#F6EFE4'); a[7:12]=H('#1A1E48'); a[112:]=H('#1B1F4C'); im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); f=ImageFont.truetype(FB.replace('-Bold','-Regular'),50)
-    for x,w in T:
-        t=Image.new('RGB',(int(w),92),H('#20265A')); q=ImageDraw.Draw(t); q.text((w/2,46),'ALL  STAR   ARENA',font=f,fill=H('#E9ECF6'),anchor='mm',stroke_width=1,stroke_fill=H('#E9ECF6')); im.paste(t,(int(x),14)); d.rectangle((x+26,113,x+w*.80,120),fill=H('#7FE2FA'))
-    for x,w in((700,330),(1750,300),(2560,330),(3700,300)): d.rectangle((x-6,110,x+w+6,134),fill=H('#151A44')); d.rectangle((x,117,x+w,125),fill=H('#7FE2FA'))
+    """panels at the floor, a quarter of the ring: cream line, lamps and the name of the arena every 22.5 deg, light bars below"""
+    W,h=6144,156; a=np.zeros((h,W,3),float); a[:]=H('#20265A'); x=0; T=[]
+    for q,fill in enumerate(('bbrr','bbbb','rrbb','rrrr')):
+        x=q*W/4; w=[512,*(np.array([(262,250),(270,242),(255,257),(248,264)][q]*2)*1.0)]; T.append((x,w[0])); x+=w[0]
+        for t,ww in zip(fill,w[1:]): led(a,x,ww+1,12,122,t); x+=ww
+    a[:7]=H('#F6EFE4'); a[7:12]=H('#1A1E48'); a[122:]=H('#1B1F4C'); im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); f=ImageFont.truetype(FB.replace('-Bold','-Regular'),54)
+    for i,(x,w) in enumerate(T):
+        t=Image.new('RGB',(int(w),102),H('#20265A')); q=ImageDraw.Draw(t); q.text((w/2,50),'ALL  STAR   ARENA',font=f,fill=H('#E9ECF6'),anchor='mm',stroke_width=1,stroke_fill=H('#E9ECF6')); im.paste(t,(int(x),14)); d.rectangle((x+w-22,12,x+w,121),fill=H('#B8283C'))
+        for c in(x+w*.52,x+W/8+w*.5): d.rectangle((c-176,120,c+176,150),fill=H('#151A44')); d.rectangle((c-160,128,c+160,138),fill=H('#7FE2FA'))
     im.save(O+'boards.png')
 def fascia():
     """balcony: wooden boards, cream edge, lamp ribbon, dark apron; every strip keeps its real height"""
