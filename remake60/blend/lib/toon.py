@@ -56,19 +56,20 @@ def toon(name,col,shade='#B08FC4',hl=0.0,thr=-.05,tint=True,tex=None):
     pw=_n(nt,'ShaderNodeMath',operation='POWER'); L(iv.outputs[0],pw.inputs[0]); pw.inputs[1].default_value=2
     ml=_n(nt,'ShaderNodeMath',operation='MULTIPLY'); L(pw.outputs[0],ml.inputs[0]); L(lg.outputs['GlowK'],ml.inputs[1])
     ad=_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type='ADD'); L(ml.outputs[0],ad.inputs['Factor']); L(last,ad.inputs[6]); L(lg.outputs['GlowCol'],ad.inputs[7])
-    L(ad.outputs[2],e.inputs[0]); L(e.outputs[0],o.inputs[0]); m.diffuse_color=lin(col); return m
-def emit(name,col=None,k=1.0,tex=None,alpha=False):
+    L(fog(nt,ad.outputs[2]),e.inputs[0]); L(e.outputs[0],o.inputs[0]); m.diffuse_color=lin(col); return m
+def emit(name,col=None,k=1.0,tex=None,alpha=False,fogged=True):
     m=bpy.data.materials.get(name)
     if m: return m
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new
     o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); e.inputs[1].default_value=k
-    if col: e.inputs[0].default_value=lin(col)
+    rgb=_n(nt,'ShaderNodeRGB'); rgb.outputs[0].default_value=lin(col or '#FFFFFF'); src=rgb.outputs[0]
     out=e.outputs[0]
     if tex:
-        im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(tex,check_existing=True); L(im.outputs[0],e.inputs[0])
+        im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(tex,check_existing=True); src=im.outputs[0]
         if alpha:
             t=_n(nt,'ShaderNodeBsdfTransparent'); mx=_n(nt,'ShaderNodeMixShader'); L(im.outputs[1],mx.inputs[0]); L(t.outputs[0],mx.inputs[1]); L(e.outputs[0],mx.inputs[2]); out=mx.outputs[0]
-    L(out,o.inputs[0]); return m
+    if fogged: src=fog(nt,src)
+    L(src,e.inputs[0]); L(out,o.inputs[0]); return m
 def hull(name,col):
     """Outline: only the inside of the inflated shell is drawn; invisible to reflections cost-free transparency."""
     m=bpy.data.materials.get(name)
@@ -77,7 +78,7 @@ def hull(name,col):
     o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); e.inputs[0].default_value=lin(col); t=_n(nt,'ShaderNodeBsdfTransparent'); g=_n(nt,'ShaderNodeNewGeometry'); mx=_n(nt,'ShaderNodeMixShader')
     L(g.outputs['Backfacing'],mx.inputs[0]); L(e.outputs[0],mx.inputs[1]); L(t.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0]); return m
 def outline(ob,t=.011,col='#0E0D18',rim=None,rim_t=.004):
-    ob.data.materials.append(hull('OUTLINE_'+col,col)); n=len(ob.data.materials)-1
+    ob.data.materials.append(hull('OUTLINE_'+col,col)); n=99
     md=ob.modifiers.new('outline','SOLIDIFY'); md.thickness=t; md.offset=1; md.use_flip_normals=True; md.use_rim=False; md.material_offset=n; md.use_quality_normals=True
 def render_setup(w=1920,h=1080,spp=12,denoise=False,bounces=3):
     s=bpy.context.scene; s.render.engine='CYCLES'; c=s.cycles; c.device='CPU'; c.samples=spp; c.use_adaptive_sampling=False; c.use_denoising=denoise
@@ -85,3 +86,49 @@ def render_setup(w=1920,h=1080,spp=12,denoise=False,bounces=3):
     s.render.resolution_x=w; s.render.resolution_y=h; s.render.resolution_percentage=100; s.render.fps=30; s.render.use_persistent_data=True
     s.view_settings.view_transform='Standard'; s.view_settings.look='None'; s.render.image_settings.file_format='PNG'; s.render.image_settings.color_mode='RGB'
     s.world=s.world or bpy.data.worlds.new('W'); s.world.use_nodes=True; s.world.node_tree.nodes['Background'].inputs[0].default_value=(0,0,0,1)
+def clear():
+    m=bpy.data.materials.get('CLEAR')
+    if m: return m
+    m=bpy.data.materials.new('CLEAR'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); o=_n(nt,'ShaderNodeOutputMaterial'); t=_n(nt,'ShaderNodeBsdfTransparent'); nt.links.new(t.outputs[0],o.inputs[0]); return m
+def shell(o,t,col):
+    """copy of a mesh pushed out along its normals and drawn only from the inside (second outline / rim line)"""
+    m=bpy.data.materials.get('SHELL_'+col)
+    if not m:
+        m=bpy.data.materials.new('SHELL_'+col); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new
+        q=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); e.inputs[0].default_value=lin(col); c=_n(nt,'ShaderNodeBsdfTransparent'); g=_n(nt,'ShaderNodeNewGeometry'); mx=_n(nt,'ShaderNodeMixShader')
+        L(g.outputs['Backfacing'],mx.inputs[0]); L(c.outputs[0],mx.inputs[1]); L(e.outputs[0],mx.inputs[2]); L(mx.outputs[0],q.inputs[0])
+    for sl in o.material_slots: sl.link='OBJECT'; sl.material=m
+    d=o.modifiers.new('shell','DISPLACE'); d.mid_level=0; d.strength=t; d.direction='NORMAL'; o.visible_glossy=False
+def fog_group():
+    g=bpy.data.node_groups.get('FOG')
+    if g: return g
+    g=bpy.data.node_groups.new('FOG','ShaderNodeTree'); g.interface.new_socket('Color',in_out='INPUT',socket_type='NodeSocketColor'); g.interface.new_socket('Color',in_out='OUTPUT',socket_type='NodeSocketColor')
+    i=_n(g,'NodeGroupInput'); o=_n(g,'NodeGroupOutput'); c=_n(g,'ShaderNodeCameraData'); r=_n(g,'ShaderNodeMapRange',name='RANGE',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=20; r.inputs[2].default_value=90; r.inputs[4].default_value=0; k=_n(g,'ShaderNodeRGB',name='COL'); m=_n(g,'ShaderNodeMix',data_type='RGBA'); L=g.links.new
+    L(c.outputs['View Distance'],r.inputs[0]); L(r.outputs[0],m.inputs['Factor']); L(i.outputs[0],m.inputs[6]); L(k.outputs[0],m.inputs[7]); L(m.outputs[2],o.inputs[0]); return g
+def fog(nt,src): n=_n(nt,'ShaderNodeGroup'); n.node_tree=fog_group(); nt.links.new(src,n.inputs[0]); return n.outputs[0]
+def set_fog(col,a,b,k): g=fog_group(); g.nodes['COL'].outputs[0].default_value=lin(col); r=g.nodes['RANGE']; r.inputs[1].default_value=a; r.inputs[2].default_value=b; r.inputs[4].default_value=k
+def ground(name,tex,tile,refl=(.15,.75),rough=.05,ripple=(.0,1,1),tint='#FFFFFF',lines=(),dapple=None,lit=None,mul='#FFFFFF'):
+    """flat wet ground in world xy. lines: (axis,'pos',width,col,(dash,gap)|None,(a,b)|None). dapple: (scale,(sx,sy),thr,col,amount). lit: (axis,a,b,col) blend to sunlit colour"""
+    m=bpy.data.materials.get(name)
+    if m: return m
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); L=nt.links.new; o=_n(nt,'ShaderNodeOutputMaterial'); e=_n(nt,'ShaderNodeEmission'); g=_n(nt,'ShaderNodeNewGeometry'); sp=_n(nt,'ShaderNodeSeparateXYZ'); L(g.outputs['Position'],sp.inputs[0])
+    mt=lambda op,a,b=0,cl=False:(lambda n:([L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x) for i,x in enumerate((a,b))],n.outputs[0])[1])(_n(nt,'ShaderNodeMath',operation=op,use_clamp=cl))
+    mix=lambda f,a,b,t='MIX':(lambda n:([L(x,n.inputs[i]) if hasattr(x,'links') else setattr(n.inputs[i],'default_value',x) for i,x in((0,f),(6,a),(7,b))],n.outputs[2])[1])(_n(nt,'ShaderNodeMix',data_type='RGBA',blend_type=t))
+    vm=_n(nt,'ShaderNodeVectorMath',operation='SCALE'); L(g.outputs['Position'],vm.inputs[0]); vm.inputs['Scale'].default_value=1/tile; im=_n(nt,'ShaderNodeTexImage'); im.image=bpy.data.images.load(tex,check_existing=True); L(vm.outputs[0],im.inputs[0]); c=mix(1.0,im.outputs[0],lin(mul),'MULTIPLY')
+    def noise(scale,st,det=2):
+        mp=_n(nt,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(st[0],st[1],1); L(g.outputs['Position'],mp.inputs[0]); z=_n(nt,'ShaderNodeTexNoise'); z.inputs['Scale'].default_value=scale; z.inputs['Detail'].default_value=det; L(mp.outputs[0],z.inputs['Vector']); return z.outputs[0]
+    wet=None
+    if lit:
+        ax,a,b,col=lit; r=_n(nt,'ShaderNodeMapRange',interpolation_type='SMOOTHSTEP'); r.inputs[1].default_value=a; r.inputs[2].default_value=b; L(sp.outputs[ax],r.inputs[0]); wet=mt('SUBTRACT',1.0,r.outputs[0]); c=mix(r.outputs[0],c,mix(1.0,im.outputs[0],lin(col),'SCREEN') if 0 else lin(col))
+    if dapple:
+        sc,st,thr,col,am=dapple; n=noise(sc,st,1.5); r=_n(nt,'ShaderNodeMapRange'); r.inputs[1].default_value=thr; r.inputs[2].default_value=thr+.012; r.inputs[4].default_value=am; L(n,r.inputs[0]); c=mix(r.outputs[0],c,lin(col),'MULTIPLY')
+    for ax,p,w,col,dash,rg in lines:
+        f=mt('LESS_THAN',mt('ABSOLUTE',mt('SUBTRACT',sp.outputs[ax],p)),w/2); q=sp.outputs[1-ax]
+        if dash: f=mt('MULTIPLY',f,mt('LESS_THAN',mt('PINGPONG',q,(dash[0]+dash[1])/2),dash[0]/2))
+        if rg: f=mt('MULTIPLY',f,mt('MULTIPLY',mt('GREATER_THAN',q,rg[0]),mt('LESS_THAN',q,rg[1])))
+        c=mix(mt('MULTIPLY',f,.92),c,lin(col))
+    L(fog(nt,c),e.inputs[0]); gl=_n(nt,'ShaderNodeBsdfAnisotropic'); gl.inputs['Color'].default_value=lin(tint); gl.inputs['Roughness'].default_value=rough
+    if ripple[0]: b=_n(nt,'ShaderNodeBump'); b.inputs['Strength'].default_value=ripple[0]; b.inputs['Distance'].default_value=.02; L(noise(1.0,ripple[1:],2),b.inputs['Height']); L(b.outputs[0],gl.inputs['Normal'])
+    fr=_n(nt,'ShaderNodeLayerWeight'); fr.inputs[0].default_value=.4; mr=_n(nt,'ShaderNodeMapRange'); mr.inputs[3].default_value=refl[0]; mr.inputs[4].default_value=refl[1]; L(fr.outputs['Facing'],mr.inputs[0]); k=mr.outputs[0]
+    if wet is not None: k=mt('MULTIPLY',k,mt('ADD',mt('MULTIPLY',wet,.88),.12))
+    mx=_n(nt,'ShaderNodeMixShader'); L(k,mx.inputs[0]); L(e.outputs[0],mx.inputs[1]); L(gl.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0]); return m

@@ -1,0 +1,229 @@
+"""Props built from code: vehicles, light tower, scoreboard, crater, jar, groceries, scooter, stands."""
+import bpy, math, random, os
+from mathutils import Vector as V, Matrix, Euler
+import toon, geo
+from toon import toon as T, emit
+TEX=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','assets','tex')+'/'
+R=math.radians; LK='#0E0D18'
+class Mesh:
+    """polygon soup with uv and per-face materials"""
+    def __init__(s): s.v=[];s.f=[];s.m=[];s.uv=[];s.mats=[];s.sm=[]
+    def add(s,v,f,mat,uv=None,smooth=False):
+        o=len(s.v); s.v+=[tuple(p) for p in v]
+        if mat not in s.mats: s.mats.append(mat)
+        k=s.mats.index(mat)
+        for i,q in enumerate(f): s.f.append([j+o for j in q]); s.m.append(k); s.sm.append(smooth); s.uv+=(uv[i] if uv else [(0,0)]*len(q))
+        return s
+    def box(s,c,d,mat,rot=None,bev=0): v,f=geo.box(c,d,rot,bev); return s.add(v,f,mat)
+    def quad(s,a,b,c,d,mat,uv=((0,0),(1,0),(1,1),(0,1))): return s.add([a,b,c,d],[[0,1,2,3]],mat,[list(uv)])
+    def cyl(s,p,q,r,mat,n=20,r1=None,smooth=True,cap=True): v,f=geo.loft(geo.tube(p,q,[(0,r),(1,r if r1 is None else r1)],n),cap); return s.add(v,f,mat,smooth=smooth)
+    def lathe(s,c,ax,prof,mat,n=32):
+        """prof [(offset along axis, radius)]"""
+        v,f=geo.loft([geo.sring(V(c)+V(ax)*o,r,r,*perp(ax),n) for o,r in prof]); return s.add(v,f,mat,smooth=True)
+    def ball(s,c,r,mat,n=20): v,f=geo.sellipsoid(c,(r,r,r) if not hasattr(r,'__len__') else r,1,1,n,max(6,n//2)); return s.add(v,f,mat,smooth=True)
+    def poly(s,pts,off,mat): # extruded outline
+        n=len(pts); o=V(off); return s.add([V(p) for p in pts]+[V(p)+o for p in pts],[list(range(n))[::-1],[n+i for i in range(n)]]+[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)],mat)
+    def obj(s,name,col,parent=None,out=0,ocol=LK,recalc=True,refl=True):
+        me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f); [me.materials.append(m) for m in s.mats]; l=me.uv_layers.new(); l.data.foreach_set('uv',[x for q in s.uv for x in q])
+        me.polygons.foreach_set('material_index',s.m); me.polygons.foreach_set('use_smooth',s.sm); me.update(); o=bpy.data.objects.new(name,me); col.objects.link(o)
+        if recalc:
+            import bmesh; b=bmesh.new(); b.from_mesh(me); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(me); b.free()
+        if parent: o.parent=parent
+        if out: outline(o,out,ocol)
+        return o
+def perp(ax): a=V(ax).normalized(); b=a.orthogonal().normalized(); return b,a.cross(b)
+def outline(o,t,col=LK):
+    """outline shell as a separate object so that flat uv quads and open meshes work too"""
+    import bmesh; me=o.data.copy(); b=bmesh.new(); b.from_mesh(me); bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-4); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(me); b.free()
+    me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); d=bpy.data.objects.new(o.name+'_o',me); o.users_collection[0].objects.link(d); d.parent=o; toon.shell(d,t,col); return d
+def empty(name,col): e=bpy.data.objects.new(name,None); col.objects.link(e); return e
+def tx(name,shade='#A89AC4',**k): return T('tx_'+name,'#FFFFFF',shade,tex=TEX+name+'.png',**k)
+def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False):
+    """rotating wheel, axis x; side = outward x direction. returns the object to spin around its local x"""
+    m=Mesh(); tyre=T('tyre','#23203A','#8A84A8'); h=T('hub',hub,'#8E86B4'); d=T('hubdark','#4A4870','#8E86B4'); y=T('hubcap','#EDAE3C','#B08A94'); x=V((side,0,0)); q=V((0,0,0))
+    m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.04,r),(w/2,r*.94),(w/2,r*.70)],tyre,40); m.lathe(q,x,[(w/2-.01,r*.70),(w/2+.012,r*.68),(w/2+.012,r*.58),(w/2-.03,r*.55),(w/2-.03,.01)],h,36)
+    for k in range(8):
+        a=k*math.pi/4; m.box(x*(w/2-.022)+V((0,math.cos(a),math.sin(a)))*r*.40,(.012,r*.13,r*.13),d,Matrix.Rotation(a,3,'X'))
+    m.lathe(q,x,[(w/2-.03,r*.22),(w/2+.03,r*.21),(w/2+.035,r*.16)],h,24); m.lathe(q,x,[(w/2+.03,r*.13),(w/2+.05,r*.12),(w/2+.052,.01)],y,20); o=m.obj(name,col,parent,.014); o.location=c; return o
+def bus(col,name='bus'):
+    """front faces -Y; origin on the ground under the middle. returns empty"""
+    e=empty(name,col); L,W,z0,z1=9.6,2.5,.62,3.02; y0,y1=-L/2,L/2; w=W/2; m=Mesh(); ye=T('bus_y','#D8962A','#A8828C'); nv=T('bus_n','#22264C','#8E86B8'); si=tx('bus_side','#B09CC0'); fr=tx('bus_front','#B09CC0'); gr=T('bus_g','#5C5E92','#8E86B8'); st=emit('bus_stripe','#5E6EB4')
+    H=lambda y,z:(y,z); fx=.26
+    # sides: uv u=0 at front for the +x side, mirrored text avoided on the other one
+    m.quad((-w,y0+fx*0,z0),(-w,y1,z0),(-w,y1,z1),(-w,y0+fx,z1),si,((1,0),(0,0),(0,1),(.97,1)))
+    m2=[(w,y1,z0),(w,y0,z0),(w,y0+fx,z1),(w,y1,z1)]; m.quad(*m2,si,((1,0),(0,0),(.03,1),(1,1)))
+    fc=lambda t:(y0+fx*t); zf=lambda t:z0+(z1-z0)*t
+    m.quad((-w,y0,z0),(w,y0,z0),(w,fc(1),z1),(-w,fc(1),z1),fr); m.quad((-w,y1,z0),(w,y1,z0),(w,y1,z1),(-w,y1,z1),ye); m.box((0,fx/2,z1+.05),(W-.10,L-fx-.05,.14),T('bus_roof','#B9BAD8','#8E86B8'),bev=.05); m.box((0,1.6,z1+.20),(1.5,2.2,.22),gr,bev=.05); m.box((0,-1.8,z1+.17),(1.3,1.4,.16),gr,bev=.05)
+    m.box((0,.05,z0-.05),(W-.12,L-.3,.12),nv); 
+    for k in range(9): m.box((0,y0+.8+k*1.0,z0-.13),(W-.3,.10,.10),T('bus_under','#6E6C9A','#8E86B8'))
+    for x in(-.75,-.25,.25,.75): m.box((x,.1,z0-.15),(.12,L-1.2,.12),T('bus_under','#6E6C9A','#8E86B8'))
+    # nose: grille with blue slats, lamps, bumper, plate, wipers mirrors
+    yy=lambda z:y0+fx*(z-z0)/(z1-z0)
+    m.box((0,yy(1.18)-.02,1.18),(1.40,.05,.50),nv,bev=.015)
+    for k in range(5): m.box((0,yy(1.0+.09*k)-.05,1.0+.09*k),(1.34,.02,.040),st)
+    lm=emit('bus_lamp','#FFFBE6',1.15); am=emit('bus_amber','#FFA62E')
+    for g in(1,-1):
+        m.box((g*.94,yy(1.18)-.015,1.20),(.50,.05,.32),nv,bev=.02)
+        for q in(.83,1.06): m.lathe((g*q,yy(1.2)-.035,1.22),(0,-1,0),[(0,.110),(.02,.105),(.026,.08)],lm,24)
+        m.box((g*.94,yy(.98)-.03,.99),(.44,.03,.07),am); m.box((g*(w+.13),y0-.10,2.25),(.14,.10,.42),nv,bev=.03); m.cyl((g*(w-.02),y0+.10,2.52),(g*(w+.13),y0-.09,2.46),.022,nv,8)
+    m.box((0,y0-.06,.66),(W+.04,.20,.26),nv,bev=.05); m.box((0,y0-.175,.70),(.60,.012,.20),emit('plate_y','#F6C24A')); m.box((0,y1+.05,.66),(W,.18,.26),nv,bev=.05)
+    for k in range(5): m.box((-.8+k*.4,fc(1)+.02,z1+.10),(.12,.10,.05),am)
+    b=m.obj(name+'_body',col,e,.022); from arena import text
+    t=text('A 7100',.17,emit('plate_t','#1C1A30'),col,(0,y0-.184,.70),(R(90),0,0)); t.parent=e
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.10),yw,.50),side=g).name for i,(g,yw) in enumerate(((1,-2.95),(-1,-2.95),(1,2.75),(-1,2.75)))]
+    for g in(1,-1):
+        for yw in(-2.95,2.75):
+            a=Mesh(); a.lathe((g*(w-.03),yw,.52),(g,0,0),[(0,.62),(.045,.62)],nv,32); a.obj(name+'_arch',col,e)
+    return e
+def tower(col,name='tower',L=9.0,lamps=True):
+    """light tower built of 4 segments along +Z; joints are empties to bend. returns [j0..j3]"""
+    js=[]; pm=T('pole','#7F86C2','#8E86BE'); pd=T('poled','#4F5590','#8E86BE'); ye=emit('pole_y','#F0B23E'); sl=[3.0,2.0,2.0,L-7.0]; par=None
+    for i,l in enumerate(sl):
+        e=empty(f'{name}_j{i}',col); 
+        if par: e.parent=par; e.location=(0,0,sl[i-1])
+        r0,r1=.185-.012*i,.178-.012*i; m=Mesh(); m.cyl((0,0,-.05),(0,0,l+.05),r0,pm,20,r1); m.cyl((0,0,l-.09),(0,0,l+.06),r1+.022,pd,20)
+        if i==0:
+            m.cyl((0,0,-.42),(0,0,.02),.215,pd,20)
+            for k in range(10): a=k*math.pi/5; m.box((.187*math.cos(a),.187*math.sin(a),.10),(.012,.05,.12),ye,Matrix.Rotation(a,3,'Z'))
+        for z in [.5+k*.5 for k in range(int(l/.5))]: m.cyl((0,0,z),(0,0,z+.02),r0+.004,pd,20)
+        m.obj(f'{name}_s{i}',col,e,.014); par=e; js.append(e)
+    if lamps:
+        h=Mesh(); nv=T('lampbox','#22264C','#8E86B8'); w=emit('lampwhite','#FFFFF4',1.25); h.box((0,0,.75),(1.85,.24,1.55),nv,bev=.06)
+        for a in(-.58,0,.58):
+            for b in(.38,1.12):
+                for g in(1,-1): h.box((a,g*.125,b),(.50,.03,.62),w,bev=.012)
+        h.obj(name+'_lamps',col,js[-1],.02).location=(0,0,sl[-1])
+    return js
+def scoreboard(col,c=(9.5,17.5,8.6),yaw=0,w=8.6,h=4.6,name='score',broken=False):
+    """board faces -Y at yaw 0"""
+    e=empty(name,col); e.location=c; e.rotation_euler=(0,0,R(yaw)); m=Mesh(); nv=T('sb_frame','#242A58','#8E86B8'); cy=emit('sb_cyan','#7FE3EE'); wh=emit('sb_wh','#FFFBEA',1.2); po=T('sb_pole','#F0B078','#8E6EA0'); pd=T('sb_pole2','#2A2C5A','#8E86B8')
+    if not broken:
+        m.box((0,.20,0),(w,.40,h),nv,bev=.05); m.quad((-w/2+.30,-.012,-h/2+.30),(w/2-.30,-.012,-h/2+.30),(w/2-.30,-.012,h/2-.30),(-w/2+.30,-.012,h/2-.30),emit('sb_tex',tex=TEX+'score.png'))
+    else:
+        for a,b in(((0,.2,h/2-.15),(w,.4,.30)),((0,.2,-h/2+.15),(w,.4,.30)),((-w/2+.15,.2,0),(.30,.4,h)),((w/2-.15,.2,0),(.30,.4,h))): m.box(a,b,nv,bev=.03)
+    for z in(h/2+.02,-h/2-.02): m.box((0,.0,z),(w+.1,.06,.05),cy)
+    n=26
+    for k in range(n):
+        for z in(h/2+.13,-h/2-.13): m.box((-w/2+w*(k+.5)/n,.1,z),(w/n*.72,.16,.10),wh)
+    for g in(-1,1): m.cyl((g*w*.34,.28,-h/2),(g*w*.34,.28,-c[2]),.13,pd,12); m.box((g*w*.34-.12,.14,(-h/2-c[2])/2),(.05,.05,c[2]-h/2),emit('sb_edge','#F2A878'))
+    m.obj(name+'_b',col,e,.03); return e
+def crater(col,name='crater',R0=1.25,R1=2.05,c=(0,0,0),dark=True,seed=4):
+    e=empty(name,col); e.location=c; rd=random.Random(seed); m=Mesh(); a=T('cr_a','#4B4A78','#8478A8'); b=T('cr_b','#5A5786','#8478A8'); d=T('cr_c','#3C3B66','#8478A8'); n=26; hole=emit('cr_hole','#0F0E22')
+    m.add([(R0*1.10*math.cos(2*math.pi*k/40),R0*1.10*math.sin(2*math.pi*k/40),.012) for k in range(40)],[list(range(40))],hole)
+    for ring,(ra,rb,h0,h1) in enumerate(((R0*.92,R0*1.28,.30,.42),(R0*1.24,R1*.86,.24,.34),(R1*.82,R1*1.04,.10,.18))):
+        k=0; ang=rd.random()
+        while k<2*math.pi:
+            da=(.20+.16*rd.random())*(1.25-.18*ring); a0,a1=ang+k+.012,ang+min(k+da,2*math.pi)-.012; k+=da; h=h0+(h1-h0)*rd.random(); tilt=rd.uniform(-.05,.10); ra2,rb2=ra+rd.uniform(-.05,.05),rb+rd.uniform(-.06,.10)
+            P=lambda r,t,z:(r*math.cos(t),r*math.sin(t),z); m.add([P(ra2,a0,0),P(rb2,a0,0),P(rb2,a1,0),P(ra2,a1,0),P(ra2,a0,h+tilt),P(rb2,a0,h*.62),P(rb2,a1,h*.62),P(ra2,a1,h+tilt)],[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],rd.choice((a,a,b,d)))
+    o=m.obj(name+'_rock',col,e,.012)
+    ck=Mesh(); lk=emit('crack','#171630')
+    for k in range(15):
+        t=2*math.pi*(k+rd.random()*.6)/15; p=V((math.cos(t),math.sin(t),0))*R1*.98; w=.055; pts=[p]; q=t
+        for _ in range(5): q+=rd.uniform(-.6,.6); pts.append(pts[-1]+V((math.cos(q),math.sin(q),0))*rd.uniform(.12,.30)); 
+        vs=[];fs=[]
+        for i,p in enumerate(pts):
+            s=V((-math.sin(t),math.cos(t),0))*w*(1-i/5); vs+=[p+s+V((0,0,.010)),p-s+V((0,0,.010))]
+            if i: fs.append([2*i-2,2*i-1,2*i+1,2*i])
+        ck.add(vs,fs,lk)
+    ck.obj(name+'_cracks',col,e,recalc=False); return e
+def rock(col,name,s=1,seed=0,mats=None,out=.008,flat=1.0):
+    rd=random.Random(seed); m=Mesh(); a=mats or T('rock','#5C5470','#8478A0'); n=7; v=[];f=[]
+    for z,r in((-.5,.55),(.05,1.0),(.5,.62)):
+        for k in range(n): t=2*math.pi*k/n; q=r*(.75+.4*rd.random()); v.append((q*math.cos(t)*s*.5,q*math.sin(t)*s*.5,(z+rd.uniform(-.1,.1))*s*.8*flat))
+    for i in range(2):
+        for k in range(n): f.append([i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k])
+    f+=[list(range(n))[::-1],[2*n+k for k in range(n)]]; m.add(v,f,a); return m.obj(name,col,None,out)
+def heldrock(col,name='held'):
+    m=Mesh(); a=T('hr_a','#5A5068','#8478A0'); b=emit('hr_o','#F2A83C'); d=T('hr_l','#A9A2C8','#8478A0')
+    P=[(-.115,-.07,.055),(.03,-.105,.075),(.135,-.03,.055),(.10,.09,.05),(-.06,.10,.06),(-.045,-.03,-.115),(.05,-.035,-.105),(.05,.045,-.10)]; m.add(P,[[0,1,2,3,4],[5,7,6],[0,5,6,1],[1,6,2],[2,6,7,3],[3,7,5,4],[4,5,0]],a)
+    m.add([(p[0]*.98,p[1]*.98,p[2]+.004) for p in P[:5]],[[0,1,2],[0,2,3,4]],d); m.add([(P[0][0],P[0][1]-.004,P[0][2]-.004),(P[1][0],P[1][1]-.004,P[1][2]-.004),(P[2][0]+.002,P[2][1]-.004,P[2][2]-.004),(P[1][0]+.02,P[1][1]-.002,P[1][2]-.040),(-.04,-.092,.03)],[[0,4,3,2,1]],b); return m.obj(name,col,None,.009,recalc=False)
+def truck(col,name='truck'):
+    """DAILY BREAD step van, front -Y, grille centre z 1.15"""
+    e=empty(name,col); W=2.30; w=W/2; m=Mesh(); te=T('tk_t','#1883A6','#7F86B8'); dk=T('tk_d','#136A8C','#7F86B8'); nv=T('tk_n','#1B2246','#8E86B8'); wh=T('tk_w','#F6E9D2','#B8A0C0'); si=T('tk_s','#AEB0D8','#9A90C4'); lm=emit('tk_lamp','#FFFFFF',1.15); am=emit('tk_am','#FFB92E'); st=emit('tk_sl','#2E5E90'); gl=T('tk_gl','#16202F','#8E86B8')
+    yF,yC,yB=-2.55,-1.02,3.05; z0=.62
+    # cab: lower nose box, pillars, roof
+    m.box((0,(yF+yC)/2,1.08),(W-.04,yC-yF,.98),te,bev=.07); m.box((0,yF-.008,1.56),(W-.02,.05,.085),wh,bev=.02); 
+    for g in(1,-1): m.box((g*(w-.012),(yF+yC)/2,1.56),(.045,yC-yF,.085),wh)
+    zt=2.80; sl=.20
+    for g in(1,-1):
+        m.poly([(g*(w-.03),yF+.02,1.60),(g*(w-.03),yF+.17,1.60),(g*(w-.10),yF+sl+.15,zt),(g*(w-.10),yF+sl,zt)],(-g*.13,0,0),te); m.box((g*(w-.07),yC-.05,2.2),(.10,.14,1.25),te); m.box((g*(w-.035),(yF+yC)/2+.05,1.70),(.05,1.36,.20),te)
+        m.box((g*(w+.23),yF-.02,2.10),(.17,.13,.44),te,bev=.045); m.box((g*(w+.23),yF-.088,2.10),(.115,.012,.36),T('tk_mir','#0F5674','#7F86B8')); m.cyl((g*(w-.06),yF+.12,1.86),(g*(w+.23),yF,1.88),.02,nv,8); m.cyl((g*(w-.06),yF+.14,2.42),(g*(w+.23),yF,2.32),.02,nv,8)
+    m.box((0,yF+sl+.02,zt-.07),(W-.20,.10,.16),dk); m.box((0,(yF+yC)/2+.12,zt+.07),(W-.06,yC-yF-.02,.17),si,bev=.05); m.box((0,yC+.02,2.2),(W-.10,.05,1.25),nv); m.box((0,yC-.02,2.32),(.52,.03,.36),T('tk_win','#8793AE','#8E86B8'),bev=.008); m.box((0,yF+.50,1.60),(W-.16,.62,.10),nv); m.box((0,yF+.9,1.30),(W-.20,1.2,.06),nv)
+    for k in range(5): m.box((-.80+k*.40,yF+.22,zt+.19),(.17,.12,.075),nv,bev=.015); m.box((-.80+k*.40,yF+.155,zt+.195),(.13,.03,.05),am)
+    # seats, wheel
+    s1=T('tk_seat','#C07A4C','#9A7A9C'); s2=T('tk_seat2','#E0A878','#9A7A9C')
+    for x in(-.52,.52):
+        m.box((x,yC-.28,1.95),(.50,.20,.72),s1,bev=.07); m.box((x,yC-.39,1.93),(.33,.03,.55),s2,bev=.01); m.box((x,yC-.28,2.45),(.34,.15,.21),s1,bev=.05)
+        for k in range(4): m.box((x,yC-.41,1.74+k*.12),(.31,.012,.014),s1)
+    c=V((-.50,yF+.62,1.93)); ax=V((0,-.90,.42)).normalized(); a,b=perp(ax); pts=[c+(a*math.cos(2*math.pi*k/22)+b*math.sin(2*math.pi*k/22))*.235 for k in range(22)]
+    for k in range(22): m.cyl(pts[k],pts[(k+1)%22],.028,nv,8)
+    for q in(0,7,15): m.cyl(c,pts[q],.022,nv,8)
+    m.ball(c,.055,nv,12); m.cyl(c,c-V((0,-.05,.4)),.03,nv,8)
+    # face
+    m.box((0,yF-.02,1.12),(1.34,.09,.62),si,bev=.04); m.box((0,yF-.055,1.12),(1.22,.05,.52),nv,bev=.02)
+    for k in range(6): m.box((0,yF-.085,.92+k*.082),(1.14,.02,.018),st)
+    m.box((0,yF-.105,1.33),(.19,.05,.125),wh,bev=.02); m.box((0,yF-.134,1.33),(.10,.012,.055),te)
+    for g in(1,-1): m.box((g*.905,yF-.02,1.18),(.36,.09,.30),si,bev=.035); m.box((g*.905,yF-.065,1.18),(.28,.04,.215),lm,bev=.015); m.box((g*.905,yF-.035,.965),(.35,.06,.085),am,bev=.015)
+    m.box((0,yF-.10,.70),(W+.06,.24,.21),si,bev=.05); m.box((0,yF+.5,.50),(W-.4,1.0,.16),nv); m.box((0,yF-.228,.70),(.54,.012,.19),emit('plate_y2','#FFBE36'),bev=.004)
+    m.box((0,yF-.12,.88),(W-.1,.10,.10),dk)
+    # cargo box
+    m.box((0,(yC+yB)/2+.03,2.02),(W+.08,yB-yC,1.98),te,bev=.03); m.box((0,(yC+yB)/2+.03,3.0),(W+.12,yB-yC+.04,.11),si,bev=.03); m.box((0,(yC+yB)/2+.03,1.035),(W+.12,yB-yC+.04,.10),wh); m.box((0,(yC+yB)/2+.03,.93),(W-.1,yB-yC,.14),nv)
+    for g in(1,-1):
+        X=g*(w+.045); m.box((X,yC+.06,2.0),(.05,.09,1.95),si); m.box((X,yB,2.0),(.05,.09,1.95),si); m.box((X+g*.008,(yC+yB)/2,1.19),(.03,yB-yC-.1,.06),am)
+        m.quad(*( [(X+g*.006,yC+.25,1.42),(X+g*.006,yB-.2,1.42),(X+g*.006,yB-.2,2.80),(X+g*.006,yC+.25,2.80)] if g>0 else [(X+g*.006,yB-.2,1.42),(X+g*.006,yC+.25,1.42),(X+g*.006,yC+.25,2.80),(X+g*.006,yB-.2,2.80)]),tx('bread','#B8A8D0'))
+        for k in range(3): m.box((g*(w-.06),.82,.62+k*.125),(.06,1.7,.075),si,bev=.012)
+        for q in(yF+.95,2.05): m.lathe((g*(w-.02),q,.52),(g,0,0),[(0,.60),(.055,.60)],nv,32)
+    m.obj(name+'_body',col,e,.013); from arena import text
+    t=text('B7  218',.155,emit('plate_t','#1C1A30'),col,(0,yF-.238,.70),(R(90),0,0)); t.parent=e
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.47),.47,.26,g,'#A8A6CC').name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
+def spin(e,col,ang,f=None):
+    for n in e['w']: o=bpy.data.objects[n]; o.rotation_euler[0]=ang; f is not None and o.keyframe_insert('rotation_euler',frame=f)
+def car(col,color,name='car',k=1.0,back=True):
+    """parked car seen from behind/front, long axis Y, tail at -Y"""
+    e=empty(name,col); m=Mesh(); b=T('car_'+color,color,'#8E80BC'); nv=T('tk_n','#1B2246','#8E86B8'); gl=T('car_gl','#2C5A74','#8E86B8'); rd=emit('car_red','#FF5A38',1.1); wh=emit('car_wh','#F4F2FF'); L=4.2; w=.92
+    m.box((0,0,.72),(w*2,L,.58),b,bev=.10); m.poly([(-w+.10,-1.55,1.00),(-w+.10,1.15,1.00),(-w+.18,.55,1.52),(-w+.18,-1.35,1.52)],(2*w-.24,0,0),b)
+    m.quad((-w+.22,-1.555,1.05),(w-.22,-1.555,1.05),(w-.28,-1.385,1.45),(-w+.28,-1.385,1.45),gl); [m.quad((g*(w-.095),-1.3,1.06),(g*(w-.095),.95,1.06),(g*(w-.165),.48,1.44),(g*(w-.165),-1.2,1.44),gl) for g in(1,-1)]
+    m.box((0,-L/2-.02,.52),(w*2+.02,.14,.20),nv,bev=.03); m.box((0,-L/2-.012,.80),(1.70,.03,.20),nv)
+    for g in(1,-1): m.box((g*.70,-L/2-.03,.80),(.34,.03,.13),rd)
+    m.box((0,-L/2-.03,.80),(.52,.03,.17),wh); [m.box((-.18+.09*i,-L/2-.047,.80),(.045,.008,.10),nv) for i in range(5)]
+    for g in(1,-1):
+        for y in(-1.25,1.25): m.lathe((g*(w-.10),y,.33),(g,0,0),[(-.1,.33),(.10,.33),(.11,.24),(.115,.10)],T('tyre','#23203A','#8A84A8'),20)
+    m.obj(name+'_b',col,e,.014); e.scale=(k,)*3; return e
+def jar(col,name='jar',parent=None,h=.27,r=.088,split=True):
+    """origin at the bottom centre; label faces -Y. returns (jar, lid)"""
+    e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#86C23A','#8FA070',.0,thr=-.2); g2=emit('jar_hl','#D6F58A'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#5F9A2C','#8FA070')
+    m.lathe((0,0,0),(0,0,1),[(0,r*.86),(.012,r*.97),(.03,r),(h*.80,r),(h*.88,r*.90),(h*.93,r*.80),(h,r*.80)],g1,32)
+    m.lathe((0,0,0),(0,0,1),[(h*.24,r+.0005),(h*.241,r+.003),(h*.70,r+.003),(h*.701,r+.0005)],lb,32)
+    for a,b,z0,z1 in((-62,-50,.03,h*.22),(-62,-50,h*.73,h*.82),(-44,-38,.03,h*.22),(48,56,.03,h*.20)):
+        P=lambda t,z:((r+.0012)*math.sin(R(t)),-(r+.0012)*math.cos(R(t)),z); m.quad(P(a,z0),P(b,z0),P(b,z1),P(a,z1),g2)
+    m.obj(name+'_b',col,e,.0065); n=11; W=.150; q=Mesh(); H=h*.20
+    for i in range(n):
+        t0,t1=[(-W/2+W*k/n)/(r+.004) for k in(i,i+1)]; P=lambda t,z:((r+.0042)*math.sin(t),-(r+.0042)*math.cos(t),z); q.quad(P(t0,h*.47-H/2),P(t1,h*.47-H/2),P(t1,h*.47+H/2),P(t0,h*.47+H/2),emit('pickles',tex=TEX+'pickles.png'),((i/n,0),((i+1)/n,0),((i+1)/n,1),(i/n,1)))
+    q.obj(name+'_t',col,e,recalc=False); l=empty(name+'_lid',col); l.parent=e; l.location=(0,0,h*.955); k=Mesh(); yl=T('jar_lid','#F2B832','#B8909A',thr=-.3); yd=emit('jar_lidl','#C98A22'); k.lathe((0,0,0),(0,0,1),[(0,r*.96),(.004,r*1.0),(.042,r*1.0),(.050,r*.94)],yl,32)
+    for i in range(26): t=2*math.pi*i/26; k.box(((r*1.003)*math.sin(t),-(r*1.003)*math.cos(t),.022),(.0035,.003,.030),yd,Matrix.Rotation(t,3,'Z'))
+    k.obj(name+'_l',col,l,.0065); return e,l
+def bag(col,name='bag'):
+    e=empty(name,col); m=Mesh(); b=T('bag_b','#D49A5E','#B08A98',thr=-.3); s=T('bag_s','#A86A48','#B08A98'); t=T('bag_t','#F0D9A8','#C0A0A0',thr=-.4); w,d,h=.30,.20,.33
+    m.box((0,0,h/2),(w,d,h),b); m.box((0,0,h+.012),(w+.016,d+.016,.036),t); m.add([(.0755*math.cos(a)*1.0,-d/2-.002,.165+.0755*math.sin(a)) for a in [2*math.pi*k/24 for k in range(24)]],[list(range(24))],emit('bag_c','#F2DDA8'))
+    lf=emit('bag_lf','#2E7A56'); m.add([(-.036,-d/2-.004,.135),(-.030,-d/2-.004,.180),(.012,-d/2-.004,.200),(.040,-d/2-.004,.198),(.034,-d/2-.004,.160),(.006,-d/2-.004,.138)],[list(range(6))],lf); m.quad((-.055,-d/2-.0045,.112),(-.049,-d/2-.0045,.106),(.014,-d/2-.0045,.172),(.008,-d/2-.0045,.178),lf); m.obj(name+'_b',col,e,.007)
+    f=Mesh(); br=T('bread','#D98B3C','#B08098',thr=-.2); bl=emit('bread_l','#F7DDA0'); cu=T('cuc','#6BB044','#7FA080',thr=-.2); cl=emit('cuc_l','#A9DC74'); og=T('orng','#F2902E','#C08A80',.6,thr=-.2)
+    p0,p1=V((-.10,0,.22)),V((-.135,-.02,.60)); f.add(*geo.loft(geo.tube(p0,p1,geo.round_prof((p1-p0).length,.062,5),16)),br,smooth=True)
+    for k in range(4): q=p0.lerp(p1,.50+.12*k); f.box(q+V((0,-.060,0)),(.070,.012,.014),bl,Matrix.Rotation(R(-24),3,'Y'))
+    for a,b,r in(((.0,.02,.25),(.015,.02,.50),.046),((.05,.03,.25),(.215,.0,.545),.042),((.05,-.03,.25),(.125,-.05,.430),.044)):
+        a,b=V(a),V(b); f.add(*geo.loft(geo.tube(a,b,geo.round_prof((b-a).length,r,5),14)),cu,smooth=True); q=a.lerp(b,.55); w_=b-a; f.cyl(q+V((0,-r*.97,0)),b.lerp(a,.12)+V((0,-r*.97,0)),.0045,cl,6)
+    f.ball((-.012,-.055,.392),.055,og,18); f.box((-.012,-.055,.450),(.012,.012,.018),lf); f.obj(name+'_f',col,e,.007); return e
+def scooter(col,name='scooter'):
+    """rider faces -Y; deck along Y"""
+    e=empty(name,col); m=Mesh(); wh=T('sc_w','#EDEAF6','#A8A0CC',thr=-.2); te=T('sc_t','#3FB2AC','#8E9CB8',thr=-.2); og=T('sc_o','#F0A84A','#B8909A',thr=-.2); gr=T('sc_g','#C9C4DE','#A8A0CC',thr=-.2); nv=T('tyre','#23203A','#8A84A8')
+    m.box((0,.02,.115),(.115,.52,.030),og,bev=.012); m.cyl((0,-.27,.12),(0,-.215,.74),.0155,wh,12); m.cyl((-.155,-.213,.745),(.155,-.213,.745),.0165,te,12); m.box((0,-.255,.13),(.05,.09,.05),wh)
+    m.obj(name+'_b',col,e,.007); w=[]
+    for i,y in enumerate((-.315,.315)):
+        k=Mesh(); k.lathe((0,0,0),(1,0,0),[(-.022,.068),(-.018,.074),(.018,.074),(.022,.068)],nv,24); [k.lathe((g*.021,0,0),(g,0,0),[(0,.046),(.006,.045),(.007,.02)],gr,18) for g in(1,-1)]; [k.lathe((g*.027,0,0),(g,0,0),[(0,.017),(.003,.015)],emit('sc_h','#6E6A8E'),12) for g in(1,-1)]; [k.box((g*.028,.032*math.cos(a),.032*math.sin(a)),(.004,.010,.010),emit('sc_h','#6E6A8E')) for g in(1,-1) for a in(0,2.1,4.2)]
+        o=k.obj(f'{name}_w{i}',col,e,.007); o.location=(0,y,.078); w.append(o.name)
+    e['w']=w; return e
+def phone(col,name='phone'):
+    m=Mesh(); m.box((0,0,0),(.075,.010,.15),T('tk_n','#1B2246','#8E86B8'),bev=.004); m.quad((-.033,-.0056,-.065),(.033,-.0056,-.065),(.033,-.0056,.065),(-.033,-.0056,.065),emit('ph_sc','#7EC8F2')); m.quad((-.033,.0056,-.065),(.033,.0056,-.065),(.033,.0056,.065),(-.033,.0056,.065),emit('ph_sc','#7EC8F2')); m.quad((-.012,.0058,.02),(.012,.0058,.02),(.012,.0058,.044),(-.012,.0058,.044),emit('ph_r','#E8505A')); return m.obj(name,col,None,.006)
+def cup(col,name='cup',coffee=False):
+    m=Mesh(); a=T('cup_r','#E2463E' if not coffee else '#F0E2D0','#B08A98',thr=-.3); w=T('cup_w','#FFF3E2','#C0A8B8',thr=-.3); m.lathe((0,0,0),(0,0,1),[(0,.045),(.16,.062)],a,20); m.lathe((0,0,0),(0,0,1),[(.05,.0505),(.051,.0525),(.095,.056),(.096,.054)],w if not coffee else T('cup_s','#8A5A48','#B08A98'),20); m.lathe((0,0,0),(0,0,1),[(.158,.066),(.176,.066)],w if not coffee else T('cup_l','#3A2A3E','#B08A98'),20)
+    if not coffee: m.cyl((0,0,.17),(.0,0,.25),.007,emit('straw','#F7C34A'),8); m.cyl((0,0,.25),(-.035,0,.268),.007,emit('straw','#F7C34A'),8)
+    return m.obj(name,col,None,.007)
