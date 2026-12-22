@@ -3,22 +3,22 @@ import numpy as np, os; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 O='assets/tex/'; os.makedirs(O,exist_ok=True); rng=np.random.default_rng(7); H=lambda h:tuple(int(h[i:i+2],16) for i in(1,3,5))
 FB='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 def crowd():
-    """128 seats x 32 rows: basket seats with a light cushion, narrow stairs every 9 seats"""
-    W,Hh,c,K=4096,1024,32,2; im=Image.new('RGB',(W*K,Hh*K),H('#22264F')); d=ImageDraw.Draw(im); cc=c*K
-    pal=['#5468D8','#4C60CC','#6076E0','#4353B4','#C2446C','#A83A5E','#9CC8F0','#C89658','#D8E4F4','#39408A']; pr=np.array([.24,.21,.13,.10,.085,.065,.055,.045,.012,.058]); pr/=pr.sum()
-    for r in range(Hh//c):
+    """128 people x 64 rows: arms like a little boat, dark head with a light edge, stairs every 13 seats; nobody sits exactly in line"""
+    W,Hh,c,h,K=4096,1152,32,18,2; im=Image.new('RGB',(W*K,Hh*K),H('#1E2150')); d=ImageDraw.Draw(im)
+    pal=['#4356B8','#3A4AA6','#4F63C8','#343F92','#B23A5C','#C44A68','#8C3152','#C08A5A','#C6CEE6','#8FB2DC','#5A4C9C']; pr=np.array([.24,.20,.13,.13,.07,.05,.05,.025,.035,.03,.04]); pr/=pr.sum()
+    for r in range(Hh//h):
         for k in range(W//c):
-            if rng.random()<.10: continue
-            x=(k+(.5 if r%2 else 0))*cc; y=r*cc; q=np.array(H(pal[rng.choice(len(pal),p=pr)]))*(.74+.36*rng.random()); q=tuple(int(min(255,v)) for v in q); li=tuple(int(v+(236-v)*.55) for v in q); dk=tuple(int(v*.62) for v in q)
-            for xo in((x,x-W*K) if x+cc>W*K else (x,)):
-                P=lambda L:[(xo+a*K,y+b*K) for a,b in L]
-                d.polygon(P([(2,8),(8,8),(10,15),(22,15),(24,8),(30,8),(26,25),(6,25)]),fill=q); d.rounded_rectangle(P([(9,6),(23,14)]),5,fill=dk); d.rounded_rectangle(P([(11,12),(21,16)]),4,fill=li)
-    for k in range(0,W//c,9):
-        x=k*cc-6*K; d.rectangle((x,0,x+12*K,Hh*K),fill=H('#1D2048')); [d.rectangle((x+1*K,y*K,x+11*K,y*K+2*K),fill=H('#4B5290')) for y in range(5,Hh,12)]
+            if rng.random()<.07 or k%13==0 and k<W//c-2: continue
+            z=rng.uniform(.80,1.06); x=(k+(.5 if r%2 else 0))*c+rng.uniform(-3,3); y=r*h+rng.uniform(-3,3); q=np.array(H(pal[rng.choice(len(pal),p=pr)]))*(.66+.44*rng.random()); q=tuple(int(min(255,v)) for v in q); li=tuple(int(v+(240-v)*.62) for v in q); dk=tuple(int(v*.45) for v in q); up=rng.uniform(4,9)
+            for xo in((x,x-W) if x+c>W else (x,)):
+                P=lambda L:[((xo+16+(a-16)*z)*K,(y+(b_-10)*z+10)*K) for a,b_ in L]
+                d.polygon(P([(2,9),(5,8),(8,12),(24,12),(27,8),(30,9),(27,17),(23,19),(9,19),(5,17)]),fill=q); d.pieslice(P([(9,3),(23,19)]),180,360,fill=dk); d.arc(P([(9,3),(23,19)]),200,340,fill=q,width=2*K); d.rounded_rectangle(P([(12,9),(20,11)]),2*K//2,fill=li)
+    for k in range(0,W//c-2,13):
+        x=k*c; d.rectangle(((x+7)*K,0,(x+25)*K,Hh*K),fill=H('#1A1C46')); [d.rectangle(((x+9)*K,y*K,(x+23)*K,y*K+K),fill=H('#363C78')) for y in range(5,Hh,h//2)]
     im.resize((W,Hh),Image.LANCZOS).save(O+'crowd.png')
 def led(a,x0,w,y0,y1,kind):
     """one lamp panel: sharp light edge on the left, two flat steps, glow at the right end"""
-    B,D,G=[np.array(H(c),float) for c in((('#D92534','#A81D30','#E8B8C4') if kind=='r' else ('#1D62C0','#104A9C','#98DCF6')))]; n=int(w); u=(np.arange(n)+.5)/n; c=np.where(u[:,None]<.45,B,D); g=np.clip((u-.76)/.24,0,1)**2; c=c*(1-g[:,None]*.85)+G*g[:,None]*.85; c[u<.022]=G; x=(int(x0)+np.arange(n))%a.shape[1]; a[y0:y1,x]=c[None]
+    B,D,G=[np.array(H(c),float) for c in((('#C82436','#98203A','#DDA2B4') if kind=='r' else ('#1C5AB2','#12448E','#86C4E6')))]; n=int(w); u=(np.arange(n)+.5)/n; c=np.where(u[:,None]<.45,B,D); g=np.clip((u-.76)/.24,0,1)**2; c=c*(1-g[:,None]*.85)+G*g[:,None]*.85; c[u<.022]=G; x=(int(x0)+np.arange(n))%a.shape[1]; a[y0:y1,x]=c[None]
 def boards():
     """panels at the floor, a quarter of the ring: cream line, lamps and the name of the arena every 22.5 deg, light bars below"""
     W,h=6144,156; a=np.zeros((h,W,3),float); a[:]=H('#20265A'); x=0; T=[]
@@ -32,10 +32,10 @@ def boards():
     im.save(O+'boards.png')
 def fascia():
     """balcony: wooden boards, cream edge, lamp ribbon, dark apron; every strip keeps its real height"""
-    W,h=4096,256; a=np.zeros((h,W,3),float); a[:]=H('#201F4E'); r=np.random.default_rng(12); x=0; L=['#9A6640','#7C5442','#4C3E50','#C48848','#66505A','#A8703F','#5A4452','#B47C48']
+    W,h=4096,256; a=np.zeros((h,W,3),float); a[:]=H('#201F4E'); r=np.random.default_rng(12); x=0; L=['#8A5A40','#6E4B42','#443A50','#B07845','#5A4654','#96633E','#503E4E','#A26C42']
     while x<W-6:
         w=int(r.choice([10,14,18,30,34,38,42])); g=int(r.choice([3,4,4,8])); a[10:112,x+g:min(W,x+g+w)]=H(L[r.integers(len(L))]); a[10:112,x+g+w-2:min(W,x+g+w)]=H('#1E1A34'); x+=w+g
-    a[0:9]=H('#A9E4F4'); a[9:12]=H('#1D1C44'); a[112:121]=H('#26285C'); a[121:125]=H('#E8D8BC'); a[125:130]=H('#1D1F4C'); x=0; k=0; run=['r','r','r','b','b','r','b','b','b','r','r','b','b']
+    a[0:6]=H('#9C9AB8'); a[6:11]=H('#1D1C44'); a[112:121]=H('#26285C'); a[121:125]=H('#C8BCB4'); a[125:130]=H('#1D1F4C'); x=0; k=0; run=['r','r','r','b','b','r','b','b','b','r','r','b','b']
     while x<W: w=int(r.integers(118,150)); led(a,x,min(w,W-x)+0,130,186,run[k%len(run)]); x+=w; k+=1
     Image.fromarray(np.clip(a,0,255).astype('uint8')).save(O+'fascia.png')
 def floor():

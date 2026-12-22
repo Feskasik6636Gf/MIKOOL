@@ -91,19 +91,23 @@ def tower(col,name='tower',L=9.0,lamps=True,sl=None):
     return js
 def polechain(col,n=8,r=.10):
     """light pole as a chain of n-1 straight pieces between given points; piece = unit cylinder stretched along z"""
-    pm=T('pole','#7F86C2','#8E86BE'); pd=T('poled','#4F5590','#8E86BE'); ye=emit('pole_y','#F0B23E'); o=[]; m=Mesh(); m.cyl((0,0,-.40),(0,0,.0),r*1.12,pd,20); m.cyl((0,0,-.02),(0,0,.16),r*1.01,pm,20)
-    for k in range(12): a=k*math.pi/6; m.box((r*1.02*math.cos(a),r*1.02*math.sin(a),.07),(.008,.030,.085),ye,Matrix.Rotation(a,3,'Z'))
-    cap=m.obj('polecap',col,None,.012)
-    for i in range(n-1): m=Mesh(); q=r*(1-.022*i); m.cyl((0,0,0),(0,0,1),q,pm,20,q*.985); o.append(m.obj(f'poleseg{i}',col,None,.012))
+    pm=T('pole','#7D82BC','#8E86BE'); pd=T('poled','#5E639E','#8E86BE'); hl=emit('pole_h','#A6AADA'); sh=emit('pole_s','#5A5E98'); ln=emit('pole_l','#3C3F70'); ye=emit('pole_y','#F0B23E'); o=[]; m=Mesh(); m.cyl((0,0,-.36),(0,0,.0),r*1.05,pd,20); m.cyl((0,0,-.02),(0,0,.16),r*1.01,pm,20)
+    for k in range(9):
+        a=k*math.pi/4.5
+        for z in(.035,.115): m.box((r*1.015*math.cos(a),r*1.015*math.sin(a),z),(.008,.034,.042),ye,Matrix.Rotation(a,3,'Z'),bev=.006)
+    cap=m.obj('polecap',col,None,.007)
+    for i in range(n-1):   # three flat tones along the tube
+        m=Mesh(); q=r*(1-.022*i); m.cyl((0,0,0),(0,0,1),q,pm,20,q*.985); o.append(m.obj(f'poleseg{i}',col,None,.007))
     rg=[]
-    for i in range(n-2): m=Mesh(); m.cyl((0,0,-.03),(0,0,.03),r*(1-.022*i)*1.08,pd,20); rg.append(m.obj(f'polering{i}',col,None,.010))
+    for i in range(n-2): m=Mesh(); m.cyl((0,0,-.008),(0,0,.008),r*(1-.022*i)*1.02,ln,20); rg.append(m.obj(f'polering{i}',col,None,0))
     return cap,o,rg
 def lampbox(col,name='lampbox',parent=None):
-        h=Mesh(); nv=T('lampbox','#22264C','#8E86B8'); w=emit('lampwhite','#FFFFF4',1.25); h.box((0,0,.75),(1.85,.24,1.55),nv,bev=.06)
-        for a in(-.58,0,.58):
-            for b in(.38,1.12):
-                for g in(1,-1): h.box((a,g*.125,b),(.50,.03,.62),w,bev=.012)
-        return h.obj(name,col,parent,.02)
+    """panel of 2 x 3 lamps, stands on its short side"""
+    h=Mesh(); nv=T('lampbox','#22264C','#8E86B8'); w=emit('lampwhite','#FFFFF4',1.25); h.box((0,0,.76),(1.30,.24,1.54),nv,bev=.07)
+    for a in(-.31,.31):
+        for b in(.27,.76,1.25):
+            for g in(1,-1): h.box((a,g*.125,b),(.54,.03,.42),w,bev=.05)
+    return h.obj(name,col,parent,.012)
 def scoreboard(col,c=(9.5,17.5,8.6),yaw=0,w=8.6,h=4.6,name='score',broken=False):
     """board faces -Y at yaw 0"""
     e=empty(name,col); e.location=c; e.rotation_euler=(0,0,R(yaw)); m=Mesh(); nv=T('sb_frame','#242A58','#8E86B8'); cy=emit('sb_cyan','#7FE3EE'); wh=emit('sb_wh','#FFFBEA',1.2); po=T('sb_pole','#F0B078','#8E6EA0'); pd=T('sb_pole2','#2A2C5A','#8E86B8')
@@ -118,14 +122,14 @@ def scoreboard(col,c=(9.5,17.5,8.6),yaw=0,w=8.6,h=4.6,name='score',broken=False)
     for g in(-1,1): m.box((g*w*.34+.02,.28,(-h/2-c[2])/2),(.20,.12,c[2]-h/2),pd); m.box((g*w*.34-.10,.18,(-h/2-c[2])/2),(.055,.05,c[2]-h/2),emit('sb_edge','#F2A878'))
     m.obj(name+'_b',col,e,.03); return e
 def crater(col,name='crater',R0=.84,R1=1.40,c=(0,0,0),dark=True,seed=4):
-    e=empty(name,col); e.location=c; rd=random.Random(seed); m=Mesh(); a=T('cr_a','#3C3C64','#5C5684'); b=T('cr_b','#464670','#5C5684'); d=T('cr_c','#32314F','#5C5684'); n=26; hole=emit('cr_hole','#0F0E22')
+    e=empty(name,col); e.location=c; rd=random.Random(seed); m=Mesh(); a=emit('cr_a','#332F48'); b=emit('cr_b','#3B3652'); d=emit('cr_c','#2C2941'); sd=emit('cr_s','#4C4B74'); s2=emit('cr_s2','#3E3C5E'); ed=emit('cr_e','#62618C'); n=26; hole=emit('cr_hole','#0F0E22')
     m.add([(R0*1.10*math.cos(2*math.pi*k/40),R0*1.10*math.sin(2*math.pi*k/40),.012) for k in range(40)],[list(range(40))],hole)
-    for ring,(ra,rb,h0,h1) in enumerate(((R0*.94,R0*1.24,.17,.27),(R0*1.20,R1*.90,.14,.22),(R1*.84,R1*1.05,.05,.10))):
+    for ring,(ra,rb,h0,h1) in enumerate(((R0*.94,R0*1.24,.20,.38),(R0*1.20,R1*.90,.15,.30),(R1*.84,R1*1.06,.05,.13))):
         k=0; ang=rd.random()
         while k<2*math.pi:
             da=(.20+.16*rd.random())*(1.25-.18*ring); a0,a1=ang+k+.012,ang+min(k+da,2*math.pi)-.012; k+=da; h=h0+(h1-h0)*rd.random(); tilt=rd.uniform(-.05,.10); ra2,rb2=ra+rd.uniform(-.05,.05),rb+rd.uniform(-.06,.10)
-            P=lambda r,t,z:(r*math.cos(t),r*math.sin(t),z); m.add([P(ra2,a0,0),P(rb2,a0,0),P(rb2,a1,0),P(ra2,a1,0),P(ra2,a0,h+tilt),P(rb2,a0,h*.62),P(rb2,a1,h*.62),P(ra2,a1,h+tilt)],[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],rd.choice((a,a,b,d)))
-    o=m.obj(name+'_rock',col,e,.005)
+            P=lambda r,t,z:(r*math.cos(t),r*math.sin(t),z); m.add([P(ra2,a0,0),P(rb2,a0,0),P(rb2,a1,0),P(ra2,a1,0),P(ra2,a0,h+tilt),P(rb2,a0,h*.62),P(rb2,a1,h*.62),P(ra2,a1,h+tilt)],[[4,5,6,7]],rd.choice((a,a,b,d))); m.add([P(ra2,a0,0),P(rb2,a0,0),P(rb2,a1,0),P(ra2,a1,0),P(ra2,a0,h+tilt),P(rb2,a0,h*.62),P(rb2,a1,h*.62),P(ra2,a1,h+tilt)],[[1,2,6,5]],sd); m.add([P(ra2,a0,0),P(rb2,a0,0),P(rb2,a1,0),P(ra2,a1,0),P(ra2,a0,h+tilt),P(rb2,a0,h*.62),P(rb2,a1,h*.62),P(ra2,a1,h+tilt)],[[0,1,5,4],[2,3,7,6],[3,0,4,7]],rd.choice((s2,sd))); m.add([P(rb2-.012,a0,h*.62+.004),P(rb2+.004,a0,h*.62-.004),P(rb2+.004,a1,h*.62-.004),P(rb2-.012,a1,h*.62+.004)],[[0,1,2,3]],ed)
+    o=m.obj(name+'_rock',col,e,0)
     ck=Mesh(); lk=emit('crack','#171630')
     for k in range(15):
         t=2*math.pi*(k+rd.random()*.6)/15; p=V((math.cos(t),math.sin(t),0))*R1*.98; w=.030; pts=[p]; q=t

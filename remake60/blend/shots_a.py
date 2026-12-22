@@ -154,7 +154,7 @@ def pole(S,h,r):
             if i: S.put(rg[i-1],mat=Matrix.Translation(a)@m)
             else: S.put(cap,mat=Matrix.Translation(a)@m); S.pb,S.pd=a,z.normalized()
         if lb:
-            x,y,s_,an=curve(B,f); D=dh+(.35 if S.n>16 or hit else 0); H=T_*D; k=s_*H/1.85; c=S.world(x,y,H); a=R(an); X=rr*math.cos(a)-u*math.sin(a); Z=u*math.cos(a)+rr*math.sin(a); M=Matrix((X,-(-d),Z)).transposed().to_4x4(); S.put(lb,mat=Matrix.Translation(c-Z*.75*k)@M); S.put(lb,scale=k)
+            x,y,s_,an=curve(B,f); D=dh+(.35 if S.n>16 or hit else 0); H=T_*D; k=s_*H*1.06/1.54; c=S.world(x,y,H); a=R(an-90); X=rr*math.cos(a)-u*math.sin(a); Z=u*math.cos(a)+rr*math.sin(a); M=Matrix((X,-(-d),Z)).transposed().to_4x4(); S.put(lb,mat=Matrix.Translation(c-Z*.76*k)@M); S.put(lb,scale=k)
     S.on(up)
 HOLD=P(RG,mouth='grit',sL='grip',sR='grip')
 def s15(S):

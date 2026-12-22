@@ -1,17 +1,18 @@
-"""reference with the captured skeleton: left side green, right side red. python3 scripts/kpview.py out.png shot:frame..."""
-import sys,cv2,json,numpy as np
-o=[]; B=[(5,7),(7,9),(11,13),(13,15)]
-for a in sys.argv[2:]:
-    n,f=map(int,a.split(':')); im=cv2.imread(f'frames/f_{f:04d}.png'); d=json.load(open(f'analysis/pose/p_{n:02d}.json'))
-    for who,D in d.items():
-        k=D.get(str(f)); 
+"""python3 scripts/kpview.py out.png cols frames...   measured joints over the reference (check of the capture)"""
+import cv2,json,sys,numpy as np
+ST=json.load(open('blend/shots.json')); B=[(5,7,9),(6,8,10),(11,13,15),(12,14,16)]; C={0:(80,255,80),1:(80,200,255),2:(255,255,80),3:(255,120,255)}
+o=[]
+for f in map(int,sys.argv[3:]):
+    n=next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b); im=cv2.imread(f'frames/f_{f:04d}.png'); K=json.load(open(f'analysis/pose/p_{n:02d}.json'))
+    for a in K:
+        k=K[a].get(str(f))
         if not k: continue
-        k=np.array(k)
-        for i,j in B:
-            for s,c in((0,(0,255,0)),(1,(0,0,255))):
-                p,q=k[i+s],k[j+s]
-                if min(p[2],q[2])>.3: cv2.line(im,tuple(p[:2].astype(int)),tuple(q[:2].astype(int)),(255,255,255),9); cv2.line(im,tuple(p[:2].astype(int)),tuple(q[:2].astype(int)),c,5)
-        for p,q in((5,6),(11,12),(5,11),(6,12)): cv2.line(im,tuple(k[p,:2].astype(int)),tuple(k[q,:2].astype(int)),(0,220,255),3)
-    im=cv2.resize(im,(800,450),interpolation=cv2.INTER_AREA); cv2.putText(im,f'{n}:{f}',(6,24),0,.8,(0,255,255),2); o.append(im)
-while len(o)%3: o.append(o[-1]*0)
-cv2.imwrite(sys.argv[1],np.vstack([np.hstack(o[i:i+3]) for i in range(0,len(o),3)]))
+        for i,l in enumerate(B):
+            l=[j for j in l if k[j][2]>.33]
+            for u,v in zip(l,l[1:]): cv2.line(im,tuple(int(x) for x in k[u][:2]),tuple(int(x) for x in k[v][:2]),C[i],3)
+            for j in l: cv2.circle(im,tuple(int(x) for x in k[j][:2]),6,C[i],-1); cv2.putText(im,'%d'%(k[j][2]*10),tuple(int(x)+10 for x in k[j][:2]),0,1.1,(255,255,255),3)
+    for q in range(1,10):
+        for a_,b_ in(((q*192,0),(q*192,1080)),((0,q*108),(1920,q*108))): im=cv2.addWeighted(im,1,im,0,0); cv2.line(im,a_,b_,(255,255,255) if q==5 else (190,190,190),1)
+        cv2.putText(im,str(q),(q*192+4,1076),0,1,(0,255,255),2); cv2.putText(im,str(q),(2,q*108-4),0,1,(0,255,255),2)
+    cv2.putText(im,str(f),(20,60),0,2,(0,255,255),4); o.append(cv2.resize(im,(960,540)))
+c=int(sys.argv[2]); o+= [np.zeros_like(o[0])]*(-len(o)%c); cv2.imwrite(sys.argv[1],np.vstack([np.hstack(o[i:i+c]) for i in range(0,len(o),c)]))

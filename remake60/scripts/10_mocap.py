@@ -46,9 +46,18 @@ def sides(C,F,sx,Pr,ref,Lm):
                 elif np.hypot(*(p[g+1]-p[g+2]))>1.32*Lm[i,l2]: c[g+2,2]=0
             out[i,ix]=c; s=bk[s,i]
     return out
-MUTE={(7,'hero'):[(i,168,181) for i in(8,10)],(8,'hero'):[(i,182,192) for i in(8,10)]}
-FRONT={(44,'hero')}   # body is seen from the front although the reading says from behind
-SHIFT={(7,'hero'):[(9,168,181,-10,70)],(8,'hero'):[(9,182,192,-30,20)]}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
+MUTE={}
+FRONT=set()
+HAND={}
+if os.path.exists('scripts/hand_pose.txt'):
+    for l_ in open('scripts/hand_pose.txt'):
+        w_=l_.split('#')[0].split()
+        if len(w_)<4: continue
+        d_=HAND.setdefault(w_[0],{}).setdefault(w_[1],{}).setdefault(w_[2],{}); i_=3
+        while i_<len(w_):
+            if w_[i_+1]=='-': d_[w_[i_]]=0; i_+=2
+            else: d_[w_[i_]]=(float(w_[i_+1]),float(w_[i_+2])); i_+=3
+SHIFT={}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     F=sorted(map(int,act['fr'])); T=len(F); J=act['J']; q=[act['fr'][str(f)] for f in F]; tt=lambda x:V(np.array(x),dtype=torch.float32); W=tt([z['W'] for z in q]); C=[cam[str(f)] for f in F]; e,d,r,u=[tt([c[i] for c in C]) for i in range(4)]; fv=torch.tan(torch.deg2rad(tt([c[4] for c in C]))/2)*2
     P0={m:tt([z[m] for z in q]) for m in('hip','pelvis','chest','head','hL','hR','eL','eR','fL','fR','kL','kR')}
@@ -90,6 +99,22 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     for i_,f0,f1,x_,y_ in SHIFT.get((n,a),()): m_=torch.tensor([f0<=f<=f1 for f in F]); Y[m_,i_,0]+=x_/1080; Y[m_,i_,1]+=y_/1080
     # out-of-frame points carry no information
     S=S*((Y[...,0]>.012)&(Y[...,0]<A-.012)&(Y[...,1]>.012)&(Y[...,1]<.986)).float()
+    HL=HAND.get(str(n),{}).get(a,{})   # joints read off the picture by eye where the detector fails: {frame:{joint:[x,y] in picture widths/heights or 0 = unknown}}
+    if HL:
+        for m,i in KP.items():
+            X_={int(f):v[m] for f,v in HL.items() if m in v}; ks=sorted(X_)
+            if not ks: continue
+            pad=4
+            for t_,f in enumerate(F):
+                if f<ks[0]-pad or f>ks[-1]+pad: continue
+                k0=max([k for k in ks if k<=f],default=ks[0]); k1=min([k for k in ks if k>=f],default=ks[-1]); v0,v1=X_[k0],X_[k1]
+                if not v0 or not v1:
+                    if (not v0 and f-k0<=k1-f) or (not v1 and k1-f<=f-k0) : S[t_,i]=0
+                    continue
+                if k1-k0>14: 
+                    if min(f-k0,k1-f)>pad: continue
+                    k0=k1=k0 if f-k0<k1-f else k1; v0=v1=X_[k0]
+                w=0 if k1==k0 else (f-k0)/(k1-k0); Y[t_,i]=tt([(v0[0]*(1-w)+v1[0]*w)*A,v0[1]*(1-w)+v1[1]*w]); S[t_,i]=1.
     if corr is not None:
         for m,i in KP.items():
             if m in corr: Y[:,i]+=tt(corr[m])

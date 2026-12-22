@@ -6,10 +6,10 @@
 "6": 10,
 "7": 19.5,
 "8": 11.3,
-"9": -14,
-"10": 11,
-"11": 18,
-"12": 9,
+"9": -16.5,
+"10": 9.7,
+"11": 10.7,
+"12": 8,
 "13": 4,
 "14": 9.5,
 "15": -24,
@@ -24,17 +24,17 @@
 "42": 7,
 "43": -17,
 "44": 4,
-"45": 15,
+"45": 19,
 "46": -6,
-"47": 41.2,
+"47": 37.5,
 "48": 8,
 "49": 10,
-"50": 11
+"50": 10
 },
 "period": 45,
 "warm": [
-17,
-31
+18,
+32
 ],
-"note": "viewing direction (deg) where the blue band starts with its sharp edge; read off the reference with scripts/13_floor_columns.py"
+"note": "viewing direction (deg) of the sharp left edge of the blue band; read off the unwrapped floor of the reference"
 }
