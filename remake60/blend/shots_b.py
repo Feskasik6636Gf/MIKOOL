@@ -158,10 +158,8 @@ def s38(S):
         return P(q,hip=(0,.10,-.33+hop),eye='happy' if f>809+k%3 and k not in(3,5,6) else 'wide',mouth='smile' if f>807+k%2 and k!=5 else 'line',head=(0,0,(18 if k==3 else -14 if k==4 else 0)*(1-up)))
     row,F=lifted(S,{806:(HX,HY,.29,0,0,0)},rows=False,poses=ps,bob=.0); S.camera({806:dict(P=(HX+.55,HY,1.25),az=1,el=3,H=1.98,at=(.56,.43),fov=40,roll=0),817:dict(H=2.0)})
 def bowl(c,x=66,y=2,a0=-78,a1=78):
-    g=props.empty('bowl2',c); g.location=(x,y,0); Rb=22; cm=bpy.data.materials.get('crowd') or arena.crowd_mat(); bm=emit('boards',tex=arena.TEX+'boards.png'); fm=emit('fascia',tex=arena.TEX+'fascia.png'); u=(a1-a0)/360
-    L=[arena.grid('b2',[(Rb,0),(Rb,1.25)],bm,c,u=-5*u,a0=a0,a1=a1)]
-    for i in range(4): r0=Rb+.5+i*5.4; z0=1.35+i*5.1; L+=[arena.grid(f't2{i}',[(r0,z0),(r0+5.2,z0+3.7)],cm,c,u=(-7-i*1.6)*u,v=[.2*i,.2*i+.62],a0=a0,a1=a1),arena.grid(f'f2{i}',[(r0+5.0,z0+3.6),(r0+5.0,z0+5.1)],fm,c,u=(-10-i*2)*u,a0=a0,a1=a1)]
-    for o in L: o.parent=g
+    g=props.empty('bowl2',c); g.location=(x,y,0)
+    for o in arena.bowl(c,a0,a1,pre='b2')[0]: o.parent=g
 def s39(S):
     street(S,walls=(1,1,0),shops=False,stop=False); bowl(S.A['col']); [debris(S,i,700-20*i,v=(-4.5,-.4,2.0)) for i in(0,1)]; S.A['stand']['rows'][0].location=(0,-.2,60)
     for w in S.A['walls'][:2]:

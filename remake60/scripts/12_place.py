@@ -1,0 +1,63 @@
+"""Props put where the reference shows them: known points of the model + points read off the pictures + solved camera -> pose.
+python3 scripts/12_place.py DUMP_DIR   -> blend/place/pNN.json {object:{scale,keys:{frame:[x,y,z,qw,qx,qy,qz]}}}"""
+import sys,json,os,math,numpy as np
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation as Ro
+A=16/9; DD=sys.argv[1]
+BUS=dict(band=(1.25,-4.67,1.77),low=(1.25,-4.8,.62),dl=(1.25,-4.56,1.047),dr=(1.25,-3.58,1.047),wh=(1.32,-2.90,.58),wr=(1.32,3.17,.58),ptl=(1.25,-1.60,1.42),pbl=(1.25,-1.60,.896),pc=(1.25,-.2,1.16),ln=(.945,-4.77,1.22),lf=(-.945,-4.77,1.22),wfl=(-1.125,-4.68,1.75),wfr=(1.125,-4.68,1.75),wft=(-1.125,-4.56,2.66),sl=(-1.15,-4.58,2.84),sr=(1.15,-4.58,2.84))
+W,H_=8.6,4.6; BRD=dict(TL=(-W/2,0,H_/2),TR=(W/2,0,H_/2),BL=(-W/2,0,-H_/2),BR=(W/2,0,-H_/2)); EDGE=dict(T=('TL','TR'),B=('BL','BR'),L=('TL','BL'),R=('TR','BR'))
+# frame -> {point: (x,y) in frame fractions}
+P={2:dict(bus=dict(pts=BUS,scale=.92,z=(.10,1.6),keys={62:dict(wfl=(.607,.365),wfr=(.825,.265),low=(.868,.575),band=(.852,.275),ln=(.782,.435),lf=(.614,.482),dl=(.874,.445)),66:dict(band=(.478,.365),low=(.495,.705),dl=(.515,.54),dr=(.605,.535),wh=(.752,.625),ptl=(.838,.445),pbl=(.84,.55),ln=(.434,.548),wfl=(.355,.42)),70:dict(band=(.47,.295),low=(.475,.685),dl=(.503,.495),dr=(.603,.49),wh=(.765,.62),ptl=(.86,.435),pbl=(.858,.56),ln=(.412,.505),wfl=(.322,.385)),76:dict(band=(.518,.285),low=(.535,.68),dl=(.545,.485),dr=(.648,.48),wh=(.80,.615),ptl=(.892,.435),pbl=(.89,.555),ln=(.455,.49),wfl=(.357,.36))})),
+   4:dict(bus=dict(pts=BUS,scale=.92,keys={101:dict(wh=(.643,.415),ln=(.525,.65),lf=(.458,.715),sl=(.325,.56),sr=(.372,.45),pc=(.655,.19)),103:dict(wh=(.628,.335),wr=(.636,.115),ln=(.588,.45),lf=(.543,.525),sl=(.47,.455),sr=(.507,.375),pc=(.613,.225)),105:dict(wh=(.602,.365),wr=(.587,.215),ln=(.588,.428),lf=(.557,.48),sl=(.515,.445),sr=(.55,.37)),107:dict(wh=(.565,.365),wr=(.55,.285),ln=(.565,.405),lf=(.545,.42),sl=(.522,.41),sr=(.54,.365))}),
+         score=dict(board=1,pan=1,keys={103:dict(TL=(.703,.585),BL=(.74,.875),T=[(.85,.51),(1,.44)],B=[(1,.83)]),105:dict(TL=(.663,.705),TR=(.965,.59),BL=(.695,.995)),107:dict(TL=(.617,.748),TR=(.90,.695),L=[(.645,1.)]),110:dict(TL=(.565,.785),TR=(.835,.77)),120:dict(TL=(.545,.79),TR=(.80,.785))},guess=(8,14,9,-20))),
+   40:dict(score=dict(board=1,keys={848:dict(BL=(.34,.065),B=[(.70,-.03)]),856:dict(BL=(.37,.205),B=[(.70,.115),(1,.03)],L=[(.385,.02)])},guess=(5,14,9,-10))),
+   42:dict(score=dict(board=1,keys={890:dict(BL=(0.,.235),BR=(.605,.258),L=[(.012,.02)],R=[(.60,.05)],F=(.10,.645))},guess=(-3,14,8,0))),
+   47:dict(score=dict(board=1,keys={950:dict(TL=(.73,.22),BL=(.745,.54),T=[(.90,.065)],B=[(1,.455)]),956:dict(TL=(.73,.225),BL=(.735,.545),T=[(.90,.075)],B=[(1,.465)],F=(.80,.765)),961:dict(TL=(.722,.225),BL=(.733,.545))},guess=(14,2,8,-40))),
+   48:dict(score=dict(board=1,keys={971:dict(TL=(.185,.10),TR=(.945,.11),BR=(.915,.925),BL=(.145,.82)),979:dict(TL=(.175,.125),TR=(.915,.075),BR=(.92,.895),BL=(.155,.83)),991:dict(TL=(.185,.19),TR=(.855,.07),BR=(.89,.85),BL=(.17,.85))},guess=(6,10,9,0)))}
+def proj(c,p): e,d,r,u,fv=[np.array(x,float) for x in c]; q=p-e; z=(q*d).sum(-1); zz=np.maximum(z,.2); h=2*zz*math.tan(math.radians(float(fv))/2); return np.stack([.5+(q*r).sum(-1)/h/A,.5-(q*u).sum(-1)/h],-1),z
+def camera(n):
+    C={int(k):v for k,v in json.load(open(f'{DD}/d_{n:02d}.json'))['cam'].items()}
+    return lambda f:C[min(C,key=lambda x:abs(x-f))]
+os.makedirs('blend/place',exist_ok=True); S_=np.array([A,1.])
+for n in(map(int,sys.argv[2:]) if len(sys.argv)>2 else P):
+    cam=camera(n); out={}; dz={}
+    def turn(c,a): R_=Ro.from_euler('z',-a,degrees=True).as_matrix(); return [c[0],R_@np.array(c[1]),R_@np.array(c[2]),R_@np.array(c[3]),c[4]]
+    for name,o in P[n].items():
+        K=o['keys']
+        if o.get('board'):   # one standing board for the whole shot
+            def res(v,full=False):
+                M=Ro.from_euler('z',v[3],degrees=True).as_matrix(); r=[]
+                for f,q in K.items():
+                    c=cam(f); i_=sorted(K).index(f); c=turn(c,v[4+i_]) if o.get('pan') and i_ else c
+                    for k,x in q.items():
+                        if k in BRD: a,z=proj(c,M@np.array(BRD[k])*v[4]+v[:3]); r+=list((a-np.array(x))*S_)
+                        elif k=='F': a,z=proj(c,np.append((M@np.array([-W*.34,.28,0])*v[4]+v[:3])[:2],0.)); r+=list((a-np.array(x))*S_*.5)
+                        else:
+                            a,_=proj(c,M@np.array(BRD[EDGE[k][0]])*v[4]+v[:3]); b,_=proj(c,M@np.array(BRD[EDGE[k][1]])*v[4]+v[:3]); t=(b-a)*S_; t/=np.linalg.norm(t)+1e-6
+                            for y in x: w=(np.array(y)-a)*S_; r.append((w[0]*t[1]-w[1]*t[0])*.7)
+                r+=[(v[4]-1.45)*o.get('ws',1.),(v[2]-8.08)*.3*o.get('ws',1.)]; return np.array(r)
+            best=None; g=o['guess']; e,d=np.array(cam(sorted(K)[0])[0]),np.array(cam(sorted(K)[0])[1])
+            for D in(9,14,20,26):
+                for yw in(-50,-25,0,25,50):
+                    s=least_squares(res,[*(e+d*D)[:2],8.08,yw+math.degrees(-math.atan2(d[0],d[1])),1.45]+([0.]*(len(K)-1) if o.get('pan') else []),loss='soft_l1',f_scale=.03)
+                    if best is None or s.cost<best.cost: best=s
+            v=best.x; r=res(v)
+            if o.get('pan'):   # the tripod turns: write the turn into the camera of the shot
+                X=sorted(K); da=[0.,*v[5:]]; fn=f'blend/cam/k_{n:02d}.json'; kc=json.load(open(fn)); [q_.__setitem__('az',round(q_['az']+math.radians(float(np.interp(int(f_),X,da))),5)) for f_,q_ in kc.items()]; json.dump(kc,open(fn,'w')); print('turn',dict(zip(X,np.round(da,1))))
+            if 1: print(n,name,'px %.1f'%(np.abs(r[:-2]).mean()*1080),v.round(2),'r %.1f'%np.hypot(*v[:2]),'bottom %.1f'%(v[2]-H_/2*v[4]),(np.abs(r)*1080).round()); q=Ro.from_euler('z',v[3],degrees=True).as_quat(); out[name]=dict(scale=round(float(v[4]),4),keys={min(K):[*v[:3].round(4).tolist(),*[round(float(x),5) for x in(q[3],q[0],q[1],q[2])]]})
+        else:
+            out[name]=dict(scale=o['scale'],keys={}); prev=None
+            for f,q in sorted(K.items()):
+                L=np.array([o['pts'][k] for k in q],float)*o['scale']; X=np.array(list(q.values())); c=cam(f); e,d,r_,u_=[np.array(x) for x in c[:4]]
+                def res(v): a,z=proj(c,Ro.from_rotvec(v[3:]).apply(L)+v[:3]); return np.concatenate([((a-X)*S_).ravel(),np.minimum(z-1,0)])
+                best=None; G=[prev] if prev is not None else []
+                for D in(4,7,12,20,35):
+                    for yw in range(-180,180,45):
+                        for pit in((0,) if n==2 else (0,60,-60,110)): G.append(np.concatenate([e+d*D,(Ro.from_euler('z',yw,degrees=True)*Ro.from_euler('x',pit,degrees=True)).as_rotvec()]))
+                for g in G:
+                    s=least_squares(res,g,loss='soft_l1',f_scale=.02,max_nfev=60)
+                    if best is None or s.cost<best.cost*(.8 if prev is not None else 1): best=s
+                v=best.x; prev=v; print(n,name,f,'px %.1f'%(np.abs(res(v)).mean()*1080),v[:3].round(2),Ro.from_rotvec(v[3:]).as_euler('zxy',degrees=True).round(1),flush=True); z=Ro.from_rotvec(v[3:]).as_quat(); out[name]['keys'][f]=[*v[:3].round(4).tolist(),*[round(float(x),5) for x in(z[3],z[0],z[1],z[2])]]
+    if n==4:   # the bus becomes a dot: same heading, 2.8 times further along the line of sight
+        c=cam(110); e,d,r_,u_=[np.array(x) for x in c[:4]]; h=2*math.tan(math.radians(c[4])/2); q=out['bus']['keys'][107]; D=np.linalg.norm(np.array(q[:3])-e)*2.8; v=d+r_*(.018*A*h)+u_*(.17*h); out['bus']['keys'][110]=[*(e+v/np.linalg.norm(v)*D).round(3).tolist(),*q[3:]]; out['bus']['fly']=1
+    json.dump(out,open(f'blend/place/p{n:02d}.json','w'))

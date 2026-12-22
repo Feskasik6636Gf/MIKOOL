@@ -114,6 +114,16 @@ class Shot:
     def measured(s,K,f,v):
         """camera solved from the reference {frame: eye az el ro lt}; between and outside the solved frames it is interpolated"""
         X=sorted(K); g=lambda k,i=None:curve({x:(K[x][k] if i is None else K[x][k][i]) for x in X},max(X[0],min(X[-1],f)),True); az,el,a=g('az'),g('el'),g('ro'); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); return (V([g('eye',i) for i in range(3)]),d,r*math.cos(a)+u*math.sin(a),u*math.cos(a)-r*math.sin(a)),2*math.degrees(math.atan(math.exp(g('lt'))))
+    def placed(s,nm,q,f):
+        """prop stands where the reference shows it: {frame: x y z quaternion}, straight-line motion between the solved frames"""
+        ob=next((o for o in bpy.data.objects if o.name.split('.')[0]==nm and o.type=='EMPTY'),None)
+        if ob is None: return
+        K={int(k):v for k,v in q['keys'].items()}; X=sorted(K); g=max(X[0],min(X[-1],f)); a=max(x for x in X if x<=g); b=min(x for x in X if x>=g); t=0 if a==b else (g-a)/(b-a); from mathutils import Quaternion
+        A_,B_=K[a],K[b]; e=s._v[0]; pa,pb=V(A_[:3])-e,V(B_[:3])-e; la,lb=pa.length,pb.length; p=e+(pa.normalized().lerp(pb.normalized(),t)).normalized()*(la**(1-t)*lb**t) if q.get('fly') else V(A_[:3]).lerp(V(B_[:3]),t); s.put(ob,mat=Matrix.Translation(p)@Quaternion(A_[3:]).slerp(Quaternion(B_[3:]),t).to_matrix().to_4x4()); s.put(ob,scale=q['scale'])
+    def look(s,f):
+        """camera of frame f, for placing things while the shot is built"""
+        s._c=s.cam_at(f); s._v=s.view(s._c)
+        if getattr(s,'kcam',None): s._v,s._c['fov']=s.measured(s.kcam,f,s._v)
     def proj(s,p):
         """world -> (x,y) in frame fractions, depth, frame height at that depth"""
         e,d,r,u=s._v; q=V(p)-e; z=q.dot(d); H=2*max(z,.01)*math.tan(R(s._c['fov'])/2); return (.5+q.dot(r)/(H*16/9),.5-q.dot(u)/H,z,H)
@@ -146,6 +156,7 @@ class Shot:
         if key: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f); o.data.keyframe_insert('lens',frame=f)
         s.pts.setdefault('cam',{})[f]=[round(c['H']/2/math.tan(R(c['fov'])/2),4),round(c['H'],4)]
         for u_ in s.ups: u_(f)
+        for nm,q in(getattr(s,'place',None) or {}).items(): s.placed(nm,q,f)
     def put(s,ob,loc=None,rot=None,scale=None,mat=None,vis=None):
         """place an object for the current frame (rot in degrees)"""
         if mat is not None: l,q,sc=mat.decompose(); ob.rotation_mode='QUATERNION'; ob.location=l; ob.rotation_quaternion=q; s.key and (ob.keyframe_insert('location',frame=s.f),ob.keyframe_insert('rotation_quaternion',frame=s.f))

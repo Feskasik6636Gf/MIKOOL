@@ -89,6 +89,15 @@ def tower(col,name='tower',L=9.0,lamps=True,sl=None):
         m.obj(f'{name}_s{i}',col,e,.014); par=e; js.append(e)
     if lamps: lampbox(col,name+'_lamps',js[-1]).location=(0,0,sl[-1])
     return js
+def polechain(col,n=8,r=.10):
+    """light pole as a chain of n-1 straight pieces between given points; piece = unit cylinder stretched along z"""
+    pm=T('pole','#7F86C2','#8E86BE'); pd=T('poled','#4F5590','#8E86BE'); ye=emit('pole_y','#F0B23E'); o=[]; m=Mesh(); m.cyl((0,0,-.40),(0,0,.0),r*1.12,pd,20); m.cyl((0,0,-.02),(0,0,.16),r*1.01,pm,20)
+    for k in range(12): a=k*math.pi/6; m.box((r*1.02*math.cos(a),r*1.02*math.sin(a),.07),(.008,.030,.085),ye,Matrix.Rotation(a,3,'Z'))
+    cap=m.obj('polecap',col,None,.012)
+    for i in range(n-1): m=Mesh(); q=r*(1-.022*i); m.cyl((0,0,0),(0,0,1),q,pm,20,q*.985); o.append(m.obj(f'poleseg{i}',col,None,.012))
+    rg=[]
+    for i in range(n-2): m=Mesh(); m.cyl((0,0,-.03),(0,0,.03),r*(1-.022*i)*1.08,pd,20); rg.append(m.obj(f'polering{i}',col,None,.010))
+    return cap,o,rg
 def lampbox(col,name='lampbox',parent=None):
         h=Mesh(); nv=T('lampbox','#22264C','#8E86B8'); w=emit('lampwhite','#FFFFF4',1.25); h.box((0,0,.75),(1.85,.24,1.55),nv,bev=.06)
         for a in(-.58,0,.58):
@@ -106,7 +115,7 @@ def scoreboard(col,c=(9.5,17.5,8.6),yaw=0,w=8.6,h=4.6,name='score',broken=False)
     n=26
     for k in range(n):
         for z in(h/2+.13,-h/2-.13): m.box((-w/2+w*(k+.5)/n,.1,z),(w/n*.72,.16,.10),wh)
-    for g in(-1,1): m.cyl((g*w*.34,.28,-h/2),(g*w*.34,.28,-c[2]),.13,pd,12); m.box((g*w*.34-.12,.14,(-h/2-c[2])/2),(.05,.05,c[2]-h/2),emit('sb_edge','#F2A878'))
+    for g in(-1,1): m.box((g*w*.34+.02,.28,(-h/2-c[2])/2),(.20,.12,c[2]-h/2),pd); m.box((g*w*.34-.10,.18,(-h/2-c[2])/2),(.055,.05,c[2]-h/2),emit('sb_edge','#F2A878'))
     m.obj(name+'_b',col,e,.03); return e
 def crater(col,name='crater',R0=.84,R1=1.40,c=(0,0,0),dark=True,seed=4):
     e=empty(name,col); e.location=c; rd=random.Random(seed); m=Mesh(); a=T('cr_a','#3C3C64','#5C5684'); b=T('cr_b','#464670','#5C5684'); d=T('cr_c','#32314F','#5C5684'); n=26; hole=emit('cr_hole','#0F0E22')

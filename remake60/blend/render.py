@@ -21,6 +21,7 @@ for n in sh:
     import toon; from anim import Shot; toon.render_setup(A.w,A.w*9//16,A.spp); toon.light_group(); toon.fog_group(); S=Shot(n,a,b); S.cam_obj(); fj=os.path.join(HERE,'fit.json'); FT=json.load(open(fj)) if os.path.exists(fj) else {}; S.fit={int(k):tuple(v) for k,v in FT.get(str(n),{}).items()} or None
     mj=os.path.join(HERE,'mocap',f's{n:02d}.json'); S.moc=json.load(open(mj)) if os.path.exists(mj) and not A.nomoc else {}
     kj=os.path.join(HERE,'cam',f'k_{n:02d}.json'); S.kcam={int(k):v for k,v in json.load(open(kj)).items()} if os.path.exists(kj) and not A.nocam else None
+    pj=os.path.join(HERE,'place',f'p{n:02d}.json'); S.place=json.load(open(pj)) if os.path.exists(pj) and not A.nocam else {}
     mod=importlib.import_module('shots_'+('a' if n<=21 else 'b' if n<=39 else 'c' if n<=51 else 'd')); getattr(mod,f's{n:02d}')(S); s=bpy.context.scene; s.frame_start,s.frame_end=a,b
     if A.dump:   # rig and camera of every frame, input of the motion solver
         D={'n':n,'cam':{},'act':{}}

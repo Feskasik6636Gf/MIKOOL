@@ -73,7 +73,7 @@ def holed(S,name='sb_hole',c=(0,0)):
     tri=lambda k,ph:M('ABSOLUTE',M('SUBTRACT',M('FRACT',M('ADD',M('MULTIPLY',a,k/6.28318),ph)),.5)); jag=M('ADD',M('MULTIPLY',tri(11,.2),.36),M('MULTIPLY',tri(5,.6),.30)); rr=M('MULTIPLY',R_.outputs[0],M('ADD',.78,jag)); g=M('SUBTRACT',d,rr)
     L(M('LESS_THAN',g,0),mxs.inputs[0]); rim=_n(nt,'ShaderNodeMix',data_type='RGBA'); L(M('MULTIPLY',M('LESS_THAN',g,.085),M('GREATER_THAN',R_.outputs[0],.02)),rim.inputs[0]); L(im.outputs[0],rim.inputs[6]); rim.inputs[7].default_value=toon.lin('#FFC27A'); L(rim.outputs[2],e.inputs[0]); return m
 def s48(S):
-    base(S,False,0); c=(0,2.0,9.0); bk=board(S,c,0,broken=True); fr=props.Mesh(); w,h=8.6,4.6; mt=holed(S,c=(.22,-.12)); fr.quad((-w/2+.28,.02,-h/2+.28),(w/2-.28,.02,-h/2+.28),(w/2-.28,.02,h/2-.28),(-w/2+.28,.02,h/2-.28),mt); fp=fr.obj('face',S.col,bk,recalc=False); val=mt.node_tree.nodes['RAD'].outputs[0]; ctr=V(c)+V((.22,0,-.12))
+    base(S,False,0); c=(0,20.0,8.08); q_=1.45; bk=board(S,c,0,broken=True); bk.scale=(q_,)*3; fr=props.Mesh(); w,h=8.6,4.6; mt=holed(S,c=(.22,-.12)); fr.quad((-w/2+.28,.02,-h/2+.28),(w/2-.28,.02,-h/2+.28),(w/2-.28,.02,h/2-.28),(-w/2+.28,.02,h/2-.28),mt); fp=fr.obj('face',S.col,bk,recalc=False); val=mt.node_tree.nodes['RAD'].outputs[0]; ctr=V(c)+V((.22,0,-.12))*q_
     def hole(f):
         val.default_value=curve({971:0,972:.52,975:1.05,976:1.10,979:3.0,981:5.2,983:7},f) if f>971 else -1
         if S.key: val.keyframe_insert('default_value',frame=f)
@@ -87,11 +87,11 @@ def s48(S):
             else: break
             p=q; a+=rd.uniform(-.5,.5)
     ck=cr.obj('cracks',S.col,bk,recalc=False); S.on(lambda f:S.put(ck,vis=971<=f<=979))
-    r=S.actor('rival',fn=lambda f:P(FLY,pos=tuple(V(curve({963:(-1.45,-.4,8.55),971:(-.10,1.5,8.85),976:(.20,3.4,8.9),986:(.5,14,9)},f))-V((0,0,.35))),yaw=172,rot=(-60+4*(f-963),0,-50),vis=f<982),shadow=False); r.k=.62; r.arm.scale=(.62,)*3
+    r=S.actor('rival',fn=lambda f:P(FLY,pos=tuple(V(c)+q_*V(curve({963:(-1.45,-2.4,-.45),971:(-.10,-.5,-.15),976:(.20,1.4,-.1),986:(.5,8,0)},f))-V((0,0,.5))),yaw=172,rot=(-60+4*(f-963),0,-50),vis=f<982),shadow=False); r.k=.80; r.arm.scale=(.80,)*3
     ob=[]; ms=[emit('db_a','#FFE7B4'),emit('db_b','#F2B878'),emit('db_c','#2A2E66'),emit('db_d','#5F88CC'),emit('db_e','#1C1E48'),emit('db_f','#FFF6DC')]
     for i in range(190):
-        s=rd.uniform(.08,.27); m=props.Mesh(); n=rd.choice((4,4,3)); q=rd.random()*6.28; pts=[(s*math.cos(q+6.28*k/n)*rd.uniform(.8,1.2),0,s*math.sin(q+6.28*k/n)*rd.uniform(.8,1.2)) for k in range(n)]; m.poly(pts,(0,.04,0),ms[rd.choice((0,0,1,2,2,3,3,4,5))]); early=i<14
-        p0=ctr+V((rd.uniform(-.5,.5),0,rd.uniform(-.5,.5))) if early else V(c)+V((rd.uniform(-w/2,w/2)*.92,0,rd.uniform(-h/2,h/2)*.92)); d=p0-ctr; t0=rd.choice((972,973,974)) if early else 976+d.length*.8; v=V((d.x*rd.uniform(.5,1.6),rd.uniform(-7,1.5),d.z*rd.uniform(.3,1.5)+rd.uniform(.2,3.4))); ob.append((m.obj(f'pc{i}',S.col),p0,v,t0,[rd.uniform(-700,700) for _ in range(3)]))
+        s=rd.uniform(.08,.27)*q_; m=props.Mesh(); n=rd.choice((4,4,3)); q=rd.random()*6.28; pts=[(s*math.cos(q+6.28*k/n)*rd.uniform(.8,1.2),0,s*math.sin(q+6.28*k/n)*rd.uniform(.8,1.2)) for k in range(n)]; m.poly(pts,(0,.04,0),ms[rd.choice((0,0,1,2,2,3,3,4,5))]); early=i<14
+        p0=ctr+V((rd.uniform(-.5,.5),0,rd.uniform(-.5,.5)))*q_ if early else V(c)+V((rd.uniform(-w/2,w/2)*.92,0,rd.uniform(-h/2,h/2)*.92))*q_; d=p0-ctr; t0=rd.choice((972,973,974)) if early else 976+d.length*.55; v=V((d.x*rd.uniform(.5,1.6),rd.uniform(-9,2),d.z*rd.uniform(.3,1.5)+rd.uniform(.2,4.4))); ob.append((m.obj(f'pc{i}',S.col),p0,v,t0,[rd.uniform(-700,700) for _ in range(3)]))
     def dm(f):
         for o,p,v,t0,w_ in ob: t=(f-t0)/30; S.put(o,tuple(p+v*max(t,0)+V((0,0,-3.6*max(t,0)**2))),tuple(x*max(t,0) for x in w_),vis=t>=0)
     S.on(dm); S.on(lambda f:S.track('hit',tuple(ctr)))
@@ -107,7 +107,7 @@ def s49(S,phones=True):
     # x, y on screen, frame height there, size, angles
     for i,(x,y,H,sx,sz,ax,ay,az) in enumerate(((.10,.10,36,8,3.4,40,30,20),(.05,.25,34,6,2.4,-20,20,10),(.03,.33,38,9,3,20,8,-20),(.17,.30,40,7,3.2,30,-20,15),(.14,.20,44,2.0,1.6,0,60,0),(.24,.28,46,7,1.0,20,-24,20),(.30,.40,48,5.4,3.4,25,-30,40),(.36,.34,46,5,1.6,10,-16,0),(.41,.42,50,5,2.4,40,20,30),(.50,.45,52,6,3,30,-60,20),(.55,.42,50,5.4,2.2,20,-36,10),(.60,.33,46,8,1.8,20,30,-10),(.70,.35,40,10,3.0,26,26,0),(.72,.30,42,8,1.4,20,22,0),(.80,.20,34,9,4.4,60,-70,10),(.85,.10,34,7,4.4,30,-20,30),(.64,.40,50,4,1.6,10,40,0),(.92,.03,32,8,4,20,40,20))):
         m=props.Mesh(); a,b,c_=mts[0][0],mts[1][0],mts[2][0]; sx*=1.45; sz*=1.45; m.box((0,0,0),(sx,.55,sz),(a,b,c_)[i%3]); m.box((0,-.30,sz*.40),(sx*.96,.10,sz*.10),(b,c_,a)[i%3]); m.box((0,-.30,-sz*.40),(sx*.96,.10,sz*.10),(b,c_,a)[i%3]); o=m.obj(f'slab{i}',S.col,None,.10); sl.append((o,x,y,H,sx,sz,(ax,ay,az),[rd.uniform(-10,10) for _ in range(3)]))
-    S._c=S.cam_at(995); S._v=S.view(S._c); W0=[S.world(x,y,H) for _,x,y,H,*_r in sl]
+    S.look(995); W0=[S.world(x,y,H) for _,x,y,H,*_r in sl]
     def dr(f):
         t=(f-995)/25
         for i,((o,x,y,H,sx,sz,an,w),p) in enumerate(zip(sl,W0)):
@@ -120,7 +120,7 @@ def s49(S,phones=True):
         nv=emit('php_n','#1A1838',fogged=False); ed=emit('php_e','#8C86C0',fogged=False); fn=emit('php_f','#2A2838',fogged=False); sc=emit('php_s',tex=props.TEX+'phone_view.png',fogged=False); rec=emit('php_r','#FF4A4A',fogged=False)
         for i,(x,y,w,t0) in enumerate(((.225,.86,.275,1001),(.535,.955,.20,1006),(.83,.80,.265,997))):
             e=props.empty(f'cam{i}',S.col); m=props.Mesh(); H=1.0; W=H*16/9; pw=w*W; ph=pw*.56; m.box((0,0,0),(pw,.02,ph),nv,bev=.012); m.quad((-pw*.455,-.0125,-ph*.42),(pw*.455,-.0125,-ph*.42),(pw*.455,-.0125,ph*.42),(-pw*.455,-.0125,ph*.42),sc); m.box((-pw*.42,-.013,ph*.33),(.010,.004,.010),rec); m.box((0,.03,-ph*.9),(pw*1.02,.02,ph*1.3),fn); m.obj(f'cam{i}_b',S.col,e,.004,'#C9BFA8' if 0 else '#6E6AA8'); q=props.Mesh(); q.ball((pw*.52,-.02,-ph*.12),(ph*.09,ph*.06,ph*.16),fn); q.obj(f'cam{i}_f',S.col,e,.004)
-            def up(f,e=e,x=x,y=y,t0=t0): v=curve({t0:.42,t0+9:-.015,t0+13:0},f); g=S.world(x,y+v+.006*math.sin(f*.25+x*9),1.0); a=R(14); S.put(e,mat=Matrix.Translation(g)@Matrix.Rotation(a,4,'X'),vis=f>=t0)
+            def up(f,e=e,x=x,y=y,t0=t0): v=curve({t0:.42,t0+9:-.015,t0+13:0},f); g=S.world(x,y+v+.006*math.sin(f*.25+x*9),1.0); e_,d_,r_,u_=S._v; S.put(e,mat=Matrix.Translation(g)@Matrix((r_,d_,u_)).transposed().to_4x4(),vis=f>=t0)
             S.on(up)
     S.meta=dict(sparkle=[f'spk{i}' for i in(0,3,4,5,7,10,11,13,16)])
 def s50(S):

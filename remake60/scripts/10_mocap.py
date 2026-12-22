@@ -46,6 +46,7 @@ def sides(C,F,sx,Pr,ref,Lm):
                 elif np.hypot(*(p[g+1]-p[g+2]))>1.32*Lm[i,l2]: c[g+2,2]=0
             out[i,ix]=c; s=bk[s,i]
     return out
+MUTE={(7,'hero'):[(i,161,181) for i in(8,10)]}   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     F=sorted(map(int,act['fr'])); T=len(F); J=act['J']; q=[act['fr'][str(f)] for f in F]; tt=lambda x:V(np.array(x),dtype=torch.float32); W=tt([z['W'] for z in q]); C=[cam[str(f)] for f in F]; e,d,r,u=[tt([c[i] for c in C]) for i in range(4)]; fv=torch.tan(torch.deg2rad(tt([c[4] for c in C]))/2)*2
     P0={m:tt([z[m] for z in q]) for m in('hip','pelvis','chest','head','hL','hR','eL','eR','fL','fR','kL','kR')}
@@ -63,12 +64,26 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
             for i,f in enumerate(F):
                 if str(f) in alt: v=np.array(alt[str(f)][m]); g=v[:,2]>0; q[i][g]=v[g]
             C_.append(q)
+    with torch.no_grad():   # keyed place behind or right at the measured camera: put the character in front of it first
+        j0,_,_=fk(P0,J); td=((ap(W[:,:3,:3],j0['neck'])+W[:,:3,3]-e)*d).sum(-1)
+        if float(td.min())<1.0:
+            fl=d*torch.tensor([1.,1.,0.]); fl=fl/((fl*d).sum(-1,keepdim=True)); dv=ap(torch.linalg.inv(W[:,:3,:3]),fl*(4.0-td)[:,None])
+            for m in('hip','hL','hR'): P[m]+=dv; P0[m]=P0[m]+dv
+            for m in('fL','fR'): P[m][:,:3]+=dv; P0[m][:,:3]+=dv
     j0,_,_=fk(P0,J); sx=(pr(j0['shL'])[0]-pr(j0['shR'])[0])[:,0].detach().numpy()
     dx=(K[:,5,0]-K[:,6,0])/1080; hx=(K[:,11,0]-K[:,12,0])/1080; ref=np.hypot(K[:,5,0]-K[:,11,0],K[:,5,1]-K[:,11,1]).clip(20)/1080
-    Pr=np.zeros((T,17,2)); hx_=[g_['r']/1080 if (g_:=hd.get(str(f))) and not g_['edge'] else np.nan for f in F]; hr_=.205*{'hero':.74,'rival':.78}.get(act['kind'],.9)*act['k']; h0_=pr(j0['neck'])[1].detach().numpy(); h1_=np.where(np.isnan(hx_),h0_,hr_/np.nan_to_num(np.array(hx_),nan=1.)); Lm=np.array([J['ua'],J['fa'],J['th'],J['sn']])[None]*act['k']/h1_[:,None]
+    Pr=np.zeros((T,17,2)); hx_=[g_['r']/1080 if (g_:=hd.get(str(f))) and not g_['edge'] else np.nan for f in F]; hr_=.205*{'hero':.74,'rival':.78}.get(act['kind'],.9)*act['k']; h0_=pr(j0['neck'])[1].detach().numpy()
+    if np.isnan(hx_).all():   # head never seen: size from the longest limbs of the reading
+        q=np.full(T,np.nan)
+        for i in range(T):
+            v=[np.hypot(*(K[i,a_,:2]-K[i,b_,:2]))/1080/(J[m_]*act['k']) for a_,b_,m_ in((5,7,'ua'),(7,9,'fa'),(6,8,'ua'),(8,10,'fa'),(11,13,'th'),(13,15,'sn'),(12,14,'th'),(14,16,'sn')) if min(K[i,a_,2],K[i,b_,2])>.5]
+            if v: q[i]=max(v)
+        if (~np.isnan(q)).any(): hx_=[hr_*np.nanmedian(q)]*T
+    h1_=np.where(np.isnan(hx_),h0_,hr_/np.nan_to_num(np.array(hx_),nan=1.)); Lm=np.array([J['ua'],J['fa'],J['th'],J['sn']])[None]*act['k']/h1_[:,None]
     for m,i in KP.items(): Pr[:,i]=pr(j0[m])[0][:,:2].detach().numpy()
     w4=K[:,[5,6,11,12],2]+1e-3; off=((K[:,[5,6,11,12],:2]/1080-Pr[:,[5,6,11,12]])*w4[...,None]).sum(1)/w4.sum(1)[:,None]; K=sides(np.stack(C_),F,sx,Pr+off[:,None],ref,Lm)
     Y=tt(K[:,:,:2]/1080); S=tt(np.clip((K[:,:,2]-.30)/.40,0,1)**1.3)
+    for i_,f0,f1 in MUTE.get((n,a),()): S[[f0<=f<=f1 for f in F],i_]=0
     # out-of-frame points carry no information
     S=S*((Y[...,0]>.012)&(Y[...,0]<A-.012)&(Y[...,1]>.012)&(Y[...,1]<.986)).float()
     if corr is not None:
@@ -77,6 +92,9 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     HC=np.zeros((T,5))
     for i,f in enumerate(F):
         g=hd.get(str(f))
+        if g and i<len(K):   # the circle has to sit where the skeleton has its face
+            fc=K[i,:5]; fc=fc[fc[:,2]>.30]
+            if len(fc)==0 or np.hypot(*(fc[:,:2].mean(0)-np.array(g['c'])))>1.5*g['r']: g=None
         if g: HC[i]=[g['c'][0]/1080,g['c'][1]/1080,g['r']/1080,g['roll'],0 if g['edge'] else 1]
     HC=tt(HC); sm=tt([1.0]*T); th=torch.deg2rad(HC[:,3]); hr=(.205*{'hero':.74,'rival':.78}.get(act['kind'],.9))*act['k']
     seen=float((S[:,5:].sum(1)>1.2).float().mean()); vis=(S[:,5:].sum(1)>.8).float()
@@ -85,6 +103,13 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     # start: distance from the size of the head, then move everything so the torso sits on the measured torso
     with torch.no_grad():
         Rt=torch.linalg.inv(W[:,:3,:3]); zc,hc=pr(j0['head'])[0][:,2],pr(j0['head'])[1]; ok=(HC[:,4]>0)&(HC[:,2]>.008); zt=zc.clone()
+        if int(ok.sum())<3:   # no head in the picture: distance from the longest limbs
+            li=[(5,7,'ua'),(7,9,'fa'),(6,8,'ua'),(8,10,'fa'),(11,13,'th'),(13,15,'sn'),(12,14,'th'),(14,16,'sn')]; q=np.full(T,np.nan)
+            for i in range(T):
+                v=[float((Y[i,a_]-Y[i,b_]).norm())/(J[m_]*sc_) for a_,b_,m_ in li for sc_ in[act['k']] if S[i,a_]>.5 and S[i,b_]>.5]
+                if v: q[i]=max(v) if len(v)<3 else sorted(v)[-2]
+            g_=np.nonzero(~np.isnan(q))[0]
+            if len(g_)>=3: ok=torch.tensor(~np.isnan(q)); HC[:,4]=0; HC[ok,2]=tt(hr*q[g_]).float()
         if int(ok.sum())>=3:
             from scipy.ndimage import median_filter,gaussian_filter1d
             ii=torch.nonzero(ok)[:,0].numpy(); full=np.interp(np.arange(T),ii,(hr/HC[ii,2]/fv[ii]).numpy()); zt=tt(gaussian_filter1d(median_filter(full,9,mode='nearest'),2.5,mode='nearest'))
@@ -92,11 +117,12 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
             for m in('hip','hL','hR'): P[m]+=dv; P0[m]=P0[m]+dv
             for m in('fL','fR'): P[m][:,:3]+=dv; P0[m][:,:3]+=dv
             j0,_,_=fk(P,J)
-        w=S[:,[5,6,11,12]]; tgt=(Y[:,[5,6,11,12]]*w[...,None]).sum(1)/w.sum(1,keepdim=True).clamp(min=1e-3); cur=torch.stack([pr(j0[m])[0][:,:2] for m in('shL','shR','hpL','hpR')],1); cur=(cur*w[...,None]).sum(1)/w.sum(1,keepdim=True).clamp(min=1e-3); ok=(w.sum(1)>1.2).float()[:,None]; dl=(tgt-cur)*ok; idx=torch.nonzero(ok[:,0])[:,0].numpy()
+        w=S[:,[5,6,11,12]]; few=(w.sum(1)<=1.2).float()[:,None]; w=S[:,list(KP.values())]*torch.tensor([1. if m[:2] in('sh','hp') else 0. for m in KP])[None]*(1-few)+S[:,list(KP.values())]*few; tgt=(Y[:,list(KP.values())]*w[...,None]).sum(1)/w.sum(1,keepdim=True).clamp(min=1e-3); cur=torch.stack([pr(j0[m])[0][:,:2] for m in KP],1); cur=(cur*w[...,None]).sum(1)/w.sum(1,keepdim=True).clamp(min=1e-3); ok=(w.sum(1)>1.2).float()[:,None]; dl=(tgt-cur)*ok; idx=torch.nonzero(ok[:,0])[:,0].numpy()
         if len(idx): dl=tt(np.stack([np.interp(np.arange(T),idx,dl[idx,i].numpy()) for i in(0,1)],-1))
         h0=pr(j0['neck'])[1]; dw=r*(dl[:,:1]*h0[:,None])-u*(dl[:,1:]*h0[:,None]); Ri=torch.linalg.inv(W[:,:3,:3]); dv=ap(Ri,dw)
         for m in('hip','hL','hR'): P[m]+=dv
-        for m in('fL','fR'): P[m][:,:3]+=dv*torch.tensor([1.,1.,0.])
+        air=(W[:,2,3]>.5).float(); go=torch.stack([air*0+1,air*0+1,air],-1)
+        for m in('fL','fR'): P[m][:,:3]+=dv*go
     Zd=lambda p:((ap(W[:,:3,:3],p)+W[:,:3,3]-e)*d).sum(-1)
     z0={m:Zd(P0[m][:,:3]).detach() for m in('hL','hR','fL','fR')}; zh=Zd(P0['hip']).detach(); sc=act['k']; pl={sd:(P0['f'+sd][:,2]<.03).float() for sd in'LR'}
     acc=lambda x:((x[2:]-2*x[1:-1]+x[:-2])**2).sum() if T>2 else 0*x.sum()
@@ -111,8 +137,8 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
         # weak pull to the keyed pose: decides depth and everything the picture does not show
         zz=Zd(P['hip']); L=L+((zz-zh)**2).sum()*.5+sum(((Zd(P[m][:,:3])-z0[m]-(zz-zh))**2).sum()*(2.2 if m[0]=='h' else 1.6) for m in z0)
         L=L+((P['pelvis']-P0['pelvis'])**2).sum()*.00035+((P['chest']-P0['chest'])**2).sum()*.00030+((P['head']-P0['head'])**2).sum()*.00035+sum(((nz(P[m])-nz(P0[m]))**2).sum()*.12 for m in('eL','eR','kL','kR'))+sum(((P['f'+s][:,3:]-P0['f'+s][:,3:])**2).sum()*.00012 for s in'LR')
-        for s in'LR': z=P['f'+s][:,2]; L=L+(z.clamp(max=0)**2).sum()*60+(pl[s]*z**2).sum()*4.0
-        L=L+(torch.relu(st-1.0)**2).sum()*30
+        for s in'LR': z=P['f'+s][:,2]; L=L+((1-air)*z.clamp(max=0)**2).sum()*60+((1-air)*pl[s]*z**2).sum()*4.0
+        L=L+(torch.relu(st-1.0)**2).sum()*30+((1-S[:,[5,6,11,12]].max(1)[0])*(P['hip'][:,2]-P0['hip'][:,2])**2).sum()*12
         if int(ok.sum())>=3: L=L+((torch.log(c[:,2])-torch.log(zt))**2).sum()*6
         # smooth over time, more where nothing is seen
         L=L+acc(P['hip'])*8+acc(P['pelvis'])*.0035+acc(P['chest'])*.0035+acc(P['head'])*.0035+sum(acc(P[m][:,:3])*2.2 for m in('hL','hR','fL','fR'))+sum(acc(nz(P[m]))*1.2 for m in('eL','eR','kL','kR'))+sum(acc(P['f'+s][:,3:])*.0012 for s in'LR')

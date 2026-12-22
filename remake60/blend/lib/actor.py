@@ -12,7 +12,7 @@ def frame(o,y,z):
 SK='#26232E'; HL='#6A6780'
 SPEC=dict(
  hero=dict(k=1.0,hs=.74,skin=SK,top='#DB1B27',sh='#B2949C',leg='#24222E',shoe='#F6F3EE',mark='#D8202A',eye='#F7E8B8',mouth='#F3E2B4',cut='hoodie',line='#8E0F1B',string='#FFF4E6',hat='beanie',hatc='#CE1722',hatd='#A30F1C',w=1.0),
- rival=dict(k=1.27,hs=.78,skin='#312A36',top='#812DDB',sh='#B5A0C6',leg='#24222E',shoe='#EEF6F2',mark='#7C4BE0',eye='#B6FBEB',mouth='#C6FCF0',cut='hoodie',line='#4E1C98',string='#F4F0FF',hat='spikes',w=1.02),
+ rival=dict(k=1.27,hs=.78,skin='#312A36',top='#812DDB',sh='#B5A0C6',leg='#24222E',shoe='#EEF6F2',fs=.86,mark='#7C4BE0',eye='#B6FBEB',mouth='#C6FCF0',cut='hoodie',line='#4E1C98',string='#F4F0FF',hat='spikes',w=1.02),
  kid=dict(k=.68,hs=.90,skin='#372C3E',top='#F2BC45',sh='#C79C9C',leg='#3B3852',shoe='#FBF7F0',mark='#2F8F96',eye='#FFF8E6',mouth='#CFC6DA',cut='chevron',line='#9A5F2C',hat='helmet',w=.98),
  old=dict(k=.80,hs=.95,skin='#3A2D40',top='#EFE0B8',sh='#C9B4B0',leg='#3B3748',shoe='#25746C',mark='#E8D9A0',eye='#F6EFC8',mouth='#FFFFFF',cut='tunic',line='#A98E6C',hat='tufts',w=.98),
  woman=dict(k=.90,hs=.80,skin='#372C3E',top='#9A6394',sh='#B6A0B8',leg='#3A3550',shoe='#F6EFE8',mark='#C9B8C8',eye='#FFF6E6',mouth='#CFC6DA',cut='plain',line='#5E3A66',hat='pony',w=.92),
@@ -112,15 +112,18 @@ class Actor:
             for u in (g*62,g*-62): pts=[(u,hz-.06-i*.045) for i in range(15)]; v,f=ribbon(Lg,pts,.0055,.002); D.add(v,f,M['hl'],[q_ for (_,q) in pts for q_ in [W(q)]*2])
         old=s.c['cut']=='tunic'; ft='ft'+sd
         P=[(.062,.012,.060),(.058,.042,.092),(.02,.056,.097),(-.05,.056,.084),(-.12,.058,.066),(-.175,.052,.052),(-.207,.030,.036)] if not old else [(.070,.012,.055),(.064,.050,.095),(.02,.064,.115),(-.05,.070,.112),(-.12,.072,.095),(-.170,.060,.072),(-.200,.034,.050)]
-        b0=.012 if not old else .034; sh=[]
+        fs=s.c.get('fs',1); P=[(yy*fs,hw*fs,tz*fs) for yy,hw,tz in P]; b0=.012 if not old else .034; sh=[]
         for yy,hw,tz in P: sh.append([V((hx+qx*hw,yy,b0+max(0,qz)*(tz-b0))) for qx,qz in [(math.copysign(abs(math.cos(2*math.pi*j/16))**.8,math.cos(2*math.pi*j/16)),math.sin(2*math.pi*j/16)) for j in range(16)]])
         v,f=loft(sh); B.add(v,f,M['shoe'],ft)
-        ring=lambda zz,k,w=.060,l=.143:[V((hx+math.sin(t)*(w*k),-.070-math.cos(t)*l*k,zz)) for t in [2*math.pi*j/22 for j in range(22)]]
+        ring=lambda zz,k,w=.060,l=.143:[V((hx+math.sin(t)*(w*k*fs),-.070*fs-math.cos(t)*l*k*fs,zz*fs)) for t in [2*math.pi*j/22 for j in range(22)]]
         if old:
             sole=T('slipsole','#D9AE6A','#B898A0'); v,f=loft([ring(.0,.98,.074,.146),ring(.003,1,.074,.146),ring(.036,1,.074,.146),ring(.040,.94,.074,.146)]); B.add(v,f,sole,ft)
             for yy in(-.045,-.095): D.add(*loft([[V((hx+math.cos(a)*(.0725 if yy>-.06 else .074),yy+o,.034+math.sin(a)*((.117 if yy>-.06 else .108)-.034)+.002)) for a in [math.pi*j/12 for j in range(13)]] for o in(-.005,.005)],cap=False),M['mark'],ft)
         else:
-            v,f=loft([ring(0,.96),ring(.004,1),ring(.018,1),ring(.022,.95)]); B.add(v,f,M['shoe'],ft); v,f=box((hx+g*.054,-.105,.034),(.010,.040,.018)); D.add(v,f,M['mark'],ft); v,f=box((hx-g*.054,-.105,.034),(.010,.040,.018)); D.add(v,f,M['mark'],ft)
+            v,f=loft([ring(0,.96),ring(.004,1),ring(.018,1),ring(.022,.95)]); B.add(v,f,M['shoe'],ft); lc=T('shoelace','#BDB8BC','#A098B8')
+            for q in(1,-1):
+                v,f=box((hx+q*.044*fs,-.150*fs,.036*fs),(.016*fs,.036*fs,.020*fs)); D.add(v,f,M['mark'],ft)
+                for yy,zz in((-.035,.074),(-.062,.066),(-.089,.058)): v,f=box((hx+q*.047*fs,yy*fs,zz*fs),(.014*fs,.017*fs,.008*fs)); D.add(v,f,lc,ft)
             if s.c.get('round'): v,f=box((hx,-.10,.076),(.05,.085,.010)); D.add(v,f,M['mark'],ft)
     def costume(s,B,D):
         c=s.c;M=s.M; To=s.torsoS; cut=c['cut']; tw=lambda path:[w for (_,z) in path for w in [s.tw(z)]*2]

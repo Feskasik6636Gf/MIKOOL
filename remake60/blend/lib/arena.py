@@ -31,9 +31,9 @@ def crowd_mat(gain=1.0): return tex_mat('crowd','crowd.png',.62,'#4C74E8',gain,.
 import json as _j
 try: SET=_j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','arena_set.json')))
 except OSError: SET=dict(Rb=25.48,hb=1.38,R=[29.82,34.13,38.49,42.9,47.36],z=[5.81,11.44,16.97,22.37,27.66])
-def bowl(c,a0=0,a1=360,tiers=5,k=1.0,pre=''):
+def bowl(c,a0=0,a1=360,tiers=4,k=1.0,pre=''):
     """boards, stands and balconies; sizes solved from the reference (blend/arena_set.json), k scales the whole bowl"""
-    cm=bpy.data.materials.get('crowd') or crowd_mat(); bm=bpy.data.materials.get('boards') or tex_mat('boards','boards.png',.18); fm=bpy.data.materials.get('fascia') or tex_mat('fascia','fascia.png',.55,'#A9A2F0'); u=(a1-a0)/360; Rb,hb=SET['Rb'],1.12; o=[grid(pre+'boards',[(Rb*k,0),(Rb*k,hb*k)],bm,c,u=-10*u,a0=a0,a1=a1,n=int(160*u)+2)]; r0,z0=Rb+.15,hb-.02
+    cm=bpy.data.materials.get('crowd') or crowd_mat(); bm=bpy.data.materials.get('boards') or tex_mat('boards','boards.png',.18); fm=bpy.data.materials.get('fascia') or tex_mat('fascia','fascia.png',.55,'#A9A2F0'); u=(a1-a0)/360; Rb,hb=SET['Rb'],1.12; o=[grid(pre+'boards',[(Rb*k,0),(Rb*k,hb*k)],bm,c,u=-5*u,a0=a0,a1=a1,n=int(160*u)+2)]; r0,z0=Rb+.15,hb-.02
     for i in range(tiers):
         r1,zl=SET['R'][i],SET['z'][i]; g=1+.05*i; zt,zb=zl+.235*g+1.05*g,zl-.235*g-.62*g; L=math.hypot(r1+.35-r0,zb-z0); n=round(2*math.pi*(r0+r1)/2/.345/128); o.append(grid(f'{pre}tier{i}',[(r0*k,z0*k),((r1+.35)*k,(zb+.25)*k)],cm,c,u=-n*u,v=[.21*i,.21*i+L/.30/32],a0=a0,a1=a1,n=int(160*u)+2))
         o.append(grid(f'{pre}fascia{i}',[(r1*k,zb*k),(r1*k,zt*k)],fm,c,u=-round(2*math.pi*r1/38)*u,a0=a0,a1=a1,n=int(160*u)+2)); o.append(grid(f'{pre}apron{i}',[((r1+.6)*k,zb*k),(r1*k,zb*k)],toon.emit('apron','#1A1A44'),c,a0=a0,a1=a1,n=int(160*u)+2)); r0,z0=r1+.05,zt-.02
@@ -71,17 +71,17 @@ def build(col=None,roof=True,ring=(24,37)):
     me.materials.append(fl); f=bpy.data.objects.new('arena_floor',me); c.objects.link(f)
     Rb=SET['Rb']; _,(rt,zt)=bowl(c)
     if roof:
-        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=rt+4.5,zt+2.6; ring=(rt*.50,zt+9.5) if ring==(24,37) else ring; r2,z2=ring
+        rm=toon.emit('roofpanel','#272C5C'); rb=toon.emit('roofrib','#434C8C'); r1,z1=rt,zt+.05; ring=(SET.get('Rl',29.2),SET.get('zl',27.1)); r2,z2=ring
         grid('roof',[(r1,z1),(r2,z2)],rm,c,n=64); 
         for k in range(40):
             t0=k*9; w=.55; grid(f'rib{k}',[(r1-.3,z1),(r2+.2,z2-.2)],rb,c,n=1,a0=t0,a1=t0+w)
-        grid('ring',[(r2,z2),(r2,z2+2.2)],toon.emit('ringdark','#7C88C6'),c); lm=toon.emit('ringlamp','#F4FAFF',1.6)
-        for k in range(72): t=math.radians(k*5+1.2); grid(f'lamp{k}',[(r2-.15,z2+.3),(r2-.15,z2+1.9)],lm,c,n=2,a0=k*5+.5,a1=k*5+4.4)
+        grid('ring',[(r2,z2-.45),(r2,z2+.75)],toon.emit('ringdark','#7C88C6'),c); lm=toon.emit('ringlamp','#F4FAFF',1.6)
+        for k in range(72): t=math.radians(k*5+1.2); grid(f'lamp{k}',[(r2-.12,z2-.36),(r2-.12,z2+.62)],lm,c,n=2,a0=k*5+.5,a1=k*5+4.4)
         import random; rd=random.Random(3); sm=toon.emit('star','#DCE4FF'); vs=[];fs=[]
         for _ in range(260):
-            a=rd.random()*6.28; r=95*math.sqrt(rd.random()); q=rd.choice((.10,.14,.22)); x,y=r*math.cos(a),r*math.sin(a); n=len(vs); vs+=[(x-q,y,119),(x,y-q,119),(x+q,y,119),(x,y+q,119)]; fs.append((n,n+1,n+2,n+3))
+            a=rd.random()*6.28; r=70*math.sqrt(rd.random()); q=rd.choice((.05,.07,.12)); x,y=r*math.cos(a),r*math.sin(a); n=len(vs); vs+=[(x-q,y,59),(x,y-q,59),(x+q,y,59),(x,y+q,59)]; fs.append((n,n+1,n+2,n+3))
         me=bpy.data.meshes.new('stars'); me.from_pydata(vs,[],fs); me.materials.append(sm); c.objects.link(bpy.data.objects.new('stars',me)); 
-        me=bpy.data.meshes.new('sky'); me.from_pydata([(-160,-160,120),(160,-160,120),(160,160,120),(-160,160,120)],[],[(0,1,2,3)]); me.materials.append(toon.emit('nightsky','#0E1238')); c.objects.link(bpy.data.objects.new('sky',me))
+        me=bpy.data.meshes.new('sky'); me.from_pydata([(-420,-420,60),(420,-420,60),(420,420,60),(-420,420,60)],[],[(0,1,2,3)]); me.materials.append(toon.emit('nightsky','#0E1238')); c.objects.link(bpy.data.objects.new('sky',me))
     return c
 def camera(name='CAM'):
     c=bpy.data.cameras.new(name); o=bpy.data.objects.new(name,c); bpy.context.scene.collection.objects.link(o); c.sensor_width=36; c.clip_end=600; bpy.context.scene.camera=o; return o
