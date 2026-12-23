@@ -1,55 +1,107 @@
-"""Shop interior: counter in front (top z=.98), hero stands behind it at y=0 facing -Y."""
-import bpy, math, random
+"""Shop interior, measured with scripts/20_market_fit.py: back edge of the counter is y=0, its top z=.98; the hero stands behind it."""
+import bpy, math
 from mathutils import Vector as V, Matrix
-import toon, props
+import toon, props, geo
 from toon import toon as T, emit
-from props import Mesh, empty, tx, TEX
+from props import Mesh, tx, TEX
 from city import *
+L_=V((-.50,-.62,.60)).normalized()
+def mixc(a,b,t): A=[int(a[i:i+2],16) for i in(1,3,5)]; B=[int(b[i:i+2],16) for i in(1,3,5)]; return '#%02X%02X%02X'%tuple(int(p+(q-p)*t) for p,q in zip(A,B))
+def flat(c): return emit('mkf_'+c,c)
+def gem(m,c,r,tones,rot=0,n=7):
+    """cut-gem fruit: big flat facets in four baked tones"""
+    ring=[(-90,0),(-55,.5),(-12,0),(30,.5),(62,0),(90,0)]; P=[]
+    for el,o in ring: P.append([V((math.cos(R(el))*math.cos(2*math.pi*(k+o)/n+rot),math.cos(R(el))*math.sin(2*math.pi*(k+o)/n+rot),math.sin(R(el))*.93)) for k in range(n)])
+    for i in range(len(P)-1):
+        for k in range(n):
+            for f in((P[i][k],P[i][(k+1)%n],P[i+1][(k+1)%n],P[i+1][k]),):
+                q=[p for j,p in enumerate(f) if all((p-g).length>1e-4 for g in f[:j])]
+                if len(q)<3: continue
+                nn=sum(q,V()).normalized(); d=nn.dot(L_); t=tones[0 if d>.80 else 1 if d>.42 else 2 if d>-.05 else 3]; m.add([V(c)+p*r for p in q],[list(range(len(q)))],flat(t))
+def jar8(m,x,y,z,col,h=.225,r=.080):
+    """shelf jar: prism with a few flat tones, paper label with a dot, yellow lid"""
+    A=[-92,-58,-28,34,66,92]; tn=[mixc(col,'#FFFFFF',.22),mixc(col,'#FFE9C0',.38),col,mixc(col,'#1A2A50',.10),mixc(col,'#2A1A50',.30)]; ln=['#C9C6A8','#E9E0BC','#DDD5B2','#D0C6A6','#A89E96']
+    def ring(rr,zz): return [V((x+rr*math.sin(R(a)),y-rr*math.cos(R(a)),z+zz*h)) for a in A]
+    for (r0,z0),(r1,z1),c in(((r*.90,0),(r,.05),tn),((r,.05),(r,.22),tn),((r*1.01,.22),(r*1.01,.60),ln),((r,.60),(r,.68),tn),((r,.68),(r*.66,.84),tn)):
+        a,b=ring(r0,z0),ring(r1,z1)
+        for k in range(5): m.quad(a[k],a[k+1],b[k+1],b[k],flat(c[k]))
+    a,b=ring(r*.70,.83),ring(r*.70,.985)
+    for k,c in enumerate(('#F0C860','#F7D478','#DDA23C','#CC8E30','#A86C2C')): m.quad(a[k],a[k+1],b[k+1],b[k],flat(c))
+    m.quad(*[V((x+g*r*.7,y-q,z+.985*h)) for g,q in((-1,0),(1,0),(.55,r*.6),(-.55,r*.6))],flat('#F7DC8A'))
+    c=V((x-r*.30,y-r*.95,z+.41*h)); d=V((-.30,-.95,0)).normalized(); s=V((-d.y,d.x,0)); m.add([c+d*.012+(s*math.cos(2*math.pi*k/12)+V((0,0,1))*math.sin(2*math.pi*k/12))*r*.40 for k in range(12)],[list(range(12))],flat(mixc(col,'#8A3A20',.12)))
+def cbox(m,c,d,front,top,side,side2=None,bev=0):
+    """box with its own flat colour per visible face"""
+    x,y,z=c; a,b,h=d[0]/2,d[1]/2,d[2]/2; m.quad((x-a,y-b,z-h),(x+a,y-b,z-h),(x+a,y-b,z+h),(x-a,y-b,z+h),flat(front)); m.quad((x-a,y-b,z+h),(x+a,y-b,z+h),(x+a,y+b,z+h),(x-a,y+b,z+h),flat(top)); m.quad((x-a,y+b,z-h),(x-a,y-b,z-h),(x-a,y-b,z+h),(x-a,y+b,z+h),flat(side)); m.quad((x+a,y-b,z-h),(x+a,y+b,z-h),(x+a,y+b,z+h),(x+a,y-b,z+h),flat(side2 or side)); m.quad((x-a,y-b,z-h),(x-a,y+b,z-h),(x+a,y+b,z-h),(x+a,y-b,z-h),flat(side))
+def rbox(m,x0,x1,z0,z1,y,mat,b=.03,n=4):
+    """flat plate with round corners"""
+    q=[]
+    for cx,cz,a0 in((x1-b,z1-b,0),(x0+b,z1-b,90),(x0+b,z0+b,180),(x1-b,z0+b,270)): q+=[(cx+b*math.cos(R(a0+90*k/n)),y,cz+b*math.sin(R(a0+90*k/n))) for k in range(n+1)]
+    m.add(q,[list(range(len(q)))],mat)
+def soft(c,x,y,w,d,k='',z=.9815):
+    m=Mesh(); m.quad((x-w/2,y-d/2,z),(x+w/2,y-d/2,z),(x+w/2,y+d/2,z),(x-w/2,y+d/2,z),emit('mk_soft'+k,tex=TEX+f'soft{k}.png',alpha=True)); return m.obj('mk_soft',c,recalc=False)
 def build():
-    c=bpy.data.collections.new('MARKET'); bpy.context.scene.collection.children.link(c); A={'col':c}; Y=1.9
-    te=T('mk_t','#157A84','#8E8AB4'); td=T('mk_d','#0F5866','#8E8AB4'); wd=T('mk_w','#E09A55','#B08898',thr=-.3); w2=T('mk_w2','#B8703C','#B08898'); hd=emit('mk_h','#F7C244'); nv=T('mk_n','#142A48','#8E8AB4'); ln=emit('mk_l','#4FB6BC')
-    m=Mesh(); m.quad((-6,Y+.5,0),(0.62,Y+.5,0),(0.62,Y+.5,4),(-6,Y+.5,4),emit('mk_wall','#5FA7AC')); m.quad((3.6,Y+.5,0),(6,Y+.5,0),(6,Y+.5,4),(3.6,Y+.5,4),emit('mk_wall','#5FA7AC')); m.quad((.6,Y+.5,0),(3.6,Y+.5,0),(3.6,Y+.5,1.25),(.6,Y+.5,1.25),emit('mk_wall','#5FA7AC'))
-    tl=[emit(f'tile{k}',q) for k,q in enumerate(('#79BFC0','#6BB3B6','#86C9C6'))]; rd=random.Random(3)
-    for i in range(24):
-        for j in range(9): x=-5.2+i*.25+(.125 if j%2 else 0); (x<.45) and m.quad(*[(x+a,Y+.49,1.20+j*.135+b) for a,b in((0,0),(.24,0),(.24,.125),(0,.125))],rd.choice(tl))
-    m.box((0,Y+.18,1.10),(12,.68,.09),wd,bev=.02); m.box((0,Y+.22,.52),(12,.56,1.06),nv)
-    for k in range(12): x=-5.2+.90*k; m.box((x,Y-.075,.80),(.84,.05,.44),te,bev=.02); m.box((x,Y-.11,.90),(.30,.03,.035),hd,bev=.01); m.box((x,Y-.075,.32),(.84,.05,.46),te,bev=.02)
-    for k in range(3): x=-1.35+.80*k; m.box((x,Y+.25,2.92),(.78,.5,1.15),te,bev=.03); m.box((x,Y-.012,2.92),(.66,.03,1.02),td,bev=.02); m.box((x+.10,Y-.04,2.46),(.26,.03,.035),hd,bev=.01)
-    m.quad((-1.7,Y+.1,2.32),(.55,Y+.1,2.32),(.55,Y+.1,2.36),(-1.7,Y+.1,2.36),emit('mk_led','#FFF0C0',1.2)); m.obj('mk_back',c)
-    # window with the street
-    w=Mesh(); w.quad((.5,5.6,.9),(5.4,5.6,.9),(5.4,5.6,4.2),(.5,5.6,4.2),emit('mk_sky',tex=TEX+'sky_dusk.png'),((.1,.1),(.5,.1),(.5,.75),(.1,.75)))
-    for x,h,ww in((.7,2.0,.5),(1.3,2.35,.6),(1.95,2.05,.6),(2.7,2.45,.8),(3.5,2.2,.7),(4.3,2.5,.8)):
-        w.box((x,5.4,h/2),(ww,.1,h),emit('mk_b1','#D8899A')); [w.box((x-ww/2+.12+.15*i,5.33,h-.18-.2*j),(.07,.01,.10),emit('mk_b2','#F7C49A')) for i in range(int(ww/.17)) for j in range(4)]
-    for x in(.62,1.95,3.3): w.box((x,Y+.45,2.4),(.085,.12,2.4),nv)
-    w.box((2.0,Y+.42,1.22),(2.9,.2,.10),wd)
-    for k in range(14): a=.60+k*.21; w.quad((a,Y+.05,2.62),(a+.21,Y+.05,2.62),(a+.21,Y+.30,3.05),(a,Y+.30,3.05),emit('mk_aw'+str(k%2),('#F08A4A','#FFF0D0')[k%2]))
+    c=bpy.data.collections.new('MARKET'); bpy.context.scene.collection.children.link(c); A={'col':c}; Y=2.17; F=flat
+    # wall, tiles with the light of the hidden lamp, window
+    m=Mesh(); m.quad((-1.42,2.34,1.16),(.30,2.34,1.16),(.30,2.34,2.20),(-1.42,2.34,2.20),emit('mk_tile',tex=TEX+'mk_tiles.png')); m.quad((-5,Y+.1,0),(-1.42,Y+.1,0),(-1.42,Y+.1,4),(-5,Y+.1,4),F('#184B6C')); m.quad((-5,Y+.18,0),(6,Y+.18,0),(6,Y+.18,1.2),(-5,Y+.18,1.2),F('#40305A'))
+    m.box((.322,Y+.02,2.2),(.062,.20,2.9),F('#3E2F55')); m.box((.274,Y-.03,1.68),(.013,.012,1.0),F('#F5DE92')); m.box((.291,Y-.01,1.68),(.020,.05,1.0),F('#241F3C'))
+    for k in range(-3,2):   # wall cupboards
+        x=-.0365-.675*(1-k); m.box((x,2.26,2.78),(.675,.20,1.10),F('#26304C')); m.box((x,2.15,2.79),(.632,.03,1.05),F('#1F6E86'),bev=.012); rbox(m,x-.288,x+.288,2.286,3.2,2.132,F('#2A90A5'),.02); m.box((x+.01,2.115,2.312),(.150,.03,.040),F('#F2C544'),bev=.012)
+    m.box((-.56,2.25,2.212),(1.72,.20,.030),F('#26233E')); m.box((-.56,2.143,2.192),(1.72,.012,.022),emit('mk_led','#FFE9A0',1.05)); m.box((-.56,2.25,2.166),(1.72,.19,.030),F('#2B2644'))
+    # lower cupboards, worktop
+    m.box((0,2.02,.55),(12,.30,1.10),F('#40305A'))
+    for k in range(-5,7):
+        x=-.905+.784*k; m.box((x,1.875,.88),(.735,.05,.37),F('#1D5670'),bev=.012); m.quad((x+.05,1.847,.70),(x+.36,1.847,.70),(x+.36,1.847,1.058),(x+.20,1.847,1.058),F('#2B5C72')); m.box((x+.02,1.835,1.025),(.262,.03,.030),F('#EFC04A'),bev=.010)
+    m.box((0,2.09,1.120),(12,.50,.075),F('#C8703A')); m.quad((-6,1.843,1.1585),(6,1.843,1.1585),(6,2.34,1.1585),(-6,2.34,1.1585),F('#E08848')); m.box((0,1.843,1.147),(12,.010,.018),F('#F8DE96')); m.quad((-6,1.848,1.03),(6,1.848,1.03),(6,1.845,1.084),(-6,1.845,1.084),F('#33264A'))
+    m.box((3.15,Y+.0,1.205),(5.6,.10,.09),F('#7A4A5E')); m.box((3.15,Y-.055,1.243),(5.6,.012,.016),F('#F0C878'))
+    # window bars; the awning outside
+    m.box((3.15,Y-.0,2.44),(5.6,.14,.088),F('#73405B')); m.box((3.15,Y-.075,2.486),(5.6,.012,.020),F('#F5DE92'))
+    for x in(1.595,3.02): m.box((x,Y-.03,2.6),(.185,.20,2.8),F('#47335E')); m.box((x-.05,Y-.131,2.6),(.085,.006,2.8),F('#2E2750')); m.box((x+.008,Y-.135,2.6),(.017,.012,2.8),F('#F0D48C'))
+    for k in range(-2,14): x=.573+.284*k; m.quad((x,Y+.18,2.565),(x+.284,Y+.18,2.565),(x+.284,Y+.18,3.6),(x,Y+.18,3.6),F('#FBFEC7' if k%2 else '#FEA668'))
+    m.obj('mk_back',c,recalc=False)
+    w=Mesh(); Q=5.4; w.quad((-1.5,Q+.6,.8),(7.5,Q+.6,.8),(7.5,Q+.6,4.2),(-1.5,Q+.6,4.2),emit('mk_sky',tex=TEX+'sky_shop.png',fogged=False),((0,0),(1,0),(1,1),(0,1)))
+    w.ball((2.32,Q+.4,1.96),.16,F('#FFF0B8'),18)
+    for i,(x,h,ww,cb,cw) in enumerate(((.10,2.1,.6,'#B582B0','#FBCF9C'),(.90,2.22,.68,'#D98AA0','#F7C49A'),(1.72,1.98,.96,'#B582B0','#FBCF9C'),(1.50,2.07,.29,'#A878AC','#B582B0'),(2.48,2.23,.53,'#C887A4','#F7C49A'),(2.93,1.95,.5,'#A878AC','#C48AB4'),(3.39,2.14,.57,'#A070AC','#B582B0'),(4.15,2.97,.88,'#D8A0AC','#FFDC8C'),(5.0,2.2,.7,'#B582B0','#F7C49A'),(5.8,2.45,.8,'#C887A4','#FBCF9C'))):
+        y=Q-.02*i; w.quad((x-ww/2,y,0),(x+ww/2,y,0),(x+ww/2,y,h),(x-ww/2,y,h),F(cb)); w.quad((x-ww/2-.02,y-.004,h-.045),(x+ww/2+.02,y-.004,h-.045),(x+ww/2+.02,y-.004,h),(x-ww/2-.02,y-.004,h),F(mixc(cb,'#6A4A8A',.25)))
+        if ww>.4:
+            for a in range(int(ww/.20)):
+                for b in range(8):
+                    if (a*3+b*5+i)%4==0: continue
+                    q=x-ww/2+.07+.20*a; z=h-.22-.20*b; w.quad((q,y-.006,z),(q+.09,y-.006,z),(q+.09,y-.006,z+.11),(q,y-.006,z+.11),F(cw if (a+b*2+i)%3 else mixc(cb,'#6A4A8A',.3)))
     w.obj('mk_win',c,recalc=False)
-    # tins on the back counter
-    for k,(x,q) in enumerate(((-.62,'#E07A3E'),(-.38,'#2FA9B0'),(-.14,'#8A5AA8'),(-3.0,'#E07A3E'),(-2.76,'#2FA9B0'),(-2.52,'#8A5AA8'))):
-        t=Mesh(); t.lathe((x,Y-.02,1.145),(0,0,1),[(0,.092),(.26,.092)],T('tin'+q,q,'#9A84B0'),20); t.lathe((x,Y-.02,1.405),(0,0,1),[(0,.098),(.035,.098)],nv,20); t.box((x,Y-.118,1.27),(.10,.012,.10),emit('mk_lab','#FFF0D0'),bev=.0); t.obj('tin',c,None,.007)
-    # product shelf on the left with the MARKET sign
-    s=Mesh(); X=-1.52; ys=.95; s.box((X,ys+.30,1.55),(1.40,.08,2.6),td); 
-    for g in(-1,1): s.box((X+g*.70,ys+.05,1.55),(.06,.52,2.6),te)
-    cs=('#F0776A','#F2A03C','#84C84E','#4FB6C8','#A070C8')
-    for r,z in enumerate((.98,1.36,1.74,2.12)):
-        s.box((X,ys+.03,z),(1.40,.52,.05),ln); s.box((X,ys-.235,z-.02),(1.42,.02,.09),te)
-        for q in(-.45,.0,.45): s.box((X+q,ys-.25,z-.02),(.17,.012,.055),hd)
-        for i in range(7):
-            q=cs[(i//2+r*2)%5]; x=X-.57+.19*i; s.lathe((x,ys-.12,z+.026),(0,0,1),[(0,.062),(.012,.070),(.16,.070),(.185,.052),(.20,.052)],T('pj'+q,q,'#A890B0'),14); s.lathe((x,ys-.12,z+.226),(0,0,1),[(0,.058),(.035,.058)],hd,14); s.box((x,ys-.193,z+.105),(.075,.012,.075),emit('mk_lab','#FFF0D0')); s.box((x,ys-.20,z+.105),(.034,.006,.034),T('pj'+q,q,'#A890B0'))
-    s.obj('mk_shelf',c,None,.007); g=Mesh(); g.box((X-.02,ys-.28,2.62),(1.46,.16,.40),T('mk_sg','#0E4C54','#8E8AB4'),bev=.05); [g.box((X-.02,ys-.365,2.62+q),(1.34,.012,.018),ln) for q in(-.165,.165)]; g.obj('mk_sign',c,None,.012)
-    t=Mesh(); t.quad((X-.42,ys-.372,2.50),(X+.38,ys-.372,2.50),(X+.38,ys-.372,2.74),(X-.42,ys-.372,2.74),emit('mk_mt',tex=TEX+'market.png')); t.obj('mk_mt',c,recalc=False)
-    M=lambda c0,k,d=(0,0,0):Matrix.Translation(V(c0)+V(d))@Matrix.Scale(k,4)@Matrix.Translation(-V(c0))
-    for n in('mk_shelf','mk_sign','mk_mt'): o=bpy.data.objects[n]; o.matrix_basis=M((-.82,ys,2.12),1.37,(0 if n=='mk_shelf' else .16,0,-.32 if n=='mk_shelf' else -.68))@o.matrix_basis
-    # counter, register, crate
-    k=Mesh(); k.quad((-4,-1.4,.98),(4,-1.4,.98),(4,-.17,.98),(-4,-.17,.98),emit('mk_ct',tex=TEX+'counter.png'),((0,0),(2,0),(2,.6),(0,.6))); k.box((0,-.16,.94),(8,.03,.08),w2); k.box((0,-.8,.45),(8,1.2,.9),nv); k.obj('mk_counter',c)
-    r=Mesh(); b=T('rg_b','#2FB8C0','#8E8AC0'); n=T('rg_n','#17213F','#8E8AB4'); X=1.12; yy=-.55; r.box((X,yy,1.02),(.82,.56,.10),n,bev=.03); r.box((X,yy+.05,1.14),(.76,.44,.17),b,bev=.04); r.poly([(X-.36,yy-.20,1.20),(X-.36,yy+.18,1.20),(X-.36,yy+.18,1.31)],(.72,0,0),b); r.box((X-.10,yy+.12,1.38),(.09,.07,.26),n); r.box((X-.10,yy+.08,1.63),(.62,.10,.34),n,bev=.05); r.box((X-.10,yy+.02,1.63),(.52,.02,.25),T('rg_s','#0E3A48','#8E8AB4'),bev=.01)
-    for i in range(6):
-        for j in range(3): r.box((X-.25+.10*i,yy-.13+.09*j,1.235+.026*j),(.078,.066,.03),emit('rg_k','#FFF4DC'))
-    r.box((X+.30,yy+.10,1.42),(.18,.02,.26),emit('rg_p','#FFF4DC')); [r.box((X+.30,yy+.085,1.48-.04*i),(.12,.006,.010),emit('rg_l','#B09AA0')) for i in range(5)]
-    o1=r.obj('mk_reg',c,None,.011); o2=text('$ 2.99',.155,emit('rg_t','#A8F5B8',1.15),c,(X-.10,yy+.008,1.625),(R(90),0,0))
-    for o in(o1,o2): o.matrix_basis=M((1.12,-.55,.98),.70,(-.14,0,0))@o.matrix_basis
-    q=Mesh(); X=-1.28; yy=-.72
-    for i in range(3): q.box((X,yy-.30,1.05+.13*i),(.80,.035,.115),w2); [q.box((X+g*.40,yy,1.05+.13*i),(.035,.60,.115),w2) for g in(1,-1)]
-    for g in(1,-1): q.box((X+g*.37,yy-.33,1.18),(.07,.03,.42),T('mk_w3','#9A5A34','#B08898')); [q.ball((X+g*.37,yy-.35,1.05+.13*i),.013,nv,8) for i in range(3)]
-    for i in range(18): a=i%5; q.ball((X-.30+.155*a+.05*((i//5)%2),yy-.18+.14*(i//5),1.34+.075*math.sin(i*2.1)+.05*(i//5)),.095,T('fr_y','#F6B63A','#C08A98',.3) if i%3 else T('fr_o','#F08A2E','#C08A98',.3),12)
-    o=q.obj('mk_crate',c,None,.011); o.matrix_basis=M((-1.28,-.72,.98),.86,(.20,0,-.02))@o.matrix_basis; toon.set_light((-.40,-.65,.65),'#FFF6EC'); toon.set_fog('#F0A08C',50,120,0); bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#F0B090'); return A
+    # tins under the lamp
+    for x,q in((-.896,'#E0763A'),(-.660,'#2FA9B4'),(-.424,'#7E4F98')):
+        t=Mesh(); A_=[-92,-55,-22,30,62,92]; y=2.0; tn=[mixc(q,'#FFFFFF',.10),mixc(q,'#FFFFFF',.32),q,mixc(q,'#20204A',.10),mixc(q,'#20204A',.32)]
+        for k in range(5):
+            a,b=[V((x+.098*math.sin(R(g)),y-.098*math.cos(R(g)),0)) for g in A_[k:k+2]]; t.quad(a+V((0,0,1.155)),b+V((0,0,1.155)),b+V((0,0,1.425)),a+V((0,0,1.425)),F(tn[k])); a2,b2=[V((x+.103*math.sin(R(g)),y-.103*math.cos(R(g)),0)) for g in A_[k:k+2]]; t.quad(a2+V((0,0,1.42)),b2+V((0,0,1.42)),b2+V((0,0,1.455)),a2+V((0,0,1.455)),F('#241F48' if k!=1 else '#3A3466'))
+        for r0,r1,z_,q_,yy in((.056,.060,1.285,'#F6E7C8',-.1005),(.030,.022,1.300,q,-.1025)): t.add([(x-.010+r0*math.cos(2*math.pi*k/20),y+yy,z_+r1*math.sin(2*math.pi*k/20)) for k in range(20)],[list(range(20))],F(q_))
+        t.obj('tin',c,recalc=False)
+    # tall shelf with the sign
+    s=Mesh(); yf=1.118; cs=dict(r='#EE7A6C',o='#E8923C',a='#F0A850',g='#6FA83C',G='#5AA860',t='#38A8BC',p='#9A5CAE',P='#8E5AB0'); s.quad((-3.4,yf+.42,.2),(-.88,yf+.42,.2),(-.88,yf+.42,2.4),(-3.4,yf+.42,2.4),F('#221F48')); cbox(s,(-.915,yf+.24,1.36),(.075,.46,1.62),'#1C5478','#2A78A0','#1F4A72','#1C4468')
+    for z,row in((1.874,'aroagG'),(1.552,'gtprao'),(1.221,'pgGtPr'),(.89,'taogpr')):
+        s.quad((-3.4,yf-.002,z),(-.955,yf-.002,z),(-.955,yf+.42,z),(-3.4,yf+.42,z),F('#1D3A62')); s.quad((-3.4,yf-.004,z-.062),(-.955,yf-.004,z-.062),(-.955,yf-.004,z-.012),(-3.4,yf-.004,z-.012),F('#327CA1')); s.quad((-3.4,yf-.005,z-.014),(-.955,yf-.005,z-.014),(-.955,yf-.005,z+.002),(-3.4,yf-.005,z+.002),F('#62C2DA')); s.quad((-.955,yf-.004,z-.062),(-.955,yf+.1,z-.062),(-.955,yf+.1,z),(-.955,yf-.004,z),F('#24587E'))
+        for k,ch in enumerate(row): jar8(s,-1.127-.1945*(5-k),yf+.10,z+.002,cs[ch])
+        for x in(-1.24,-1.80,-2.36): rbox(s,x-.081,x+.081,z-.068,z-.008,yf-.012,F('#F6C64A'),.008); [s.quad((x+q-.012,yf-.014,z-.049),(x+q+.012,yf-.014,z-.049),(x+q+.012,yf-.014,z-.025),(x+q-.012,yf-.014,z-.025),F('#3A2A4A')) for q in(-.02,.02)]
+    s.obj('mk_shelf',c,recalc=False)
+    g=Mesh(); g.box((-1.965,yf+.13,2.262),(2.04,.30,.262),F('#241F3E'),bev=.05); rbox(g,-2.95,-.948,2.130,2.392,yf-.036,F('#241F3E'),.05); rbox(g,-2.95,-.965,2.145,2.378,yf-.040,F('#2A9A9E'),.045); rbox(g,-2.93,-.985,2.162,2.361,yf-.044,F('#184156'),.036); g.quad((-1.72,yf-.048,2.193),(-1.19,yf-.048,2.193),(-1.19,yf-.048,2.334),(-1.72,yf-.048,2.334),emit('mk_mt',tex=TEX+'market.png',alpha=True),((0,0),(1,0),(1,1),(0,1))); g.obj('mk_sign',c,recalc=False)
+    # counter
+    k=Mesh(); k.quad((-4,-2.0,.98),(4,-2.0,.98),(4,0,.98),(-4,0,.98),emit('mk_ct',tex=TEX+'counter.png'),((0,0),(2,0),(2,.55),(0,.55))); k.box((0,.01,.94),(8,.02,.08),F('#402F4D')); p0,p1=V((-.02,-.245,.9808)),V((.62,-.785,.9808)); q=V((.032,.036,0)); k.quad(p0,p1,p1+q*1.4,p0+q*.6,F('#C4713F')); p0,p1=V((-.72,-.62,.9808)),V((-.30,-.98,.9808)); k.quad(p0,p1,p1+q*1.4,p0+q*.8,F('#C4713F')); k.obj('mk_counter',c,recalc=False)
+    # till
+    r=Mesh(); X0,X1=.517,1.42; r.poly([(X0-.02,-0.665,.985),(X0-.02,-0.265,.985),(X0-.02,-0.235,1.10),(X0-.02,-0.665,1.075)],(X1-X0,0,0),F('#1E1B39')); r.poly([(X0,-0.62,1.075),(X0,-0.235,1.085),(X0,-0.235,1.20),(X0,-0.585,1.165),(X0,-0.62,1.155)],(X1-X0,0,0),F('#1F4F7E')); r.poly([(X0,-0.485,1.16),(X0,-0.235,1.18),(X0,-0.235,1.297),(X0,-0.435,1.299),(X0,-0.485,1.288)],(X1-X0,0,0),F('#3A94BC'))
+    r.quad((X0+.004,-0.621,1.072),(X1,-0.621,1.072),(X1,-0.621,1.156),(X0+.004,-0.621,1.156),F('#257690')); r.quad((X0+.004,-0.621,1.156),(X1,-0.621,1.156),(X1,-0.49,1.176),(X0+.004,-0.49,1.176),F('#1F5F80')); r.quad((X0+.004,-0.4865,1.172),(X1,-0.4865,1.172),(X1,-0.4865,1.286),(X0+.004,-0.4865,1.286),F('#43C5C3')); r.quad((X0+.02,-0.4865,1.286),(X1,-0.4865,1.286),(X1,-0.435,1.3005),(X0+.02,-0.435,1.3005),F('#8CF0E4')); r.quad((X0+.004,-0.435,1.3005),(X1,-0.435,1.3005),(X1,-0.235,1.2985),(X0+.004,-0.235,1.2985),F('#50D8D0'))
+    for j,(y0,z0) in enumerate(((-0.605,1.160),(-0.53,1.172))):
+        for i in range(9): x=X0+.05+.098*i; cbox(r,(x+.035,y0+.026,z0+.012),(.074,.044,.026),'#B9C6E0','#F2F6FA','#8EA4C8')
+    r.quad((X0+.12,-0.6665,1.030),(X1,-0.6665,1.030),(X1,-0.6665,1.050),(X0+.12,-0.6665,1.050),F('#14122B')); cbox(r,(.592,-.43,1.37),(.062,.05,.16),'#1F1E3E','#1F1E3E','#2C2A50','#15142E')
+    x0,x1,z0,z1=.356,.818,1.432,1.657; r.box(((x0+x1)/2,-.43,(z0+z1)/2),(x1-x0,.10,z1-z0),F('#181639'),bev=.04); rbox(r,x0,x1,z0,z1,-.485,F('#181639'),.05); rbox(r,x0+.036,x1-.014,z0+.019,z1-.019,-.488,F('#2B9AA0'),.030); rbox(r,x0+.043,x1-.020,z0+.026,z1-.026,-.490,F('#124050'),.024)
+    cbox(r,(.955,-.24,1.312),(.23,.10,.026),'#241F3C','#3A3458','#241F3C'); r.quad((.860,-.245,1.320),(1.000,-.245,1.320),(1.005,-.230,1.478),(.862,-.230,1.478),F('#F3E2B8')); [r.quad((.880+q0,-.252+.0012*i,1.36+.020*i),(.980+q1,-.252+.0012*i,1.36+.020*i),(.980+q1,-.252+.0012*i,1.3645+.020*i),(.880+q0,-.252+.0012*i,1.3645+.020*i),F('#5A3A6A')) for i,(q0,q1) in enumerate(((0,0),(.012,-.012),(0,0),(.012,-.03),(0,-.02)))]
+    r.obj('mk_reg',c,None,.0035,recalc=False); text('$ 2.99',.100,emit('rg_t','#A9F2C0',1.03),c,(.601,-.494,1.536),(R(90),0,0))
+    # crate with fruit
+    q=Mesh(); X1=-.650; X0=-1.55; ya,yb=-.80,-.56
+    for z in(1.021,1.121): cbox(q,((X0+X1-.03)/2,ya-.012,z),(X1-X0-.03,.028,.094),'#C9783F','#E29A5C','#8A4A30'); q.quad((X0,ya-.0268,z-.044),(X1-.03,ya-.0268,z-.044),(X1-.03,ya-.0268,z-.030),(X0,ya-.0268,z-.030),F('#A85F34')); q.add([(X1-.085+.011*math.cos(2*math.pi*k/12),ya-.028,z+.011*math.sin(2*math.pi*k/12)) for k in range(12)],[list(range(12))],F('#28243E'))
+    cbox(q,(X1-.015,(ya+yb)/2,1.105),(.045,yb-ya+.03,.250),'#8E4638','#A4574A','#7A3A34','#813D39'); [cbox(q,(X1+.010,yb+.006,z),(.030,.022,.075),'#BB745A','#D08A60','#A05A40') for z in(1.021,1.121)]
+    q.obj('mk_crate',c,None,.0035,recalc=False); f=Mesh(); O=('#FFC46A','#F59034','#EC7A2A','#A8502A'); Yl=('#FFE67C','#F6C63E','#DDA030','#96702A'); lf=T('mk_leaf','#4FA045','#2F7A48',thr=.1)
+    for i,(x,y,z,o,rt) in enumerate(((-.790,-.70,1.170,0,.2),(-.960,-.70,1.175,1,.9),(-1.125,-.70,1.165,0,.5),(-1.29,-.70,1.17,1,1.3),(-.800,-.60,1.262,0,.6),(-.965,-.60,1.300,1,.1),(-1.13,-.60,1.262,0,1.0),(-1.29,-.60,1.30,1,.4),(-.88,-.55,1.18,1,.3),(-1.05,-.55,1.19,0,.8))):
+        gem(f,(x,y,z),.096,Yl if o else O,rt); a=V((x-.045,y-.05,z+.108)); 
+        if i<8: b=a+V((.085,-.012,-.030 if i%2 else .02)); v,fc=geo.loft(geo.tube(a,b,geo.round_prof((b-a).length,.021,5),10)); f.add(v,fc,lf,smooth=True)
+        p=V((x-.050,y-.088,z+.040)); f.quad(p,p+V((.026,-.006,.014)),p+V((.030,-.002,.024)),p+V((.002,.004,.012)),F('#FFF2C8'))
+    f.obj('mk_fruit',c,None,.0035,recalc=False)
+    soft(c,-.63,-.66,.32,.44); soft(c,.50,-.44,.34,.60); A['js']=soft(c,0,0,.42,.26); A['hs']=soft(c,0,0,.30,.20); toon.set_light((-.40,-.65,.65),'#FFF6EC'); toon.set_fog('#F0A08C',50,120,0); bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#F0B090'); return A

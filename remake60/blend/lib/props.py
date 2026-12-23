@@ -216,7 +216,7 @@ def car(col,color,name='car',k=1.0,back=True):
     m.obj(name+'_b',col,e,.014); e.scale=(k,)*3; return e
 def jar(col,name='jar',parent=None,h=.27,r=.088,split=True,market=False):
     """origin at the bottom centre; label faces -Y. returns (jar, lid)"""
-    e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#9CCB3C' if market else '#74A04C','#8FA070',.0,thr=-.25); g2=emit('jar_hl','#DDF59A' if market else '#A9C47C'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#4F7A3A','#8FA070')
+    r=.0976 if market else r; e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#9CCB3C' if market else '#74A04C','#8FA070',.0,thr=-.25); g2=emit('jar_hl','#DDF59A' if market else '#A9C47C'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#4F7A3A','#8FA070')
     m.lathe((0,0,0),(0,0,1),[(0,r*.86),(.012,r*.97),(.03,r),(h*.80,r),(h*.88,r*.90),(h*.93,r*.80),(h,r*.80)] if market else [(0,r*.94),(.006,r*.99),(.014,r),(h*.875,r),(h*.90,r*.97),(h*.905,r*.88),(h,r*.88)],g1,32)
     m.lathe((0,0,0),(0,0,1),[(h*.27,r+.0005),(h*.271,r+.003),(h*.68,r+.003),(h*.681,r+.0005)],lb,32)
     for a,b,z0,z1 in((-62,-50,.03,h*.22),(-62,-50,h*.73,h*.82),(-44,-38,.03,h*.22),(48,56,.03,h*.20)):

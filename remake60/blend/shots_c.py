@@ -127,14 +127,38 @@ def s50(S):
     base(S,False,0); h=S.actor('hero',{1021:P(HS,pos=(0,0,0),yaw=34,hL=(.50,-.40,1.24),eL=(1,.2,-.7),hR=(-.24,-.06,.76),head=(2,0,4),chest=(0,0,4)),1030:P(hL=(.34,-.52,1.24),yaw=26),1036:P(hL=(.42,-.46,1.34),yaw=26,chest=(0,0,2)),1042:P(hL=(.62,-.30,1.36),yaw=24,chest=(0,0,0),head=(4,-6,2)),1056:P(hL=(.62,-.30,1.36),head=(3,-8,0))}); h.facecam=0
     E=lambda f:EYE(h); S.on(lambda f:[S.track(n,EYE(h,g)) for n,g in(('eyeR',-1),('eyeL',1))]+[S.track('eyeA',tuple(h.W@(h.HM@h.hp(-.115,-.066)))),S.track('eyeB',tuple(h.W@(h.HM@h.hp(-.025,-.066))))])
     S.camera({1021:dict(P=E,az=-2,el=-2,H=2.10,at=(.465,.335),fov=27,roll=0),1030:dict(H=1.95,at=(.475,.385)),1036:dict(H=1.50,at=(.48,.385)),1040:dict(H=1.02,at=(.485,.45)),1044:dict(H=.54,at=(.49,.485),roll=-3),1050:dict(H=.215,at=(.50,.46),roll=-2,az=0),1053:dict(H=.108,at=(.50,.50),roll=0),1056:dict(H=.041,at=(.50,.37))}); S.cams=(S.cams[0],False); S.meta=dict(eyecut=(1049,1056))
+def ray(S,f,x,y,Y):
+    """point seen at (x,y) of the picture in frame f, on the upright plane at depth Y"""
+    k=(S._c,S._v) if hasattr(S,'_v') else None; S.look(f); e,d,r,u=S._v; t=math.tan(R(S._c['fov'])/2); q=d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t); p=e+q*((Y-e.y)/q.y)
+    if k: S._c,S._v=k
+    return p
+def as_keys(S,f,P):
+    """measured camera of frame f written as a hand key around the point P"""
+    v,fov=S.measured(S.kcam,f,None); e,d,r,u=v; q=V(P)-e; z=q.dot(d); H=2*z*math.tan(R(fov)/2); k={a:S.kcam[f][a] for a in('az','el','ro')}
+    return dict(P=tuple(P),az=math.degrees(k['az']),el=math.degrees(k['el']),roll=math.degrees(k['ro']),fov=fov,H=H/getattr(S,'camK',1),at=(.5+q.dot(r)/(H*16/9),.5-q.dot(u)/H))
 def s51(S):
     import market
-    S.rim=RIM; S.A=market.build(); j,l=props.jar(S.col,market=True); GZ=.24; JX=lambda f:curve({1057:.05,1095:.06,1111:.05,1114:.08,1118:.22,1122:.26},f); sh=lambda f:math.sin(f*2.6)*curve({1057:0,1076:.2,1082:1,1100:1,1106:.2,1109:0},f)
-    def jm(f): S.put(j,(JX(f)+.004*sh(f),-.34,.98),(0,1.5*sh(f),-6 if f<1112 else 4),1.14)
-    S.on(jm); jt=lambda f:(JX(f)+.004*sh(f),-.34)
-    def fn(f):
-        q=keyed({1057:P(HS,pos=(-.02,.06,GZ),yaw=6,hip=(0,0,-.02),chest=(6,0,0),head=(2,-4,-6),eL=(1,.3,-.4),eR=(-1,.3,-.4)),1070:P(chest=(6,-2,0)),1078:P(chest=(10,-10,6),head=(6,-14,-8),hip=(-.02,0,-.06)),1090:P(chest=(14,-12,8),head=(8,-16,-10),hip=(-.03,0,-.12)),1096:P(chest=(12,-6,4),head=(8,-8,-6),hip=(0,0,-.10),eye='calm'),1103:P(chest=(6,0,0),head=(2,0,-8),hip=(0,0,-.02)),1110:P(head=(4,2,-8)),1116:P(chest=(8,-6,-4),head=(6,4,8),hip=(0,0,-.06)),1122:P(chest=(8,-8,-6),head=(8,2,6),hip=(-.02,0,-.09))},f)
-        x,y=jt(f); s=sh(f); a=curve({1108:0,1111:.45,1116:1},f); top=V((x-.06+.006*s,y-.09,1.285+.004*s)); tb=V((-.50,-.40,1.035)); mid=V((-.16,-.42,1.25)); p=top.lerp(tb,a)+(mid-top.lerp(tb,.4))*math.sin(math.pi*a)*.5
-        q['hR']=('w',*p); q['sR']='fist' if f<1108 else 'open'; q['oR']=((1,-.35,-.15),(0,-1,.1)) if f<1108 else ((-.3,-1,-.1),(0,0,1)); q['hL']=('w',x+.17,y-.07,1.10); q['sL']='fist'; q['oL']=((-1,-.35,.1),(0,-1,.1)); q['eye']='calm'; return q
-    h=S.actor('hero',fn=fn,shadow=False); S.on(lambda f:S.track('jar',(JX(f),-.34,1.13))); S.on(lambda f:[S.track('eyeA',tuple(h.W@(h.HM@h.hp(-.115,-.066)))),S.track('eyeB',tuple(h.W@(h.HM@h.hp(-.025,-.066))))])
-    S.camera({1057:dict(P=(.055,-.34,1.135),az=0,el=8,H=.47,at=(.47,.57),fov=56,roll=2),1060:dict(H=.48,at=(.50,.57)),1061:dict(P=lambda f:EYE(h),H=.050,at=(.50,.50),el=0,az=0),1062:dict(H=.075,at=(.49,.51)),1063:dict(H=.108,at=(.49,.53)),1064:dict(H=.20,at=(.50,.50)),1066:dict(P=lambda f:tuple(h.pt('head',(0,.0,0))) if 0 else (0.0,.0,1.47+GZ),H=.56,at=(.53,.40),el=5),1070:dict(P=(0,0,1.47+GZ),H=.86,at=(.51,.20),el=6),1076:dict(H=1.36,at=(.50,.27),roll=0),1084:dict(H=1.80,at=(.485,.36),el=8),1096:dict(H=1.86,at=(.475,.36)),1106:dict(H=1.74,at=(.48,.35)),1111:dict(H=1.70,at=(.47,.36)),1122:dict(H=1.68,at=(.44,.36))}); S.meta=dict(eyeopen=(1057,1062),shine_glass=(1056,1064),dof=.6); S.on(lambda f:S.track('focus',(JX(f),-.34,1.13) if f<=1060 else tuple(h.pt('head'))))
+    S.rim=RIM; S.ks=1.30; S.A=market.build(); j,l=props.jar(S.col,market=True,h=.212); JX=lambda f:curve({1057:-.088,1111:-.088,1114:-.07,1118:.055,1122:.090},f); JZ=lambda f:curve({1057:.98,1111:.98,1114:1.0,1118:1.045,1122:1.075},f); sh=lambda f:math.sin(f*2.6)*curve({1057:0,1076:.2,1082:1,1100:1,1106:.2,1109:0},f)
+    HL={1072:(.638,.73),1076:(.587,.72),1081:(.573,.747),1089:(.567,.757),1097:(.563,.782),1103:(.559,.787),1110:(.541,.80),1114:(.555,.79),1118:(.583,.77),1122:(.608,.757)}
+    HR={1072:(.540,.53),1076:(.520,.55),1081:(.531,.617),1089:(.540,.642),1097:(.504,.658),1103:(.504,.662),1110:(.470,.70),1112:(.42,.72),1115:(.345,.80),1118:(.322,.846),1122:(.312,.845)}
+    def post(p,f):
+        f0=f; f=max(f,1072); xy=lambda K:(lambda q:(q[0],q[1]-.022))(curve(K,f)); a=curve({1110:0,1116:1},f); s=sh(f)
+        L=ray(S,f,*xy(HL),-.225); Q=ray(S,f,*xy(HR),-.16-.09*a); p['hL']=('w',*L); p['hR']=('w',Q.x+.012*s,Q.y,Q.z); up=f<1112
+        p['sL']='fist'; p['oL']=((-.30,-1,-.06),(1,-.30,.1)); p['sR']='fist' if up else 'open'; p['oR']=((.72,-.75,-.06),(-.75,-.72,.1)) if up else ((-.85,-.55,-.10),(0,-.12,1)); p['eR']=(-.9,.35,-.75); p['eL']=(.55,.1,-1)
+        p['face']=curve({1070:(4,-5),1074:(5,-3),1078:(8,6),1090:(6,8),1094:(0,-2),1098:(0,-5),1104:(8,-5),1110:(30,-5),1114:(42,-5),1122:(44,-4.6)},f0)
+        if f0<=1060: x,y,z=(tuple(p['pos'])+(0,))[:3]; p['pos']=(x-.08,y-.22,z+.10); p['hR']=('w',Q.x-.085,Q.y,Q.z-.045); p['hL']=('w',L.x-.075,L.y,L.z)
+    def jm(f):
+        S.put(j,(JX(f)+.003*sh(f),-.112,JZ(f)),(0,1.2*sh(f),-25 if f<1112 else -20),1.235); S.put(S.A['js'],(JX(f)+.02,-.13,0)); v=f>=1113; S.put(S.A['hs'],vis=v)
+        if v: q=S.act[0].palm('R',(0,0,0)).translation; S.put(S.A['hs'],(q.x-.03,q.y,0))
+    def fn(f): return keyed({1057:P(HS,pos=(-.10,.30,0),yaw=0,chest=(6,0,0),head=(2,-4,-6),eL=(1,.3,-.4),eR=(-1,.3,-.4),eye='calm'),1078:P(chest=(10,-10,6),head=(6,-14,-8)),1090:P(chest=(14,-12,8),head=(8,-16,-10)),1096:P(chest=(8,-2,4),head=(4,-4,-2)),1103:P(chest=(4,0,0),head=(2,0,0)),1110:P(head=(4,2,-12)),1116:P(chest=(8,-6,-4),head=(6,4,12)),1122:P(chest=(8,-8,-6),head=(8,2,10))},f)
+    h=S.actor('hero',fn=fn,shadow=False); h.post=post; S.on(jm); S.on(lambda f:S.track('jar',(JX(f),-.23,1.13)))
+    ept=lambda x:h.W@h.BM['eyR']@h.rest['head'].inverted()@h.hp(x,-.066); S.late=[lambda f:[S.track('eyeA',tuple(ept(-.115))),S.track('eyeB',tuple(ept(-.025)))]]
+    Hs={1061:.066,1062:.0954,1063:.138,1064:.183,1065:.239,1066:.313,1067:.445,1068:.61,1070:.855}; Fv={1061:7,1063:9,1065:15,1067:24,1070:28.3}; jp=(-.088,-.112,1.15); jp=(-.088,-.112,1.11); k58,k70=dict(P=jp,H=.455,az=16,el=10,roll=-2.5,fov=19,at=(.49,.565)),as_keys(S,1070,jp)
+    def ey(f):   # the camera flies back out of the eye until it meets the measured path
+        if not hasattr(h,'W'): return (0,.1,1.5)
+        az,el=R(k70['az']),R(k70['el']); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); p=h.W@h.HM@h.hp(-.07,-.066); H=math.exp(curve({x:math.log(v) for x,v in Hs.items()},f)); D=H/2/math.tan(R(curve(Fv,f))/2)
+        for _ in range(4): h.billboard(p-d*D,d,r,u); p=ept(-.07)
+        return tuple(p)
+    at={1061:(.50,.52),1062:(.50,.52),1063:(.50,.51),1064:(.495,.505),1065:(.495,.495),1066:(.493,.46),1067:(.484,.395),1068:(.474,.312),1070:(.463,.178)}; K={1057:dict(k58,at=(k58['at'][0]-.015,k58['at'][1]-.01)),1058:k58,1060:dict(k58,at=(k58['at'][0]+.025,k58['at'][1]+.01))}
+    for f in Hs: K[f]=dict(P=ey,H=Hs[f],at=at[f],az=k70['az'],el=k70['el'],roll=k70['roll'],fov=curve(Fv,f))
+    S.kfrom=1070; S.camera(K); S.meta=dict(eyeopen=(1057,1062),shine_glass=(1056,1064),dof=.35); S.on(lambda f:S.track('focus',(JX(f),-.23,1.13) if f<=1060 else tuple(h.pt('head'))))

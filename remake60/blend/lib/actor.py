@@ -363,7 +363,7 @@ class Actor:
         else:
             k=s.r0*s.c['hs']; M['head']=BB@T(-hc)@rest; F=g('face',2); lim=lambda x:max(-.22,min(.22,x))
             for b_ in FACE: x,y,w=(0,0,0) if b_=='bb' else g(b_); q=(0,0) if b_ in('bb',) else F; M[b_]=BB@T(((lim(x)+q[0])*k,0,-(lim(y)+q[1])*k))@T(-hc)@rest
-        Q_=s.__dict__.setdefault('_q',{})
+        s.BM=M; Q_=s.__dict__.setdefault('_q',{})
         for b_,m in M.items():
             pb=s.arm.pose.bones[b_]; pb.rotation_mode='QUATERNION'; l,q,sc=(s.rinv[b_]@m).decompose(); o=Q_.get(b_)
             if o and o.dot(q)<0: q=-q

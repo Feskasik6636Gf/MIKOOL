@@ -205,6 +205,15 @@ def _sky(name,grad,cloud,edge,thr,seed,warp=150):
 def sky():
     _sky('sky_dusk',[(0,'#5E3A7C'),(.35,'#7E4688'),(.60,'#C8688E'),(.80,'#F59A90'),(.93,'#FFC89A'),(1,'#FFDCA0')],[(0,'#D8689C'),(.4,'#F274A2'),(.65,'#FA8C9E'),(.85,'#FDB094'),(1,'#FFD0A0')],[(0,'#F0A080'),(.4,'#FDAE78'),(.7,'#FFC27E'),(1,'#FFE0A0')],[.52,.50,.52,.56],21)
     _sky('sky_gold',[(0,'#E88A92'),(.35,'#F4A28E'),(.65,'#F8B694'),(1,'#FBCB9C')],[(0,'#F6A890'),(.4,'#F9C488'),(.7,'#FBD68C'),(1,'#FCDD98')],[(0,'#FFC890'),(.5,'#FFE08C'),(1,'#FFEBA0')],[.54,.50,.50,.52],34)
+def shop():
+    """tiles lit from above, soft contact shadow, pink sky behind the shop window"""
+    W,h=768,512; a=vgrad(W,h,[(0,'#FBE6C0'),(.10,'#E9D8C2'),(.30,'#9DB6B8'),(.50,'#6E9CB0'),(1,'#5489A4')]); im=Image.fromarray(a.astype('uint8')); d=ImageDraw.Draw(im); r=np.random.default_rng(4); b=np.asarray(im,float)
+    for j in range(9):
+        y=j*57
+        for i in range(-1,7): x=i*132+(66 if j%2 else 0); k=1+.05*(r.random()-.5); x0,x1=max(0,x),min(W,x+132); x1>x0 and b[y:y+57,x0:x1].__imul__(k); b[y:y+57,max(0,x):max(0,x)+2]*=.93
+        b[y:y+2]*=.93
+    Image.fromarray(b.clip(0,255).astype('uint8')).save(O+'mk_tiles.png'); _sky('sky_shop',[(0,'#F48E9A'),(.4,'#FB9FA2'),(.7,'#FFB79C'),(1,'#FFD9A0')],[(0,'#F9A6A6'),(.5,'#FFC0AC'),(1,'#FFE0B4')],[(0,'#FFC0B0'),(.6,'#FFD2B4'),(1,'#FFE8C0')],[.54,.52,.52,.54],55)
+    yy,xx=np.mgrid[-1:1:128j,-1:1:128j]; q=np.clip(1-np.sqrt(xx**2+yy**2),0,1); q=q*q*(3-2*q); o=np.zeros((128,128,4),'uint8'); o[...,:3]=H('#3A2140'); o[...,3]=(q.clip(0,1)**.7*225).astype('uint8'); Image.fromarray(o).save(O+'soft.png')
 def bus():
     W,h=2400,620; im=Image.new('RGB',(W,h),H('#DC9A2A')); d=ImageDraw.Draw(im); nv=H('#1E1F40'); gl=H('#2A5468'); lt=H('#5E93AC')
     d.rectangle((0,0,W,18),fill=H('#B9BAD8')); d.rectangle((0,18,W,312),fill=nv); d.rectangle((0,322,W,374),fill=H('#F3E8CF')); d.rectangle((0,374,W,398),fill=H('#B5402E')); d.rectangle((0,560,W,584),fill=nv)
@@ -230,7 +239,7 @@ def bus():
 def roads(): asphalt('road_night','#3A3560','#5A4A80',2); asphalt('road_day','#6A4A70','#9A6078',3); asphalt('walk_night','#6E6288','#7A6A90',4,streak=(40,40)); asphalt('walk_day','#94707E','#A87A86',6,streak=(40,40)); asphalt('metal','#5A6CAE','#6A78B8',9,streak=(3,60))
 def labels():
     im=Image.new('RGB',(512,130),H('#F6EDC2')); d=ImageDraw.Draw(im); heavy(d,(256,66),'PICKLES',150,H('#1F4A3A'),.62,im); im.save(O+'pickles.png')
-    im=Image.new('RGB',(512,154),H('#0E4C54')); d=ImageDraw.Draw(im); heavy(d,(256,77),'MARKET',128,H('#FBE6B4'),.82,im); im.save(O+'market.png')
+    im=Image.new('RGB',(512,154),H('#184156')); d=ImageDraw.Draw(im); heavy(d,(256,77),'MARKET',128,H('#F9DE98'),.82,im); im.save(O+'market.png')
     r=np.random.default_rng(8); n=np.array(Image.fromarray((r.random((60,8))*255).astype('uint8')).resize((1024,512),Image.BICUBIC),float)/255; a=np.array(H('#E9A666'),float)*(.93+.11*n)[...,None]; a[::128]=H('#C98548'); a[1::128]=H('#C98548'); Image.fromarray(np.clip(a,0,255).astype('uint8')).save(O+'counter.png')
     W,h=1200,520; im=Image.new('RGB',(W,h),H('#1B9FB1')); d=ImageDraw.Draw(im); f=ImageFont.truetype(FB,120); t=Image.new('RGBA',(W,200),(0,0,0,0)); ImageDraw.Draw(t).text((W/2,100),'DAILY  BREAD',font=f,fill=H('#F8EBCB'),anchor='mm'); t=t.resize((int(W*.92),215)); im.paste(t,(48,262),t)
     c=H('#F0A640'); d.rounded_rectangle((515,120,685,225),46,fill=c); [d.line((560+q*42,140,548+q*42,196),fill=H('#FBE6B4'),width=11) for q in range(3)]
@@ -239,4 +248,4 @@ def labels():
 def heavy(d,xy,s,size,fill,k,im):
     """condensed heavy lettering: bold face squeezed sideways and thickened"""
     f=ImageFont.truetype(FB,size); w=int(f.getlength(s))+40; t=Image.new('L',(w,size*2),0); ImageDraw.Draw(t).text((w/2,size),s,font=f,fill=255,anchor='mm',stroke_width=max(2,size//22)); t=t.resize((int(w*k),int(size*2*1.12)),Image.LANCZOS); im.paste(Image.new('RGB',t.size,fill),(int(xy[0]-t.width/2),int(xy[1]-t.height/2)),t)
-import sys; [globals()[n]() for n in(sys.argv[1:] or ['crowd','boards','fascia','floor','score','nshops','facades','towers','planks','dshops','insides','specials','dbrick','sky','bus','roads','labels'])]
+import sys; [globals()[n]() for n in(sys.argv[1:] or ['crowd','boards','fascia','floor','score','nshops','facades','towers','planks','dshops','insides','specials','dbrick','sky','shop','bus','roads','labels'])]
