@@ -77,17 +77,23 @@ def s26(S):
     S.actor('hero',fn=hk,shadow=False).facecam=0
     S.camera({559:dict(P=lambda f:(X(f),1.9,Z(f)+1),az=-20,el=-8,H=6.0,at=(.56,.52),fov=38,roll=0)}); S.meta=dict(mb=(16,0,559,573),speed=(561,573))
 SLIDE=P(HS,hip=(.0,.02,-.48),chest=(24,0,-6),pelvis=(8,0,0),head=(-20,0,4),fL=(.52,-.16,0,0,24),fR=(-.14,.16,.02,34,-12),kR=(-.6,-1,.3),kL=(.3,-1,.6),hR=(-.40,-.26,.07),oR=((-.2,-1,-.1),(0,0,-1)),sR='open',hL=(.56,-.24,.74),oL=((.9,-.2,.5),(0,-1,.2)),sL='fist',eR=(-1,.2,.3),eL=(.6,.3,-1),eye='calm')
+def seat(p,q,yaw=None):
+    """the head stays where the picture has it (q from by_head): a low head means low hips, a leaning chest means hips further back"""
+    if yaw is not None: p.update(yaw=yaw)
+    a,w=R(p.get('chest',(0,0,0))[0]),R(p.get('yaw',0)); L=.60*KS*math.sin(a); p.update(pos=(q[0]-L*math.sin(w),q[1]+L*math.cos(w),max(0,q[2])),hip=(0,.02,min(0,q[2])/KS+.60*(1-math.cos(a)))); return p
 def s27(S):
     street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; X=lambda f:curve({574:-49.2,578:-55.0,582:-60.1},f,True)
-    A1=P(HS,hL=(.55,-.16,1.30),hR=(-.50,-.10,1.05),sL='open',sR='open',eL=(.6,.4,-1),eR=(-.6,.4,-1),fL=(.34,-.30,.0,0,16),fR=(-.20,.30,.20,40,-10),hip=(0,0,-.08))
-    def hk(f):
-        z=curve({574:3.0,576:1.05,577:.45,578:.05,579:0,582:0},f); p=keyed({574:A1,577:A1,579:P(hip=(0,0,-.40),fL=(.50,-.20,0,0,20),fR=(-.16,.22,.02,40,-12),chest=(4,0,0)),580:P(hip=(0,0,-.44)),582:P(SLIDE,hip=(0,.02,-.48))},f); return P(p,pos=(X(f),2.5,z),yaw=2)
+    from shots_a import by_head
+    Q=by_head(S,{574:(.56,-1.30,.106),575:(.56,-.85,.107),576:(.50,-.48,.108),577:(.53,-.26,.109),578:(.505,-.155,.110),579:(.555,-.055,.112),580:(.525,.04,.1105),581:(.4825,.1014,.1054),582:(.4565,.1463,.098)},KS,hs=.74)
+    FT=dict(fL=(.34,-.12,.0,-6,72),fR=(-.42,.10,.16,50,62)); A1=P(HS,hL=(.55,-.16,1.30),hR=(-.50,-.10,1.05),sL='open',sR='open',eL=(.6,.4,-1),eR=(-.6,.4,-1),**FT)
+    def hk(f): return seat(keyed({574:A1,577:A1,579:P(FT,chest=(4,0,0),fL=(.50,-.16,0,0,72)),580:P(chest=(8,0,4)),582:P(SLIDE,fL=(.56,-.16,0,0,72),fR=(-.10,.10,.02,50,62))},f),Q(f),2)
     S.actor('hero',fn=hk); S.on(lambda f:S.track('foot',(X(f)+.7,2.1,.05)))
     S.camera({574:dict(P=lambda f:(X(f),2.5,0),az=-18,el=-2,H=1.98,at=(.54,.63),fov=35,roll=1)}); S.meta=dict(mb=(34,0,574,582),shake=[(578,.014,3)],trail=(577,'foot'))
 def s28(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; X=lambda f:curve({583:-62.1,586:-62.6,590:-64.6,594:-66.0,600:-66.4},f); w=lambda f:math.sin(f*.9)
-    S.actor('hero',fn=lambda f:P(SLIDE,pos=(X(f),2.2,0),yaw=curve({583:-12,592:4,600:22},f),hL=(.56,-.24,.74+.03*w(f)))); S.on(lambda f:S.track('foot',(X(f)+.65,2.2,.14)))
-    S.camera({583:dict(P=lambda f:(X(f),2.2,.75),az=11,el=3,H=4.0,at=(.45,.64),fov=33,roll=0)})
+    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; from shots_a import by_head
+    Q=by_head(S,{583:(.4215,.4535,.0600),585:(.4255,.4504,.0592),587:(.432,.4475,.0588),590:(.4494,.4446,.0578),592:(.4601,.444,.0576),595:(.4678,.4412,.0587),598:(.4723,.4453,.0606),600:(.4738,.4479,.0615)},KS,hs=.74); X=lambda f:Q(f)[0]; Y=lambda f:Q(f)[1]; w=lambda f:math.sin(f*.9)
+    S.actor('hero',fn=lambda f:P(SLIDE,pos=(X(f),Y(f),0),yaw=curve({583:-12,592:4,600:22},f),hL=(.56,-.24,.74+.03*w(f)))); S.on(lambda f:S.track('foot',(X(f)+.65,Y(f),.14)))
+    S.camera({583:dict(P=(-64,2.2,.75),az=11,el=3,H=4.0,at=(.45,.64),fov=33,roll=0)})
     # the post that passes close to the camera: middle and width in parts of the picture
     bo=city.bollard(S.col,0,0); BX={584:-.17,585:.065,586:.285,587:.462,588:.60,589:.710,590:.81,591:.898,592:.98,593:1.06}; BW={584:.103,585:.095,586:.080,588:.066,590:.063,593:.062}
     BT={584:.17,585:.175,586:.20,587:.21,588:.222,589:.23,590:.24,591:.245,592:.255,593:.262}
@@ -102,11 +108,14 @@ def stones(S,n,x,y,s=(.05,.20),seed=3):
     return m.obj('stones',S.col,None,recalc=False)
 H1=(-68.9,4.75,0); H2=(-66.6,2.6,0); H3=(-65.0,2.2,0)
 def s29(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; S.actor('hero',{601:P(SLIDE,pos=H1,yaw=34,hip=(0,.02,-.50),chest=(26,0,0),head=(10,24,0)),605:P(hip=(0,0,-.34),chest=(16,0,8),head=(4,10,0),hL=(.50,-.30,.62),hR=(-.34,-.20,.52),sL='fist',sR='fist'),608:P(P(HS,chest=(6,0,4)),hip=(0,0,-.12),hL=(.36,-.24,.74),hR=(-.32,-.10,.74)),611:P(STAND,eye='calm',mouth='line')})
-    S.camera({601:dict(P=(H1[0]-.07,H1[1],1.13),az=-33,el=0,H=1.64,at=(.565,.42),fov=39,roll=3),605:dict(P=(H1[0],H1[1],1.55),at=(.50,.43)),608:dict(P=(H1[0],H1[1],1.97),at=(.48,.38)),611:dict(P=(H1[0],H1[1],2.1),at=(.505,.36),H=1.64,roll=0)}); S.meta=dict(fogdust=[(601,.85,.62),(603,.97,.88),(605,1.,.62),(606,1.,.42),(607,1.,.30),(609,.98,.07),(611,.92,.0)])
+    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; from shots_a import by_head
+    Q=by_head(S,{601:(.556,.40,.186),602:(.545,.41,.186),604:(.508,.425,.185),606:(.484,.432,.183),607:(.487,.436,.182),608:(.4893,.4344,.1774),609:(.4954,.4364,.1746),611:(.4995,.438,.169)},KS,hs=.74); H=dict({601:P(SLIDE,yaw=30,chest=(26,0,0),head=(-10,0,0)),604:P(chest=(26,0,-14),head=(-14,4,8),hL=(.62,-.30,.74),hR=(-.34,-.34,.40),sL='fist',sR='fist',eL=(.8,.3,-.6)),606:P(chest=(26,0,-14),hL=(.56,-.34,.70),hR=(-.36,-.30,.46)),608:P(P(HS),yaw=30,chest=(22,0,-6),head=(-12,0,4),hL=(.40,-.36,.72),hR=(-.40,-.16,.62),sL='fist',sR='fist'),611:P(STAND,yaw=30,chest=(14,0,0),head=(-8,0,0),hL=(.36,-.10,.62),hR=(-.36,-.10,.62),sL='fist',sR='fist',eye='calm',mouth='line')})
+    def hk(f): return seat(keyed(H,f),Q(f))
+    S.actor('hero',fn=hk)
+    S.camera({601:dict(P=(H1[0]-.07,H1[1],1.13),az=-33,el=0,H=1.64,at=(.565,.42),fov=39,roll=3),605:dict(P=(H1[0],H1[1],1.55),at=(.50,.43)),608:dict(P=(H1[0],H1[1],1.97),at=(.48,.38)),611:dict(P=(H1[0],H1[1],2.1),at=(.505,.36),H=1.64,roll=0)}); S.meta=dict(fogdust=[(601,.85,.92),(602,.95,1.),(604,1.,.95),(605,1.,.78),(606,1.,.52),(607,1.,.36),(609,.98,.07),(611,.92,.0)])
 def s30(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; stones(S,46,(-72,-62.8),(.6,5.4),(.01,.075)); W=lambda f:walk((f-612)/24+.05,stride=.46)
-    S.actor('hero',fn=lambda f:P(W(f),pos=(H2[0]+.055*(f-612),H2[1]-.035*(f-612),0),yaw=curve({612:46,623:52},f),hR=curve({612:(-.18,-.22,.76),616:(-.14,-.34,.98),623:(-.08,-.34,1.04)},f),eR=(-1,.2,-.3),eye='calm',mouth='line',hip=(0,0,curve({612:-.16,616:-.05,623:-.03},f))))
+    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; stones(S,46,(-72,-62.8),(.6,5.4),(.01,.075)); from shots_a import by_head; Q=by_head(S,{612:(.466,.280,.0700),613:(.4732,.2700,.0695),615:(.484,.2520,.0680),617:(.489,.2452,.0664),619:(.4898,.2378,.0657),621:(.4944,.2317,.0659),623:(.5003,.2384,.0663)},KS,hs=.74); W=lambda f:walk((f-612)/24+.05,stride=.46)
+    S.actor('hero',fn=lambda f:P(W(f),pos=(Q(f)[0],Q(f)[1],0),yaw=curve({612:46,623:52},f),hR=curve({612:(-.18,-.22,.76),616:(-.14,-.34,.98),623:(-.08,-.34,1.04)},f),eR=(-1,.2,-.3),eye='calm',mouth='line',hip=(0,0,curve({612:-.16,616:-.05,623:-.03},f))))
     S.camera({612:dict(P=lambda f:(H2[0]+.055*(f-612),H2[1]-.035*(f-612),1.24),az=-55,el=-8,H=3.4,at=(.465,.49),fov=35,roll=-3)}); S.meta=dict(fogdust=[(612,.62,0,.80),(614,.62,0,.80),(618,.12,0,.80),(621,0,0,.80)])
 def s31(S):
     street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; from shots_a import by_head

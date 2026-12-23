@@ -5,7 +5,7 @@ import toon, props, arena
 from toon import toon as T, emit
 from props import Mesh, empty, tx, TEX
 from city import *
-FY=8.5; CURB=5.75; HT=(8.87,15.7,10.17,12.07,15.7,10.17,15.7,10.17,8.87)
+FY=8.5; CURB=6.21; HT=(8.87,15.7,10.17,12.07,15.7,10.17,15.7,10.17,8.87)
 RW=(('SNPYN',),('ysPSY','PsNPN','yynpn'),('NNnnS',),('Ynnnn','ynsyp'),('nPnns','nsYpy','ynnNn'),('nYnsN',),('ypYns','sNyPy','nnpyn'),('ysynY',),('nysNp',))   # windows of every block, read from the picture where it shows them
 def cbox(m,p,s,kind,line=0):
     """block with its own light, middle and dark faces, so that tumbling pieces stay readable"""
@@ -19,20 +19,20 @@ def build(walls=(1,1,1),stand=True,shops=True,lot=True,stop=True,front=()):
     c=bpy.data.collections.new('NIGHT'); bpy.context.scene.collection.children.link(c); A={'col':c}
     road=toon.ground('road_n',TEX+'road_night.png',9,(.16,.74),.085,(.34,.40,5.0),'#C8C0F0',lines=[(1,.374,.085,'#E8925E',None,None),(1,.536,.085,'#E8925E',None,None)]+[(0,-19.6+k*.92,.46,'#7A6FA2',None,(-4.6,5.5)) for k in range(11)]+[(0,3.7+3.0*k,.10,'#A79CCB',None,(3.6,9)) for k in range(6)])
     plane(c,-140,-40,90,60,0,road,'road')
-    m=Mesh(); wk=toon.ground('walk_n',TEX+'walk_night.png',6,(.06,.45),.10,(.4,2,2),'#C8C0F0'); cb=T('curb','#7A6E9C','#8E86B8'); yl=emit('curb_y','#B98A3C'); m.quad((-140,CURB,.14),(-6.4,CURB,.14),(-6.4,FY+.2,.14),(-140,FY+.2,.14),wk); m.box((-73.2,CURB-.08,.07),(133.6,.16,.14),cb); [m.box((-13.8-9.5*k,CURB-.085,.075),(2.45,.17,.145),yl) for k in range(9)]; m.obj('walk',c,recalc=False)
+    m=Mesh(); wk=toon.ground('walk_n',TEX+'walk_night.png',6,(.06,.45),.10,(.4,2,2),'#C8C0F0'); cb=T('curb','#7A6E9C','#8E86B8'); yl=emit('curb_y','#B98A3C'); cj=emit('curb_j','#8E84AC'); m.quad((-140,CURB-.16,.305),(-6.4,CURB-.16,.305),(-6.4,FY+.2,.305),(-140,FY+.2,.305),wk); m.box((-73.2,CURB-.08,.15),(133.6,.16,.30),cb); [m.quad((x-1.45,CURB-.166,.05),(x+1.45,CURB-.166,.05),(x+1.45,CURB-.166,.225),(x-1.45,CURB-.166,.225),yl) for x in(-14.05-9.5*k for k in range(9))]; [m.quad((x-.014,CURB-.168,.03),(x+.014,CURB-.168,.03),(x+.014,CURB-.168,.25),(x-.014,CURB-.168,.25),cj) for x in(-10-1.585*k for k in range(80))]; m.obj('walk',c,recalc=False)
     if shops:
-        g=empty('shops',c); g.location=(0,FY,.18)
+        g=empty('shops',c); g.location=(0,FY,.285)
         for i,(n,sc,gl,aw,bd) in enumerate(SH): shop(c,-9.6-10.6*(i+1),10.6,n,sc,gl,aw,bd,parent=g,H=HT[i],rows=RW[i])
         for i in range(9):
-            x=-9.6-10.6*i; poster(c,x-1.31,FY-.42,2.01,PS[i],s=1.42); poster(c,x+1.31,FY-.42,2.01,PS[i-1],s=1.42) if i else None; plant(c,x-1.45,FY-1.0,1.75,i); plant(c,x+1.5,FY-.95,1.6,i+20) if i else None
+            x=-9.6-10.6*i; poster(c,x-1.316,FY-.235,2.03,PS[i],s=1.42); poster(c,x+1.316,FY-.235,2.03,PS[i-1],s=1.42) if i else None; plant(c,x-1.4,FY-.95,1.75,i,z=.30); plant(c,x+1.1,FY-.95,1.6,i+20,z=.30) if i else None
         for k in range(7):   # lamp poles with banners; strings of bulbs from pole to house
-            x=-13.71-12.22*k; lamp(c,x,6.69); b=Mesh(); b.box((.13,.52,3.98),(.04,.84,1.74),emit('bnr','#B23A56')); b.box((.07,.50,4.86),(.05,.95,.05),emit('wireTrue','#2A2C54')); q=b.obj('banner',c); q.location=(x,6.69,0)
-            bulbs(c,(x-12.22,6.69,5.95),(x-6.1,FY-.5,6.75),.35,6,sq=True); bulbs(c,(x-6.1,FY-.5,6.75),(x,6.69,5.95),.35,6,sq=True)
-        for x in(-11.7,-23.4,-33.2,-55.6,-76.75): board(c,x,7.0)
-        for x in(-33.0,-50.1,-69.7,-82.5): hydrant(c,x,6.6)
-        for x in(-16.2,-28.6,-38.4,-49.4,-59.0,-70.9): bench(c,x,FY-.75)
+            x=-13.736-12.197*k; lamp(c,x,6.855); b=Mesh(); b.box((.13,.52,3.98),(.04,.84,1.74),emit('bnr','#B23A56')); b.box((.07,.50,4.86),(.05,.95,.05),emit('wireTrue','#2A2C54')); q=b.obj('banner',c); q.location=(x,6.855,.10)
+            bulbs(c,(x-12.197,6.855,6.2),(x-6.1,FY-.5,6.85),.35,6,sq=True); bulbs(c,(x-6.1,FY-.5,6.85),(x,6.855,6.2),.35,6,sq=True)
+        for x in(-11.7,-23.4,-33.2,-55.0,-76.2): board(c,x,7.05)
+        for x in(-33.0,-50.45,-69.4,-82.5): hydrant(c,x,6.5)
+        for x in(-16.2,-28.6,-38.4,-49.7,-60.6,-70.6): bench(c,x,FY-.95)
         for k,(x,y,w,h) in enumerate(((-112,22,14,44),(-118,2,18,60),(-110,-24,16,40),(-76,30,14,46),(-97,34,20,30))): tower(c,x,y,w,14,h,k%3)
-        tlight(c,-17.17,6.0); tlight(c,-59.35,CURB+.22)
+        tlight(c,-17.17,6.0); tlight(c,-58.8,6.6)
     if shops: m=Mesh(); m.quad((-9.63,FY,0),(-9.63,FY+9.6,0),(-9.63,FY+9.6,13.5),(-9.63,FY,13.5),etx('brick_n'),((0,0),(1.92,0),(1.92,2.7),(0,2.7))); m.obj('mart_side',c,recalc=False)
     if lot:
         A['cars']=[]

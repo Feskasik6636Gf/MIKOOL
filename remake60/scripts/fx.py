@@ -193,17 +193,18 @@ class Frame:
     def lat(s,n,o):
         """square value noise that repeats 8 times"""
         y=s.yy; g=np.random.default_rng(o).random((8,8)).astype(np.float32); u,v=(s.xx*n+o*.3)%8,(y*n+o*.7)%8; w=lambda t:t*t*(3-2*t); i,j=u.astype(int),v.astype(int); a,b=w(u-i),w(v-j); G=lambda q,r:g[r%8,q%8]; return (G(i,j)*(1-a)+G(i+1,j)*a)*(1-b)+(G(i,j+1)*(1-a)+G(i+1,j+1)*a)*b
+    def fine(s):
+        """five octaves on one square lattice, the corners of the squares stay visible as in the original"""
+        return s.lat(10.4,1)*.26+s.lat(20.8,2)*.24+s.lat(41.6,3)*.20+s.lat(83.2,4)*.17+s.lat(166.4,5)*.13
     def bank(s,q):
         """thick low dust running in from the right; q=[(frame, tip x, top at the right edge, bottom at the right edge, height of the tip)] in parts of the picture"""
         if not q[0][0]<=s.f<=q[-1][0]: return
-        tip,top,bot,ty=(lerpk([(z[0],z[i]) for z in q],s.f) for i in range(1,5)); x=s.xx*9/16; k=np.clip((x-tip)/(1-tip),0,1); n=(s.lat(7.4,1)*.30+s.lat(14.8,2)*.36+s.lat(29.6,3)*.34)-.5
-        yt=ty+(top-ty)*k**.55+n*.05; yb=ty+(bot-ty)*np.minimum(1,k*2.2)**.6; tip-=.05; yt-=.03; yb=yb+.015; a=ss(-.02,.13,x-tip+n*.10)*ss(yt-.045,yt+.035,s.yy)*(1-ss(yb-.035,yb+.03,s.yy)); c=np.array((139,115,129),np.float32)+n[...,None]*np.array((92,74,56),np.float32)-(s.yy[...,None]-.55)*np.array((45,34,6),np.float32); s.over(c,np.clip(a*.97*(1+.3*n),0,.97))
+        tip,top,bot,ty=(lerpk([(z[0],z[i]) for z in q],s.f) for i in range(1,5)); x=s.xx*9/16; k=np.clip((x-tip)/(1-tip),0,1); n=(s.fine()-.5)*1.25
+        yt=ty+(top-ty)*k**.55+n*.05; yb=ty+(bot-ty)*np.minimum(1,k*2.2)**.6; tip-=.05; yt-=.03; yb=yb+.015; a=ss(-.02,.24,x-tip+n*.16)*ss(yt-.06,yt+.06,s.yy+n*.07)*(1-ss(yb-.045,yb+.035,s.yy+n*.05)); c=np.array((139,115,129),np.float32)+n[...,None]*np.array((92,74,56),np.float32)-(s.yy[...,None]-.55)*np.array((45,34,6),np.float32); s.over(c,np.clip(a*.97*(1+.3*n),0,.97))
     def fogwall(s,k,kh,low=9.):
         """dust standing behind the hero (k) and in front of him (kh); colour and thickness by height measured on the original, squares of the noise .135 of the height"""
         Y=(0,.1,.3,.45,.6,.75,.9,1); C=((190,138,106),(184,131,104),(150,116,110),(139,113,120),(127,107,123),(114,97,122),(101,88,119),(97,85,117)); A=(.06,.22,.62,.84,.95,.985,.995,1); y=s.yy; y1=y[:,0]
-        def lat(n,o): 
-            g=np.random.default_rng(o).random((8,8)).astype(np.float32); u,v=(s.xx*n+o*.3)%8,(y*n+o*.7)%8; w=lambda t:t*t*(3-2*t); i,j=u.astype(int),v.astype(int); a,b=w(u-i),w(v-j); G=lambda q,r:g[r%8,q%8]; return (G(i,j)*(1-a)+G(i+1,j)*a)*(1-b)+(G(i,j+1)*(1-a)+G(i+1,j+1)*a)*b
-        n=(lat(7.4,1)*.30+lat(14.8,2)*.36+lat(29.6,3)*.34)-.5; amp=np.interp(y1,(0,.3,.6,1),(1.1,.95,.55,.30)).astype(np.float32)[:,None]; n=n*amp*1.5
+        n=(s.fine()-.5)*1.25; amp=np.interp(y1,(0,.3,.6,1),(1.1,.95,.55,.30)).astype(np.float32)[:,None]; n=n*amp*1.5
         c=np.stack([np.interp(y1,Y,[q[i] for q in C]) for i in range(3)],-1).astype(np.float32)[:,None]+n[...,None]*np.array((62,48,34),np.float32); a=np.interp(y1,Y,A).astype(np.float32)[:,None]; a=a*(1-.35*(1-ss(.0,.5,s.xx))*(1-ss(.35,.6,y)))*(1-ss(low-.05,low+.05,y))
         i=cv2.imread(f'{s.dir}/i_{s.f:04d}.png',-1) if os.path.exists(f'{s.dir}/i_{s.f:04d}.png') else None; m=np.zeros((s.H,s.W),np.float32) if i is None else ((i if i.ndim==2 else i[:,:,0])>0).astype(np.float32); m=gb(m,.8*s.H/1080)
         s.over(c,np.clip(a*k*(1+.9*n),0,1)*(1-m)+np.clip(kh*(.30+1.15*y)*(1+1.2*n),0,.97)*m)
