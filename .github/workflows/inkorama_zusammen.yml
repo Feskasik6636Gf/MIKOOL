@@ -1,0 +1,45 @@
+name: inkorama_zusammen
+# Собирает один фильм из уже отрендеренных частей. Запуск: пуш, меняющий inkorama/zusammen.json.
+# Кадры берутся из прошлых запусков (segs_from), заново ничего не рендерится.
+on:
+  push:
+    paths: ['inkorama/zusammen.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: inkorama}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Setup
+        run: |
+          for n in 1 2 3; do timeout 240 bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null' && break; [ $n = 3 ] && exit 1; done
+          for n in 1 2 3; do timeout 240 bash inkorama/skill/scripts/setup.sh && break; [ $n = 3 ] && exit 1; done
+      - name: Join
+        id: j
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          c = json.load(open('inkorama/zusammen.json')); run = lambda *a: subprocess.run([str(x) for x in a], check=True)
+          assert re.fullmatch(r'[a-z0-9_-]+', c['name']); P = []
+          for t in c['parts']:
+              assert re.fullmatch(r'[a-z0-9_-]+', t['video']); v = 'inkorama/videos/' + t['video']; d = 'seg_' + t['video']
+              run('gh', 'run', 'download', int(t['segs_from']), '-R', os.environ['GITHUB_REPOSITORY'], '-p', 'seg-*', '-D', d + '_x')
+              os.makedirs(d); [os.rename(os.path.join(r, f), os.path.join(d, f)) for r, _, F in os.walk(d + '_x') for f in F]
+              run('ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', v + '/voice.mp3', '-ac', 1, '-ar', 24000, v + '/vo.wav')
+              run('python3', 'inkorama/tools/join.py', v, d); run('python3', 'inkorama/skill/scripts/sound.py', v); P.append(v)
+          run('python3', 'inkorama/tools/zusammen.py', c['name'] + '.mp4', *P)
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('name=' + c['name'] + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.j.outputs.name }}
+          path: ${{ steps.j.outputs.name }}.mp4
+          compression-level: 0
+          retention-days: 30
