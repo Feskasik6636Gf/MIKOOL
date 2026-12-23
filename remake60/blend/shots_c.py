@@ -40,7 +40,8 @@ def energy(S,h,f):
     c=h.W@h.CM@V((-.01,-.15,1.10)); sh=h.pt('uaR',(0,.02,0))+V((.0,-.07,0)); el=h.pt('faR',(0,-.02,0))+V((0,-.06,0)); ha=h.palm('R',(0,.04,0)).translation+V((0,-.04,0)); return V(curve({913:tuple(c),915:tuple(c.lerp(sh,.75)),918:tuple(el),920:tuple(el.lerp(ha,.35)),923:tuple(el.lerp(ha,.85)),925:tuple(ha)},f))
 def s44(S):
     base(S,False,0); h=S.actor('hero',{913:P(HS,pos=(0,0,0),yaw=30,hR=(-.42,-.12,.86),eR=(-1,.4,-.2),hL=(.42,-.14,1.44),eL=(.7,.3,-1),chest=(0,-14,6),pelvis=(0,-10,0),head=(0,6,-4)),918:P(hR=(-.62,-.16,1.13),eR=(-.2,.1,-1),chest=(0,-16,6)),925:P(hR=(-.60,-.10,1.20),eR=(-.2,.1,-1),chest=(0,-18,4),pelvis=(0,-14,0),hL=(.48,-.12,1.46))})
-    def pt(a): return energy(S,a,S.f)
+    def pt(a):   # the spark goes where the picture has it, a hand's breadth in front of the sleeve
+        x,y=curve({913:(.505,.395),915:(.455,.365),916:(.425,.35),918:(.45,.52),920:(.44,.55),922:(.415,.525),925:(.405,.455)},S.f); z=S.proj(a.pt('uaR'))[2]-.10; return S.world(x,y,2*z*math.tan(R(S._c['fov'])/2))
     glow(S,h,{913:1.1,925:.9},pt=pt,col=ORG,r=.40,name='spark'); S.on(lambda f:[S.track(n,p) for n,p in(('en_c',h.W@h.CM@V((-.01,-.15,1.10))),('en_s',h.pt('uaR')),('en_e',h.pt('faR')),('en_h',h.palm('R').translation))])
     S.camera({913:dict(P=(0,0,1.10),az=-2,el=6,H=.84,at=(.50,.20),fov=27,roll=5),918:dict(H=.86,at=(.62,.29),roll=1),925:dict(H=.86,at=(.70,.31),roll=-3)}); S.meta=dict(spark='arm')
 def legs_only(h):

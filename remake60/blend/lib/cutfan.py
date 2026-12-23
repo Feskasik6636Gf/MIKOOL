@@ -9,7 +9,7 @@ LOOK=[dict(top='#E2592C',hat=('band','#E8643A'),zip=1),dict(top='#F6AE30',pocket
 GREY=[dict(top='#6E6488',hat=('band','#7E7494'),zip=1),dict(top='#4E5F8E',hat=('cap','#C99A55'),pocket=1),dict(top='#3F8088',phone=1,zip=1),dict(top='#8A3A55',hat=('band','#A04560'),zip=1),dict(top='#5A5C80',hat=('band','#5E6A94')),dict(top='#4E4460',pocket=1),dict(top='#5C6A96',hat=('beanie','#A8405A'),pocket=1)]
 # head offset x, lean of the chest, elbows and hands (left of the picture first), eye, mouth, foot spread
 POSE=[dict(h=(0,0),eL=(-1.25,1.45),wL=(-1.02,2.45),eR=(1.25,1.45),wR=(1.02,2.45),mouth='line'),dict(h=(0,0),eL=(-1.12,.95),wL=(-.92,.05),eR=(1.12,.95),wR=(.98,.05),mouth='line'),dict(h=(0,0),eL=(-1.42,.25),wL=(-.45,.55),eR=(.80,.45),wR=(.52,1.55),mouth='line'),
-      dict(h=(.55,-.12),lean=.42,eL=(-.62,1.0),wL=(-1.0,.25),eR=(1.10,1.0),wR=(1.35,1.55),mouth='oh'),dict(h=(-.18,.08),lean=-.12,eL=(-1.25,1.25),wL=(-.95,1.35),eR=(1.05,.95),wR=(1.10,.15),mouth='line'),dict(h=(0,0),eL=(-1.28,1.72),wL=(-1.10,2.62),eR=(1.22,1.35),wR=(.98,2.05),mouth='oh'),dict(h=(.08,.05),lean=.06,eL=(-1.32,2.0),wL=(-.98,2.95),eR=(1.25,2.0),wR=(.98,3.0),mouth='oh')]
+      dict(h=(.55,-.12),lean=.75,eL=(-.62,1.0),wL=(-1.0,.25),eR=(1.10,1.0),wR=(1.35,1.55),mouth='oh'),dict(h=(-.18,.08),lean=-.12,eL=(-1.25,1.25),wL=(-.95,1.35),eR=(1.05,.95),wR=(1.10,.15),mouth='line'),dict(h=(0,0),eL=(-1.28,1.72),wL=(-1.10,2.62),eR=(1.22,1.35),wR=(.98,2.05),mouth='oh'),dict(h=(.08,.05),lean=.06,eL=(-1.32,2.0),wL=(-.98,2.95),eR=(1.25,2.0),wR=(.98,3.0),mouth='oh')]
 def lerp(a,b,t): return tuple(x+(y-x)*t for x,y in zip(a,b))
 class Pen:
     def __init__(s): s.v=[];s.f=[];s.m=[];s.z=0;s.mats=[];s.ix={}
@@ -32,7 +32,7 @@ def draw(p,L,q):
     back=q.get('back'); hx,hy=q['h']; le=q.get('lean',0); T=L['top']; f0,f1=q.get('feet',((-.55,-1.85),(.62,-1.85)))
     for x0,(fx,fy),r in((-.42,f0,q.get('fr',(.6,-.5))[0]),(.42,f1,q.get('fr',(.6,-.5))[1])):
         if back: continue
-        k=(x0*1.25+.25*fx,-.55); p.tube([(x0,.05),k,(fx,fy)],.24,LEG); d=(math.cos(r)*.28,math.sin(r)*.28); p.tube([(fx-d[0],fy-.05-d[1]),(fx+d[0],fy-.05+d[1])],.19,CREAM); p.cap((fx-d[0]*.8,fy-.05-d[1]*.8),(fx+d[0]*.8,fy-.05+d[1]*.8),.075,T)
+        k=q['knee'][0 if x0<0 else 1] if 'knee' in q else (x0*.6+.45*fx,-.55); p.tube([(x0,.05),k,(fx,fy)],.24,LEG); d=(math.cos(r)*.28,math.sin(r)*.28); p.tube([(fx-d[0],fy-.05-d[1]),(fx+d[0],fy-.05+d[1])],.19,CREAM); p.cap((fx-d[0]*.8,fy-.05-d[1]*.8),(fx+d[0]*.8,fy-.05+d[1]*.8),.075,T)
     if back:   # only the head shows above the seats, with a sliver of the top under it
         hc=(q['h'][0],3.0+q['h'][1]); p.disc(hc[0],hc[1]-.16,.93,c=T,n=48); p.disc(*hc,1.075,c=OUT,n=56); p.disc(*hc,1.0,c='#38323F',n=56)
         if L.get('hat'):
@@ -40,7 +40,7 @@ def draw(p,L,q):
             if k=='beanie': p.disc(x-.05,y+.78,.24,.22,c)
             else: p.line([(x-.36,y+.52),(x+.36,y+.42)],.17,c)
         return
-    B=[(-.90,-.02),(-.80,1.62),(-.62,1.82),(.62,1.82),(.80,1.62),(.90,-.02)]; B=[(x+le*max(0,y)/1.8,y) for x,y in B]; p.shape(B,T); at=lambda x,y:(x+le*y/1.8,y)
+    B=[(-.78,-.02),(-.79,1.62),(-.62,1.82),(.62,1.82),(.79,1.62),(.78,-.02)]; B=[(x+le*max(0,y)/1.8,y) for x,y in B]; p.shape(B,T); at=lambda x,y:(x+le*y/1.8,y)
     if not back:
         if L.get('zip'): p.line([at(0,.1),at(0,1.7)],.025,CREAM)
         p.line([at(-.20,1.72),at(-.22,1.22)],.032,CREAM); p.line([at(.20,1.72),at(.18,1.22)],.032,CREAM)
@@ -81,4 +81,7 @@ class Fan:
         if not front:
             for a,b in(('eL','eR'),('wL','wR')): q[a],q[b]=(-q[b][0],q[b][1]),(-q[a][0],q[a][1])
             q['h']=(-q['h'][0],q['h'][1])
-        pu=min(.75,D*.25) if front else min(1.0,D*.25); k=s.r*sc*(D-pu)/D; B=B+n*pu; p=Pen(); draw(p,s.look,q); me=s.o.data; me.clear_geometry(); me.from_pydata([tuple(B+(rt*x+u*y)*k+n*(z*.0016*k/.3)) for x,y,z in p.v],[],p.f); me.materials.clear(); [me.materials.append(m) for m in p.mats]; me.polygons.foreach_set('material_index',p.m); me.update()
+        pu=min(.75,D*.25) if front else min(1.0,D*.25); k=s.r*sc*(D-pu)/D; B=B+n*pu
+        if front and 'feet' not in q:   # the shoes stand on the deck half a metre in front of the seat
+            E=V(eye); g=lambda x,y,z:(lambda d:(lambda Q:(Q.dot(rt)/k,Q.dot(u)/k))(E+d*((B-E).dot(n)/d.dot(n))-B))(M@V((s.x+x,s.fy+y,z))-E); c=s.r/.29; F=[g(x*c,-.50*c,.136) for x in(-.16,.26)]; T=[g((x+w_)*c,-.74*c,.08) for x,w_ in((-.16,-.07),(.26,.09))]; q['feet']=tuple(F); q['knee']=tuple(g(x*c,-.40*c,.45) for x in(-.18,.24)); q['fr']=tuple(math.atan2(t[1]-h[1],t[0]-h[0]) for h,t in zip(F,T))
+        p=Pen(); draw(p,s.look,q); me=s.o.data; me.clear_geometry(); me.from_pydata([tuple(B+(rt*x+u*y)*k+n*(z*.0016*k/.3)) for x,y,z in p.v],[],p.f); me.materials.clear(); [me.materials.append(m) for m in p.mats]; me.polygons.foreach_set('material_index',p.m); me.update()

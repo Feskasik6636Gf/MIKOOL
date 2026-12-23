@@ -76,9 +76,9 @@ def jar_at(S,j,K,o,near=.12,r=.075):
     def up(f):
         x,y,w=(curve({a:v[i] for a,v in K.items()},f) for i in range(3)); e,d,r_,u=S._v; t=math.tan(R(S._c['fov'])/2); D=(o.W@(o.HM@V((0,0,o.J['headz'])))-e).dot(d)-near*KS; p=e+(d+r_*((x-.5)*32/9*t)-u*((y-.5)*2*t))*D; k=w*32/9*t*D/W; m=facing(S); S.put(j,vis=True); S.put(j,mat=Matrix.Translation(p)@m@Matrix.Translation((0,0,-H*k))); S.put(j,scale=k)
     S.on(up)
-def bag_seen(S,o,K,dz=.05,name='bag'):
+def bag_seen(S,o,K,dz=.05,name='bag',bread=True):
     """groceries where the picture has them: K {f:(right edge, top of the rim, height, turn)}; dz: depth from the chest of o in body metres, minus is nearer"""
-    b=props.bag(S.col,name); w,d_,h_=.36,.22,.345
+    b=props.bag(S.col,name,bread); w,d_,h_=.36,.22,.345
     def up(f):
         x,y,hh,yw=curve(K,f); e,d,r,u=S._v; z=S.proj(o.pt('chest',(0,.12,0)))[2]+dz*KS; H=2*z*math.tan(R(S._c['fov'])/2); k=hh*H/h_; a=R(yw); xc=x-(w*math.cos(a)+d_*math.sin(a))/2*k/(H*16/9); p=e+d*z+r*((xc-.5)*H*16/9)-u*((y+hh-.5)*H)
         S.put(b,mat=Matrix.Translation(p)@facing(S)@Matrix.Rotation(R(-yw),4,'Z')); S.put(b,scale=(k*1.2,k*1.1,k*.97))
@@ -186,9 +186,10 @@ def nohead(h):
                 if g in o.vertex_groups: m=o.modifiers.new('no_'+g,'MASK'); m.vertex_group=g; m.invert_vertex_group=True; o.modifiers.move(len(o.modifiers)-1,0)
         elif '_eye' in o.name or '_mouth' in o.name: o.data=o.data.copy(); o.data.clear_geometry()
 def s65(S):
-    street(S,lit=None,lampy=3.46); az=27; Y=lambda f:curve({1500:17.1,1505:16.3,1518:14.3,1524:13.4},f,True); truck(S,lambda f:(TX,Y(f)),bob=.012)
+    street(S,lit=None,lampy=3.46,trees=[],skip=range(60)); az=27; VX=lambda f:curve({1500:-2.75,1504:-2.53,1510:-2.12,1524:-2.09},f); Y=lambda f:curve({1500:13.55,1504:13.24,1510:12.94,1522:11.95,1524:11.76},f,True); t=truck(S,lambda f:(VX(f),Y(f)),bob=.012); t.scale=(.88,)*3
+    m=props.Mesh(); m.box((0,0,3.2),(.17,.17,6.4),emit('post65','#2A1E38')); m.box((-.075,-.09,3.2),(.022,.012,6.4),emit('post65b','#B87A5C')); q=m.obj('post65',S.A['col'],recalc=False); q.location=(.86,8.68,0)
     def of(f):
-        a=curve({1500:0,1505:.1,1514:.75,1524:1},f); d=V((-.15,.12,1)).lerp(V((-1,.35,.12)),a); x,y=curve({1500:(.86,.90),1505:(.87,.86),1514:(.82,.70),1524:(.80,.66)},f); S._c=S.cam_at(f); S._v=S.view(S._c); hp=S.world(x,y,.62*KS); r=S._v[2]; u=S._v[3]; q=hp+(r*.36-u*.34-S._v[1]*.10)*KS; YW=180-az; d=r*(-.30+a*-.70)+u*(1-a*.95)+S._v[1]*.25; return P(OLD,pos=(q.x,q.y,q.z-.92*KS),yaw=YW-20,hR=('w',*hp),eR=(.2,.2,-1),sR='point',oR=(tuple(Matrix.Rotation(R(-(YW-20)),3,'Z')@d),tuple(Matrix.Rotation(R(-(YW-20)),3,'Z')@-S._v[1])))
+        a=curve({1500:0,1505:.1,1514:.75,1524:1},f); d=V((-.15,.12,1)).lerp(V((-1,.35,.12)),a); x,y=curve({1500:(.86,.90),1505:(.87,.86),1514:(.82,.70),1524:(.80,.66)},f); S._c=S.cam_at(f); S._v=S.view(S._c); hp=S.world(x,y,curve({1500:.23,1510:.26,1522:.30},f)*KS); r=S._v[2]; u=S._v[3]; q=hp+(r*.36-u*.34-S._v[1]*.10)*KS; YW=180-az; d=r*(-.30+a*-.70)+u*(1-a*.95)+S._v[1]*.25; return P(OLD,pos=(q.x,q.y,q.z-.92*KS),yaw=YW-20,hR=('w',*hp),eR=(.2,.2,-1),sR='point',oR=(tuple(Matrix.Rotation(R(-(YW-20)),3,'Z')@d),tuple(Matrix.Rotation(R(-(YW-20)),3,'Z')@-S._v[1])))
     h=S.actor('old',fn=of); h.facecam=0; nohead(h)
     S.camera({1500:dict(P=lambda f:(TX,Y(f)-2.55,1.3),az=az,el=1,H=3.75,at=(.18,.45),fov=36,roll=-1),1510:dict(H=3.45,at=(.165,.455)),1524:dict(H=2.75,at=(.10,.44),roll=-4)}); S.meta={}
 def grille(S,t):
@@ -230,8 +231,8 @@ def s68(S):
     op=by_head(S,{1621:(.334,.376,.177),1622:(.334,.378,.177),1626:(.348,.39,.176),1630:(.355,.406,.176),1634:(.347,.418,.176),1638:(.345,.43,.176),1641:(.341,.444,.176)},.80,.95,1.46,0); ep=by_head(S,{1621:(.750,.350,.160),1622:(.744,.359,.160),1624:(.715,.40,.160),1626:(.684,.437,.161),1630:(.629,.510,.163),1634:(.618,.530,.164),1638:(.635,.537,.163),1641:(.648,.530,.162)},1.,.74,1.47,0)
     hk=lambda f:P(keyed({1621:P(HS,JAR,hip=(0,0,-.06),yaw=-8-az,hL=(.34,-.14,.80),head=(2,0,-8)),1624:P(head=(2,0,-10)),1629:P(head=(8,-6,-14),hip=(0,.0,-.10),eye='half'),1633:P(head=(14,-2,-12),hip=(0,0,-.13),eye='closed'),1638:P(head=(8,4,-10),hip=(0,0,-.08),eye='half',mouth='talk'),1641:P(head=(4,0,-10),eye='calm')},f),pos=ep(f)); h=S.actor('hero',fn=hk); hold(S,j,h,yaw=-az,k=.86)
     HK={1621:(.08,-.36,1.36),1624:(.15,-.36,1.54),1627:(.18,-.36,1.60),1629:(.20,-.36,1.58),1633:(.20,-.36,1.48),1637:(.18,-.36,1.42),1641:(.05,-.38,1.0)}
-    def of(f): x,d,z=curve(HK,f); p=G(x,d,az,o); return P(OLD,BAGARM,pos=op(f),yaw=64-az,head=(0,0,curve({1621:-14,1633:-4,1641:-16},f)),hL=('c',.14,-.40,.72),hR=('w',p[0],p[1],z),eR=(-.8,.0,-.8),sR='open',oR=((-.2,-1,.1),(0,.2,1)))
-    q=S.actor('old',fn=of); q.facecam=.2; bag_seen(S,q,{1621:(.52,.86,.25,18),1641:(.52,.855,.25,18)},.05); 
+    def of(f): x,d,z=curve(HK,f); p=G(x,d,az,o); return P(OLD,BAGARM,pos=op(f),yaw=64-az,head=(0,0,curve({1621:-14,1633:-4,1641:-16},f)),hL=('c',.20,-.10,.50),hR=('w',p[0],p[1],z),eR=(-.8,.0,-.8),sR='open',oR=((-.2,-1,.1),(0,.2,1)))
+    q=S.actor('old',fn=of); q.facecam=.2; bag_seen(S,q,{1621:(.515,.79,.34,46),1625:(.515,.79,.34,46),1635:(.525,.86,.34,46),1641:(.52,.88,.34,46)},.03,bread=False); 
     S.camera({1621:dict(P=G(0,0,az,o)[:2]+(1.25*KS,),az=az,el=-1,H=1.06,at=(.50,.57),fov=26,roll=0),1641:dict(H=1.04,at=(.50,.58))}); S.meta={}; focus(S,lambda f:tuple(h.pt('head')),1.0)
 T68=11.8
 def s69(S):

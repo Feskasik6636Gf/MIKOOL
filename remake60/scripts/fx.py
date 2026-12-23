@@ -104,20 +104,27 @@ class Frame:
         if not q: return
         x,y,m=q[0]*s.W,q[1]*s.H,s.H/q[3]; k=q[4] if len(q)>4 else 1; k*=1+.08*math.sin(s.f*2.1)
         for c,r,g in(((255,96,20),.20,.55),((255,190,60),.085,.95),((255,250,225),.045,1.3)) if orange else (((150,110,255),.17,.55),((190,170,255),.075,.75),((245,245,255),.030,1.15)): s.spot(x,y,r*m,r*m,c,k*g)
-        s.spot(x,y,(.5 if orange else .32)*m,.012*m,(255,150,60) if orange else (170,150,255),k*.45)
+        s.meta.get('spark')!='arm' and s.spot(x,y,(.5 if orange else .32)*m,.012*m,(255,150,60) if orange else (170,150,255),k*.45)
     def curl(s,a,b,amp,rg,n=14):
         a,b=np.array(a,float),np.array(b,float); d=b-a; pn=np.array([-d[1],d[0]]); t=np.linspace(0,1,n); o=sum(rg.normal()*np.sin(np.pi*k*t+rg.random()*6)/k for k in(1,2,3)); o=o*np.sin(np.pi*t*.92+.05)*amp; return a+t[:,None]*d+o[:,None]*pn
+    def arc(s,a,b,amp,rg,n=18):
+        a,b=np.array(a,float),np.array(b,float); d=b-a; pn=np.array([-d[1],d[0]]); t=np.linspace(-.08,1.08,n); o=(rg.normal()*np.sin(np.pi*np.clip(t,0,1))+.35*rg.normal()*np.sin(2*np.pi*t))*amp; return a+t[:,None]*d+o[:,None]*pn
     def spark(s,kind):
+        b0=s.im.copy(); s._spark(kind); p=f'{s.dir}/i_{s.f:04d}.png'
+        if kind=='arm' and os.path.exists(p): i=cv2.imread(p,-1); m=gb(((i if i.ndim==2 else i[:,:,0])>0).astype(np.float32),1.5*s.H/1080)[...,None]; s.im=b0+(s.im-b0)*(.30+.70*m)   # the light runs inside the sleeve
+    def _spark(s,kind):
         s.glow('spark',True); q=s.P('spark')
         if q is None or str(s.f) not in s.pts['spark']: return
-        rg=np.random.default_rng(s.f//2*13); x,y,m,_=q; L=[]; u=s.H/1080
+        rg=np.random.default_rng(s.f//2*13); x,y,m=q[:3]; L=[]; u=s.H/1080
         if kind=='chest':
             g_=float(np.interp(s.f,(899,901,903,909,911,912),(0,.35,.8,.8,1.25,1.3)))
             for i in range(13): a=rg.random()*6.28; r=(.03+.055*rg.random())*m*g_; g_>.1 and L.append((s.curl((x,y),(x+r*math.cos(a),y+r*math.sin(a)),.12,rg),1.5*u,.8))
         elif 'en_s' in s.pts:
             S_,E_,H_,C_=[np.array(s.P(n)[:2]) for n in('en_s','en_e','en_h','en_c')]; e=(s.f-913)/12
-            for A,B,n in((C_,S_,3 if e<.45 else 0),(S_,E_,4 if e<.8 else 2),(E_,H_,3 if e>.3 else 1)):
-                for i in range(n): L.append((s.curl(A+rg.normal(size=2)*.02*m,B+rg.normal(size=2)*.02*m,.30,rg),3*u,.85))
+            s.spot(x,y,.46*m,.46*m,(255,70,20),.20)
+            for i in range(7 if e<.4 else 0): a=rg.random()*6.28; r=(.05+.10*rg.random())*m; L.append((s.arc((x,y),(x+r*math.cos(a),y+r*math.sin(a)),.5,rg),2.2*u,.7))
+            for A,B,n in((C_,S_,4 if e<.35 else 0),(S_,E_,4 if .2<e<.65 else 0),(E_,H_,4 if e>.4 else 0)):
+                for i in range(n): L.append((s.arc(A+rg.normal(size=2)*.03*m,B+rg.normal(size=2)*.03*m,.26,rg),3.4*u,.9))
         if L: s.strokes(L,(255,170,50),3*u,gain=2.2); s.strokes(L,(255,225,130))
     def sparks(s,p,t,n=34,seed=1,v=.42,L=.10,col=(255,196,90),w=2.6,decay=9.,keep=1.):
         """golden dashes flying out of a point; t frames after the hit"""

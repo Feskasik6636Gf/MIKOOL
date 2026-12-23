@@ -93,7 +93,7 @@ def wall(c,x,i,h=6.03,th=.41,hole=(2.2,1.55)):
     for g in(1,-1): m.box((g*(th*.46+.012),4.91,1.98),(.02,.86,.11),ln); m.box((g*(th*.46+.012),4.91,H-.38),(.02,.86,.17),ln)
     m.box((0,4.46,H-.38),(th*.92,.02,.17),ln)
     if i==0:   # the first wall goes on to the back of the lot, with a gate of orange lights
-        m.box((.92,18.4,2.8),(1.26,17.0,5.6),T('wall_k0','#4A4478','#7A70A8')); m.box((.28,18.4,1.98),(.02,17.0,.11),ln); m.box((.28,13.0,4.97),(.02,.55,.14),emit('cyb','#57C4E8'))   # long wall of the arena
+        q=Mesh(); q.box((.92,18.4,2.8),(1.26,17.0,5.6),T('wall_k0','#4A4478','#7A70A8')); q.box((.28,18.4,1.98),(.02,17.0,.11),ln); q.box((.28,13.0,4.97),(.02,.55,.14),emit('cyb','#57C4E8')); q.obj('longwall',c,e,recalc=False)   # long wall of the arena
         for k in range(12):
             for g in(1,): z=.28+.50*k; X=g*(th*.46+.012); m.quad((X,5.12,z-.13),(X,5.30,z-.02),(X,5.30,z+.20),(X,5.12,z+.09),dm)
     m.obj(f'wall{i}_s',c,e,recalc=False); bl=[]

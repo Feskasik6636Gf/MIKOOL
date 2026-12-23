@@ -297,15 +297,15 @@ def jar(col,name='jar',parent=None,h=.27,r=.088,split=True,market=False):
     q.obj(name+'_t',col,e,recalc=False); l=empty(name+'_lid',col); l.parent=e; l.location=(0,0,h*.955); k=Mesh(); yl=T('jar_lid','#E3A63C','#B8909A',thr=-.3); yd=emit('jar_lidl','#C98A22'); k.lathe((0,0,0),(0,0,1),[(0,r*.96),(.004,r*1.0),(.042,r*1.0),(.050,r*.94)],yl,32)
     for i in range(16): t=2*math.pi*i/16; k.box(((r*1.003)*math.sin(t),-(r*1.003)*math.cos(t),.022),(.0022,.003,.022),yd,Matrix.Rotation(t,3,'Z'))
     k.obj(name+'_l',col,l,.0065); return e,l
-def bag(col,name='bag'):
-    e=empty(name,col); m=Mesh(); b=T('bag_b','#D49A5E','#B08A98',thr=-.3); s=T('bag_s','#A86A48','#B08A98'); t=T('bag_t','#F0D9A8','#C0A0A0',thr=-.4); w,d,h=.30,.20,.33
-    m.box((0,0,h/2),(w,d,h),b); m.box((0,0,h+.012),(w+.016,d+.016,.036),t); m.add([(.0755*math.cos(a)*1.0,-d/2-.002,.165+.0755*math.sin(a)) for a in [2*math.pi*k/24 for k in range(24)]],[list(range(24))],emit('bag_c','#F2DDA8'))
+def bag(col,name='bag',bread=True):
+    e=empty(name,col); m=Mesh(); b=emit('bag_b2','#DB9650'); s=emit('bag_s2','#A65F35'); t=emit('bag_t2','#F4DEA4'); t2=emit('bag_t3','#DDB27C'); w,d,h=.30,.20,.33
+    m.box((0,0,h/2),(w,d,h),s); m.quad((-w/2,-d/2-.001,0),(w/2,-d/2-.001,0),(w/2,-d/2-.001,h),(-w/2,-d/2-.001,h),b); m.box((0,0,h+.012),(w+.016,d+.016,.036),t2); m.quad((-w/2-.008,-d/2-.009,h-.006),(w/2+.008,-d/2-.009,h-.006),(w/2+.008,-d/2-.009,h+.030),(-w/2-.008,-d/2-.009,h+.030),t); m.box((w/2-.004,-d/2-.002,h/2),(.012,.006,h),t); m.add([(.0755*math.cos(a)*1.0,-d/2-.002,.165+.0755*math.sin(a)) for a in [2*math.pi*k/24 for k in range(24)]],[list(range(24))],emit('bag_c','#F2DDA8'))
     lf=emit('bag_lf','#2E7A56'); m.add([(-.036,-d/2-.004,.135),(-.030,-d/2-.004,.180),(.012,-d/2-.004,.200),(.040,-d/2-.004,.198),(.034,-d/2-.004,.160),(.006,-d/2-.004,.138)],[list(range(6))],lf); m.quad((-.055,-d/2-.0045,.112),(-.049,-d/2-.0045,.106),(.014,-d/2-.0045,.172),(.008,-d/2-.0045,.178),lf); m.obj(name+'_b',col,e,.007)
-    f=Mesh(); br=T('bread','#D98B3C','#B08098',thr=-.2); bl=emit('bread_l','#F7DDA0'); cu=T('cuc','#6BB044','#7FA080',thr=-.2); cl=emit('cuc_l','#A9DC74'); og=T('orng','#F2902E','#C08A80',.6,thr=-.2)
-    p0,p1=V((-.10,0,.22)),V((-.135,-.02,.60)); f.add(*geo.loft(geo.tube(p0,p1,geo.round_prof((p1-p0).length,.062,5),16)),br,smooth=True)
-    for k in range(4): q=p0.lerp(p1,.50+.12*k); f.box(q+V((0,-.060,0)),(.070,.012,.014),bl,Matrix.Rotation(R(-24),3,'Y'))
-    for a,b,r in(((.0,.02,.25),(.015,.02,.50),.046),((.05,.03,.25),(.215,.0,.545),.042),((.05,-.03,.25),(.125,-.05,.430),.044)):
-        a,b=V(a),V(b); f.add(*geo.loft(geo.tube(a,b,geo.round_prof((b-a).length,r,5),14)),cu,smooth=True); q=a.lerp(b,.55); w_=b-a; f.cyl(q+V((0,-r*.97,0)),b.lerp(a,.12)+V((0,-r*.97,0)),.0045,cl,6)
+    f=Mesh(); br=emit('bread3','#E39A3E'); bl=emit('bread_l','#F7DDA0'); cu=emit('cuc2','#76B948'); cu2=emit('cuc3','#9AC653'); cl=emit('cuc_l','#C9E68A'); og=emit('orng2','#F0772C')
+    p0,p1=V((-.10,0,.22)),V((-.135,-.02,.60)); bread and f.add(*geo.loft(geo.tube(p0,p1,geo.round_prof((p1-p0).length,.062,5),16)),br,smooth=True); f.ball((-.075,.045,.40),.060,emit('let1','#4FA05A'),18); f.ball((.035,.05,.375),.052,emit('let2','#4E9A46'),18)
+    for k in range(4 if bread else 0): q=p0.lerp(p1,.50+.12*k); f.box(q+V((0,-.060,0)),(.070,.012,.014),bl,Matrix.Rotation(R(-24),3,'Y'))
+    for ci,(a,b,r) in enumerate((((.0,.02,.25),(.015,.02,.47),.056),((.05,.03,.25),(.215,.0,.545),.050),((.05,-.03,.25),(.125,-.05,.440),.056))):
+        a,b=V(a),V(b); f.add(*geo.loft(geo.tube(a,b,geo.round_prof((b-a).length,r,5),14)),cu2 if ci==2 else cu,smooth=True); q=a.lerp(b,.55); w_=b-a; f.cyl(q+V((0,-r*.97,0)),b.lerp(a,.12)+V((0,-r*.97,0)),.0045,cl,6)
     f.ball((-.012,-.055,.392),.055,og,18); f.box((-.012,-.055,.450),(.012,.012,.018),lf); f.obj(name+'_f',col,e,.007); return e
 def scooter(col,name='scooter',h=.735):
     """rider faces -Y; deck along Y"""

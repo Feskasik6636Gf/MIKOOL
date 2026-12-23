@@ -182,9 +182,18 @@ def s33(S):
     for o in bpy.data.objects:
         if o.name.startswith('rival_') and o.name not in('rival_body','rival_rig'): o.scale=(.001,)*3
     S.camera({715:dict(P=(18,2,2.6),az=-33,el=33,H=8,at=(.45,.62),fov=36,roll=-8)})
+def row_cam(S,K,L,lt,a,b):
+    """camera measured in the space of the flying row (scripts/26_seat_fit.py): L {f:(eye x,y,z, az, el, roll)} in row units; K is the path of the row"""
+    S.kcam={}
+    for f in range(a,b+1):
+        x,y,z,ty,tx_,yw=curve(K,f); ex,ey,ez,az,el,ro=curve(L,f,True); E3=Euler((R(tx_),R(ty),R(yw))).to_matrix(); e=V((x,y,z))+E3@(V((0,.72*night.RK,0))+V((ex,ey,ez))*night.RK)
+        d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); r=E3@(r*math.cos(ro)+u*math.sin(ro)); d=E3@d
+        A_=math.atan2(d.x,d.y); r0=V((math.cos(A_),-math.sin(A_),0)); u0=r0.cross(d); S.kcam[f]=dict(eye=tuple(e),az=A_,el=-math.asin(d.z),ro=math.atan2(r.dot(u0),r.dot(r0)),lt=lt)
 def s34(S):
-    street(S,walls=(0,0,0),shops=False,stop=False); K={726:(16.6,2.0,3.6,5,0,4),738:(7.2,2.3,4.4,-9,0,0)}; row,F=lifted(S,K,rows=False,poses=lambda f,k:dict(mouth='oh' if k in(3,5,6) else 'line',look=((-.8,.1) if k in(4,) else (.6,0) if k==3 else (.3,.1)),eye='closed' if k==4 and f<729 else 'wide'))
-    S.camera({726:dict(P=rowp(K,(.93,.72,1.35)),az=25,el=4,H=2.75,at=(.665,.44),fov=28,roll=-1),738:dict(H=2.6,at=(.675,.44),roll=0)}); S.meta=dict(mb=(12,0,726,738))
+    street(S,walls=(0,0,0),shops=False,stop=False); K={726:(16.6,2.0,3.6,5,0,-4),738:(7.2,2.3,4.4,-9,0,-10)}; row,F=lifted(S,K,rows=False,poses=lambda f,k:dict(mouth='oh' if k in(3,5,6) else 'line',look=((-.8,.1) if k in(4,) else (.6,0) if k==3 else (.3,.1)),eye='closed' if k==4 and f<729 else 'wide'))
+    for o in list(S.A['col'].objects):   # the balcony goes on upwards behind the flying row
+        if o.name[:2] in('fb','ff') and o.name[2:].isdigit(): q=o.copy(); S.A['col'].objects.link(q); q.scale=(1.104,1.104,1); q.location=(0,0,9.36)
+    row_cam(S,K,{728:(-.399,-2.538,1.142,.243,.015,-.012),735:(-.133,-2.425,1.087,.212,.005,-.088)},math.log(math.tan(R(29.1))),726,738); S.camera({726:dict(P=rowp(K,(.93,.72,1.35)),az=25,el=4,H=2.75,at=(.665,.44),fov=28,roll=-1),738:dict(H=2.6,at=(.675,.44),roll=0)}); S.meta=dict(mb=(12,0,726,738))
 def s35(S):
     street(S); [debris(S,i,t,keep=9) for i,t in enumerate((489,501,513))]; K={739:(6.2,2.45,4.5,-9.5,0,0),742:(5.26,2.49,4.44,-8.7,0,0),748:(3.26,2.93,3.77,-1.7,0,0),749:(3.0,3.0,3.65,-1,0,0)}; row,F=lifted(S,K,poses=lambda f,k:dict(mouth='oh' if k in(3,5,6) else 'line'))
     S.camera({739:dict(P=rowp(K),az=-7,el=-13,H=7.3,at=(.50,.57),fov=50,roll=-4)}); S.meta=dict(mb=(26,0,739,749))
@@ -224,13 +233,33 @@ def s38(S):
     def ps(f,k):
         up=min(1,max(0,(f-808-k)/4)); hop=.10*abs(math.sin((f-808)*.55+k))*up; m=lambda a,b:cutfan.lerp(a,b,up); q=dict(h=(cutfan.POSE[k]['h'][0],cutfan.POSE[k]['h'][1]+hop),eye='closed' if f>809+k%3 and k not in(3,5,6) else 'wide',mouth='smile' if f>807+k%2 and k!=5 else 'line',blush=f>808)
         q.update({1:dict(eR=(1.12,1.0),wR=(1.0,.1)),2:dict(eL=(-1.5,.9),wL=(-1.0,1.05),eR=m((.9,.6),(.95,2.1)),wR=m((.55,1.6),(1.10,2.95))),5:dict(eR=(1.22,1.75),wR=(1.10,2.55))}.get(k,{})); return q
-    row,F=lifted(S,{806:(1.25,1.4,.32,0,0,0)},poses=ps); S.camera({806:dict(P=(1.25+.62,2.4,1.55),az=1,el=3,H=2.95,at=(.56,.43),fov=40,roll=0),817:dict(H=3.0)})
-def bowl(c,x=66,y=2,a0=-78,a1=78):
-    g=props.empty('bowl2',c); g.location=(x,y,0)
-    for o in arena.bowl(c,a0,a1,pre='b2')[0]: o.parent=g
+    K={806:(1.25,1.4,.32,0,0,0)}; row,F=lifted(S,K,poses=ps); row_cam(S,K,{806:(1.296,-3.991,1.169,-.148,.011,-.015),812:(1.172,-3.853,.982,-.123,-.026,-.024),817:(1.10,-3.76,.90,-.110,-.04,-.026)},math.log(math.tan(R(17.45))),806,817); S.camera({806:dict(P=(1.25+.62,2.4,1.55),az=1,el=3,H=2.95,at=(.56,.43),fov=40,roll=0),817:dict(H=3.0)})
+def bowl(c,x=66,y=2,a0=-78,a1=78,k=1.0,z=0):
+    g=props.empty('bowl2',c); g.location=(x,y,z)
+    for o in arena.bowl(c,a0,a1,pre='b2',k=k)[0]: o.parent=g
+def heads(n):
+    import os; return {a:{int(f):v for f,v in d.items()} for a,d in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cam','heads_chase.json')))[str(n)].items()}
+def floor_boxes(S,n,L):
+    """fallen blocks put back where the picture shows them: (frame, x0,x1, top, bottom, kind[, distance]) in parts of the frame, through the measured camera of shot n"""
+    import os; C={int(f):v for f,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cam',f'k_{n}.json'))).items()}
+    for i,(f,x0,x1,yt,yb,kd,*D) in enumerate(L):
+        v=C[f]; az,el,ro=v['az'],v['el'],v['ro']; t=math.exp(v['lt']); e=V(v['eye']); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); r,u=r*math.cos(ro)+u*math.sin(ro),u*math.cos(ro)-r*math.sin(ro)
+        ray=lambda x,y:d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t)
+        xc=(x0+x1)/2; q=ray(xc,yb); k=D[0] if D else -e.z/min(q.z,-.02); q=e+q*k; w=(x1-x0)*k*32/9*t; tp=e+ray(xc,yt)*k; h=max(.12,tp.z); lx=.55*w; ly=max(.2,(w-lx*abs(math.cos(az)))/max(.3,math.sin(az)))
+        m=night.Mesh(); night.cbox(m,(0,0,0),(lx,ly,h),kd,.5 if i%2 else 0); o=m.obj(f'fbox{i}',S.A['col']); o.location=(q.x+lx*.5*math.sin(az),q.y+lx*.5*math.cos(az),h/2); o.rotation_euler=(0,0,.10*math.sin(i*2.7))
 def s39(S):
-    street(S,shops=False,stop=False); bowl(S.A['col'],x=21.3,y=5.6); [debris(S,i,t,keep=5) for i,t in enumerate((489,501,513))]; [setattr(o,'hide_render',True) for o in S.A['stand']['rows'][0].children_recursive]; S.ks=KS
-    for o in S.A['col'].objects:
-        if o.name[:2] in('fb','ff') or o.name.startswith('stand_r'): o.hide_render=True
-    X=lambda f:curve({818:9.6,822:9.9,827:11.5,831:13.2,836:14.9,840:15.8},f,True); Y=lambda f:curve({818:4.2,827:4.3,836:3.7,840:3.6},f); S.actor('hero',fn=lambda f:P(run((f-818)/14+.45,stride=.72,lift=.34,lean=12),pos=(X(f),Y(f),0),yaw=curve({818:96,828:104,840:98},f),eye='calm',mouth='line'))
-    S.camera({818:dict(P=lambda f:(X(f),Y(f),1.35),az=60,el=0,H=3.4,at=(.44,.55),fov=31,roll=0)}); S.meta=dict(mb=(8,0,818,840))
+    """the hero runs back past the broken walls and under the stand, everything stands in the same yard as in shots 22-24 and 32"""
+    from shots_a import by_head
+    street(S,shops=False,stop=False); A=S.A; bowl(A['col'],x=12.62,y=-5.57,k=.77,z=-.16,a1=46); S.ks=KS; [setattr(q,'hide_render',True) for w in A['walls'] for o in w['blocks'] for q in[o]+list(o.children)]
+    A['stand']['e'].location=(1.20,.03,.61); A['walls'][0]['e'].location.x-=.58
+    for o in A['col'].objects:
+        if o.name.startswith('longwall'): o.location.y-=1.7; o.location.x+=.23
+        if o.name.startswith('stand_r'): o.hide_render=True
+    for o in A['walls'][0]['blocks']:   # second column of wall A that is still standing, with gaps
+        r=o['r']; k=round(r[2]/.548-.5)
+        if 2.81<r[1]<3.8 and k in(1,4,5,6,7): o.location=(.05*math.sin(k*2.3),3.50+.04*math.sin(k*3.1),r[2]-.05*(k==1)); o.scale=(.9,.55,1); o.rotation_euler=(0,0,.09*math.sin(k*1.7)); [setattr(q,'hide_render',False) for q in[o]+list(o.children)]
+    floor_boxes(S,39,[(819,.34,.70,.785,1.2,'p',1.5),(819,.62,.88,.80,1.2,'d',1.3),(819,.86,.97,.765,1.15,'#46B4DC',1.7),(819,.96,1.1,.65,1.1,'d',1.4),(819,.64,.775,.66,.785,'#E58A34'),(819,0,.10,.77,.93,'p'),
+        (825,.275,.515,.785,1.15,'#E58A34',2.6),(825,0,.215,.84,1.1,'d',2.),(825,.02,.13,.71,.83,'p'),(825,.125,.19,.71,.83,'#E58A34'),(825,.19,.28,.70,.80,'p'),(825,.63,.75,.70,.92,'p'),(825,.73,.87,.68,.88,'d'),(825,.885,1.05,.73,1.1,'p',2.),
+        (829,0,.10,.73,.89,'p'),(829,.12,.265,.68,.83,'p'),(829,.51,.67,.785,1.03,'p'),(829,.60,.73,.74,.87,'d'),(829,.73,.86,.765,1.02,'d'),(829,.86,1.05,.79,1.05,'p'),(829,.69,.79,.68,.75,'p'),(829,.81,.89,.63,.72,'p'),(829,.86,1.,.70,.79,'p'),(833,.55,.85,.93,1.15,'p',1.6)])
+    H=by_head(S,heads(39)['hero'],KS,hs=.74,hz=1.47); S.actor('hero',fn=lambda f:seat(P(run((f-818)/14+.45,stride=.72,lift=.34,lean=12),eye='calm',mouth='line'),H(f),curve({818:96,828:104,840:98},f)))
+    S.camera({818:dict(P=(10,4,1.35),az=60,el=0,H=3.4,at=(.44,.55),fov=31,roll=0)}); S.meta=dict(mb=(8,0,818,840))
