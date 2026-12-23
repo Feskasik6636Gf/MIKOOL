@@ -33,7 +33,7 @@ jobs:
           pip install -q numpy scipy scikit-image
           sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: people
-        run: python3 tools/build_people.py
+        run: mkdir -p web/people && python3 tools/build_people.py
       - name: frames
         run: |
           read N SS < <(python3 -c "import json;r=json.load(open('render.json'));print(r['frames'],r['ss'])")
