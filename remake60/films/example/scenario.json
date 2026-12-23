@@ -1,0 +1,18 @@
+{
+ "fps": 30,
+ "audio": "voice.wav",
+ "shots": [
+  {"seconds": 2.0, "place": "arena", "camera": {"view": "full", "angle": "low", "move": "push"},
+   "actors": {"hero": {"x": -0.55, "turn": 55, "do": "guard"}, "rival": {"x": 0.55, "turn": -55, "do": "guard", "eye": "angry", "mouth": "grit"}}},
+  {"seconds": 2.0, "place": "night", "camera": {"view": "medium", "on": "rival", "move": "push"},
+   "actors": {"rival": {"x": 0.15, "turn": -20, "do": "talk", "eye": "angry", "speaks": true}},
+   "bubble": {"text": "WHY WON'T YOU|FIGHT BACK?!", "by": "rival"}},
+  {"seconds": 2.5, "place": "shops", "camera": {"view": "full", "move": "pan_right"},
+   "actors": {"hero": {"x": [-0.9, 0.2], "turn": 80, "do": "walk", "holds": "jar"}, "kid": {"x": 0.9, "turn": -50, "do": "wave", "eye": "open", "mouth": "smile"}}},
+  {"seconds": 2.0, "place": "shops", "camera": {"view": "medium", "move": "push"},
+   "actors": {"old": {"x": -0.30, "turn": 40, "do": "talk", "speaks": true}, "hero": {"x": 0.36, "turn": -35, "do": "stand"}},
+   "bubble": {"text": "YOU DIDN'T|RUN.", "by": "old"}},
+  {"seconds": 1.5, "place": "market", "camera": {"view": "medium", "move": "push"},
+   "actors": {"hero": {"x": 0, "turn": 10, "do": "think"}}}
+ ]
+}

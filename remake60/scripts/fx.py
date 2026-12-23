@@ -3,10 +3,13 @@ python3 scripts/fx.py IN_DIR OUT_DIR [frames 1-60,70] [--jobs 4] [--skip]"""
 import os,sys,json,math,argparse; os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-cv2.setNumThreads(1); ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ST=json.load(open(ROOT+'/blend/shots.json')); PRE=json.load(open(ROOT+'/style_preset.json'))['post']
+cv2.setNumThreads(1); ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ST=json.load(open(ROOT+'/blend/shots.json')); LIKE=None; PRE=json.load(open(ROOT+'/style_preset.json'))['post']
 FONT={'sans':ROOT+'/assets/fonts/LiberationSans-Bold.ttf','comic':ROOT+'/assets/fonts/Inter-BlackItalic.otf'}
 HAZE=np.array(PRE['haze_color'],np.float32); DUST=np.array(PRE['dust_color'],np.float32)
 LOOK={int(k):v for k,v in json.load(open(ROOT+'/blend/look.json')).items()} if os.path.exists(ROOT+'/blend/look.json') else {}   # blur and colour measured per shot
+if os.environ.get('FILM'):   # a new film: its own shots, each with the look of a shot of the original
+    _J=json.load(open(os.environ['FILM']+'/scenario.json')); _f=1; ST=[]; LIKE=[]
+    for _s in _J['shots']: _n=max(2,round(_s['seconds']*_J.get('fps',30))); ST.append([_f,_f+_n-1]); _f+=_n; LIKE.append(_s.get('look') or dict(arena=13,night=31,shops=59,street=57,market=51)[_s['place']])
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def lerpk(K,f):
     xs=[k for k,_ in K]; return tuple(float(np.interp(f,xs,v)) for v in zip(*[v for _,v in K])) if isinstance(K[0][1],tuple) else float(np.interp(f,xs,[v for _,v in K]))
@@ -34,7 +37,7 @@ def palette(x,T,R):
     R=np.float32(R); k=np.stack([np.exp(-((np.float32(x)-r[:3])**2).sum(-1)/(2*16.**2)) for r in R],-1); return np.clip(y+(k@R[:,3:])/(k.sum(-1,keepdims=True)+.12),0,255)
 class Frame:
     def __init__(s,d,f,sh=None,img=None):
-        s.dir,s.f=d,f; s.n=sh or next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b); j=json.load(open(f'{d}/t_{s.n:02d}.json')); s.pts,s.meta=j['pts'],j['meta']; i=cv2.imread(f'{d}/f_{f:04d}.png') if img is None else img
+        s.dir,s.f=d,f; s.n=sh or next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b); j=json.load(open(f'{d}/t_{s.n:02d}.json')); s.pts,s.meta=j['pts'],j['meta']; s.n=LIKE[s.n-1] if LIKE else s.n; i=cv2.imread(f'{d}/f_{f:04d}.png') if img is None else img
         s.im=cv2.cvtColor(i[:,:,:3],cv2.COLOR_BGR2RGB).astype(np.float32); s.H,s.W=s.im.shape[:2]; m=cv2.imread(f'{d}/m_{f:04d}.png',-1); m=m if m.ndim==2 else m[:,:,0]; s.z=np.maximum(100*(m.astype(np.float32)/65535)**2,.05); s.D,s.Hc=s.pts.get('cam',{}).get(str(f),(4.,2.))
         s.r=np.random.default_rng(f*7+1); s.yy,s.xx=np.mgrid[0:s.H,0:s.W].astype(np.float32); s.yy/=s.H; s.xx/=s.H
     def P(s,name,f=None):
@@ -295,7 +298,7 @@ class Frame:
             for f,x in T: shown=x if s.f>=f else shown
         if '|' not in full and (b.get('cps') or b.get('at_f')): w=full.split(' '); full=' '.join(w[:-1])+'|'+w[-1]; n=len(shown); shown=full[:n]
         cx,cy=b['at']; hw,hh=b['size']; tl=b['tail']
-        if tl=='mouth': p=s.P('mouth'); r=p[2]*.30; tip=(p[0]/s.W-r/s.W*1.12,p[1]/s.H+.03)
+        if tl=='mouth': p=s.P('mouth'); r=p[2]*.30; kx,ky=b.get('tip',(-1.12,.03)); tip=(p[0]/s.W+r/s.W*kx,p[1]/s.H+(ky if ky>0 else ky*r/s.H))
         else: tip=tl
         def fn(d,H):
             W=H*16/9; X,Y=cx*W,cy*H; q=np.linspace(0,2*np.pi,160,endpoint=False); e=b.get('round',.62); c,sn=np.cos(q),np.sin(q); px=X+hw*W*k*np.sign(c)*np.abs(c)**e; py=Y+hh*H*k*np.sign(sn)*np.abs(sn)**e; body=list(zip(px,py)); ang=math.atan2((tip[1]*H-Y)/hh/H,(tip[0]*W-X)/hw/W); g=b.get('tw',.16)

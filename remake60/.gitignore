@@ -6,3 +6,9 @@ audio/
 analysis/
 *.blend1
 __pycache__/
+
+films/*/out/
+films/*/*.wav
+films/*/*.mp3
+films/*/*.m4a
+out/

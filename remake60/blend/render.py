@@ -1,14 +1,17 @@
 """blender -b -P blend/render.py -- --shots 1-7 [--frames 1,5,9 | --per 6] [--w 480] [--spp 4] --out DIR [--save file.blend] [--skip]"""
 import sys,os,json,argparse,time; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.join(HERE,'lib'),HERE]
 import bpy
-ap=argparse.ArgumentParser(); ap.add_argument('--shots',default=''); ap.add_argument('--frames',default=''); ap.add_argument('--per',type=int,default=0); ap.add_argument('--w',type=int,default=1920); ap.add_argument('--spp',type=int,default=10); ap.add_argument('--out',default=''); ap.add_argument('--save',default=''); ap.add_argument('--skip',action='store_true'); ap.add_argument('--tracks',action='store_true'); ap.add_argument('--dump',default=''); ap.add_argument('--nocam',action='store_true'); ap.add_argument('--nomoc',action='store_true'); A=ap.parse_args(sys.argv[sys.argv.index('--')+1:])
+ap=argparse.ArgumentParser(); ap.add_argument('--shots',default=''); ap.add_argument('--film',default=''); ap.add_argument('--frames',default=''); ap.add_argument('--per',type=int,default=0); ap.add_argument('--w',type=int,default=1920); ap.add_argument('--spp',type=int,default=10); ap.add_argument('--out',default=''); ap.add_argument('--save',default=''); ap.add_argument('--skip',action='store_true'); ap.add_argument('--tracks',action='store_true'); ap.add_argument('--dump',default=''); ap.add_argument('--nocam',action='store_true'); ap.add_argument('--nomoc',action='store_true'); A=ap.parse_args(sys.argv[sys.argv.index('--')+1:])
 def nums(s):
     o=[]
     for q in s.split(','):
         if '-' in q: a,b=q.split('-'); o+=range(int(a),int(b)+1)
         elif q: o.append(int(q))
     return o
-ST=json.load(open(os.path.join(HERE,'shots.json'))); fr=nums(A.frames); sh=nums(A.shots) or sorted({next(n for n,(a,b) in enumerate(ST,1) if a<=f<=b) for f in fr})
+ST=json.load(open(os.path.join(HERE,'shots.json')))
+if A.film:
+    import film; FJ,ST=film.load(A.film); A.nomoc=A.nocam=True
+fr=nums(A.frames); sh=nums(A.shots) or sorted({next(n for n,(a,b) in enumerate(ST,1) if a<=f<=b) for f in fr})
 def mist():
     s=bpy.context.scene; v=bpy.context.view_layer; v.use_pass_mist=True; v.use_pass_object_index=True; s.world.mist_settings.start=0; s.world.mist_settings.depth=100; s.world.mist_settings.falloff='INVERSE_QUADRATIC'
     s.use_nodes=True; nt=s.node_tree; nt.nodes.clear(); r=nt.nodes.new('CompositorNodeRLayers'); c=nt.nodes.new('CompositorNodeComposite'); o=nt.nodes.new('CompositorNodeOutputFile'); o.base_path=A.out; o.format.file_format='PNG'; o.format.color_mode='BW'; o.format.color_depth='16'; o.format.color_management='OVERRIDE'; o.format.view_settings.view_transform='Raw'; o.file_slots[0].path='m_####'; nt.links.new(r.outputs['Image'],c.inputs[0]); nt.links.new(r.outputs['Mist'],o.inputs[0]); q=nt.nodes.new('CompositorNodeOutputFile'); q.base_path=A.out; q.format.file_format='PNG'; q.format.color_mode='BW'; q.format.color_depth='8'; q.format.color_management='OVERRIDE'; q.format.view_settings.view_transform='Raw'; q.file_slots[0].path='i_####'; d=nt.nodes.new('CompositorNodeMath'); d.operation='DIVIDE'; d.inputs[1].default_value=255; nt.links.new(r.outputs['IndexOB'],d.inputs[0]); nt.links.new(d.outputs[0],q.inputs[0])
@@ -24,7 +27,9 @@ for n in sh:
     pj=os.path.join(HERE,'place',f'p{n:02d}.json'); S.place=json.load(open(pj)) if os.path.exists(pj) and not A.nocam else {}
     pr=os.path.join(HERE,'place',f'ring_{n:02d}.json'); S.ring=json.load(open(pr)) if os.path.exists(pr) else None
     import arena; arena.SHOT=n; tj=os.path.join(HERE,'bowl_turn.json'); S.turn={int(k):v for k,v in json.load(open(tj)).get(str(n),{}).items()} if os.path.exists(tj) and not A.nocam else {}
-    mod=importlib.import_module('shots_'+('a' if n<=21 else 'b' if n<=39 else 'c' if n<=51 else 'd')); getattr(mod,f's{n:02d}')(S); s=bpy.context.scene; s.frame_start,s.frame_end=a,b
+    if A.film: S.kcam=None; S.moc=S.place=S.turn={}; S.ring=None; film.shot(S,FJ['shots'][n-1],FJ['lip'])
+    else: mod=importlib.import_module('shots_'+('a' if n<=21 else 'b' if n<=39 else 'c' if n<=51 else 'd')); getattr(mod,f's{n:02d}')(S)
+    s=bpy.context.scene; s.frame_start,s.frame_end=a,b
     if A.dump:   # rig and camera of every frame, input of the motion solver
         D={'n':n,'cam':{},'act':{}}
         for f in range(a,b+1):
