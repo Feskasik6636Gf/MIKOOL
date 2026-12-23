@@ -1,5 +1,6 @@
 # 0:33 - 2:06. Uses the helpers of mix.py: add, hit, seg, amb, blow, room, knock, wd (start of the word nearest to a time)
-C=lambda x:wd(x)-2*F
+def C(x):
+    k=min(W_,key=lambda a:abs(a[1]-x))[1];return (k if abs(k-x)<.17 else x)-2*F
 E1=C(126.9)
 # beds
 amb(C(33.5),C(38.7),'2740',150,-19,lp=1600);amb(C(38.7),C(43.9),'0267',12,-9);amb(C(43.9),C(46.4),'2740',310,-25,lp=600);amb(C(46.4),C(49.9),'1632',70,-9);amb(C(49.9),C(52.0),'2372',30,-8);amb(C(52.0),C(53.7),'1632',80,-9)
