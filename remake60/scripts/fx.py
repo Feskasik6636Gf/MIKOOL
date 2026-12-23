@@ -26,6 +26,7 @@ def line_blur(a,dx,dy):
     if L<1.5: return a
     h,w=a.shape[:2]; k=2 if L>14 else 1; b=cv2.resize(a,(w//k,h//k),interpolation=cv2.INTER_AREA) if k>1 else a; dx/=k; dy/=k; n=int(math.ceil(max(abs(dx),abs(dy))))|1; K=np.zeros((n,n),np.float32); c=n//2
     cv2.line(K,(int(round(c-dx/2)),int(round(c-dy/2))),(int(round(c+dx/2)),int(round(c+dy/2))),1.,1,cv2.LINE_AA); K/=K.sum(); b=cv2.filter2D(b,-1,K,borderType=cv2.BORDER_REPLICATE); return cv2.resize(b,(w,h),interpolation=cv2.INTER_LINEAR) if k>1 else b
+R_=math.radians
 class Frame:
     def __init__(s,d,f,sh=None,img=None):
         s.dir,s.f=d,f; s.n=sh or next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b); j=json.load(open(f'{d}/t_{s.n:02d}.json')); s.pts,s.meta=j['pts'],j['meta']; i=cv2.imread(f'{d}/f_{f:04d}.png') if img is None else img
@@ -137,17 +138,24 @@ class Frame:
         t=s.f-f0; p=s.P(name,f0)
         if p is None or t<0 or t>30: return
         x,y=p[:2]; H=s.H; rg=np.random.default_rng(f0)
-        if kind=='star':
-            if t<=2: s.spot(x,y,.05*H,.05*H,(255,240,200),1.0-.4*t)
-            if t<=16: s.sparks((x,y),t,14,f0,.30,.05,(235,240,255),1.6,8.)
+        if kind=='star':   # flat star over the badge, its long rays grow while it fades
+            q=s.P(name); t-=1
+            if q is None: return
+            x,y=q[:2]
+            if 0<=t<=3:
+                al=(.95,.70,.42,.18)[t]; g=1+.28*t
+                for d,l,w in((79,.27,.020),(108,.245,.018),(-9,.27,.022),(-91,.27,.018),(32,.13,.022),(140,.12,.020),(165,.10,.018),(195,.10,.020),(222,.125,.020),(250,.10,.016),(-45,.13,.020),(55,.10,.016)):
+                    r=R_(d); c,sn=math.cos(r),-math.sin(r); L=l*H*(g if l>.2 else 1.); w*=H; m=np.zeros((s.H,s.W),np.uint8); cv2.fillPoly(m,[np.round(np.array([(x-sn*w,y+c*w),(x+c*L,y+sn*L),(x+sn*w,y-c*w)])*16).astype(np.int32)],255,cv2.LINE_AA,4); s.over((236,214,128),m.astype(np.float32)/255*al*.9)
+                m=np.zeros((s.H,s.W),np.uint8); cv2.circle(m,(int(x*16),int(y*16)),int(.062*H*16),255,-1,cv2.LINE_AA,4); s.over((244,238,214),m.astype(np.float32)/255*al)
+            if 0<=t<=14: s.sparks((x,y),t+1,16,f0,.46,.07,(236,226,180),2.0,8.)
             return
         if t<=2:
-            o=[(np.array([(x,y),(x+math.cos(a)*r,y+math.sin(a)*r)]),3.2*H/1080,.95) for a,r in((rg.random()*6.283,(.05+.17*rg.random())*H*(1+.25*t)) for _ in range(70))]; s.spot(x,y,.10*H,.10*H,(255,140,40),1.0-.35*t); s.strokes(o,(255,176,60),mode='over')
-        s.sparks((x,y),t+1,44,f0+1,.46,.13)
+            o=[(np.array([(x,y),(x+math.cos(a)*r,y+math.sin(a)*r)]),(3.2,2.4,2.0)[t]*H/1080,(.95,.65,.4)[t]) for a,r in((rg.random()*6.283,(.05+.17*rg.random())*H*(1+.25*t)) for _ in range((70,34,12)[t]))]; s.spot(x,y,.10*H,.10*H,(255,140,40),1.0-.35*t); s.strokes(o,(255,176,60),mode='over')
+        s.sparks((x,y),t+1,54,f0+1,.46,.16,w=4.4)
     def ring(s,f0,name):
         t=s.f-f0; p=s.P(name,f0)
         if p is None or not 0<=t<=2: return
-        r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.026*s.H))**2)*.75+np.exp(-(d/(.070*s.H))**2)*.38)*(1,.85,.0)[t])
+        r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.028*s.H))**2)*.50+np.exp(-(d/(.085*s.H))**2)*.30)*(1,.85,.0)[t])
     def pulse(s,K):
         """light running under the skin: soft blue halo and a white core, only on the character"""
         p=f'{s.dir}/i_{s.f:04d}.png'; i=cv2.imread(p,-1) if os.path.exists(p) else None; i=None if i is None else (i if i.ndim==2 else i[:,:,0]); b=s.im.copy()
@@ -271,10 +279,11 @@ class Frame:
     def bubble(s,b):
         if not b['a']<=s.f<=b['b']: return
         t=s.f-b['a']; k=min(1,.55+.18*t) if b.get('pop',1) else 1; T=b['t']; full=T[-1][1]; shown=''
-        if b.get('cps'): shown=full[:max(1,int((s.f-T[0][0])*b['cps'])+1)]
+        if b.get('at_f'): shown=full[:sum(1 for q in b['at_f'] if s.f>=q)]
+        elif b.get('cps'): shown=full[:max(1,int((s.f-T[0][0])*b['cps'])+1)]
         else:
             for f,x in T: shown=x if s.f>=f else shown
-        if '|' not in full and b.get('cps'): w=full.split(' '); full=' '.join(w[:-1])+'|'+w[-1]; n=len(shown); shown=full[:n]
+        if '|' not in full and (b.get('cps') or b.get('at_f')): w=full.split(' '); full=' '.join(w[:-1])+'|'+w[-1]; n=len(shown); shown=full[:n]
         cx,cy=b['at']; hw,hh=b['size']; tl=b['tail']
         if tl=='mouth': p=s.P('mouth'); r=p[2]*.30; tip=(p[0]/s.W-r/s.W*1.12,p[1]/s.H+.03)
         else: tip=tl
@@ -285,6 +294,16 @@ class Frame:
             for poly,cl in((body,(22,16,24,255)),(tail,(22,16,24,255))): d.polygon(poly,fill=cl); d.line(poly+[poly[0]],fill=cl,width=int(2*o),joint='curve')
             for poly in(body,tail): d.polygon(poly,fill=(255,255,255,255))
             L=full.split('|'); sz=b.get('fs',.066)*H*k; ft=ImageFont.truetype(FONT['comic'],int(sz)); lh=sz*1.10; y0=Y-lh*(len(L)-1)/2; left=len(shown)
+            if b.get('at_f'):   # every new letter lands big and settles in two frames
+                n=0
+                for i,l in enumerate(L):
+                    x0=X-d.textlength(l,font=ft)/2
+                    for j,ch in enumerate(l):
+                        t0=b['at_f'][n]; n+=1
+                        if s.f<t0: continue
+                        g=(1.30,1.12)[s.f-t0] if s.f-t0<2 and T[0][0]<=t0 else 1.; w0=d.textlength(l[:j],font=ft); w1=d.textlength(l[:j+1],font=ft); d.text((x0+(w0+w1)/2,y0+i*lh+sz*.36),ch,font=ImageFont.truetype(FONT['comic'],int(sz*g)) if g>1 else ft,fill=(18,12,20,255),anchor='ms')
+                    n+=1
+                return
             for i,l in enumerate(L):
                 vis=l[:max(0,left)]; left-=len(l)+1; x0=X-d.textlength(l,font=ft)/2; d.text((x0,y0+i*lh),vis,font=ft,fill=(18,12,20,255),anchor='lm')
         s.draw(fn)
@@ -310,7 +329,7 @@ class Frame:
     def run(s):
         m=s.meta; f=s.f
         if 'starflash' in m and m['starflash'][0]<=f<=m['starflash'][1] and s.P('star'):
-            a,b=m['starflash']; p=s.P('star'); k=math.sin(math.pi*min(1,(f-a+1)/(b-a+1)))**.6; s.local(p[0],p[1],.12,lambda X,Y:(np.exp(-(X/.042)**2-(Y/.0028)**2)+np.exp(-(X/.0028)**2-(Y/.042)**2)+1.2*np.exp(-(X*X+Y*Y)/.009**2)+.4*np.exp(-(X*X+Y*Y)/.03**2))*k,(236,240,255))
+            a,b=m['starflash']; p=s.P('star'); k=(.55,1,1.05,1.1,.9,.6,.3)[min(6,f-a)]; L=.040*k; s.local(p[0],p[1],.12,lambda X,Y:np.clip(np.clip(1-np.abs(X)/L,0,1)*np.exp(-(Y/(.0045*np.clip(1-np.abs(X)/L,.02,1)))**2)+np.clip(1-np.abs(Y)/(1.6*L),0,1)*np.exp(-(X/(.0045*np.clip(1-np.abs(Y)/(1.6*L),.02,1)))**2)+np.exp(-(X*X+Y*Y)/.007**2),0,1)+.25*np.exp(-(X*X+Y*Y)/.02**2)*k,(244,244,250))
         if 'negative' in m and f==m['negative']: s.bloom(); s.negative(s.P('hit')); return s.out()
         s.grade(); s.rim()
         if 'mb' in m: s.motion(m['mb'])

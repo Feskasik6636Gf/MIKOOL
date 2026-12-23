@@ -163,6 +163,9 @@ class Shot:
             K={int(k):v for k,v in s.ring.items()}; v=curve({k:tuple(v) for k,v in K.items()},max(min(K),min(max(K),f)),True); nd=bpy.data.materials['arena_floor'].node_tree.nodes; q=nd['RINGC'].inputs; w=nd['RINGS'].inputs; q[0].default_value,q[1].default_value,w[0].default_value,w[1].default_value=v[0],v[1],1/v[2],1/v[3]
             if s.key: [i.keyframe_insert('default_value',frame=f) for i in(q[0],q[1],w[0],w[1])]
         if getattr(s,'turn',None) and 'bowlturn' in bpy.data.objects: s.put(bpy.data.objects['bowlturn'],rot=(0,0,-curve(s.turn,max(min(s.turn),min(max(s.turn),f)),True)))
+    def aim(s,a,p,turn,roll=0,pitch=0):
+        """point a real 3D head: degrees seen on the picture (turn right, lean right side up, look up)"""
+        e,d,r,u=s.measured(s.kcam,s.f,getattr(s,'_v',None))[0]; B=Matrix((r,d,u)).transposed(); p['HR']=a.world(p).to_3x3().normalized().inverted()@B@Matrix.Rotation(R(-roll),3,'Y')@Matrix.Rotation(R(turn),3,'Z')@Matrix.Rotation(R(-pitch),3,'X')
     def put(s,ob,loc=None,rot=None,scale=None,mat=None,vis=None):
         """place an object for the current frame (rot in degrees)"""
         if mat is not None: l,q,sc=mat.decompose(); ob.rotation_mode='QUATERNION'; ob.location=l; ob.rotation_quaternion=q; s.key and (ob.keyframe_insert('location',frame=s.f),ob.keyframe_insert('rotation_quaternion',frame=s.f))

@@ -160,7 +160,7 @@ def s32(S):
         return seat(P(p,q,sL='open',sR='open',mouth='grit',head=(-6,0,0),eL=(1,0,.2),eR=(-1,0,.2)),Q(f),k=KS*1.22)
     r=S.actor('rival',fn=rk); kR=KS*1.22; S.on(lambda f:S.track('mouth',V((Q(f)[0],Q(f)[1],Q(f)[2]+1.46*kR))-S._v[2]*.08*kR))
     S.camera({639:dict(P=(-11.0,3.4,2.35),az=5,el=-1,H=2.5,at=(.70,.47),fov=48,roll=3),677:dict(at=(.60,.44),H=2.6),684:dict(P=(0,1.6,2.8),az=0,el=2,H=7.3,at=(.40,.47),roll=0),690:dict(P=(18,3.3,2),H=8.7,at=(.36,.45),az=0)})
-    S.meta=dict(mb=(46,0,677,694),bubble=dict(t=[(642,'WHY'),(648,"WHY WON'T"),(653,"WHY WON'T YOU"),(659,"WHY WON'T YOU|FIGHT"),(665,"WHY WON'T YOU|FIGHT BACK?!")],a=635,b=675,at=(.285,.36),size=(.245,.128),tail='mouth',italic=1))
+    S.meta=dict(mb=(46,0,677,694),bubble=dict(t=[(640,"WHY WON'T YOU|FIGHT BACK?!")],at_f=[640,642,644,644,646,647,648,649,650,650,651,653,655,656,657,658,659,660,661,661,662,663,665,666,667,667],a=635,b=675,at=(.285,.36),size=(.245,.128),tail='mouth',italic=1))
 def rowp(K,off=(0,0,0)): return lambda f:tuple(curve(K,f)[i]+off[i] for i in range(3))
 def lifted(S,K,rows=True,xy=None,**k):
     """grandstand row 0 is free; K {frame: middle of its front edge x,y,z (deck top), tilt around Y, tilt around X, yaw}"""
