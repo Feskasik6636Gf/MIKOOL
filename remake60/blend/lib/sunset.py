@@ -46,6 +46,9 @@ def front(c,g,i,name,x0,x1,kind,let,sgn,awn,plain=False):
             for x in(A+1.0,B-1.1): m.lathe((x,.05,2.1),(0,-1,0),[(0,.40),(.03,.40)],T('dvy','#6E4258','#A080A8'),28); m.lathe((x,.015,2.1),(0,-1,0),[(0,.15),(.012,.15)],E('dvc','#5FE0EA'),18); m.lathe((x,-.0,2.1),(0,-1,0),[(0,.05),(.012,.05)],pil,12)
     for k in range(3 if not mk else 4):   # hanging lamps
         x=A+(B-A)*(k+.5)/(3 if not mk else 4); z=2.55 if not mk else 2.72; y=.62; q=E('dlp',FRM[kind]); m.cyl((x,y,z+.2),(x,y,zt+.45),.016,q,6); m.lathe((x,y,z),(0,0,1),[(0,.30),(.05,.29),(.21,.10),(.25,.06),(.25,.0)],q,18); m.lathe((x,y,z-.012),(0,0,1),[(0,0),(0,.27),(.012,.27)],E('dlg','#FFF6C8',1.25),18)
+    if not mk:   # light spots of the lamps on the back wall
+        for k in range(3):
+            for q in(-.42,.42): x=A+(B-A)*(k+.5)/3+q; m.quad((x-.62,.95-.01*k,1.62),(x+.62,.95-.01*k,1.62),(x+.62,.95-.01*k,2.86),(x-.62,.95-.01*k,2.86),emit('dglow_'+('pink' if kind=='records' else 'warm'),tex=TEX+'glow_'+('pink' if kind=='records' else 'warm')+'.png',alpha=True))
     # beam, sign, awning
     m.box(((x0+x1)/2,-.12,zt+.30),(L-.05,.42,.50),pil); z0,z1=3.72,4.72; m.box(((x0+x1)/2,-.24,(z0+z1)/2),(L-.10,.48,z1-z0),sg); [m.box(((x0+x1)/2,-.49,z),(L-.45,.02,.040),nl) for z in(z0+.10,z1-.09)]
     n=max(1,int(L/.46)); dk=lambda c_:'#'+''.join(f'{int(int(c_[k:k+2],16)*.74):02X}' for k in(1,3,5)); W0,W1=x0+.12,x1-.12; n=n if len(awn)>1 else 1

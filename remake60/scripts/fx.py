@@ -190,6 +190,14 @@ class Frame:
         t=s.f-f0; p=s.P(name)
         if p is None or t<2: return
         x,y=p[0]/s.H,p[1]/s.H; q=np.clip(s.xx-x,0,9); top=y-(.035+.12*np.minimum(q,1.3))*min(1,t/9.)-.03*s.tex(.7,.2,.013*t); a=ss(0,.16,q)*ss(0,.05,s.yy-top)*(1-ss(y+.01,y+.05,s.yy)); n=.72+.42*s.tex(1.6,2.2,-.02*t,0); s.over((168,132,128),a*n*.86*min(1,t/7.))
+    def lat(s,n,o):
+        """square value noise that repeats 8 times"""
+        y=s.yy; g=np.random.default_rng(o).random((8,8)).astype(np.float32); u,v=(s.xx*n+o*.3)%8,(y*n+o*.7)%8; w=lambda t:t*t*(3-2*t); i,j=u.astype(int),v.astype(int); a,b=w(u-i),w(v-j); G=lambda q,r:g[r%8,q%8]; return (G(i,j)*(1-a)+G(i+1,j)*a)*(1-b)+(G(i,j+1)*(1-a)+G(i+1,j+1)*a)*b
+    def bank(s,q):
+        """thick low dust running in from the right; q=[(frame, tip x, top at the right edge, bottom at the right edge, height of the tip)] in parts of the picture"""
+        if not q[0][0]<=s.f<=q[-1][0]: return
+        tip,top,bot,ty=(lerpk([(z[0],z[i]) for z in q],s.f) for i in range(1,5)); x=s.xx*9/16; k=np.clip((x-tip)/(1-tip),0,1); n=(s.lat(7.4,1)*.30+s.lat(14.8,2)*.36+s.lat(29.6,3)*.34)-.5
+        yt=ty+(top-ty)*k**.55+n*.05; yb=ty+(bot-ty)*np.minimum(1,k*2.2)**.6; tip-=.05; yt-=.03; yb=yb+.015; a=ss(-.02,.13,x-tip+n*.10)*ss(yt-.045,yt+.035,s.yy)*(1-ss(yb-.035,yb+.03,s.yy)); c=np.array((139,115,129),np.float32)+n[...,None]*np.array((92,74,56),np.float32)-(s.yy[...,None]-.55)*np.array((45,34,6),np.float32); s.over(c,np.clip(a*.97*(1+.3*n),0,.97))
     def fogwall(s,k,kh,low=9.):
         """dust standing behind the hero (k) and in front of him (kh); colour and thickness by height measured on the original, squares of the noise .135 of the height"""
         Y=(0,.1,.3,.45,.6,.75,.9,1); C=((190,138,106),(184,131,104),(150,116,110),(139,113,120),(127,107,123),(114,97,122),(101,88,119),(97,85,117)); A=(.06,.22,.62,.84,.95,.985,.995,1); y=s.yy; y1=y[:,0]
@@ -326,6 +334,7 @@ class Frame:
             a,b,n=m['puff']; p=s.P(n)
             if a<=f<=b and p: k=math.sin(math.pi*min(1,(f-a+1)/(b-a+2)))**.5; s.spot(p[0]+.012*(f-a)*s.H,p[1],.115*s.H,.034*s.H,(255,238,214),.95*k,'over')
         if 'trail' in m: s.trail(*m['trail'],0)
+        if 'bank' in m: s.bank(m['bank'])
         s.swipe()
         if 'dustfull' in m: a,b=m['dustfull']; f>=a and s.fog(.75*(f-a+1)/(b-a+1))
         if 'fogdust' in m: 

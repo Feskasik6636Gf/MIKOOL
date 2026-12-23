@@ -53,6 +53,12 @@ class Actor:
         z0=.60 if s.c['cut']=='tunic' else .725
         lo=[(z0,.160*w,.118),(z0+.008,.182*w,.138),(z0+.05,.190*w,.146)] if z0<.7 else [(z0,.150*w,.112),(z0+.010,.172*w,.132),(z0+.035,.182*w,.140)]
         return lo+[(.86,.186*w,.143),(.98,.185*w,.142),*([(1.10,.183*w,.140),(1.175,.176*w,.132),(1.225,.152*w,.116),(1.255,.110*w,.094),(1.268,.080,.078)] if s.kind=='rival' or s.c.get('round') else [(1.10,.172*w,.130),(1.175,.164*w,.120),(1.225,.146*w,.106),(1.254,.110*w,.084),(1.264,.070,.060)])]
+    def hood(s): q=1.300 if s.kind=='rival' else 1.312; return [(1.205,.128,.100),(1.238,.124,.101),(1.268,.112,.096),(q-.020,.096,.086),(q-.006,.080,.073),(q,.062,.058),(q+.001,.030,.030)]
+    def front(s,x,z):
+        """point and normal on the front of the hoodie by x and z"""
+        H=s.hood()
+        if z<=1.212: P=s.tprof(); a=np.interp(z,[p[0] for p in P],[p[1] for p in P]); return s.torsoS(math.degrees(math.asin(max(-1,min(1,math.copysign(abs(x/a)**(1/.74),x))))),z)
+        a,b=(float(np.interp(z,[h[0] for h in H],[h[i] for h in H])) for i in(1,2)); t=math.sqrt(max(0,1-(x/a)**2)); return V((x,.012-b*t,z)),V((x/a**2,-t/b,0)).normalized()
     def torsoS(s,u,z):
         P=s.tprof(); u=R(u)
         for i in range(len(P)-1):
@@ -66,10 +72,8 @@ class Actor:
         top=M['top']; gaunt=s.kind=='rival'
         v,f=loft([sring((0,0,z),a,b,(1,0,0),(0,1,0),40,.74) for z,a,b in s.tprof()]); B.add(v,f,top,[s.tw(p.z) for p in v])
         if c['cut']=='hoodie':   # hood roll around the neck, dips at the front
-            rings=[]
-            for j in range(28):
-                t=2*math.pi*j/28; bk=.5-.5*math.cos(t); hk=1.0 if s.kind=='rival' else .62; cz=(1.252 if hk==1 else 1.236)+.028*bk*hk; ctr=V((math.sin(t)*(.108 if hk==1 else .092),-math.cos(t)*(.090 if hk==1 else .078)+.012,cz)); o=V((math.sin(t),-math.cos(t),0)); rr=(.036+.016*bk)*hk; rings.append(sring(ctr,rr*1.0,rr*1.02,o,(0,0,1),10))
-            v=[p for r in rings for p in r]; f=[[i*10+j,i*10+(j+1)%10,((i+1)%28)*10+(j+1)%10,((i+1)%28)*10+j] for i in range(28) for j in range(10)]; B.add(v,f,top,'chest')
+            # the hood stands up to the chin and hides the neck
+            v,f=loft([sring((0,.012,z),a_,b_,(1,0,0),(0,1,0),30,.92) for z,a_,b_ in s.hood()]); B.add(v,f,top,'chest')
         elif c['cut'] in('tunic','plain','band'):
             v,f=loft([sring((0,.004,z),a,b,(1,0,0),(0,1,0),28,.9) for z,a,b in ((1.24,.085,.080),(1.25,.100,.092),(1.285,.092,.086),(1.292,.078,.072))]); B.add(v,f,top,'chest')
         v,f=loft(tube((0,0,1.22),(0,0,1.36),[(0,.038 if s.kind!='rival' else .048),(1,.036 if s.kind!='rival' else .046)],14)); B.add(v,f,M['skin'],'head' if s.kind not in('hero','kid') else 'chest')
@@ -135,11 +139,13 @@ class Actor:
         if cut in('hoodie','crowd','zip'):
             x=.034
             if 'str' in M and cut!='zip':
-                for g,ln in((1,.150),(-1,.165)): v,f=loft(tube(tuple(To(g*13,1.218)[0]+V((0,-.012,0))),tuple(To(g*15,1.220-ln)[0]+V((0,-.012,0))),[(0,.0055),(.85,.0055),(.86,.0082),(1,.0082)],8)); D.add(v,f,M['str'],'chest')
+                for g,ln in((1,.150),(-1,.165)):
+                    if cut=='hoodie': p0,p1,p2=(s.front(g*x_,z_) for x_,z_ in((.038,1.172),(.034,1.10),(.046,1.172-ln-.02))); q=[p0[0]+p0[1]*.010,p1[0]+p1[1]*.012,p2[0]+p2[1]*.012]; [D.add(*loft(tube(tuple(u_),tuple(w_),[(0,.0055),(1,.0055)],8)),M['str'],'chest') for u_,w_ in zip(q,q[1:])]; e_=(q[2]-q[1]).normalized(); D.add(*loft(tube(tuple(q[2]),tuple(q[2]+e_*.022),[(0,.0078),(1,.0078)],8)),M['str'],'chest')
+                    else: v,f=loft(tube(tuple(To(g*13,1.218)[0]+V((0,-.012,0))),tuple(To(g*15,1.220-ln)[0]+V((0,-.012,0))),[(0,.0055),(.85,.0055),(.86,.0082),(1,.0082)],8)); D.add(v,f,M['str'],'chest')
             if cut=='zip': rib(L((6,1.24),(-10,.80),10),.012,M['str'])
             if cut in('crowd','zip'): rib(L((-26,.845),(26,.845)),.010,M['line'])
         if cut=='hoodie':
-            for g in(1,-1): rib(L((g*30,.895),(g*44,.800)),.0060,M['line']); rib(L((g*12,1.165),(g*40,1.06)),.0065,M['line']); rib(L((g*48,1.14),(g*78,1.00)),.0060,M['line']); rib(L((g*150,1.15),(g*118,1.02)),.0060,M['line']); rib(L((g*44,.800),(g*46,.775),4),.0060,M['line'])
+            for g in(1,-1): rib(L((g*30,.895),(g*44,.800)),.0060,M['line']); D.add(*ribbon(s.front,[(g*(.070-.032*i/8),1.282-.110*i/8) for i in range(9)],.0072,.0035),M['line'],'chest'); rib(L((g*48,1.14),(g*78,1.00)),.0060,M['line']); rib(L((g*150,1.15),(g*118,1.02)),.0060,M['line']); rib(L((g*44,.800),(g*46,.775),4),.0060,M['line'])
             rib(L((-30,.895),(30,.895)),.0060,M['line']); rib([(u,.785) for u in range(120,241,10)],.0055,M['line'])
         if cut=='chevron':
             teal=emit('kidteal','#2F7488'); og=emit('kidhem','#D98A3C'); a_=.17*c['w']; ux=lambda x:math.degrees(math.asin(max(-1,min(1,math.copysign(abs(x/a_)**(1/.74),x)))))

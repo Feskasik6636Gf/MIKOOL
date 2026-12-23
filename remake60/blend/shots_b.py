@@ -70,11 +70,13 @@ def s25(S):
     S.camera({541:dict(P=(-9,2.5,2),az=-29,el=9,H=5.2,at=(.5,.5),fov=32,roll=1)}); S.meta=dict(shake=[(549,.02,3)],flash=(549,),dust=[(550,'ground')])
 def s26(S):
     street(S,walls=(0,0,0),stand=False,lot=True,front=((-25,-1.2),)); S.ks=KS; S.A['stop']['glass'].hide_render=True; X=lambda f:curve({559:-19.2,562:-21.3,567:-31.2,570:-37.7,573:-44.8},f,True); Z=lambda f:curve({559:1.7,563:2.6,567:2.9,570:2.4,573:1.7},f)
+    HP={559:(.560,.412,.031),560:(.5566,.4128,.0318),562:(.5466,.418,.0328),563:(.540,.428,.0335),564:(.538,.435,.035),566:(.534,.450,.0385),568:(.533,.446,.0395),570:(.5344,.423,.0405),571:(.5354,.405,.0425),572:(.539,.392,.0445),573:(.549,.363,.0455)}   # his head in the picture: middle and radius
     def hk(f):
-        a=curve({559:-14,562:-48,565:-72,568:-66,571:-34,573:-24},f); w=math.sin((f-559)*.8); return P(HS,pos=(X(f),1.9,Z(f)),rot=(a,0,curve({559:60,566:74,573:40},f)),hL=(.42,-.30,1.25+.1*w),hR=(-.40,-.34,1.20-.1*w),sL='open',sR='open',fL=(.12,-.40,.24+.05*w,10,6),fR=(-.12,-.12,.10-.05*w,30,-6),head=(18,0,0),chest=(6,0,0),eL=(1,.2,0),eR=(-1,.2,0))
+        a=curve({559:-14,562:-48,565:-72,568:-66,571:-34,573:-24},f); w=math.sin((f-559)*.8); rt=(a,0,curve({559:60,566:74,573:40},f)); S.look(f); e,d,r,u=S._v; t=math.tan(R(S._c['fov'])/2); x,y,rr=(curve({q:v[i] for q,v in HP.items()},f) for i in range(3)); D=.205*.98*1.41/(rr*2*t); q=e+(d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t))*D-Euler([R(v) for v in rt],'XYZ').to_matrix()@(V((0,-.05,1.47))*1.41)
+        return P(HS,pos=(q.x,q.y,q.z),rot=rt,hL=(.42,-.30,1.25+.1*w),hR=(-.40,-.34,1.20-.1*w),sL='grip',sR='grip',fL=(.12,-.40,.24+.05*w,10,6),fR=(-.12,-.12,.10-.05*w,30,-6),head=(18,0,0),chest=(6,0,0),eL=(1,.2,0),eR=(-1,.2,0))
     S.actor('hero',fn=hk,shadow=False).facecam=0
     S.camera({559:dict(P=lambda f:(X(f),1.9,Z(f)+1),az=-20,el=-8,H=6.0,at=(.56,.52),fov=38,roll=0)}); S.meta=dict(mb=(16,0,559,573),speed=(561,573))
-SLIDE=P(HS,hip=(.0,.02,-.48),chest=(24,0,-6),pelvis=(8,0,0),head=(-20,0,4),fL=(.52,-.16,0,0,24),fR=(-.14,.16,.02,34,-12),kR=(-.6,-1,.3),kL=(.3,-1,.6),hR=(-.40,-.26,.07),oR=((-.2,-1,-.1),(0,0,-1)),sR='open',hL=(.56,-.24,.74),oL=((.9,-.2,.5),(0,-1,.2)),sL='open',eR=(-1,.2,.3),eL=(.6,.3,-1),eye='calm')
+SLIDE=P(HS,hip=(.0,.02,-.48),chest=(24,0,-6),pelvis=(8,0,0),head=(-20,0,4),fL=(.52,-.16,0,0,24),fR=(-.14,.16,.02,34,-12),kR=(-.6,-1,.3),kL=(.3,-1,.6),hR=(-.40,-.26,.07),oR=((-.2,-1,-.1),(0,0,-1)),sR='open',hL=(.56,-.24,.74),oL=((.9,-.2,.5),(0,-1,.2)),sL='fist',eR=(-1,.2,.3),eL=(.6,.3,-1),eye='calm')
 def s27(S):
     street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; X=lambda f:curve({574:-49.2,578:-55.0,582:-60.1},f,True)
     A1=P(HS,hL=(.55,-.16,1.30),hR=(-.50,-.10,1.05),sL='open',sR='open',eL=(.6,.4,-1),eR=(-.6,.4,-1),fL=(.34,-.30,.0,0,16),fR=(-.20,.30,.20,40,-10),hip=(0,0,-.08))
@@ -85,7 +87,14 @@ def s27(S):
 def s28(S):
     street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; X=lambda f:curve({583:-62.1,586:-62.6,590:-64.6,594:-66.0,600:-66.4},f); w=lambda f:math.sin(f*.9)
     S.actor('hero',fn=lambda f:P(SLIDE,pos=(X(f),2.2,0),yaw=curve({583:-12,592:4,600:22},f),hL=(.56,-.24,.74+.03*w(f)))); S.on(lambda f:S.track('foot',(X(f)+.65,2.2,.14)))
-    S.camera({583:dict(P=lambda f:(X(f),2.2,.75),az=11,el=3,H=4.0,at=(.45,.64),fov=33,roll=0)}); S.meta=dict(mb=(24,0,583,595),trail=(576,'foot'),fogdust=[(592,0),(600,.35)])
+    S.camera({583:dict(P=lambda f:(X(f),2.2,.75),az=11,el=3,H=4.0,at=(.45,.64),fov=33,roll=0)})
+    # the post that passes close to the camera: middle and width in parts of the picture
+    bo=city.bollard(S.col,0,0); BX={584:-.17,585:.065,586:.285,587:.462,588:.60,589:.710,590:.81,591:.898,592:.98,593:1.06}; BW={584:.103,585:.095,586:.080,588:.066,590:.063,593:.062}
+    BT={584:.17,585:.175,586:.20,587:.21,588:.222,589:.23,590:.24,591:.245,592:.255,593:.262}
+    def post(f):
+        S.look(f); e,d,r,u=S._v; T=math.tan(R(S._c['fov'])/2); zc=.2*1.22/(curve(BW,f)*2*T*16/9); q=e+d*zc+r*((curve(BX,f,True)-.5)*2*T*16/9*zc); h_=e+(d+r*((curve(BX,f,True)-.5)*2*T*16/9)-u*((curve(BT,f)-.5)*2*T))*zc; S.put(bo,(q.x,q.y,h_.z-1.15*1.22),vis=f<=593)
+    S.on(post); bo.scale=(1.22,)*3
+    S.meta=dict(mb=(24,0,583,595),bank=[(583,.72,.45,.62,.60),(585,.63,.46,.63,.62),(588,.57,.47,.65,.63),(592,.56,.47,.68,.66),(595,.50,.45,.71,.67),(598,.40,.43,.75,.68),(600,.36,.41,.78,.68)])
 def stones(S,n,x,y,s=(.05,.20),seed=3):
     rd=random.Random(seed); m=props.Mesh(); ms=[T('stone_a','#5E5684','#9A90C0'),T('stone_b','#443E6A','#9A90C0')]
     for i in range(n):
@@ -100,9 +109,12 @@ def s30(S):
     S.actor('hero',fn=lambda f:P(W(f),pos=(H2[0]+.055*(f-612),H2[1]-.035*(f-612),0),yaw=curve({612:46,623:52},f),hR=curve({612:(-.18,-.22,.76),616:(-.14,-.34,.98),623:(-.08,-.34,1.04)},f),eR=(-1,.2,-.3),eye='calm',mouth='line',hip=(0,0,curve({612:-.16,616:-.05,623:-.03},f))))
     S.camera({612:dict(P=lambda f:(H2[0]+.055*(f-612),H2[1]-.035*(f-612),1.24),az=-55,el=-8,H=3.4,at=(.465,.49),fov=35,roll=-3)}); S.meta=dict(fogdust=[(612,.62,0,.80),(614,.62,0,.80),(618,.12,0,.80),(621,0,0,.80)])
 def s31(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; X=H3
-    S.actor('hero',{624:P(HS,pos=X,yaw=52,hR=(-.02,-.34,1.10),eR=(-1,.1,-.4)),627:P(hR=(.13,-.31,1.24),sR='open'),628:P(hR=(.16,-.28,1.18)),629:P(hR=(.11,-.32,1.27)),630:P(hR=(.10,-.33,1.20)),632:P(hR=(.02,-.36,1.06),sR='fist'),635:P(hR=(-.16,-.20,.82)),638:P(hR=(-.235,-.03,.712),head=(0,0,2))}); S.on(lambda f:S.track('puff',(X[0]+.25,X[1]-.22,1.52)))
-    S.camera({624:dict(P=(X[0],X[1],2.12),az=-46,el=2,H=1.8,at=(.525,.36),fov=23,roll=0)}); S.meta=dict(puff=(630,638,'puff'))
+    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; from shots_a import by_head
+    X=by_head(S,{624:(.5196,.386,.137),627:(.5165,.4151,.137),629:(.5157,.4044,.137),631:(.5144,.3815,.137),633:(.5115,.3668,.137),635:(.5081,.3758,.137),638:(.5078,.4018,.137)},KS,hs=.74,hz=1.47)
+    up=((.12,-.10,1),(0,-1,-.1)); ac=((.9,-.35,.25),(0,-1,.1))
+    HK=dict({624:P(HS,yaw=22,hR=(-.02,-.34,1.10),eR=(-1,.1,-.4),sR='fist',oR=ac),627:P(hR=(.13,-.31,1.24),sR='grip',oR=up),629:P(hR=(.11,-.32,1.27)),630:P(hR=(.10,-.33,1.20),sR='fist'),632:P(hR=(.02,-.36,1.06),sR='fist',oR=ac),635:P(hR=(-.16,-.20,.82)),638:P(hR=(-.235,-.03,.712),head=(0,0,2))})
+    h=S.actor('hero',fn=lambda f:{**keyed(HK,f),'pos':X(f)}); S.on(lambda f:S.track('puff',(lambda q:(q[0]+.30,q[1]-.30,q[2]+1.80))(X(f))))
+    S.camera({624:dict(P=(-65,2.2,2.12),az=-46,el=2,H=1.8,at=(.525,.36),fov=23,roll=0)}); S.meta=dict(puff=(628,638,'puff'))
 # ---------- shout, jump and the grandstand
 def s32(S):
     A=street(S); [debris(S,i,t,keep=9) for i,t in enumerate((489,501,513))]; A['stop']['glass'].hide_render=True; row=A['stand']['rows'][0]; S.ks=KS; YR=3.3

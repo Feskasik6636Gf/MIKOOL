@@ -1,3 +1,4 @@
+import cv2
 """All textures are painted here from code (numpy/PIL): nothing is cut from the reference."""
 import numpy as np, os; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 O='assets/tex/'; os.makedirs(O,exist_ok=True); rng=np.random.default_rng(7); H=lambda h:tuple(int(h[i:i+2],16) for i in(1,3,5))
@@ -56,25 +57,26 @@ def score():
 def mixc(a,b,t): a,b=np.array(a,float),np.array(b,float); return a*(1-t)+b*t
 def vgrad(W,h,stops):
     y=np.linspace(0,1,h); c=np.stack([np.interp(y,[s for s,_ in stops],[H(k)[i] for _,k in stops]) for i in range(3)],1); return np.repeat(c[:,None],W,1)
-def night_shop(name,top,mid,low,seed,W=1800,h=640,n=6):
-    """glass front at night: bright strip on top, calm glass below with faint shelves, few mullions, slanted reflections"""
-    r=np.random.default_rng(seed); a=vgrad(W,h,[(0,top),(.20,top),(.235,mid),(.55,mid),(1,low)]).astype(float); xx=np.linspace(0,1,W)
-    g=np.exp(-((xx*n%1-.5)/.42)**2); a*=(.90+.12*g)[None,:,None]; k=np.ones((h,W))
-    for y in(330,410,490,570):
-        x=4
+def night_shop(name,top,topd,pool,mid,low,box,seed,W=1800,h=640,n=6):
+    """glass front at night, measured on the original: lit strip on top, pools of light under the lamps, four shelves full of boxes, wide slanted bands of light"""
+    r=np.random.default_rng(seed); yy,xx=np.mgrid[0:h,0:W].astype(float); T0=int(h*.215); C=lambda c:np.array(H(c),float); L=lambda a,b,t:a+(b-a)*np.clip(t,0,1)[...,None]; pw=W/n
+    a=L(C(mid),C(low),(yy-T0)/(h-T0)*1.05); g=np.exp(-(((xx/pw+.35)%1.62-.81)/.42)**2-((yy-T0)/105)**2); a=L(a,C(pool),g); t=L(C(top),C(topd),.5+.5*np.cos(xx/pw*2*np.pi*.62+seed)-.25*(yy/T0)); a=np.where((yy<T0)[...,None],t,a)
+    k=np.zeros((h,W)); bx=C(box)
+    for j,y in enumerate((317,404,490,576)):
+        x=3
         while x<W:
-            w=int(r.integers(14,46)); hh=int(r.integers(20,52))
-            if r.random()<.88: k[y-hh:y,x:x+w]=.84
-            x+=w+int(r.integers(2,10))
-        k[y:y+7]=.76
-    a*=k[...,None]; yy=np.arange(h)[:,None]
-    for x,w,q in((250,120,.20),(410,34,.14),(1010,150,.20),(1200,40,.14),(1640,90,.16)): m=(np.arange(W)[None]>x+(h-yy)*.36)&(np.arange(W)[None]<x+w+(h-yy)*.36); a=np.where(m[...,None],a+(np.array([255,244,226])-a)*q,a)
-    im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); M=H('#211B3C')
-    for i in range(n+1): x=int(W*i/n); d.rectangle((x-6,0,x+6,h),fill=M)
-    d.rectangle((0,int(h*.215),W,int(h*.215)+13),fill=M); d.rectangle((0,0,W,7),fill=M); d.rectangle((0,h-12,W,h),fill=M)
-    for x in(W//2-34,W//2+34): d.rounded_rectangle((x-6,300,x+6,430),5,fill=H('#D8C8B8'))
+            w=int(r.integers(43,52)); hh=28 if j==0 else int(r.choice((40,44,48,52,74,80),p=(.24,.22,.2,.14,.1,.1))); k[y-hh:y,x:x+w]=1; x+=w+5
+        k[y:y+6]=1.45
+    a=L(a,bx,k*.70)
+    for x,w in((40,150),(470,175),(1010,150),(1480,190)): m=(xx>x+(h-yy)*.36)&(xx<x+w+(h-yy)*.36); a=np.where(m[...,None],a+(np.array([255,232,214])-a)*np.where(yy<T0,.30,.21)[...,None],a)
+    im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); M=H('#201A3C')
+    d.rectangle((0,T0-3,W,T0+14),fill=M); d.rectangle((0,T0-1,W,T0+7),fill=H('#4E4278'))
+    for i in range(n+1): x=int(W*i/n); d.rectangle((x-8,0,x+8,h),fill=M)
+    d.rectangle((0,0,W,7),fill=M); d.rectangle((0,h-12,W,h),fill=M)
+    for x in(W//2-38,W//2+38): d.rounded_rectangle((x-6,338,x+6,470),4,fill=H('#A493A8'))
     im.save(O+name+'.png')
-def nshops(): night_shop('ns_warm','#FFD694','#C98450','#80503A',1); night_shop('ns_amber','#FFE7A4','#D8A05A','#8E5E40',2); night_shop('ns_teal','#A6F4DE','#3F9490','#24505C',3); night_shop('ns_blue','#A4DCEC','#7278AC','#444472',4)
+def nshops():
+    for q in(('ns_warm','#FFE7A6','#D9B47C','#EC9A56','#B0703E','#75503A','#6E5C4A',1),('ns_amber','#FFEDB4','#E2BE80','#F2AA5E','#BC7E48','#7E583E','#76624C',2),('ns_teal','#AEFCEC','#74CDB8','#66A5B0','#3F7F84','#275866','#274A52',3),('ns_blue','#9CECFA','#6CC0DC','#8E8CD8','#5E5C98','#40406E','#3C4068',4),('ns_lilac','#D4E6FF','#9FB4EA','#9A98DC','#66659C','#47466E','#42456A',5),('ns_plum','#FFC27C','#D98C5C','#8482CC','#57548E','#3E3C68','#3A3C62',6)): night_shop(*q)
 def brick(name,c,line,W=1024,h=1024,var=10,bw=64,bh=26,seed=5):
     r=np.random.default_rng(seed); im=Image.new('RGB',(W,h),H(line)); d=ImageDraw.Draw(im); C=np.array(H(c),float)
     for j in range(h//bh+1):
@@ -92,6 +94,9 @@ def facade(name,wall,line,frame,lit,seed,cols=6,rows=3,W=1536,h=1024,p=.42,sill=
             else: d.polygon([(x0+20,y1),(x0+60,y1),(x1-10,y0),(x1-50,y0)],fill=tuple(int(v*1.18) for v in c))
             m=(x0+x1)/2; d.rectangle((m-4,y0,m+4,y1),fill=H(frame)); d.rectangle((x0,y0+(y1-y0)*.42,x1,y0+(y1-y0)*.42+7),fill=H(frame)); d.rectangle((x0-16,y1+9,x1+16,y1+22),fill=H(sill))
     im.save(O+name+'.png')
+def fac_wall():
+    """fine soft brick of the night blocks, tile 3.2 m"""
+    im=brick('','#5E4C6C','#544462',512,512,5,34,21,11); a=np.asarray(im,float); r=np.random.default_rng(2); b=cv2.GaussianBlur(np.pad(r.normal(0,1,(512,512)),64,'wrap'),(0,0),22)[64:-64,64:-64]; a*=(1+.05*b/b.std())[...,None]; Image.fromarray(a.clip(0,255).astype('uint8')).save(O+'fac_wall.png')
 def towers():
     for k,(w,seed) in enumerate((('#2C2752',1),('#241F48',2),('#332C5C',3))):
         r=np.random.default_rng(seed); W,h=1024,1024; im=Image.new('RGB',(W,h),H(w)); d=ImageDraw.Draw(im); n=12
@@ -255,7 +260,14 @@ def labels():
     c=H('#F0A640'); d.rounded_rectangle((515,120,685,225),46,fill=c); [d.line((560+q*42,140,548+q*42,196),fill=H('#FBE6B4'),width=11) for q in range(3)]
     for k in range(3): y=135+k*34; d.rectangle((330+k*22,y,480,y+10),fill=H('#F8EBCB')); d.rectangle((720,y,870-k*22,y+10),fill=H('#F8EBCB'))
     im.save(O+'bread.png')
+def lamps():
+    """roof lamp panel: rows of round bulbs"""
+    w,h=14,7; im=Image.new('RGB',(w*36,h*36),H('#7F8FC0')); d=ImageDraw.Draw(im); [d.ellipse((x*36+4,y*36+4,x*36+32,y*36+32),fill=H('#F6FFFA')) for x in range(w) for y in range(h)]; im.save(O+'lamps.png')
+def glows():
+    """soft light spots on the back walls of the shops"""
+    y,x=np.mgrid[-1:1:128j,-1:1:128j]; a=np.clip(1-np.hypot(x,y),0,1)
+    for n,c in(('warm','#FFF0A2'),('pink','#FFDCF6')): z=np.zeros((128,128,4),'uint8'); z[...,:3]=H(c); z[...,3]=255*(a*a*(3-2*a)); Image.fromarray(z).save(O+f'glow_{n}.png')
 def heavy(d,xy,s,size,fill,k,im):
     """condensed heavy lettering: bold face squeezed sideways and thickened"""
     f=ImageFont.truetype(FB,size); w=int(f.getlength(s))+40; t=Image.new('L',(w,size*2),0); ImageDraw.Draw(t).text((w/2,size),s,font=f,fill=255,anchor='mm',stroke_width=max(2,size//22)); t=t.resize((int(w*k),int(size*2*1.12)),Image.LANCZOS); im.paste(Image.new('RGB',t.size,fill),(int(xy[0]-t.width/2),int(xy[1]-t.height/2)),t)
-import sys; [globals()[n]() for n in(sys.argv[1:] or ['crowd','boards','fascia','floor','score','nshops','facades','towers','planks','dshops','insides','specials','dbrick','sky','shop','bus','roads','labels'])]
+import sys; [globals()[n]() for n in(sys.argv[1:] or ['fac_wall','lamps','glows','crowd','boards','fascia','floor','score','nshops','facades','towers','planks','dshops','insides','specials','dbrick','sky','shop','bus','roads','labels'])]

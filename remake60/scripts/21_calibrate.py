@@ -8,8 +8,8 @@ def masks(F):
     p=f'{D}/i_{F.f:04d}.png'; i=cv2.imread(p,-1); i=i if i.ndim==2 else i[:,:,0]; k=cv2.dilate((i>0).astype(np.uint8),np.ones((3,3))); k=cv2.resize(k,(W,H),interpolation=cv2.INTER_NEAREST); return cv2.dilate(k,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(27,27)))==0
 def sharp(i,m):
     """share of fine detail in all detail: falls with blur, does not care about contrast"""
-    g=cv2.cvtColor(cv2.resize(i,(960,540),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY).astype(np.float32); m=cv2.resize(m.astype(np.uint8),(960,540),interpolation=cv2.INTER_NEAREST)>0; b=[cv2.GaussianBlur(g,(0,0),s) for s in(1.2,2.4,4.8,9.6)]
-    e=[float(np.sqrt(np.mean((x-y)[m]**2))) for x,y in zip(b,b[1:])]; return np.log((e[0]+.12)/(e[2]+.3))
+    g=cv2.cvtColor(cv2.resize(i,(960,540),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY).astype(np.float32); m=cv2.resize(m.astype(np.uint8),(960,540),interpolation=cv2.INTER_NEAREST)>0; b=[cv2.GaussianBlur(g,(0,0),s) for s in(1.7,3.4,6.8,13.6)]
+    e=[float(np.sqrt(np.mean((x-y)[m]**2))) for x,y in zip(b,b[1:])]; return np.log((e[0]+.10)/(e[2]+.3))   # coarse bands: the fine ones hold the compression noise of the reference
 def run(f,look):
     fx.LOOK={}; F=fx.Frame(D,f); fx.LOOK={F.n:look}; return F.run(),F
 def shot(n):
@@ -19,7 +19,7 @@ def shot(n):
     M={f:masks(fx.Frame(D,f)) for f in fr}; use=[f for f in fr if M[f].mean()>.10]
     if not use: return n,None
     ref={f:sharp(R[f],M[f]) for f in use}; best=None; cur=[]
-    for k in(0,.3,.6,1.,1.6,2.5,4.,6.5,10.):
+    for k in(0,.4,.8,1.3,2.,3.2,5.,8.,13.):
         L=dict(dof=k,max=.0115*max(1,min(2.2,k/1.6))); d=[sharp(run(f,L)[0],M[f])-ref[f] for f in use]; cur.append((k,float(np.median(d))))
     ks=[c[0] for c in cur]; ds=[c[1] for c in cur]
     if ds[0]<=0: k=0

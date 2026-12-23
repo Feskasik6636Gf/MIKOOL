@@ -96,7 +96,7 @@ def build(col=None,roof=True,ring=(24,37)):
         grid('roof',[(r1,z1),(r2,z2)],rm,c,n=64); 
         for k in range(40):
             t0=k*9; w=1.35; grid(f'rib{k}',[(r1-.3,z1),(r2+.2,z2-.2)],rb,c,n=1,a0=t0,a1=t0+w)
-        grid('ring',[(r2,z2-.45),(r2,z2+.75)],toon.emit('ringdark','#7C88C6'),c); lm=toon.emit('ringlamp','#F4FAFF',1.6)
+        grid('ring',[(r2,z2-.45),(r2,z2+.75)],toon.emit('ringdark','#7C88C6'),c); lm=toon.emit('ringlamp',k=1.35,tex=TEX+'lamps.png')
         for k in range(72): t=math.radians(k*5+1.2); grid(f'lamp{k}',[(r2-.12,z2-.36),(r2-.12,z2+.62)],lm,c,n=2,a0=k*5+.5,a1=k*5+4.4)
         import random; rd=random.Random(3); sm=toon.emit('star','#C8D0F4',fogged=False); vs=[];fs=[]
         for _ in range(260):
