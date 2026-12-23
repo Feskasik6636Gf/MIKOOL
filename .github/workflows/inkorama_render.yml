@@ -33,6 +33,7 @@ jobs:
       - name: Render
         env: {VIDEO: '${{ steps.cfg.outputs.video }}', SIZE: '${{ steps.cfg.outputs.size }}'}
         run: |
+          if [ -f "inkorama/videos/$VIDEO/voice.mp3" ]; then ffmpeg -nostdin -v error -y -i "inkorama/videos/$VIDEO/voice.mp3" -ac 1 -ar 24000 "inkorama/videos/$VIDEO/vo.wav"; fi
           python3 inkorama/skill/scripts/render.py "inkorama/videos/$VIDEO" video --size "$SIZE"
           python3 inkorama/skill/scripts/sound.py "inkorama/videos/$VIDEO"
       - uses: actions/upload-artifact@v4

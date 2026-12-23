@@ -1,0 +1,859 @@
+{
+ "title": "",
+ "names": {
+  "N": "Narrator",
+  "du": "Du",
+  "krueger": "Krueger",
+  "yilmaz": "Yilmaz",
+  "ben": "Ben",
+  "lotte": "Lotte",
+  "papa": "Papa"
+ },
+ "lines": [
+  {
+   "who": "N",
+   "text": "Über dem Kopf deines Mathelehrers laufen die letzten acht Sekunden ab.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sieben.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sechs.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Herr Krüger steht auf einer Leiter und versucht, den Beamer wieder anzuschließen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Fünf.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du springst über deinen Rucksack.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Vier.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Drei.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Herr Krüger, halten Sie sich fest!“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zwei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eins.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du packst ihn mit beiden Armen um die Hüfte.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Bei null nimmt Herr Krüger seine Perücke ab und kratzt sich am Kopf.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Hinter dir fällt ein Stift zu Boden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Seit der fünften Klasse wettet ihr darüber, ob die Haare echt sind.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Und ausgerechnet jetzt steckst du mit dem Gesicht in seinem Pullunder.",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "„Alles in Ordnung da unten?“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Ich dachte, Sie fallen.“",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "„Und ich dachte, ihr schreibt die Aufgaben ab.",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "Da haben wir uns wohl beide getäuscht.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er setzt die Perücke wieder auf.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über seinem Kopf erscheinen neue Zahlen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Vier Tage, elf Stunden, drei Minuten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du lässt ihn los.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dein bester Freund Ben hat noch siebenundzwanzig Minuten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die Schülerin vor dir hat drei Wochen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über den Köpfen der Zwillinge in der letzten Reihe laufen zwei völlig verschiedene Zeiten ab.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du drehst dich zum Fenster.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf dem Schulhof schiebt der Hausmeister einen Rasenmäher vor sich her.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Noch zwölf Sekunden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du reißt das Fenster auf.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Herr Yilmaz!",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "Bleiben Sie mal kurz stehen!“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er stellt den Motor ab.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Elf.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zehn.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Neun.",
+   "sec": ""
+  },
+  {
+   "who": "yilmaz",
+   "text": "„Was gibt’s denn?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Gute Frage.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Äh, haben Sie eigentlich schon gefrühstückt?“",
+   "sec": ""
+  },
+  {
+   "who": "yilmaz",
+   "text": "„Ja.",
+   "sec": ""
+  },
+  {
+   "who": "yilmaz",
+   "text": "Du?“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Auch.“",
+   "sec": ""
+  },
+  {
+   "who": "yilmaz",
+   "text": "„Schön.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Bei null kommt aus der Hecke ein winziges, ziemlich beleidigtes Miauen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Herr Yilmaz geht in die Hocke.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Kurz darauf zieht er ein graues Kätzchen aus den Zweigen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Genau da, wo er gerade mähen wollte.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er sieht zu dir hoch.",
+   "sec": ""
+  },
+  {
+   "who": "yilmaz",
+   "text": "„Woher wusstest du, dass die da sitzt?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du würdest ihm gern antworten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Aber gerade hat die halbe Klasse versucht, gleichzeitig aus einem Fenster zu gucken, und dein linkes Ohr steckt in Bens Mund.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "In der Pause steht auf der Tafel eine Liste.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Erstens, nur du siehst die Zahlen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zweitens, auf Fotos sind sie weg.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Drittens, bei null passiert irgendwas.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben unterstreicht „irgendwas“ zweimal.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Starke Arbeit.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "Damit haben wir die Sache eigentlich geklärt.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du zeigst auf seinen Kopf.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Noch dreiundzwanzig Minuten.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er wischt die Tafel sauber.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Wir brauchen mehr Daten.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die nächsten zweiundzwanzig Minuten verbringt Ben auf einer Bank mitten auf dem Schulhof.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Weit weg von Fenstern, Bäumen und sämtlichen Leuten, die gerade einen Ball in der Hand haben.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Noch zehn Sekunden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben schiebt dir sein halbes Käsebrötchen zu.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Falls mir was passiert, lösch bitte meinen Suchverlauf.“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Was hast du denn gesucht?“",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Wie man seinen Suchverlauf löscht.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Bei null klingelt sein Handy.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben schaut aufs Display und wird kreidebleich.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Meine Mutter.“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Geh ran.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er hört eine Weile zu.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann setzt er sich langsam auf seine andere Brötchenhälfte.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Und beide sind gesund?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Als er auflegt, grinst er so breit, dass du zum ersten Mal siehst, wie weit hinten seine Zahnspange aufhört.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Ich bin großer Bruder geworden.“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Glückwunsch!“",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Zweimal.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er zeigt dir ein Foto.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zwei kleine Gesichter unter gestreiften Mützchen.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Die links heißt Paula.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "Und die rechts auch, bis meinem Vater wieder einfällt, wie der andere Name war.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf dem Heimweg überlegt ihr, was eine Perücke, eine Katze und zwei Babys gemeinsam haben.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Vor dem Schultor steht Herr Krüger.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ohne Haare.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine Gruppe Fünftklässler läuft an ihm vorbei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Einer guckt zweimal hin.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Herr Krüger guckt zweimal zurück.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Wissen Sie eigentlich, dass Sie Ihre Haare oben vergessen haben?“,",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "fragst du.",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "„Die liegen in meiner Tasche.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er streicht sich über die Glatze.",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "„Weißt du, wie lange ich morgens dafür brauche, dass keiner was merkt?",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "Heute haben es alle gesehen.",
+   "sec": ""
+  },
+  {
+   "who": "krueger",
+   "text": "Und das Schlimmste, was passiert ist, war eine ziemlich lange Umarmung.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er steigt aufs Fahrrad.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zum ersten Mal passt sein Helm richtig.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Am Schultor hängt jetzt ein Zettel von Herrn Yilmaz.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er sucht jemanden, der morgen seine Frühschicht übernimmt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er muss zum Tierarzt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben zoomt zum siebten Mal in das Foto seiner Schwestern.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du glaubst, du weißt jetzt, was die Zahlen bedeuten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie zeigen dir, wie lange es noch dauert, bis sich im Leben eines Menschen etwas ändert.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zu Hause willst du sofort wissen, wann du dran bist.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du stellst dich vor den Badezimmerspiegel.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über deinem Kopf ist nichts.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du steigst auf den Rand der Badewanne, damit du mehr von der Wand über dir siehst.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Wenn du nach Spinnen suchst, die dicke sitzt hinter dir.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du rutschst ab und landest mit beiden Füßen im Wäschekorb.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Deine kleine Schwester Lotte steht in der Tür.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Um den Hals trägt sie Papas alten Kassettenrekorder.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "In der Hand hält sie ein Mikrofon mit einem gelben Küchenschwamm obendrauf.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Wie fühlt es sich an, mit vierzehn noch von seiner kleinen Schwester gerettet zu werden?“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Du hast mich erschreckt!“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Danke für das Gespräch.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie drückt auf Stopp.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte ist acht und betreibt einen Radiosender.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Radio Lotte hat drei feste Hörer.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Mama, Papa und Frau Özdemir aus der Wohnung unter euch.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die allerdings nur, weil Lotte beim Aufnehmen grundsätzlich auf dem Fußboden liegt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Heute sammelt sie Geräusche, die es bald nicht mehr gibt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Morgen wird der alte Bahnhof am Fluss geschlossen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ab Montag halten die Züge am anderen Ende der Stadt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa hat am alten Bahnhof zwanzig Jahre lang Fahrkarten verkauft.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte will ihm zum Abschied eine Kassette schenken.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Mir fehlt noch das Geräusch von seinem Fenster.“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Welchem Fenster?“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Wenn er Feierabend macht.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Erst schiebt er die Scheibe runter, dann klemmt sie, dann sagt er was, das ich rausschneiden muss.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du versprichst, morgen mitzukommen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über Lottes Kopf stehen neunzehn Stunden und zwölf Minuten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du rechnest nach.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Morgen Nachmittag, kurz vor vier.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Da fährt der letzte Zug.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Beim Abendessen erzählt Papa, dass er die letzte Durchsage machen darf.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Mama will wissen, ob er schon aufgeregt ist.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Ach was.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Ich sag seit zwanzig Jahren denselben Satz.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er schüttet Apfelsaft über seine Kartoffeln.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du schaust auf seine Zahlen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Neunzehn Stunden und eine Minute.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf Mamas auch.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du siehst wieder zu Lotte.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Genau eine Minute weniger.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Am nächsten Morgen klingelt Ben um halb acht.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er hat kaum geschlafen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine seiner Schwestern hat die ganze Nacht geschrien.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Sind die schon zu Hause?“",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Nein.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "Mein Vater hat aus Versehen den Videoanruf laufen lassen.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über Bens Kopf steht dieselbe Zeit wie über dem deines Vaters.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Unten lädt ein Mann Getränkekisten aus.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Gleiche Zeit.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "An der Ampel warten elf Leute.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über allen springen die Sekunden gleichzeitig um.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du rennst zur Hauptstraße.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ein voller Linienbus fährt vorbei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Durch die Scheiben siehst du zwei Reihen leuchtender Zahlen, die im selben Takt rückwärts laufen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben zieht dich am Ärmel.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Wie viele?“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Alle.“",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„In der ganzen Straße?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine Stunde später habt ihr die Stadt mit den Fahrrädern einmal komplett durchquert.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Im Freibad, auf dem Wochenmarkt, sogar auf dem Friedhof beim Gießen der Blumen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Überall derselbe Countdown.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Nur bei Lotte fehlt eine Minute.",
+   "sec": ""
+  }
+ ]
+}
