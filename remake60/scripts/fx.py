@@ -6,6 +6,7 @@ from PIL import Image,ImageDraw,ImageFont
 cv2.setNumThreads(1); ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ST=json.load(open(ROOT+'/blend/shots.json')); PRE=json.load(open(ROOT+'/style_preset.json'))['post']
 FONT={'sans':ROOT+'/assets/fonts/LiberationSans-Bold.ttf','comic':ROOT+'/assets/fonts/Inter-BlackItalic.otf'}
 HAZE=np.array(PRE['haze_color'],np.float32); DUST=np.array(PRE['dust_color'],np.float32)
+LOOK={int(k):v for k,v in json.load(open(ROOT+'/blend/look.json')).items()} if os.path.exists(ROOT+'/blend/look.json') else {}   # blur and colour measured per shot
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def lerpk(K,f):
     xs=[k for k,_ in K]; return float(np.interp(f,xs,[v for _,v in K]))
@@ -55,6 +56,24 @@ class Frame:
             if n<60*u*u: continue
             zc=float(np.median(s.z[m])); M=m.astype(np.float32); free=((s.z>zc+.12)&~m).astype(np.float32); h=float(np.ptp(np.nonzero(m.any(1))[0]))/s.H; g=min(1.6,max(.55,h/.62))**R.get('grow',.5)
             for dx,dy,c,a,b in R['edges']: q=cv2.warpAffine(M,np.float32([[1,0,dx*u*g],[0,1,dy*u*g]]),(s.W,s.H),flags=cv2.INTER_LINEAR); q=gb(q,b*u) if b else q; s.over(c,np.clip(q*free,0,1)*a)
+    def grade(s):
+        """colour of the set (not of the characters): spread and shift in Lab, the shift changes with the height in the picture"""
+        L=LOOK.get(s.n)
+        if not L or 'scale' not in L: return
+        p=f'{s.dir}/i_{s.f:04d}.png'; i=cv2.imread(p,-1) if os.path.exists(p) else None; q=cv2.cvtColor(s.im/255,cv2.COLOR_RGB2LAB); B=np.ones((s.H,s.W),np.float32) if i is None else ((i if i.ndim==2 else i[:,:,0])==0).astype(np.float32); B=cv2.erode(B,np.ones((3,3))); B=gb(B,1.0*s.H/1080); w=B.sum()+1
+        mu=[(q[...,c]*B).sum()/w for c in range(3)]; y=s.yy[:,0]; o=q.copy()
+        for c in range(3): o[...,c]=mu[c]+(q[...,c]-mu[c])*L['scale'][c]+np.interp(y,[t[0] for t in L['shift']],[t[1+c] for t in L['shift']]).astype(np.float32)[:,None]
+        o[...,0]=np.clip(o[...,0],0,100); o=np.clip(cv2.cvtColor(o.astype(np.float32),cv2.COLOR_LAB2RGB),0,1)*255; s.im=s.im*(1-B[...,None])+o*B[...,None]
+    def swipe(s):
+        """two see-through wedges behind a flying fist: base across the wrist, tip on the upper arm"""
+        for n in [n for n in s.pts if n.startswith('sm_') and n.endswith('_w')]:
+            q,e=s.pts[n].get(str(s.f)),s.pts[n[:-1]+'s'].get(str(s.f))
+            if not q or not e: continue
+            w=np.array([q[0]*s.W,q[1]*s.H]); d=np.array([e[0]*s.W,e[1]*s.H])-w; L=math.hypot(*d); m=s.H/q[3]
+            if L<1: continue
+            d/=L; p=np.array([-d[1],d[0]]); p=p if p[1]>0 else -p; L=min(max(L*.80,.34*m),.62*m); a=np.zeros((s.H,s.W),np.uint8)
+            for c in(-.066,.070): k=np.array([w+d*.02*m+p*(c-.033)*m,w+d*.02*m+p*(c+.033)*m,w+d*L+p*(c*.35)*m]); cv2.fillPoly(a,[np.round(k*16).astype(np.int32)],255,cv2.LINE_AA,4)
+            s.over((170,128,226),a.astype(np.float32)/255*.52)
     # ---- lens
     def motion(s,mb):
         dx,dy,a,b=mb[:4]
@@ -64,7 +83,7 @@ class Frame:
         p=s.pts.get('focus',{}).get(str(s.f)); zf,Hf=(p[2],p[3]) if p else (s.D,s.Hc)
         if zf<=0: return
         ap=PRE['aperture']*k; zz=np.where(s.z>zf+.6,s.z-.6,np.where(s.z<zf-.7,zf-(zf-.7-s.z)*.45,zf)); c=ap*(zz-zf)/s.z/Hf*s.H*.42; tol=.018*s.H*.0+.9*s.H/1080
-        near=c<-tol; mx=PRE['dof_max']*s.H; sg=np.clip(np.abs(c)-tol,0,mx)
+        near=c<-tol; mx=LOOK.get(s.n,{}).get('max',PRE['dof_max'])*s.H; sg=np.clip(np.abs(c)-tol,0,mx)
         M=(c>tol).astype(np.float32); M=cv2.erode(M,np.ones((3,3)))
         if M.any():
             out=s.im; lo=0; im=s.im; res=s.im.copy()
@@ -91,7 +110,8 @@ class Frame:
         if q is None or str(s.f) not in s.pts['spark']: return
         rg=np.random.default_rng(s.f//2*13); x,y,m,_=q; L=[]; u=s.H/1080
         if kind=='chest':
-            for i in range(9): a=rg.random()*6.28; r=(.10+.16*rg.random())*m; L.append((s.curl((x,y),(x+r*math.cos(a),y+r*math.sin(a)),.35,rg),2.6*u,.8))
+            g_=float(np.interp(s.f,(899,901,903,909,911,912),(0,.35,.8,.8,1.25,1.3)))
+            for i in range(13): a=rg.random()*6.28; r=(.03+.055*rg.random())*m*g_; g_>.1 and L.append((s.curl((x,y),(x+r*math.cos(a),y+r*math.sin(a)),.12,rg),1.5*u,.8))
         elif 'en_s' in s.pts:
             S_,E_,H_,C_=[np.array(s.P(n)[:2]) for n in('en_s','en_e','en_h','en_c')]; e=(s.f-913)/12
             for A,B,n in((C_,S_,3 if e<.45 else 0),(S_,E_,4 if e<.8 else 2),(E_,H_,3 if e>.3 else 1)):
@@ -142,6 +162,15 @@ class Frame:
         t=s.f-f0; p=s.P(name)
         if p is None or t<2: return
         x,y=p[0]/s.H,p[1]/s.H; q=np.clip(s.xx-x,0,9); top=y-(.035+.12*np.minimum(q,1.3))*min(1,t/9.)-.03*s.tex(.7,.2,.013*t); a=ss(0,.16,q)*ss(0,.05,s.yy-top)*(1-ss(y+.01,y+.05,s.yy)); n=.72+.42*s.tex(1.6,2.2,-.02*t,0); s.over((168,132,128),a*n*.86*min(1,t/7.))
+    def fogwall(s,k,kh,low=9.):
+        """dust standing behind the hero (k) and in front of him (kh); colour and thickness by height measured on the original, squares of the noise .135 of the height"""
+        Y=(0,.1,.3,.45,.6,.75,.9,1); C=((190,138,106),(184,131,104),(150,116,110),(139,113,120),(127,107,123),(114,97,122),(101,88,119),(97,85,117)); A=(.06,.22,.62,.84,.95,.985,.995,1); y=s.yy; y1=y[:,0]
+        def lat(n,o): 
+            g=np.random.default_rng(o).random((8,8)).astype(np.float32); u,v=(s.xx*n+o*.3)%8,(y*n+o*.7)%8; w=lambda t:t*t*(3-2*t); i,j=u.astype(int),v.astype(int); a,b=w(u-i),w(v-j); G=lambda q,r:g[r%8,q%8]; return (G(i,j)*(1-a)+G(i+1,j)*a)*(1-b)+(G(i,j+1)*(1-a)+G(i+1,j+1)*a)*b
+        n=(lat(7.4,1)*.30+lat(14.8,2)*.36+lat(29.6,3)*.34)-.5; amp=np.interp(y1,(0,.3,.6,1),(1.1,.95,.55,.30)).astype(np.float32)[:,None]; n=n*amp*1.5
+        c=np.stack([np.interp(y1,Y,[q[i] for q in C]) for i in range(3)],-1).astype(np.float32)[:,None]+n[...,None]*np.array((62,48,34),np.float32); a=np.interp(y1,Y,A).astype(np.float32)[:,None]; a=a*(1-.35*(1-ss(.0,.5,s.xx))*(1-ss(.35,.6,y)))*(1-ss(low-.05,low+.05,y))
+        i=cv2.imread(f'{s.dir}/i_{s.f:04d}.png',-1) if os.path.exists(f'{s.dir}/i_{s.f:04d}.png') else None; m=np.zeros((s.H,s.W),np.float32) if i is None else ((i if i.ndim==2 else i[:,:,0])>0).astype(np.float32); m=gb(m,.8*s.H/1080)
+        s.over(c,np.clip(a*k*(1+.9*n),0,1)*(1-m)+np.clip(kh*(.30+1.15*y)*(1+1.2*n),0,.97)*m)
     def fog(s,k):
         n=s.tex(1.9,1.9,-.004*s.f,.002*s.f); a=k*(ss(-.25,.62,s.yy)*.86+.14)*(.80+.34*n); c=(150,118,124)+(n[...,None]-.5)*np.array((46,30,22),np.float32)+np.array((26,14,2),np.float32)*(1-s.yy[...,None]); s.over(c,a)
     # ---- lines
@@ -175,9 +204,9 @@ class Frame:
         """the memory seen inside the eye: another rendered frame shown through the eye shape"""
         k=lerpk(opacity,s.f)
         if k<=0: return
-        A,B=s.P('eyeA'),s.P('eyeB'); x0,x1=min(A[0],B[0]),max(A[0],B[0]); w=max(8,x1-x0); cx=(x0+x1)/2; cr=((s.im[...,0]>225)&(s.im[...,1]>205)&(s.im[...,2]>150)).astype(np.float32); X=s.xx*s.H; cr*=((X>x0-.12*w)&(X<x1+.12*w)); m=cv2.GaussianBlur(cr,(0,0),1.2*s.H/1080+.3)
+        A,B=s.P('eyeA'),s.P('eyeB'); x0,x1=min(A[0],B[0]),max(A[0],B[0]); w=max(8,x1-x0); cx=(x0+x1)/2; cr=((s.im[...,0]>225)&(s.im[...,1]>205)&(s.im[...,2]>150)).astype(np.float32); X=s.xx*s.H; ym=(A[1]+B[1])/2; cr*=((X>x0-.12*w)&(X<x1+.12*w)&(abs(s.yy*s.H-ym)<.42*w)); m=cv2.GaussianBlur(cr,(0,0),1.2*s.H/1080+.3)
         if cr.sum()<20: return
-        ys=(s.yy*s.H)[cr>0]; cy=(ys.min()+ys.max())/2; i=Frame(s.dir,src).im if os.path.exists(f'{s.dir}/m_{src:04d}.png') else s.im; i=i+(255-i)*.06; z=.80*w/s.W*1.18; M=np.float32([[z,0,cx-z*s.W*.5],[0,z,cy-z*s.H*.52]]); i=cv2.warpAffine(i,M,(s.W,s.H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE); i=i*.93+np.array((214,226,214),np.float32)*.07; s.im=s.im*(1-m[...,None]*k)+i*m[...,None]*k; s._eye=(m,cx,cy,w)
+        ys=(s.yy*s.H)[cr>0]; cy=(ys.min()+ys.max())/2; i=Frame(s.dir,src).im if os.path.exists(f'{s.dir}/m_{src:04d}.png') else s.im; i=i+(255-i)*.06; z=1.32*w/s.W; M=np.float32([[z,0,cx-.117*w-z*s.W*.48],[0,z,cy+.04*w-z*s.H*.65]]); i=cv2.warpAffine(i,M,(s.W,s.H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE); i=i*.93+np.array((214,226,214),np.float32)*.07; s.im=s.im*(1-m[...,None]*k)+i*m[...,None]*k; s._eye=(m,cx,cy,w)
     def glass(s,a,b):
         if not a<=s.f<=b: return
         t=s.f-a; H=s.H; W=s.W; q=np.linspace(0,1,24); y=.17+.05*math.sin(t*1.3); m,cx,cy,w=getattr(s,'_eye',(None,W/2,H/2,W)); z=min(1.,w/W*1.05) if m is not None else 1.; T=lambda p:np.stack([cx+(p[:,0]-W/2)*z,cy+(p[:,1]-H/2)*z],1); k0=s.im.copy()
@@ -239,9 +268,10 @@ class Frame:
         if 'starflash' in m and m['starflash'][0]<=f<=m['starflash'][1] and s.P('star'):
             a,b=m['starflash']; p=s.P('star'); k=math.sin(math.pi*min(1,(f-a+1)/(b-a+1)))**.6; s.local(p[0],p[1],.12,lambda X,Y:(np.exp(-(X/.042)**2-(Y/.0028)**2)+np.exp(-(X/.0028)**2-(Y/.042)**2)+1.2*np.exp(-(X*X+Y*Y)/.009**2)+.4*np.exp(-(X*X+Y*Y)/.03**2))*k,(236,240,255))
         if 'negative' in m and f==m['negative']: s.bloom(); s.negative(s.P('hit')); return s.out()
-        s.rim()
+        s.grade(); s.rim()
         if 'mb' in m: s.motion(m['mb'])
-        if m.get('dof'): s.dof(m['dof'])
+        k=LOOK.get(s.n,{}).get('dof',m.get('dof'))
+        if k: s.dof(k)
         if 'speed' in m: s.speed(*m['speed'],m.get('mb'))
         s.bloom()
         for n in m.get('shine',[]): s.glow(n)
@@ -264,8 +294,10 @@ class Frame:
             a,b,n=m['puff']; p=s.P(n)
             if a<=f<=b and p: k=math.sin(math.pi*min(1,(f-a+1)/(b-a+2)))**.5; s.spot(p[0]+.012*(f-a)*s.H,p[1],.115*s.H,.034*s.H,(255,238,214),.95*k,'over')
         if 'trail' in m: s.trail(*m['trail'],0)
+        s.swipe()
         if 'dustfull' in m: a,b=m['dustfull']; f>=a and s.fog(.75*(f-a+1)/(b-a+1))
         if 'fogdust' in m: 
+            if len(m['fogdust'][0])>2: q=m['fogdust']; s.fogwall(lerpk([(z[0],z[1]) for z in q],f),lerpk([(z[0],z[2]) for z in q],f),q[0][3] if len(q[0])>3 else 9.); m=dict(m,fogdust=[(0,0)])
             k=lerpk([tuple(q) for q in m['fogdust']],f); e=m['fogdust'][-1][0]; k*=max(0,1-max(0,f-e)/8); k>.02 and s.fog(k)
         if 'eyecut' in m: s.eyecut(*m['eyecut'],[(1049,.05),(1050,.18),(1051,.32),(1053,.70),(1056,.95)],1059)
         if 'eyeopen' in m and f>=1061: s.eyecut(1061,1066,[(1061,.92),(1062,.85),(1063,.72),(1064,.45),(1066,0)],1059)

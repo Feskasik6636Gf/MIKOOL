@@ -13,7 +13,7 @@ def rot(z=0,x=0,y=0): return Euler((R(x),R(y),R(z)),'XYZ').to_matrix().to_4x4()
 def smear(S,a,sd,rng,back=.55):
     """marks frames where the post stage draws the translucent fist trail"""
     def up(f):
-        if rng[0]<=f<=rng[1]: S.track(f'sm_{a.name}_{sd}_h',a.palm(sd,(0,.05,0)).translation); S.track(f'sm_{a.name}_{sd}_e',a.pt('fa'+sd,(0,-.12,0)))
+        if rng[0]<=f<=rng[1]: S.track(f'sm_{a.name}_{sd}_w',a.W@a.LM['ha'+sd].translation); S.track(f'sm_{a.name}_{sd}_s',a.W@a.LM['ua'+sd].translation)
     S.on(up)
 def glow(S,a,K,pt=lambda a:a.CM and (a.W@a.CM@V((0,-.16,1.10))),col='#B58CFF',r=.62,name='glow'):
     """energy light on the body; K {frame: power}"""
@@ -108,7 +108,10 @@ def swap(p):
     if 'yaw' in q: q['yaw']=q['yaw']-10
     return q
 def fight(S,hk,rk,cam,sm=(),score=52,**k):
-    base(S,score=score,**k); h=S.actor('hero',{f:prof(swap(p),12,-16) for f,p in hk.items()}); r=S.actor('rival',{f:prof(p,-16,20) for f,p in rk.items()}); S.camera(cam); [smear(S,r,sd,g) for sd,g in sm]; return h,r
+    base(S,score=score,**k); h=S.actor('hero',{f:prof(swap(p),12,-16) for f,p in hk.items()}); r=S.actor('rival',{f:prof(p,-16,20) for f,p in rk.items()}); S.camera(cam); [smear(S,r,sd,g) for sd,g in sm]
+    def far(p,f):   # while the near arm hits, the other fist stays at the chin on the far side of the head
+        if any(a<=f<=b for a,b in((223,227),(251,256),(275,279),(291,293),(303,308))): p['hR']=('c',-.24,-.20,1.33); p['eR']=(-.6,-.2,-1)
+    r.post=far; return h,r
 HS=P(STAND,eye='calm',mouth='line')
 DODGE=P(HS,hip=(0,.06,-.28),chest=(-30,0,0),pelvis=(-10,0,0),head=(26,0,0),hL=(.20,-.22,.82),hR=(-.20,-.20,.80),fL=(.11,-.42,0,0,8),fR=(-.10,.26,0,20,-12))
 DUCK=P(HS,hip=(0,.04,-.42),chest=(18,0,0),pelvis=(6,0,0),head=(-16,0,0),hL=(.22,-.34,.80),hR=(-.22,-.10,.78),fL=(.12,-.34,0,0,8),fR=(-.12,.38,0,40,-12))
@@ -119,23 +122,23 @@ def s09(S):
 def s10(S):
     fight(S,{211:P(HS,pos=(-2.95,0,0),yaw=66,hR=(-.10,-.44,.98),sR='open'),217:P(hR=(-.08,-.52,1.08)),221:P(hR=(-.10,-.44,1.06)),224:P(DODGE,yaw=66,hip=(0,.10,-.36),chest=(-34,0,0)),232:P(DODGE,yaw=62,chest=(-22,0,0),hip=(0,.05,-.26))},
     {211:P(RG,pos=(-1.75,.1,.30),yaw=-66),220:P(RG,chest=(4,0,-12)),223:P(RCR,hR=(-.06,-.92,1.36)),226:P(RCR),229:P(RG,hR=(-.10,-.60,1.34),chest=(16,0,8)),232:P(RG,hip=(0,-.04,-.10),chest=(14,0,6))},
-    {211:dict(P=(-2.0,0,1.1),az=3,el=0,H=3.55,at=(.575,.56),fov=36,roll=-1),221:dict(at=(.55,.58),el=3,H=3.4),226:dict(roll=-8,el=7,at=(.53,.62)),232:dict(roll=-10,el=9,at=(.52,.63),H=3.35)},[('R',(222,227))])
+    {211:dict(P=(-2.0,0,1.1),az=3,el=0,H=3.55,at=(.575,.56),fov=36,roll=-1),221:dict(at=(.55,.58),el=3,H=3.4),226:dict(roll=-8,el=7,at=(.53,.62)),232:dict(roll=-10,el=9,at=(.52,.63),H=3.35)},[('L',(223,227))])
 def s11(S):
     fight(S,{233:P(HS,pos=(-2.95,0,0),yaw=64,hR=(-.12,-.40,1.04),fR=(-.08,.26,0,10,-10),fL=(.1,-.22,0,0,6)),238:P(hR=(-.10,-.46,1.10)),243:P(DUCK,yaw=64),247:P(DUCK,yaw=66,hR=(-.10,-.62,.80),sR='open'),252:P(DUCK,yaw=60,hip=(0,.02,-.48)),257:P(DUCK,yaw=60,hR=(-.14,-.42,.95),hip=(0,.02,-.36))},
     {233:P(RG,pos=(-1.72,.1,.30),yaw=-64),239:P(RG,chest=(2,0,-10)),243:P(RCR,hR=(-.06,-.90,1.36),hL=(.16,-.12,1.50)),247:P(RG,hR=(-.12,-.50,1.35),chest=(18,0,10),hip=(0,-.06,-.10)),252:P(RCR,chest=(26,0,28)),257:P(RG,chest=(18,0,8),hip=(0,-.10,-.10))},
-    {233:dict(P=(-2.0,0,1.1),az=5,el=-9,H=3.05,at=(.56,.61),fov=36,roll=1),243:dict(H=2.75,at=(.60,.60),el=-7),257:dict(H=2.65,at=(.61,.66),el=-5,roll=0)},[('R',(242,245)),('R',(250,254))])
+    {233:dict(P=(-2.0,0,1.1),az=5,el=-9,H=3.05,at=(.56,.61),fov=36,roll=1),243:dict(H=2.75,at=(.60,.60),el=-7),257:dict(H=2.65,at=(.61,.66),el=-5,roll=0)},[('R',(243,246)),('L',(251,253))])
 def s12(S):
     fight(S,{258:P(DUCK,pos=(-2.95,-.2,0),yaw=66,hip=(0,.05,-.40)),263:P(DODGE,yaw=66,chest=(-28,0,0),hip=(0,.10,-.38)),268:P(DODGE,yaw=60,chest=(-18,0,0),hip=(0,.05,-.20)),274:P(HS,yaw=58,hR=(-.10,-.50,1.0),sR='open',hip=(0,0,-.10),fR=(-.1,.3,0,15,-10)),279:P(HS,hR=(-.06,-.62,1.08),hip=(0,0,-.12)),284:P(DUCK,yaw=64,hR=(-.10,-.50,1.0),sR='open')},
     {258:P(RG,pos=(-1.72,.05,.28),yaw=-64,hR=(-.18,-.46,1.28),hL=(.20,-.25,1.0),hip=(0,0,-.16)),262:P(RCR,hip=(0,-.06,-.14)),267:P(RG,hR=(-.12,-.55,1.34),hip=(0,-.04,-.14)),274:P(RG),279:P(RCR,hR=(-.08,-.72,1.30),chest=(18,0,16)),283:P(RCR),284:P(RCR)},
-    {258:dict(P=(-2.0,0,1.0),az=8,el=33,H=3.6,at=(.50,.50),fov=36,roll=6),265:dict(el=30,at=(.50,.53),roll=3),274:dict(el=16,at=(.485,.60),roll=0,H=2.95),284:dict(el=8,at=(.55,.62),roll=-4,H=2.95)},[('R',(261,265)),('R',(281,284))],fl=1.24)
+    {258:dict(P=(-2.0,0,1.0),az=8,el=33,H=3.6,at=(.50,.50),fov=36,roll=6),265:dict(el=30,at=(.50,.53),roll=3),274:dict(el=16,at=(.485,.60),roll=0,H=2.95),284:dict(el=8,at=(.55,.62),roll=-4,H=2.95)},[('R',(262,266)),('L',(275,278)),('R',(283,284))],fl=1.24)
 def s13(S):
     fight(S,{285:P(DUCK,pos=(-2.95,-.1,0),yaw=66,hR=(-.14,-.40,1.0)),290:P(DUCK,hR=(-.08,-.62,1.05),sR='open',hip=(0,.05,-.44)),295:P(DODGE,yaw=60,hR=(-.10,-.50,.95),sR='open',hip=(0,.10,-.42)),301:P(DUCK,yaw=56,chest=(-6,0,0),hR=(-.02,-.58,.95),hip=(0,.05,-.44)),306:P(DUCK,yaw=60,hR=(-.06,-.60,1.06)),311:P(DUCK,yaw=56,chest=(-4,0,0),hR=(-.05,-.56,1.02))},
     {285:P(RCR,pos=(-1.72,.05,.28),yaw=-46,hL=(.40,-.05,1.24)),290:P(RCL,hL=(-.06,-.52,1.36),hip=(0,0,-.05)),295:P(RG,hR=(-.24,-.42,1.26),hL=(.18,-.36,1.30)),301:P(RG,hR=(-.20,-.50,1.30),chest=(18,0,8),hip=(0,-.08,-.10)),305:P(RCR,chest=(24,0,30),hR=(-.04,-.88,1.42)),311:P(RG,hip=(0,0,-.05),yaw=-42)},
-    {285:dict(P=(-2.0,0,1.1),az=8,el=10,H=3.0,at=(.52,.66),fov=36,roll=-3),295:dict(at=(.52,.64),H=2.75,el=8,roll=0),311:dict(H=2.55,at=(.53,.66),el=5,roll=1,az=4)},[('R',(285,287)),('L',(288,292)),('R',(303,308))])
+    {285:dict(P=(-2.0,0,1.1),az=8,el=10,H=3.0,at=(.52,.66),fov=36,roll=-3),295:dict(at=(.52,.64),H=2.75,el=8,roll=0),311:dict(H=2.55,at=(.53,.66),el=5,roll=1,az=4)},[('R',(285,287)),('L',(291,293)),('R',(296,299)),('L',(303,306))])
 def s14(S):
     fight(S,{312:P(DUCK,pos=(-2.95,-.1,0),yaw=52,chest=(-6,0,0),hR=(-.06,-.52,.96),sR='open',hip=(0,.05,-.34)),317:P(DODGE,yaw=60,chest=(-20,0,8),hip=(0,.12,-.40)),321:P(DODGE,yaw=58,chest=(-20,0,6),hip=(0,.10,-.38)),326:P(HS,yaw=54,hR=(-.04,-.52,.96),sR='open',chest=(-10,0,0),hip=(0,.05,-.12)),330:P(HS,yaw=58,hR=(-.06,-.50,1.02),hL=(.05,-.42,1.02),sL='open',sR='open',hip=(0,0,-.04),chest=(0,0,0))},
     {312:P(RG,pos=(-.80,.05,.28),yaw=-64,hR=(-.24,-.40,1.24)),316:P(RCR,pos=(-.74,.05,.28)),320:P(RCR,hL=(.14,-.1,1.3)),324:P(RG,pos=(-.72,.05,.28)),330:P(RG,pos=(-.55,.1,.28))},
-    {312:dict(P=(-2.95,-.1,1.505),az=0,el=6,H=2.0,at=(.36,.55),fov=32,roll=1),317:dict(at=(.33,.58),H=1.95),323:dict(at=(.38,.46)),330:dict(at=(.52,.28),H=1.72,el=5)},[('R',(314,322))])
+    {312:dict(P=(-2.95,-.1,1.505),az=0,el=6,H=2.0,at=(.36,.55),fov=32,roll=1),317:dict(at=(.33,.58),H=1.95),323:dict(at=(.38,.46)),330:dict(at=(.52,.28),H=1.72,el=5)},[('R',(315,319))])
 HOLD=P(RG,mouth='grit',sL='grip',sR='grip')
 T8=(0,.42,.50,.58,.66,.76,.88,1)
 def ln2(a,b): return tuple((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t) for t in T8)

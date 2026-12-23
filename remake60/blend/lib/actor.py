@@ -1,5 +1,5 @@
 """Cast of the show on one code-driven rig. Poses are solved here (2-bone IK) and baked on every frame."""
-import json,os,bpy, math
+import json,os,bpy, math, numpy as np
 from mathutils import Vector as V, Matrix, Euler
 from geo import *; import toon
 from toon import toon as T, emit
@@ -156,9 +156,10 @@ class Actor:
         circ=lambda z,r,n=36,m=None,cy=0:[(m or Matrix.Identity(3))@V((r*math.sin(2*math.pi*j/n),cy-r*math.cos(2*math.pi*j/n),z)) for j in range(n)]
         if h=='beanie':
             if s.kind=='hero':   # the hat is one flat drawing, it only tilts together with the head
-                H=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'hero_hat.json'))); PL=lambda k,dep,col: s.plate(B,H[k],dep,emit('hat_'+k,col),'head')
+                H=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'hero_hat.json'))); PL=lambda k,dep,col: s.plate(D,H[k],dep,emit('hat_'+k,col),'bb')
                 PL('black',1.11,'#120F17'); PL('dome',1.125,'#C81623'); PL('dome_dark',1.135,'#7C122D'); PL('light',1.135,'#DE343B'); PL('cuff',1.125,'#9A101B'); PL('cuff_dark',1.135,'#70112A'); PL('pompom',1.125,'#C81623')
-                for i,u in enumerate((-1.0,-.78,-.57,-.365,-.145,.06,.285,.50,.71,.92)): t=.055+.02*(i%3); s.plate(B,[(u-.004,-.235+.1*u*u*.4-t*.3),(u+.010,-.20-.02*(i%2)),(u+.012,-.07),(u+.002,.0+.02*(i%3)),(u-.010,-.08)],1.145,emit('hat_rib','#5E0B17'),'head')
+                cl=sorted((u,w) for u,w in H['cuff'] if w>.02 and abs(u)<1.09); us=[-.98+1.96*i/28 for i in range(29)]; cw=lambda u:float(np.interp(u,[q[0] for q in cl],[q[1] for q in cl])); lo=[(u,min(cw(u)+.17,math.sqrt(max(0,.985**2-u*u)))) for u in us]; lo=[(u,w) for u,w in lo if w>cw(u)-.03]; s.plate(D,[(u,cw(u)-.04) for u,_ in lo[::-1]]+lo,1.02,emit('hat_shade','#17131E'),'bb')   # shadow of the hat on the forehead
+                for i,u in enumerate((-1.0,-.78,-.57,-.365,-.145,.06,.285,.50,.71,.92)): t=.055+.02*(i%3); s.plate(D,[(u-.004,-.235+.1*u*u*.4-t*.3),(u+.010,-.20-.02*(i%2)),(u+.012,-.07),(u+.002,.0+.02*(i%3)),(u-.010,-.08)],1.145,emit('hat_rib','#5E0B17'),'bb')
             else:
                 m=tilt(-7); hm=T(s.name+'_hat',c['hatc'],'#C08AA6',0,thr=-.10); hd=T(s.name+'_cuff',c['hatd'],'#B884A8',thr=-.10); dome=[(z,math.sqrt(max(1-(z/.232)**2,0))*.219) for z in (.03,.06,.09,.12,.15,.175,.195,.212,.224,.231)]; add(B,[circ(z,r,36,m) for z,r in dome],hm)
                 add(B,[circ(z,r,36,m) for z,r in((-.040,.204),(-.050,.216),(-.040,.230),(-.010,.235),(.035,.231),(.060,.222),(.064,.205))],hd); add(D,[circ(z,r,36,m) for z,r in((.0615,.2180),(.0650,.2275),(.0720,.2275),(.0755,.2160))],emit('hat_seam','#120E18'))
@@ -237,7 +238,7 @@ class Actor:
                 for i in range(6): a,b=co[i],co[(i+1)%6]; pts+=[(a[0]+(b[0]-a[0])*j/4,a[1]+(b[1]-a[1])*j/4) for j in range(4)]
                 pts=[(-x*sg*1,z) for x,z in pts]
             else:
-                w,bt,bb,sl=pr; w*=q; xs=[w*math.sin(math.pi/2*(-1+2*i/(K-1))) for i in range(K)]; f_=lambda x:math.sqrt(max(0,1-(x/w)**2)); pts=[(x,sl*x*sg+bt*q*f_(x)) for x in xs]+[(x,sl*x*sg-bb*q*f_(x)) for x in xs[::-1]]
+                w,bt,bb,sl=pr; w*=q; hr_=s.kind=='hero' and bt<.012; xs=[w*math.sin(math.pi/2*(-1+2*i/(K-1))) for i in range(K)]; f_=lambda x:math.sqrt(max(0,1-(x/w)**2)); pts=[(x,sl*x*sg+bt*q*f_(x)) for x in xs]+[(x,sl*x*sg-bb*q*(f_(x) if not hr_ else 1.10*(1-abs(x/w-(.08*sg))**1.75/(1+.08)**1.75))) for x in xs[::-1]]
             return [(x+dx,z+dz) for x,z in pts]
         def make(nm,sets,cx,cz,mat,off,base,bone='mth'):
             def pos(pts): return [s.hp(cx+x,cz+z,off) for x,z in pts]+[s.hp(cx+sum(p[0] for p in pts)/len(pts),cz+sum(p[1] for p in pts)/len(pts),off)]
@@ -282,7 +283,7 @@ class Actor:
         ex,ez={'hero':(.070,-.070),'rival':(.076,-.004),'kid':(.066,-.062),'old':(.068,.004)}.get(s.kind,(.060,.010) if rnd else (.064,-.045))
         E=dict(EYES)
         if rnd: E['calm']=(.030,.026,.026,0); E['open']=(.032,.030,.030,0)
-        if s.kind=='hero': E['calm']=(.050,.003,.034,.16); E['open']=(.050,.010,.036,.12); E['half']=(.050,.001,.018,.14); E['angry']=(.052,.003,.034,.34)
+        if s.kind=='hero': E['calm']=(.055,.003,.036,.16); E['open']=(.050,.010,.036,.12); E['half']=(.050,.001,.018,.14); E['angry']=(.052,.003,.034,.34)
         if s.kind=='kid': E['calm']=(.046,.012,.036,-.22); E['open']=E['calm']; E['wide']=(.048,.030,.040,-.1); E['sad']=(.046,.004,.030,-.35)
         if s.kind=='old': E['calm']=(.046,.004,.028,-.10); E['half']=(.046,.002,.016,-.10)
         if riv: E['wide']=(.040,.040,.040,0); E['angry']=(.053,.004,.031,.44)
@@ -303,6 +304,7 @@ class Actor:
         def mouth(ins,dz=0,sq=1.0,only=None):
             o={}
             for k,(w,h_,sl,cv) in MOUTH.items():
+                if s.kind=='hero' and k=='line': w=w*1.75
                 if s.kind=='rival': w,h_=w*1.18,h_*1.22
                 w2,h2=max(w-ins,.0004),max(h_*sq-ins,.0002)
                 if only and k not in only: w2,h2=.0004,.0002
@@ -346,20 +348,21 @@ class Actor:
     def billboard(s,eye,d,r,u,f=None):
         """hero and rival: the head is a drawing that always looks at the camera; only its tilt turns, the face details slide over it"""
         if s.kind not in('hero','rival'): return
-        p=s.q; W=s.W; RW=W.to_3x3().normalized(); hc=V((0,0,s.J['headz'])); c=W@(s.HM@hc); d=(c-V(eye)).normalized(); r=(V(r)-d*V(r).dot(d)).normalized(); u=r.cross(d); HR=RW@s.HM.to_3x3(); z=HR@V((0,0,1)); a,b=z.dot(r),z.dot(u); l=math.hypot(a,b)
+        p=s.q; W=s.W; RW=W.to_3x3().normalized(); hc=V((0,0,s.J['headz'])); c=W@(s.HM@hc); D_=(c-V(eye)).length; d=(c-V(eye)).normalized(); r=(V(r)-d*V(r).dot(d)).normalized(); u=r.cross(d); HR=RW@s.HM.to_3x3(); z=HR@V((0,0,1)); a,b=z.dot(r),z.dot(u); l=math.hypot(a,b)
         if l<.08: a,b=0,1
         else: a,b=a/l,b/l
-        ho=p.get('ho') or (0,0,0,0); q=math.atan2(a,b)+R(ho[3]); a,b=math.sin(q),math.cos(q)   # rest to the measured drawing: right, down (head radii), log size, tilt
+        ho=p.get('ho') or (0,0,0,0); q=math.atan2(a,b)+R(ho[3]) if p.get('roll') is None else R(p['roll']); a,b=math.sin(q),math.cos(q)   # rest to the measured drawing: right, down (head radii), log size, tilt
         up=r*a+u*b; rt=r*b-u*a; Q=Matrix((rt,d,up)).transposed(); BB=Matrix.Translation(s.HM@hc+RW.transposed()@(r*ho[0]-u*ho[1])*(s.r0*s.c['hs']))@(RW.transposed()@Q).to_4x4()@Matrix.Diagonal((math.exp(ho[2]),)*3+(1,)); rest=s.rest['head']; T=Matrix.Translation; g=lambda k,n=3:(tuple(p.get(k) or ())+(0,)*n)[:n]; M={}
         if s.kind=='hero':
             fw=HR@V((0,-1,0)); fy,fp=(p['face'][:2] if p.get('face') else (math.degrees(math.atan2(fw.dot(rt),-fw.dot(d))),max(-16,min(16,-math.degrees(math.asin(max(-1,min(1,fw.dot(up)))))))))
             M['head']=BB@T(-hc)@rest
-            k=s.r0*s.c['hs']
+            k=s.r0*s.c['hs']; K=min(k*s.k*math.exp(ho[2])/D_,.8); g_=1/math.sqrt(1-K*K); ch,ce=(1-1.125*K)*g_,(1-1.065*K)*g_   # drawings in front of the ball must not grow when the camera comes close
+            M['bb']=BB@Matrix.Diagonal((ch,1,ch,1))@T(-hc)@rest; Bf=lambda back:BB@T((0,(1.2 if back else -1.065)*k,0))@Matrix.Diagonal((ce,.03,ce,1))   # flat layer between the forehead shadow and the hat
             for b_ in('erL','erR'):   # ears: place on the picture plane, behind the ball when the face turns away
-                y,q,w=g(b_); a_=R(fy+y+(78 if b_=='erL' else -78)); e_=R(max(-50,min(60,fp+q+24))); fr=math.cos(a_)>.04; M[b_]=BB@T((math.sin(a_)*math.cos(e_)*k*(1 if fr else .90),0 if fr else 1.35*k,-math.sin(e_)*k))@Matrix.Rotation(R(w*.4),4,'Y')@T(-hc)@rest
+                y,q,w=g(b_); a_=R(fy+y+(78 if b_=='erL' else -78)); e_=R(max(-50,min(60,fp+q+24))); fr=math.cos(a_)>.04; cp=1-1.06*K if fr else 1; M[b_]=BB@T((math.sin(a_)*math.cos(e_)*k*(cp if fr else .90),0 if fr else 1.35*k,-math.sin(e_)*k*cp))@Matrix.Rotation(R(w*.4),4,'Y')@Matrix.Diagonal((1-1.03*K,1,1-1.03*K,1) if fr else (1,1,1,1))@T(-hc)@rest
             for b_ in FACE:
-                if b_[:2]=='er': continue
-                y,q,w=g(b_); M[b_]=BB@Matrix.Rotation(R(fy+y),4,'Z')@Matrix.Rotation(R(max(-55,min(55,fp+q))),4,'X')@Matrix.Rotation(R(w),4,'Y')@T(-hc)@rest
+                if b_[:2]=='er' or b_=='bb': continue
+                y,q,w=g(b_); M[b_]=Bf(math.cos(R(fy+y))<.08)@Matrix.Rotation(R(fy+y),4,'Z')@Matrix.Rotation(R(max(-55,min(55,fp+q))),4,'X')@Matrix.Rotation(R(w),4,'Y')@T(-hc)@rest
         else:
             k=s.r0*s.c['hs']; M['head']=BB@T(-hc)@rest; F=g('face',2); lim=lambda x:max(-.22,min(.22,x))
             for b_ in FACE: x,y,w=(0,0,0) if b_=='bb' else g(b_); q=(0,0) if b_ in('bb',) else F; M[b_]=BB@T(((lim(x)+q[0])*k,0,-(lim(y)+q[1])*k))@T(-hc)@rest
@@ -373,7 +376,7 @@ class Actor:
         """root matrix of a pose dict"""
         x=p.get('pos',(0,0,0)); x=tuple(x)+(0,)*(3-len(x)); r=p.get('rot') or (0,0,p.get('yaw',0)); return Matrix.Translation(x)@Euler([R(a) for a in r],'XYZ').to_matrix().to_4x4()@Matrix.Diagonal((s.k,)*3+(1,))
     def pose(s,p,f=None):
-        M=s.solve(p); x=p.get('pos',(0,0,0)); s.arm.location=tuple(x)+(0,)*(3-len(x)); s.arm.rotation_euler=[R(a) for a in (p.get('rot') or (0,0,p.get('yaw',0)))]
+        M=s.LM=s.solve(p); x=p.get('pos',(0,0,0)); s.arm.location=tuple(x)+(0,)*(3-len(x)); s.arm.rotation_euler=[R(a) for a in (p.get('rot') or (0,0,p.get('yaw',0)))]
         if f is not None: s.arm.keyframe_insert('location',frame=f); s.arm.keyframe_insert('rotation_euler',frame=f)
         Q=s.__dict__.setdefault('_q',{})
         for b,m in M.items():

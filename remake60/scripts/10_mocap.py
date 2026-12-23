@@ -68,6 +68,7 @@ def heads(n,a,hd,F):
     if not H: return hd
     X=sorted(H); g=lambda f,i:float(np.interp(f,X,[H[x][i] for x in X])); return {str(f):dict(c=[g(f,0)*1920,g(f,1)*1080],r=g(f,2)*1080,roll=g(f,3),edge=False,q=1,feat=(hd.get(str(f)) or {}).get('feat',[]),man=1,**(dict(ec=[g(f,4),g(f,5)]) if len(H[X[0]])>4 else {})) for f in F}
 SKIP={(58,'woman'),(59,'woman')}   # half hidden people the solver would pull to the lens: they keep the keyed pose
+HOLD={(50,'hero'):1045}   # the body has left the picture: it keeps the last seen pose
 SHIFT={}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     F=sorted(map(int,act['fr'])); T=len(F); J=act['J']; q=[act['fr'][str(f)] for f in F]; tt=lambda x:V(np.array(x),dtype=torch.float32); W=tt([z['W'] for z in q]); C=[cam[str(f)] for f in F]; e,d,r,u=[tt([c[i] for c in C]) for i in range(4)]; fv=torch.tan(torch.deg2rad(tt([c[4] for c in C]))/2)*2
@@ -259,5 +260,6 @@ if __name__=='__main__':
         for a in list(kp)+[a_ for a_ in HAND.get(str(n),{}) if a_ not in kp]:
             if a not in g['act'] or (n,a) in SKIP or not(kp.get(a) or a in HAND.get(str(n),{})): continue
             o,s=solve(n,a,g['act'][a],g['cam'],kp.get(a) or {},heads(n,a,hd.get(a,{}),sorted(map(int,g['act'][a]['fr']))),co.get(a),al.get(a)); msg.append(f'{a} '+(f'seen {s[0]:.2f} err {s[1]:.1f}/{s[2]:.1f}px' if o else f'skipped (seen {s:.2f})'))
+            if o and (n,a) in HOLD: o={f:(o[str(HOLD[n,a])] if int(f)>HOLD[n,a] else v) for f,v in o.items()}
             if o: out[a]=o
         json.dump(out,open(f'{MO}/s{n:02d}.json','w'),separators=(',',':')); print(n,'; '.join(msg),flush=True)

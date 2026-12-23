@@ -43,13 +43,20 @@ def s44(S):
     def pt(a): return energy(S,a,S.f)
     glow(S,h,{913:1.1,925:.9},pt=pt,col=ORG,r=.40,name='spark'); S.on(lambda f:[S.track(n,p) for n,p in(('en_c',h.W@h.CM@V((-.01,-.15,1.10))),('en_s',h.pt('uaR')),('en_e',h.pt('faR')),('en_h',h.palm('R').translation))])
     S.camera({913:dict(P=(0,0,1.10),az=-2,el=6,H=.84,at=(.50,.20),fov=27,roll=5),918:dict(H=.86,at=(.62,.29),roll=1),925:dict(H=.86,at=(.70,.31),roll=-3)}); S.meta=dict(spark='arm')
+def legs_only(h):
+    """close-up of the feet: nothing above the hips may hang into the picture"""
+    for o in h.col.objects:
+        if o.name.endswith(('_body','_detail')):
+            for g in('pelvis','chest','head','uaL','uaR','faL','faR','haL','haR')+actor.FACE:
+                if g in o.vertex_groups: m=o.modifiers.new('no_'+g,'MASK'); m.vertex_group=g; m.invert_vertex_group=True; o.modifiers.move(len(o.modifiers)-1,0)
+        elif '_eye' in o.name or '_mouth' in o.name or '_hand' in o.name: o.data=o.data.copy(); o.data.clear_geometry()
 def s45(S):
     base(S,False,0); h=S.actor('hero',{926:P(HS,pos=(0,0,0),yaw=78,fR=(-.09,.10,0,0,-8),fL=(.09,-.12,.30,10,6),hip=(0,-.06,-.02)),928:P(fL=(.09,-.26,.22,-10,6),hip=(0,-.12,-.05)),930:P(fL=(.09,-.46,0,0,6),fR=(-.09,.10,0,0,-8),hip=(0,-.20,-.10)),932:P(hip=(0,-.24,-.12),fR=(-.09,.10,0,4,-8))},shadow=True)
-    S.on(lambda f:S.track('step',(.46,-.09,.02))); S.camera({926:dict(P=(0,0,.25),az=0,el=5,H=.80,at=(.44,.40),fov=27,roll=-2),930:dict(at=(.42,.36)),932:dict(at=(.42,.36))}); S.meta=dict(puffs=[(930,'step',.16)])
+    legs_only(h); S.on(lambda f:S.track('step',(.46,-.09,.02))); S.camera({926:dict(P=(0,0,.25),az=0,el=5,H=.80,at=(.44,.40),fov=27,roll=-2),930:dict(at=(.42,.36)),932:dict(at=(.42,.36))}); S.meta=dict(puffs=[(930,'step',.16)])
 def s46(S):
     base(S,True,0,light=(-.45,-.66,.60)); S.cr.location=(2.0,2.4,0); S.cr.scale=(.8,)*3; BL=(-.02,-.10,1.36)
-    r=S.actor('rival',{933:P(RG,pos=(.22,-.7,0),yaw=-56,hR=(-.14,-.40,1.44),hL=(.06,-.40,1.56),eL=(1,.2,-.5),eR=(-1,.2,-.6),head=(4,0,-10),chest=(0,0,0),hip=(0,0,-.02),fL=(.14,.22,0,0,20),fR=(-.12,-.22,0,0,0)),940:P(chest=(0,0,4)),942:P(eye='wide',mouth='line',pos=(.42,-.6,.02),hR=(-.20,-.30,1.40),hL=(.44,.0,1.38),sL='open',chest=(4,0,0),hip=(0,.10,0),head=(-8,0,0)),943:P(pos=(.72,-.5,.06),hip=(0,.22,.0),chest=(26,0,0),pelvis=(14,0,0),hL=(.52,-.10,1.30),hR=(-.06,-.62,1.20),fL=(.14,-.05,0,0,20),fR=(-.12,-.36,0,-10,0)),944:P(pos=(2.6,.4,1.2),vis=True)})
-    r.keys[945]=P(pos=(7,1,3)); 
+    r=S.actor('rival',{933:P(RG,pos=(.22,-.7,0),yaw=-56,hR=(-.14,-.40,1.44),hL=(.06,-.40,1.56),eL=(1,.2,-.5),eR=(-1,.2,-.6),head=(4,0,-10),chest=(0,0,0),hip=(0,0,-.02),fL=(.14,.22,0,0,20),fR=(-.12,-.22,0,0,0)),940:P(chest=(0,0,4)),942:P(eye='wide',mouth='line',pos=(.42,-.6,.02),hR=(-.20,-.30,1.40),hL=(.44,.0,1.38),sL='open',chest=(4,0,0),hip=(0,.10,0),head=(-8,0,0)),943:P(pos=(.72,-.5,.06),hip=(0,.22,.0),chest=(26,0,0),pelvis=(14,0,0),hL=(.52,-.10,1.30),hR=(-.06,-.62,1.20),fL=(.14,-.05,0,0,20),fR=(-.12,-.36,0,-10,0)),944:P(pos=(2.6,.4,1.2),vis=False)})
+    r.keys[945]=P(pos=(7,1,3),vis=False); 
     def rk(f): p=keyed(r.keys,f); p['vis']=f<=944; return p
     r.fn=rk
     h=S.actor('hero',{933:P(HS,pos=(-1.12,-.35,0),yaw=30,hip=(0,.0,-.22),pelvis=(0,-14,0),chest=(0,-20,8),head=(0,20,-6),hR=(-.66,.10,.84),eR=(-.3,.3,-1),hL=(.50,-.22,1.42),eL=(.6,.3,-1),fL=(.30,-.20,0,0,20),fR=(-.02,.24,0,20,-10)),936:P(hR=(-.65,.12,.84)),938:P(hip=(0,0,-.12),pelvis=(0,0,0),chest=(4,0,0),head=(0,0,0),hR=(-.36,-.10,1.16),hL=(.40,-.10,1.30),pos=(-1.0,-.35,0)),940:P(pos=(-1.0,-.35,0),yaw=62,hip=(0,-.16,-.16),chest=(16,0,26),pelvis=(6,0,10),head=(-10,0,-24),hR=(-.02,-.84,1.24),hL=(.24,.16,1.0),fL=(.10,-.42,0,0,6),fR=(-.10,.44,0,24,-14)),943:P(hR=(-.02,-.86,1.26)),946:P(hR=(-.02,-.86,1.26),pos=(-.98,-.35,0))})
@@ -123,10 +130,23 @@ def s49(S,phones=True):
             def up(f,e=e,x=x,y=y,t0=t0): v=curve({t0:.42,t0+9:-.015,t0+13:0},f); g=S.world(x,y+v+.006*math.sin(f*.25+x*9),1.0); e_,d_,r_,u_=S._v; S.put(e,mat=Matrix.Translation(g)@Matrix((r_,d_,u_)).transposed().to_4x4(),vis=f>=t0)
             S.on(up)
     S.meta=dict(sparkle=[f'spk{i}' for i in(0,3,4,5,7,10,11,13,16)])
+def eye_flight(S,h,Hs,Fv,az,el,roll,at):
+    """camera keys for a flight into (or out of) the right eye: Hs picture height in metres, Fv lens angle, at = where the eye stands in the picture"""
+    ept=lambda x:h.W@h.BM['eyR']@h.rest['head'].inverted()@h.hp(x,-.066); S.late=[lambda f:[S.track('eyeA',tuple(ept(-.115))),S.track('eyeB',tuple(ept(-.025)))]]
+    def ey(f):
+        if not hasattr(h,'W'): return (0,.1,1.5)
+        a,b=R(curve(az,f)),R(curve(el,f)); d=V((math.sin(a)*math.cos(b),math.cos(a)*math.cos(b),-math.sin(b))); r=V((math.cos(a),-math.sin(a),0)); u=r.cross(d); p=h.W@h.HM@h.hp(-.07,-.066); H=math.exp(curve({x:math.log(v) for x,v in Hs.items()},f))*getattr(S,'camK',1); D=H/2/math.tan(R(curve(Fv,f))/2)
+        for _ in range(4): h.billboard(p-d*D,d,r,u); p=ept(-.07)
+        return tuple(p)
+    return {f:dict(P=ey,H=Hs[f],at=curve(at,f),az=curve(az,f),el=curve(el,f),roll=curve(roll,f),fov=curve(Fv,f)) for f in Hs}
 def s50(S):
-    base(S,False,0); h=S.actor('hero',{1021:P(HS,pos=(0,0,0),yaw=34,hL=(.50,-.40,1.24),eL=(1,.2,-.7),hR=(-.24,-.06,.76),head=(2,0,4),chest=(0,0,4)),1030:P(hL=(.34,-.52,1.24),yaw=26),1036:P(hL=(.42,-.46,1.34),yaw=26,chest=(0,0,2)),1042:P(hL=(.62,-.30,1.36),yaw=24,chest=(0,0,0),head=(4,-6,2)),1056:P(hL=(.62,-.30,1.36),head=(3,-8,0))}); h.facecam=0
-    E=lambda f:EYE(h); S.on(lambda f:[S.track(n,EYE(h,g)) for n,g in(('eyeR',-1),('eyeL',1))]+[S.track('eyeA',tuple(h.W@(h.HM@h.hp(-.115,-.066)))),S.track('eyeB',tuple(h.W@(h.HM@h.hp(-.025,-.066))))])
-    S.camera({1021:dict(P=E,az=-2,el=-2,H=2.10,at=(.465,.335),fov=27,roll=0),1030:dict(H=1.95,at=(.475,.385)),1036:dict(H=1.50,at=(.48,.385)),1040:dict(H=1.02,at=(.485,.45)),1044:dict(H=.54,at=(.49,.485),roll=-3),1050:dict(H=.215,at=(.50,.46),roll=-2,az=0),1053:dict(H=.108,at=(.50,.50),roll=0),1056:dict(H=.041,at=(.50,.37))}); S.cams=(S.cams[0],False); S.meta=dict(eyecut=(1049,1056))
+    base(S,False,0); h=S.actor('hero',{1021:P(HS,pos=(0,0,0),yaw=34,hL=(.30,-.12,.76),eL=(1,.2,-.7),hR=(.30,-.52,1.24),head=(2,0,4),chest=(0,0,4)),1030:P(yaw=26),1036:P(hR=(.36,-.50,1.32),yaw=26,chest=(0,0,2)),1042:P(hR=(.44,-.42,1.36),yaw=24,chest=(0,0,0),head=(4,-6,2)),1056:P(head=(3,-8,0))}); h.facecam=0
+    def post(p,f):
+        if f>=1044: p['ho']=tuple(v*max(0,(1046-f)/3) for v in (p.get('ho') or (0,)*4))
+        if f>=1046: p.update(hL=('c',.24,-.03,.71),hR=('c',-.24,-.03,.71),oL=None,oR=None)
+        if f>=1043: p['roll']=curve({1043:9.5,1044:8,1045:7,1046:5,1049:.5,1052:0,1056:0},f); p['face']=curve({1043:(15,5),1046:(15,7),1049:(12.5,-5),1056:(12.5,-5)},f); p['eyL']=(4,0,0); p['eyR']=(-4,0,0); p['mth']=(-5,0,0); p['erR']=(-4,-7,0); p['erL']=(10,-7,0)
+    h.post=post; k=S.kcam[1045]; a,e,r_,fv=math.degrees(k['az']),math.degrees(k['el']),math.degrees(k['ro']),2*math.degrees(math.atan(math.exp(k['lt'])))
+    S.kend=1045; S.camera(eye_flight(S,h,{1021:2.1,1044:.50,1045:.345,1046:.287,1049:.187,1052:.1046,1054:.0556,1056:.0275},{1021:fv,1046:fv,1050:18,1053:9,1056:7},{1021:a,1045:a,1052:0},{1021:e,1045:e,1052:-2},{1021:r_,1045:r_,1052:0},{1021:(.5,.4),1045:(.497,.50),1046:(.50,.51),1049:(.505,.505),1054:(.505,.52),1056:(.50,.47)})); S.meta=dict(eyecut=(1049,1056))
 def ray(S,f,x,y,Y):
     """point seen at (x,y) of the picture in frame f, on the upright plane at depth Y"""
     k=(S._c,S._v) if hasattr(S,'_v') else None; S.look(f); e,d,r,u=S._v; t=math.tan(R(S._c['fov'])/2); q=d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t); p=e+q*((Y-e.y)/q.y)
@@ -152,13 +172,7 @@ def s51(S):
         if v: q=S.act[0].palm('R',(0,0,0)).translation; S.put(S.A['hs'],(q.x-.03,q.y,0))
     def fn(f): return keyed({1057:P(HS,pos=(-.10,.30,0),yaw=0,chest=(6,0,0),head=(2,-4,-6),eL=(1,.3,-.4),eR=(-1,.3,-.4),eye='calm'),1078:P(chest=(10,-10,6),head=(6,-14,-8)),1090:P(chest=(14,-12,8),head=(8,-16,-10)),1096:P(chest=(8,-2,4),head=(4,-4,-2)),1103:P(chest=(4,0,0),head=(2,0,0)),1110:P(head=(4,2,-12)),1116:P(chest=(8,-6,-4),head=(6,4,12)),1122:P(chest=(8,-8,-6),head=(8,2,10))},f)
     h=S.actor('hero',fn=fn,shadow=False); h.post=post; S.on(jm); S.on(lambda f:S.track('jar',(JX(f),-.23,1.13)))
-    ept=lambda x:h.W@h.BM['eyR']@h.rest['head'].inverted()@h.hp(x,-.066); S.late=[lambda f:[S.track('eyeA',tuple(ept(-.115))),S.track('eyeB',tuple(ept(-.025)))]]
     Hs={1061:.066,1062:.0954,1063:.138,1064:.183,1065:.239,1066:.313,1067:.445,1068:.61,1070:.855}; Fv={1061:7,1063:9,1065:15,1067:24,1070:28.3}; jp=(-.088,-.112,1.15); jp=(-.088,-.112,1.11); k58,k70=dict(P=jp,H=.455,az=16,el=10,roll=-2.5,fov=19,at=(.49,.565)),as_keys(S,1070,jp)
-    def ey(f):   # the camera flies back out of the eye until it meets the measured path
-        if not hasattr(h,'W'): return (0,.1,1.5)
-        az,el=R(k70['az']),R(k70['el']); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); p=h.W@h.HM@h.hp(-.07,-.066); H=math.exp(curve({x:math.log(v) for x,v in Hs.items()},f)); D=H/2/math.tan(R(curve(Fv,f))/2)
-        for _ in range(4): h.billboard(p-d*D,d,r,u); p=ept(-.07)
-        return tuple(p)
     at={1061:(.50,.52),1062:(.50,.52),1063:(.50,.51),1064:(.495,.505),1065:(.495,.495),1066:(.493,.46),1067:(.484,.395),1068:(.474,.312),1070:(.463,.178)}; K={1057:dict(k58,at=(k58['at'][0]-.015,k58['at'][1]-.01)),1058:k58,1060:dict(k58,at=(k58['at'][0]+.025,k58['at'][1]+.01))}
-    for f in Hs: K[f]=dict(P=ey,H=Hs[f],at=at[f],az=k70['az'],el=k70['el'],roll=k70['roll'],fov=curve(Fv,f))
+    one=lambda v:{1061:v}; K.update(eye_flight(S,h,Hs,Fv,one(k70['az']),one(k70['el']),one(k70['roll']),at))
     S.kfrom=1070; S.camera(K); S.meta=dict(eyeopen=(1057,1062),shine_glass=(1056,1064),dof=.35); S.on(lambda f:S.track('focus',(JX(f),-.23,1.13) if f<=1060 else tuple(h.pt('head'))))

@@ -93,12 +93,12 @@ def stones(S,n,x,y,s=(.05,.20),seed=3):
     return m.obj('stones',S.col,None,.006,recalc=False)
 H1=(-68.9,4.75,0); H2=(-66.6,2.6,0); H3=(-65.0,2.2,0)
 def s29(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; S.actor('hero',{601:P(SLIDE,pos=H1,yaw=34,hip=(0,.02,-.50),chest=(26,0,0),head=(10,24,0)),605:P(hip=(0,0,-.34),chest=(16,0,8),head=(4,10,0),hL=(.50,-.30,.62),hR=(-.34,-.20,.52)),608:P(P(HS,chest=(6,0,4)),hip=(0,0,-.12),hL=(.36,-.24,.74),hR=(-.32,-.10,.74)),611:P(STAND,eye='calm',mouth='line')})
-    S.camera({601:dict(P=(H1[0]-.07,H1[1],1.13),az=-33,el=0,H=1.64,at=(.565,.42),fov=39,roll=3),605:dict(P=(H1[0],H1[1],1.55),at=(.50,.43)),608:dict(P=(H1[0],H1[1],1.97),at=(.48,.38)),611:dict(P=(H1[0],H1[1],2.1),at=(.505,.36),H=1.64,roll=0)}); S.meta=dict(fogdust=[(601,.85),(605,.72),(608,.45),(611,.30)])
+    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; S.actor('hero',{601:P(SLIDE,pos=H1,yaw=34,hip=(0,.02,-.50),chest=(26,0,0),head=(10,24,0)),605:P(hip=(0,0,-.34),chest=(16,0,8),head=(4,10,0),hL=(.50,-.30,.62),hR=(-.34,-.20,.52),sL='fist',sR='fist'),608:P(P(HS,chest=(6,0,4)),hip=(0,0,-.12),hL=(.36,-.24,.74),hR=(-.32,-.10,.74)),611:P(STAND,eye='calm',mouth='line')})
+    S.camera({601:dict(P=(H1[0]-.07,H1[1],1.13),az=-33,el=0,H=1.64,at=(.565,.42),fov=39,roll=3),605:dict(P=(H1[0],H1[1],1.55),at=(.50,.43)),608:dict(P=(H1[0],H1[1],1.97),at=(.48,.38)),611:dict(P=(H1[0],H1[1],2.1),at=(.505,.36),H=1.64,roll=0)}); S.meta=dict(fogdust=[(601,.85,.62),(603,.97,.88),(605,1.,.62),(606,1.,.42),(607,1.,.30),(609,.98,.07),(611,.92,.0)])
 def s30(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; stones(S,46,(-72,-62.8),(.6,5.4),(.04,.13)); W=lambda f:walk((f-612)/24+.05,stride=.46)
+    street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; stones(S,46,(-72,-62.8),(.6,5.4),(.01,.075)); W=lambda f:walk((f-612)/24+.05,stride=.46)
     S.actor('hero',fn=lambda f:P(W(f),pos=(H2[0]+.055*(f-612),H2[1]-.035*(f-612),0),yaw=curve({612:46,623:52},f),hR=curve({612:(-.18,-.22,.76),616:(-.14,-.34,.98),623:(-.08,-.34,1.04)},f),eR=(-1,.2,-.3),eye='calm',mouth='line',hip=(0,0,curve({612:-.16,616:-.05,623:-.03},f))))
-    S.camera({612:dict(P=lambda f:(H2[0]+.055*(f-612),H2[1]-.035*(f-612),1.24),az=-55,el=-8,H=3.4,at=(.465,.49),fov=35,roll=-3)}); S.meta=dict(fogdust=[(612,.42),(618,.20),(623,.08)])
+    S.camera({612:dict(P=lambda f:(H2[0]+.055*(f-612),H2[1]-.035*(f-612),1.24),az=-55,el=-8,H=3.4,at=(.465,.49),fov=35,roll=-3)}); S.meta=dict(fogdust=[(612,.62,0,.80),(614,.62,0,.80),(618,.12,0,.80),(621,0,0,.80)])
 def s31(S):
     street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; X=H3
     S.actor('hero',{624:P(HS,pos=X,yaw=52,hR=(-.02,-.34,1.10),eR=(-1,.1,-.4)),627:P(hR=(.13,-.31,1.24),sR='open'),628:P(hR=(.16,-.28,1.18)),629:P(hR=(.11,-.32,1.27)),630:P(hR=(.10,-.33,1.20)),632:P(hR=(.02,-.36,1.06),sR='fist'),635:P(hR=(-.16,-.20,.82)),638:P(hR=(-.235,-.03,.712),head=(0,0,2))}); S.on(lambda f:S.track('puff',(X[0]+.25,X[1]-.22,1.52)))
