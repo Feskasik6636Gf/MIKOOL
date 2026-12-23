@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#111}canvas{max-width:100%}@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-latin-500-normal.woff2),local('Poppins')}@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-latin-600-normal.woff2),local('Poppins')}@font-face{font-family:Poppins;font-weight:700;src:url(/fonts/poppins-latin-700-normal.woff2),local('Poppins')}@font-face{font-family:Poppins;font-weight:800;src:url(/fonts/poppins-latin-800-normal.woff2),local('Poppins')}</style>
+<script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type=module onerror="window.err='three.js could not be loaded: run scripts/setup.sh';window.ready=true">
+import {Studio} from './studio.js';
+const q=new URLSearchParams(location.search);
+try{
+  let vo=null;if(q.get('vo')){vo=await(await fetch('/project/'+q.get('vo'))).json();}
+  const story=(await import('/project/'+(q.get('story')||'story.js'))).default(vo);
+  story.shots.forEach((s,i,a)=>{s.i=i;s.start??=i?a[i-1].start+a[i-1].dur:0;});
+  story.shots.forEach((s,i,a)=>{s.dur=(a[i+1]?a[i+1].start:story.dur)-s.start;if(!(s.dur>0))throw Error(`shot ${i} (${s.id||''}) has no length: ${s.dur}`);});
+  await Promise.all(['800 40px Poppins','700 40px Poppins','500 40px Poppins'].map(f=>document.fonts.load(f)));
+  const st=new Studio(story,+q.get('w')||1920,+q.get('h')||1080);document.body.append(st.out);window.st=st;window.story=story;
+  window.shoot=(t,q=.93)=>st.frame(t).toDataURL('image/jpeg',q);
+  window.info={dur:story.dur,shots:story.shots.map(s=>({id:s.id,start:s.start,dur:s.dur,sfx:s.sfx||[]}))};
+}catch(e){window.err=String(e.stack||e);}
+window.ready=true;
+</script>

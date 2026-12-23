@@ -1,0 +1,43 @@
+name: inkorama_render
+# Запуск: пуш, меняющий inkorama/render.json. Результат: артефакт с final.mp4.
+on:
+  push:
+    paths: ['inkorama/render.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: inkorama}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Read settings
+        id: cfg
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, re
+          c = json.load(open('inkorama/render.json'))
+          assert re.fullmatch(r'[a-z0-9_-]+', c['video']), 'bad video name'
+          assert re.fullmatch(r'\d+x\d+', c.get('size', '1920x1080')), 'bad size'
+          print('video=' + c['video'])
+          print('size=' + c.get('size', '1920x1080'))
+          PY
+      - name: Setup
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          bash inkorama/skill/scripts/setup.sh
+      - name: Render
+        env: {VIDEO: '${{ steps.cfg.outputs.video }}', SIZE: '${{ steps.cfg.outputs.size }}'}
+        run: |
+          python3 inkorama/skill/scripts/render.py "inkorama/videos/$VIDEO" video --size "$SIZE"
+          python3 inkorama/skill/scripts/sound.py "inkorama/videos/$VIDEO"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.cfg.outputs.video }}
+          path: inkorama/videos/${{ steps.cfg.outputs.video }}/out/final.mp4
+          compression-level: 0
+          retention-days: 30

@@ -1,0 +1,19 @@
+{"title":"What if every lie made you one inch shorter?","lang":"en-us","lead":0.05,"tail":1.3,
+"lines":[
+{"who":"N","text":"What if every lie you told made you one inch shorter?","gap":0.12},
+{"who":"mum","text":"Who broke my vase?!","speed":1.05,"pitch":3,"db":2,"gap":0.18},
+{"who":"N","text":"You look at the vase. You look at your little sister.","gap":0.1},
+{"who":"N","text":"She's eating a biscuit.","gap":0.16},
+{"who":"you","text":"No idea. The wind, maybe?","gap":0.14},
+{"who":"N","text":"The windows are closed.","speed":0.98,"pitch":-1,"gap":0.42},
+{"who":"N","text":"One inch. Gone.","speed":0.95,"gap":0.16},
+{"who":"sis","text":"Why are your sleeves so long?","gap":0.1},
+{"who":"you","text":"It's fashion!","pitch":2,"gap":0.4},
+{"who":"N","text":"By dinner time, you've told thirty-six.","gap":0.12},
+{"who":"N","text":"Your sister passes you the salt. Downwards.","gap":0.16},
+{"who":"mum","text":"Sweetheart. Is something wrong?","speed":0.95,"gap":0.2},
+{"who":"N","text":"You could say no. One more lie, and you're under the table.","gap":0.34},
+{"who":"you","text":"It was me. I broke it.","speed":0.88,"pitch":-1.5,"db":-2,"gap":0.5},
+{"who":"N","text":"Nothing pops.","speed":0.9,"db":-1,"gap":0.3},
+{"who":"N","text":"And for the first time all day, you grow.","speed":0.92,"db":-1,"gap":0.1}
+]}
