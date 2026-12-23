@@ -72,12 +72,12 @@ def draw(p,L,q):
         d=V((w[0]-e[0],w[1]-e[1])); d=d.normalized() if d.length>.01 else V((0,1)); c1=(w[0]-d[0]*.28,w[1]-d[1]*.28); p.tube([s0,e,c1],.20,T); p.disc(w[0],w[1],.235,c=OUT,n=24); p.disc(w[0],w[1],.185,c=DARK,n=24)
 class Fan:
     """k: seat number; place: matrix of the row, x and height of the seat in the row's space"""
-    def __init__(s,col,name,look,pose,row,x,r=.29,zs=.53,seed=0):
-        s.look,s.base,s.row,s.x,s.r,s.zs,s.seed=look,pose,row,x,r,zs,seed; me=bpy.data.meshes.new(name); s.o=bpy.data.objects.new(name,me); s.o.pass_index=201; s.o.visible_glossy=True; col.objects.link(s.o)
+    def __init__(s,col,name,look,pose,row,x,r=.29,zs=.53,seed=0,fy=-.02):
+        s.look,s.base,s.row,s.x,s.r,s.zs,s.seed,s.fy=look,pose,row,x,r,zs,seed,fy; me=bpy.data.meshes.new(name); s.o=bpy.data.objects.new(name,me); s.o.pass_index=201; s.o.visible_glossy=True; col.objects.link(s.o)
     def update(s,f,eye,mod={}):
         w=lambda T,j=0:math.sin(2*math.pi*f/T+s.seed*1.7+j); q=dict(s.base); q.setdefault('eye','wide'); q.update(mod); bob=.04*w(17); q['h']=(q['h'][0]+.05*w(23,1),q['h'][1]+bob); q['look']=q.get('look',(.9*w(61),.6*w(47,2))); q['face']=q.get('face',(.16*w(53,1),.08*w(37)))
         for a in('eL','eR','wL','wR'): q[a]=(q[a][0]+.04*w(19,ord(a[1])),q[a][1]+.05*w(21,ord(a[0])))
-        M=s.row.matrix_basis if s.row.parent is None else s.row.parent.matrix_basis@s.row.matrix_basis; sc=M.to_scale().x; B=M@V((s.x,-.02,s.zs)); up=(M.to_3x3()@V((0,0,1))).normalized(); n=(V(eye)-B); D=n.length; n/=D; front=n.dot((M.to_3x3()@V((0,-1,0))).normalized())>0; q['back']=not front; u=(up-n*up.dot(n)).normalized(); rt=u.cross(n)
+        M=s.row.matrix_basis if s.row.parent is None else s.row.parent.matrix_basis@s.row.matrix_basis; sc=M.to_scale().x; B=M@V((s.x,s.fy,s.zs)); up=(M.to_3x3()@V((0,0,1))).normalized(); n=(V(eye)-B); D=n.length; n/=D; front=n.dot((M.to_3x3()@V((0,-1,0))).normalized())>0; q['back']=not front; u=(up-n*up.dot(n)).normalized(); rt=u.cross(n)
         if not front:
             for a,b in(('eL','eR'),('wL','wR')): q[a],q[b]=(-q[b][0],q[b][1]),(-q[a][0],q[a][1])
             q['h']=(-q['h'][0],q['h'][1])

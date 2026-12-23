@@ -20,10 +20,10 @@ def drag(S,KX,y,yr,yh,rate,ph0=0,gap=1.06,lift=.36):
     S.ks=KS; X=lambda f:curve(KX,f,True); f0=min(KX); w=lambda f:math.sin((f-f0)*.55)
     S.actor('rival',fn=lambda f:P(grab(ph0+(f-f0)*rate),pos=(X(f)+gap*.62,y+.08,0),yaw=yr))
     S.actor('hero',fn=lambda f:P(CARRY,pos=(X(f)-gap*.38,y+.25,lift+.03*w(f)),yaw=yh,fL=(.09,-.16+.10*w(f),.10,24+20*w(f),6),fR=(-.09,.26-.12*w(f),.16,46-14*w(f),-6))); return X
-def fans(S,row,kinds='ccccccc',poses=None,w=6.4,phase=0,**k):
+def fans(S,row,kinds='ccccccc',poses=None,w=6.4,phase=0,r=.29,fy=-.02,zs=.53,**k):
     """seven flat spectators on a bench; poses(f,k) -> changes of the drawing"""
     n=len(kinds); g=kinds[0]=='g'; F=[]
-    for k in range(n): F.append(cutfan.Fan(S.col,f'fan_{row.name}_{k}',(cutfan.GREY if g else cutfan.LOOK)[(k+phase)%7],cutfan.POSE[(k*3+phase)%7 if g else k],row,-w/2+w*(k+.5)/n,seed=k+phase*2))
+    for k in range(n): F.append(cutfan.Fan(S.col,f'fan_{row.name}_{k}',(cutfan.GREY if g else cutfan.LOOK)[(k+phase)%7],cutfan.POSE[(k*3+phase)%7 if g else k],row,-w/2+w*(k+.5)/n,r=r,seed=k+phase*2,fy=fy,zs=zs))
     S.late=getattr(S,'late',[])+[lambda f:[a.update(f,S._v[0],poses(f,k) if poses else {}) for k,a in enumerate(F)]]; return F
 # ---------- walls and parking lot
 def s22(S):
@@ -130,12 +130,19 @@ def lifted(S,K,rows=True,xy=None,**k):
     def up(f):
         x,y,z,ty,tx_,yw=curve(K,f); M=Matrix.Translation((x,y,z))@Euler((R(tx_),R(ty),R(yw))).to_matrix().to_4x4()@Matrix.Translation((0,.72*night.RK,0)); S.put(row,mat=M)
     S.on(up)
-    if rows: [fans(S,rw,'g'*7,phase=i*2+1) for i,rw in enumerate(S.A['stand']['rows'][1:])]
+    if rows: [fans(S,rw,'g'*7,phase=i*2+1,**{a:k[a] for a in('r','fy','zs') if a in k}) for i,rw in enumerate(S.A['stand']['rows'][1:])]
     return row,fans(S,row,**k)
 def s33(S):
-    street(S,shops=False,stop=False); [debris(S,i,t,keep=9) for i,t in enumerate((489,501,513))]
-    row,F=lifted(S,{715:(16.95,2.9,2.95,-1,0,8),717:(16.95,2.74,2.95,1,0,8),723:(17.4,2.35,3.25,7.4,0,8),725:(17.5,2.2,3.3,9,0,8)},poses=lambda f,k:dict(mouth='line' if k==4 else 'oh'))
-    S.actor('rival',{715:P(STAND,pos=(17.1,3.0,0),yaw=-10,hL=(.24,-.02,1.96),hR=(-.24,-.02,1.96),sL='open',sR='open',fL=(.26,-.08,0,0,20),fR=(-.24,.14,0,0,-20),eye='angry',mouth='grit'),725:P(hL=(.30,-.02,1.80),hR=(-.20,.02,1.98),pos=(17.3,2.9,0),hip=(0,0,-.12))})
+    """camera, spacing of the rows and the flying row solved from the picture (rails, deck edges, heads of the fans)"""
+    street(S,shops=False,stop=False); [debris(S,i,t,keep=9) for i,t in enumerate((489,501,513))]; st=S.A['stand']
+    for k,r in enumerate(st['rows'][1:],1): r.location.y+=(-.187,-.05,0)[k-1]; r.location.z+=(0,.42,.6)[k-1]
+    for o in st['e'].children:
+        if o.name.startswith('stand_m'): o.location.x+=.74; o.location.y+=.60
+    row,F=lifted(S,{715:(17.86,2.50,2.35,-6.4,1.1,3.7),716:(17.85,2.48,2.34,-6.3,1.1,3.8),719:(17.78,2.39,2.30,-4.6,.9,4.0),722:(17.67,2.33,2.29,-.1,-.2,5.0),725:(17.30,2.09,2.25,7.3,-2.6,5.9)},poses=lambda f,k:dict(mouth='line' if k==4 else 'oh'),r=.25,fy=-.14,zs=.52)
+    RV=P(STAND,yaw=46,hL=(.24,-.02,.95),hR=(-.24,-.02,.95),eye='angry',mouth='grit',hip=(0,0,-.10)); S.actor('rival',{715:P(RV,pos=(18.5,3.32,0),fL=(0.246,-0.087,0,0,20),fR=(-0.397,0.094,0,0,-20)),719:P(RV,pos=(18.46,3.23,0),fL=(0.35,-0.158,0,0,20),fR=(-0.348,0.159,0,0,-20)),722:P(RV,pos=(18.38,3.21,0),fL=(0.448,-0.164,0,0,20),fR=(-0.18,0.173,0,0,-20)),725:P(RV,pos=(18.18,3.13,0),fL=(0.638,-0.122,0,0,20),fR=(0.03,0.16,0,0,-20))})
+    import bmesh; me=bpy.data.objects['rival_body'].data; b=bmesh.new(); b.from_mesh(me); bmesh.ops.delete(b,geom=[v for v in b.verts if v.co.z>1.26 or (abs(v.co.x)>.19 and v.co.z>.62)],context='VERTS'); b.to_mesh(me); b.free()   # only the part below the row is ever seen
+    for o in bpy.data.objects:
+        if o.name.startswith('rival_') and o.name not in('rival_body','rival_rig'): o.scale=(.001,)*3
     S.camera({715:dict(P=(18,2,2.6),az=-33,el=33,H=8,at=(.45,.62),fov=36,roll=-8)})
 def s34(S):
     street(S,walls=(0,0,0),shops=False,stop=False); K={726:(16.6,2.0,3.6,5,0,4),738:(7.2,2.3,4.4,-9,0,0)}; row,F=lifted(S,K,rows=False,poses=lambda f,k:dict(mouth='oh' if k in(3,5,6) else 'line',look=((-.8,.1) if k in(4,) else (.6,0) if k==3 else (.3,.1)),eye='closed' if k==4 and f<729 else 'wide'))

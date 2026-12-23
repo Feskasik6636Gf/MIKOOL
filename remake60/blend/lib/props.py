@@ -38,9 +38,16 @@ def outline(o,t,col=LK):
     me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); d=bpy.data.objects.new(o.name+'_o',me); o.users_collection[0].objects.link(d); d.parent=o; toon.shell(d,t,col); return d
 def empty(name,col): e=bpy.data.objects.new(name,None); col.objects.link(e); return e
 def tx(name,shade='#A89AC4',**k): return T('tx_'+name,'#FFFFFF',shade,tex=TEX+name+'.png',**k)
-def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False,cap=True,rim=False):
+def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False,cap=True,rim=False,blur=False):
     """rotating wheel, axis x; side = outward x direction. returns the object to spin around its local x"""
     m=Mesh(); tyre=T('tyre','#23203A','#8A84A8'); h=T('hub',hub,'#8E86B4'); d=T('hubdark','#4A4870','#8E86B4'); y=T('hubcap','#EDAE3C','#B08A94'); x=V((side,0,0)); q=V((0,0,0))
+    if blur:   # spinning van wheel: bolts smeared into rings
+        e_=[emit('wb_'+c_,c_) for c_ in('#9691BE','#14162E','#474C74','#D8CDEA','#1F2B4B','#FDB03E','#A6A2C6','#4A4260','#2A2748')]; m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.06,r),(w/2-.015,r*.97),(w/2,r*.93)],tyre,56)
+        for i,(a_,b_,c_) in enumerate(((.93,.90,7),(.90,.655,1),(.655,.515,0),(.515,.50,1),(.50,.384,2),(.384,.236,3),(.236,.155,4),(.155,0,5))): m.lathe(q,x,[(w/2+.002+.002*i,r*a_),(w/2+.0025+.002*i,r*max(b_,.002))],tyre if i==1 else e_[c_],56)
+        for a0 in(.4,2.5,4.6):
+            for k in range(6): a=a0+k*.07; m.box(x*(w/2+.0135)+V((0,math.cos(a),math.sin(a)))*r*.31,(.002,r*.055,r*(.05+.05*math.sin(k/5*math.pi))),e_[6],Matrix.Rotation(a,3,'X'))
+        for k in range(12): a=5.55+k*.035; m.box(x*(w/2+.006)+V((0,math.cos(a),math.sin(a)))*r*.77,(.002,r*(.20-.004*k),r*.010),e_[7],Matrix.Rotation(a,3,'X'))
+        o=m.obj(name,col,parent,.012); o.location=c; return o
     if ring:   # bus: tyre with deep steps, light rim, dark disc with ten holes and a toothed hub
         e_=[emit('rb_'+c_,c_) for c_ in('#4A4A70','#1C2851','#0B0B1D','#8088C4','#4A4C70','#131028','#7E7EA2','#32314B','#9698B0')]; m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.07,r),(w/2-.02,r*.965),(w/2,r*.93)],tyre,48)
         for i,(a_,b_,c_) in enumerate(((.93,.885,0),(.885,.79,1),(.79,.735,0),(.735,.68,2),(.68,.535,3),(.535,.20,4),(.20,.115,6),(.115,.0,7))): m.lathe(q,x,[(w/2+.002+.002*i,r*a_),(w/2+.0025+.002*i,r*max(b_,.002))],e_[c_],48)
@@ -165,7 +172,7 @@ def heldrock(col,name='held'):
     m.add([(p[0]*.98,p[1]*.98,p[2]+.004) for p in P[:5]],[[0,1,2],[0,2,3,4]],d); m.add([(P[0][0],P[0][1]-.004,P[0][2]-.004),(P[1][0],P[1][1]-.004,P[1][2]-.004),(P[2][0]+.002,P[2][1]-.004,P[2][2]-.004),(P[1][0]+.02,P[1][1]-.002,P[1][2]-.040),(-.04,-.092,.03)],[[0,4,3,2,1]],b); return m.obj(name,col,None,.009,recalc=False)
 def truck(col,name='truck'):
     """DAILY BREAD step van, front -Y, grille centre z 1.15"""
-    e=empty(name,col); W=2.30; w=W/2; m=Mesh(); te=T('tk_t','#1883A6','#7F86B8'); dk=T('tk_d','#136A8C','#7F86B8'); nv=T('tk_n','#1B2246','#8E86B8'); wh=emit('tk_w','#FFF0CE'); si=T('tk_s','#AEB0D8','#9A90C4'); lm=emit('tk_lamp','#FFFFFF',1.15); am=emit('tk_am','#FFB92E'); st=emit('tk_sl','#2E5E90'); gl=T('tk_gl','#16202F','#8E86B8')
+    e=empty(name,col); W=2.30; w=W/2; m=Mesh(); te=T('tk_t','#1A7FA6','#7F86B8'); lv=T('tk_lv','#D3C6DA','#9A90C4'); bx=T('ts_b','#1C9EB0','#7F86B8'); lt=T('tk_l','#2791B6','#7F86B8'); dk=T('tk_d','#136A8C','#7F86B8'); nv=T('tk_n','#1B2246','#8E86B8'); wh=emit('tk_w','#FFF0CE'); si=T('tk_s','#AEB0D8','#9A90C4'); lm=emit('tk_lamp','#FFFFFF',1.15); am=emit('tk_am','#FFB92E'); st=emit('tk_sl','#2E5E90'); gl=T('tk_gl','#16202F','#8E86B8')
     yF,yC,yB=-2.55,-1.02,3.05; z0=.62
     # cab: lower nose box, pillars, roof
     m.box((0,(yF+yC)/2,1.08),(W-.04,yC-yF,.98),te,bev=.07); m.box((0,yF-.008,1.56),(W-.02,.05,.085),wh,bev=.02); 
@@ -173,13 +180,14 @@ def truck(col,name='truck'):
     zt=2.80; sl=.20
     for g in(1,-1):
         m.poly([(g*(w-.03),yF+.02,1.60),(g*(w-.03),yF+.17,1.60),(g*(w-.10),yF+sl+.15,zt),(g*(w-.10),yF+sl,zt)],(-g*.13,0,0),te); m.box((g*(w-.07),yC-.05,2.2),(.10,.14,1.25),te); m.box((g*(w-.035),(yF+yC)/2+.05,1.70),(.05,1.36,.20),te)
-        m.box((g*(w+.16),yF-.02,2.05),(.17,.13,.44),te,bev=.045); m.box((g*(w+.16),yF-.088,2.05),(.115,.012,.36),T('tk_mir','#0F5674','#7F86B8')); m.cyl((g*(w-.06),yF+.12,1.86),(g*(w+.16),yF,1.85),.02,nv,8); m.cyl((g*(w-.06),yF+.14,2.42),(g*(w+.16),yF,2.27),.02,nv,8)
-    m.box((0,yF+sl+.02,zt-.07),(W-.20,.10,.16),dk); m.box((0,(yF+yC)/2+.12,zt+.07),(W-.06,yC-yF-.02,.17),si,bev=.05); m.box((0,yC+.02,2.2),(W-.10,.05,1.25),nv); m.box((0,yC-.02,2.32),(.52,.03,.36),T('tk_win','#8793AE','#8E86B8'),bev=.008); m.box((0,yF+.50,1.60),(W-.16,.62,.10),nv); m.box((0,yF+.9,1.30),(W-.20,1.2,.06),nv)
+        m.box((g*(w+.18),yF-.02,2.08),(.21,.13,.50),nv,bev=.06); m.box((g*(w+.18),yF-.088,2.08),(.15,.014,.42),T('tk_mir','#1E86AE','#7F86B8'),bev=.006); m.cyl((g*(w-.06),yF+.12,1.76),(g*(w+.12),yF,1.78),.026,nv,8); m.cyl((g*(w+.12),yF,1.78),(g*(w+.14),yF,1.90),.026,nv,8)
+        m.poly([(g*(w-.16),yF+.045,1.66),(g*(w-.10),yF+.045,1.66),(g*(w-.17),yF+sl+.02,zt-.08),(g*(w-.23),yF+sl+.02,zt-.08)],(0,.05,0),nv)
+    m.box((0,yF+sl+.02,zt-.07),(W-.20,.10,.16),dk); m.box((0,(yF+yC)/2+.12,zt+.07),(W-.06,yC-yF-.02,.17),lv,bev=.05); m.box((0,yF+.10,1.645),(W-.08,.16,.09),lt,bev=.03); [m.cyl((x0,yF+.06,1.70),(x1,yF+.12,1.86),.014,nv,6) for x0,x1 in((-.80,-.22),(-.62,-.18),(.35,.92),(.52,.96))]; m.box((0,yC+.02,2.2),(W-.10,.05,1.25),nv); m.box((0,yC-.02,2.32),(.52,.03,.36),T('tk_win','#8793AE','#8E86B8'),bev=.008); m.box((0,yF+.50,1.60),(W-.16,.62,.10),nv); m.box((0,yF+.9,1.30),(W-.20,1.2,.06),nv)
     for k in range(5): m.box((-.80+k*.40,yF+.22,zt+.19),(.17,.12,.075),nv,bev=.015); m.box((-.80+k*.40,yF+.155,zt+.195),(.13,.03,.05),am)
     # seats, wheel
-    s1=T('tk_seat','#C07A4C','#9A7A9C'); s2=T('tk_seat2','#E0A878','#9A7A9C')
+    s1=T('tk_seat','#C87848','#9A7A9C'); s2=T('tk_seat2','#E2AD78','#9A7A9C'); s3=T('tk_seat3','#E0924F','#9A7A9C')
     for x in(-.52,.52):
-        m.box((x,yC-.28,1.95),(.50,.20,.72),s1,bev=.07); m.box((x,yC-.39,1.93),(.33,.03,.55),s2,bev=.01); m.box((x,yC-.28,2.45),(.34,.15,.21),s1,bev=.05)
+        m.box((x-.03,yC-.24,1.97),(.62,.20,.78),nv,bev=.09); m.box((x,yC-.28,1.95),(.56,.20,.74),s1,bev=.09); m.box((x,yC-.39,1.90),(.38,.03,.60),s2,bev=.012); m.box((x-.02,yC-.25,2.49),(.42,.15,.28),nv,bev=.07); m.box((x,yC-.28,2.49),(.36,.16,.23),s3,bev=.06)
         for k in range(4): m.box((x,yC-.41,1.74+k*.12),(.31,.012,.014),s1)
     c=V((.50,yF+.62,1.93)); ax=V((0,-.90,.42)).normalized(); a,b=perp(ax); pts=[c+(a*math.cos(2*math.pi*k/22)+b*math.sin(2*math.pi*k/22))*.235 for k in range(22)]
     for k in range(22): m.cyl(pts[k],pts[(k+1)%22],.028,nv,8)
@@ -189,14 +197,14 @@ def truck(col,name='truck'):
     m.box((0,yF-.02,1.12),(1.34,.09,.62),si,bev=.04); m.box((0,yF-.055,1.12),(1.22,.05,.52),nv,bev=.02)
     for k in range(6): m.box((0,yF-.085,.92+k*.082),(1.14,.02,.018),st)
     m.box((0,yF-.105,1.33),(.19,.05,.125),wh,bev=.02); m.box((0,yF-.134,1.33),(.10,.012,.055),te)
-    for g in(1,-1): m.box((g*.905,yF-.02,1.18),(.36,.09,.30),si,bev=.035); m.box((g*.905,yF-.065,1.18),(.28,.04,.215),lm,bev=.015); m.box((g*.905,yF-.035,.965),(.35,.06,.085),am,bev=.015)
+    for g in(1,-1): m.box((g*.905,yF-.02,1.18),(.40,.09,.32),nv,bev=.045); m.box((g*.905,yF-.065,1.18),(.32,.04,.235),lm,bev=.018); m.box((g*.905,yF-.035,.965),(.35,.06,.085),am,bev=.015)
     m.box((0,yF-.10,.58),(W+.06,.24,.21),si,bev=.05); m.box((0,yF+.5,.50),(W-.4,1.0,.16),nv); m.box((0,yF-.228,.58),(.54,.012,.19),emit('plate_y2','#FFBE36'),bev=.004)
     m.box((0,yF-.10,.77),(W-.1,.12,.18),dk)
     # cargo box
-    m.box((0,(yC+yB)/2+.03,2.02),(W+.08,yB-yC,1.98),te,bev=.03); m.box((0,(yC+yB)/2+.03,3.0),(W+.12,yB-yC+.04,.11),si,bev=.03); m.box((0,(yC+yB)/2+.03,1.035),(W+.12,yB-yC+.04,.10),wh); m.box((0,(yC+yB)/2+.03,.93),(W-.1,yB-yC,.14),nv)
+    m.box((0,(yC+yB)/2+.03,2.07),(W+.08,yB-yC,2.08),lv,bev=.03); m.box((0,(yC+yB)/2+.03,3.10),(W+.12,yB-yC+.04,.09),lv,bev=.03); m.box((0,(yC+yB)/2+.03,1.035),(W+.12,yB-yC+.04,.10),wh); m.box((0,(yC+yB)/2+.03,.93),(W-.1,yB-yC,.14),nv)
     for g in(1,-1):
-        X=g*(w+.045); m.box((X,yC+.06,2.0),(.05,.09,1.95),si); m.box((X,yB,2.0),(.05,.09,1.95),si); m.box((X+g*.008,(yC+yB)/2,1.19),(.03,yB-yC-.1,.06),am)
-        m.quad(*( [(X+g*.006,yC+.25,1.42),(X+g*.006,yB-.2,1.42),(X+g*.006,yB-.2,2.80),(X+g*.006,yC+.25,2.80)] if g>0 else [(X+g*.006,yB-.2,1.42),(X+g*.006,yC+.25,1.42),(X+g*.006,yC+.25,2.80),(X+g*.006,yB-.2,2.80)]),tx('bread','#B8A8D0'))
+        X=g*(w+.045); m.box((X,yC+.05,2.05),(.05,.05,2.0),si); m.box((X,yB,2.05),(.05,.05,2.0),si); m.box((X-g*.010,(yC+yB)/2+.03,2.13),(.03,yB-yC-.34,1.58),bx,bev=.012); m.box((X+g*.008,(yC+yB)/2,1.19),(.03,yB-yC-.1,.06),am)
+        m.quad(*( [(X+g*.012,yC+.25,1.42),(X+g*.012,yB-.2,1.42),(X+g*.012,yB-.2,2.80),(X+g*.012,yC+.25,2.80)] if g>0 else [(X+g*.012,yB-.2,1.42),(X+g*.012,yC+.25,1.42),(X+g*.012,yC+.25,2.80),(X+g*.012,yB-.2,2.80)]),tx('bread','#B8A8D0'))
         for k in range(3): m.box((g*(w-.06),.82,.62+k*.125),(.06,1.7,.075),si,bev=.012)
         for q in(yF+.95,2.05):
             m.lathe((g*(w-.02),q,.47),(g,0,0),[(0,.55),(.012,.55)],nv,32)
@@ -207,6 +215,36 @@ def truck(col,name='truck'):
     m.obj(name+'_body',col,e,.013); from arena import text
     t=text('B7  218',.155,emit('plate_t','#1C1A30'),col,(0,yF-.238,.58),(R(90),0,0)); t.parent=e
     e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.43),.43,.26,g,'#A8A6CC',rim=True).name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
+def truck_side(col,name='truck'):
+    """the same van for the wheel close-up: only the left side, long body, guards, step, mud flap, turned front wheels (all sizes solved from the picture)"""
+    e=empty(name,col); w=1.15; m=Mesh(); te=T('ts_t','#1787A8','#7F86B8'); bx=T('ts_b','#1C9EB0','#7F86B8'); dk=T('ts_d','#115372','#7F86B8'); nv=T('ts_n','#14152C','#8E86B8'); n2=T('ts_n2','#11203F','#8E86B8'); wh=emit('tk_w','#FFF0CE'); si=T('ts_s','#A49CCB','#9A90C4'); sl=T('ts_l','#C6B2D6','#9A90C4'); am=emit('tk_am','#FFB92E'); lm=emit('tk_lamp','#FFFFFF',1.15); st=emit('tk_sl','#2E5E90')
+    yC,yB,yF=-.12,4.5,-2.86; X=-w-.03
+    # box: body, corner post, stripes, dashes
+    m.box((0,(yC+yB)/2,1.98),(2*w+.06,yB-yC,2.0),bx); m.box((X+.01,yC+.09,1.98),(.05,.20,2.0),si); m.box((X-.02,yC+.17,1.98),(.012,.012,2.0),n2); m.box((X+.02,yC-.10,1.95),(.05,.20,1.4),sl)
+    for k in range(5): m.box((X-.02,yC+.06,1.06+k*.22),(.012,.03,.03),n2)
+    m.box((X+.005,(yB+.1)/2,1.20),(.03,yB-.1,.105),am); m.box((X+.004,(yB+.1)/2,1.285),(.03,yB-.1,.05),wh); m.box((X+.004,(yB+.1)/2,1.125),(.03,yB-.1,.03),wh); m.box((X+.002,(yB+.1)/2,1.315),(.03,yB-.1,.012),n2); m.box((X+.01,(yB+.1)/2,1.0),(.03,yB-.1,.17),dk); m.box((0,yB/2,.86),(2*w-.1,yB,.12),nv)
+    for k in range(13): m.box((X-.008,.24+k*.36,1.035),(.02,.21,.06),am if k%2==0 else wh,bev=.01)
+    m.quad((X-.004,4.49,1.28),(X-.004,.03,1.28),(X-.004,.03,3.21),(X-.004,4.49,3.21),tx('bread','#B8A8D0'))
+    # guard rails between the wheels
+    m.box((-w+.10,.86,.56),(.04,2.12,.52),T('ts_g','#8A84AE','#8E86B8')); m.box((X+.04,.86,.755),(.06,2.12,.125),sl,bev=.012); m.box((X+.04,.86,.385),(.06,2.12,.125),sl,bev=.012)
+    for y in(.10,1.62): m.box((X+.055,y,.56),(.05,.07,.54),nv)
+    m.box((X+.05,.86,.60),(.05,2.0,.05),si)
+    # cab: door panel, seam, sill, step, flap, inner wheel house
+    m.box((0,(yC+yF)/2,1.75),(2*w,yC-yF,1.70),te); m.box((X+.005,-.62,.68),(.05,.62,.62),dk,bev=.03); m.box((X-.004,-.55,.425),(.13,.74,.15),si,bev=.02); m.box((X-.004,-.50,.355),(.12,.60,.05),sl,bev=.01); m.box((X+.03,-.40,.30),(.06,1.1,.12),nv); m.box((X+.02,-1.00,.42),(.10,.045,.64),nv); m.box((-w+.14,-1.6,.62),(.05,1.5,.72),nv); m.box((-w+.10,-1.13,.60),(.10,.10,.62),te)
+    m.poly([(X+.004,yC,1.29),(X+.004,yC,1.375),(X+.004,yF,1.24),(X+.004,yF,1.155)],(.02,0,0),wh); m.poly([(X+.012,-.9,1.005),(X+.012,-.9,1.02),(X+.012,yF,.905),(X+.012,yF,.89)],(.02,0,0),n2)
+    m.box((X+.02,-.42,1.42),(.05,.05,.05),nv); m.box((X-.01,-.52,1.47),(.03,.26,.035),nv,bev=.01)
+    # nose block, bumper, lamp, grille
+    m.box((0,(-2.30+yF)/2,.62),(2*w+.08,-2.30-yF,.58),dk,bev=.05); m.box((0,yF-.02,.52),(2*w+.02,.34,.34),n2,bev=.06); m.box((0,-2.62,.33),(2*w-.12,.56,.10),nv); m.box((.98,.8,.50),(.05,7.2,.72),nv); m.box((.05,.8,.004),(2.5,7.6,.004),emit('ts_sh','#100E20')); m.box((0,yF-.10,.655),(2*w+.10,.26,.19),si,bev=.03); m.box((0,yF-.10,.735),(2*w+.06,.22,.05),sl,bev=.02); m.box((0,yF-.236,.62),(.54,.012,.19),emit('plate_y2','#FFBE36'))
+    m.box((0,yF-.01,1.12),(1.44,.09,.60),si,bev=.04); m.box((0,yF-.05,1.12),(1.30,.05,.52),n2,bev=.02); [m.box((0,yF-.08,.92+k*.082),(1.2,.02,.018),st) for k in range(6)]; m.box((0,yF-.10,1.33),(.19,.05,.125),wh,bev=.02)
+    for g in(1,-1): m.box((g*.90,yF-.02,1.10),(.40,.09,.32),si,bev=.035); m.box((g*.90,yF-.065,1.10),(.31,.04,.24),lm,bev=.015); m.box((g*.92,yF-.05,.845),(.40,.08,.10),am,bev=.02)
+    # wheel arch: dark band and the flare below it
+    A_=[-.10+(math.pi*.93)*k/22 for k in range(23)]; pt=lambda a,rr,xx:(xx,-1.62-rr*1.03*math.cos(a),.43+rr*math.sin(a))
+    for k in range(22):
+        a0,a1=A_[k],A_[k+1]; m.quad(pt(a0,.505,X-.03),pt(a0,.555,X-.03),pt(a1,.555,X-.03),pt(a1,.505,X-.03),nv); m.quad(pt(a0,.555,X-.03),pt(a0,.555,X+.03),pt(a1,.555,X+.03),pt(a1,.555,X-.03),nv); m.quad(pt(a0,.47,X+.02),pt(a0,.505,X-.03),pt(a1,.505,X-.03),pt(a1,.47,X+.02),te)
+    m.obj(name+'_body',col,e,.013,recalc=False)
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.08),yw,.43),.43,.30,g,blur=True).name for i,(g,yw) in enumerate(((1,-1.6),(-1,-1.6),(1,3.09),(-1,3.09)))]
+    for n in e['w'][:2]: bpy.data.objects[n].rotation_euler[2]=.315
+    return e
 def spin(e,col,ang,f=None):
     for n in e['w']: o=bpy.data.objects[n]; o.rotation_euler[0]=ang; f is not None and o.keyframe_insert('rotation_euler',frame=f)
 def car(col,color,name='car',k=1.0,back=True):

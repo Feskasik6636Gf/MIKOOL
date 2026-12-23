@@ -67,7 +67,7 @@ def heads(n,a,hd,F):
     H=HEAD.get((n,a))
     if not H: return hd
     X=sorted(H); g=lambda f,i:float(np.interp(f,X,[H[x][i] for x in X])); return {str(f):dict(c=[g(f,0)*1920,g(f,1)*1080],r=g(f,2)*1080,roll=g(f,3),edge=False,q=1,feat=(hd.get(str(f)) or {}).get('feat',[]),man=1,**(dict(ec=[g(f,4),g(f,5)]) if len(H[X[0]])>4 else {})) for f in F}
-SKIP={(58,'woman'),(59,'woman'),(55,'kid'),(58,'kid'),(62,'kid'),(67,'kid')}   # half hidden people the solver would pull to the lens: they keep the keyed pose
+SKIP={(57,'kid'),(33,'rival'),(58,'woman'),(59,'woman'),(55,'kid'),(58,'kid'),(62,'kid'),(67,'kid')}   # half hidden people the solver would pull to the lens: they keep the keyed pose
 HOLD={(50,'hero'):1045}   # the body has left the picture: it keeps the last seen pose
 SHIFT={}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):

@@ -84,8 +84,8 @@ def bag_seen(S,o,K,dz=.05,name='bag'):
         S.put(b,mat=Matrix.Translation(p)@facing(S)@Matrix.Rotation(R(-yw),4,'Z')); S.put(b,scale=(k*1.2,k*1.1,k*.97))
     S.late=getattr(S,'late',[])+[up]; return b
 BAGARM=dict(hL=('c',.10,-.52,.80),eL=(1,.2,-.6),sL='grip',oL=((-1,-.2,.2),(0,-1,0)))
-def truck(S,pos,yaw=0,bob=.010,spin=60):
-    t=props.truck(S.col); S.on(lambda f:(lambda p:(S.put(t,(p[0],p[1],bob*math.sin(f*1.1)+(p[2] if len(p)>2 else 0)),(.35*math.sin(f*.9),.5*math.sin(f*.7),yaw+(.4*math.sin(f*.5) if spin else 0))),props.spin(t,S.col,R(-spin*f),f if S.key else None)))(pos(f))); return t
+def truck(S,pos,yaw=0,bob=.010,spin=60,make=None):
+    t=(make or props.truck)(S.col); S.on(lambda f:(lambda p:(S.put(t,(p[0],p[1],bob*math.sin(f*1.1)+(p[2] if len(p)>2 else 0)),(.35*math.sin(f*.9),.5*math.sin(f*.7),yaw+(.4*math.sin(f*.5) if spin else 0))),props.spin(t,S.col,R(-spin*f),f if S.key else None)))(pos(f))); return t
 def hide(S,name,f=lambda o:True): [setattr(o,'hide_render',True) for o in S.A['col'].objects if o.name.startswith(name) and f(o)]
 def focus(S,p,k=1.0): S.on(lambda f:S.track('focus',p(f) if callable(p) else p)); S.meta['dof']=k
 TX=-1.66; TY=11.6; TU=11.0   # lane of the truck, where it stops (measured)
@@ -93,6 +93,12 @@ TX=-1.66; TY=11.6; TU=11.0   # lane of the truck, where it stops (measured)
 def sun(S,x,y,r):
     """half sun behind the houses, where frame 1160 has it"""
     e,d,rr,u=S._v; t=math.tan(R(S._c['fov'])/2); D=172; p=e+(d+rr*((x-.5)*32/9*t)-u*((y-.5)*2*t))*D; q=r*2*t*D; m=props.Mesh(); m.add([(q*math.cos(a),0,q*math.sin(a)) for a in [2*math.pi*k/40 for k in range(40)]],[list(range(40))],emit('sun_d','#FFFBE8',1.2,fogged=False)); S._sun=m.obj('sun',S.col,recalc=False); S._sun.location=p
+def flats(S,name,col,D,K,pts=((0,0),(1,0),(1,1),(0,1))):
+    """flat blocks standing behind (or before) everything: K {f:(x0,y0,x1,y1)} in picture fractions; keeps the picture place in every frame"""
+    m=props.Mesh(); m.add([(x,0,z) for x,z in pts],[list(range(len(pts)))],emit('fl_'+col,col,fogged=False)); o=m.obj(name,S.col,recalc=False)
+    def up(f):
+        x0,y0,x1,y1=curve(K,f); e,d,r,u=S._v; t=math.tan(R(S._c['fov'])/2); p=e+(d+r*((x0-.5)*32/9*t)-u*((y1-.5)*2*t))*D; S.put(o,mat=Matrix(((r.x,d.x,u.x,p.x),(r.y,d.y,u.y,p.y),(r.z,d.z,u.z,p.z),(0,0,0,1)))); S.put(o,scale=((x1-x0)*32/9*t*D,1,(y1-y0)*2*t*D))
+    S.late=getattr(S,'late',[])+[up]; return o
 def s52(S):
     street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1123:33.0,1156:24.0},f,True); truck(S,lambda f:(TX,Y(f)))
     S.camera({1123:dict(P=lambda f:(TX,Y(f),1.55),az=33,el=-1,H=7.6,at=(.465,.475),fov=40,roll=0),1136:dict(H=7.0,at=(.455,.46)),1149:dict(H=5.4,at=(.44,.42),az=35),1156:dict(H=4.35,at=(.415,.41),az=37,roll=-4)}); S.meta=dict(mb=(-8,3,1143,1156))
@@ -100,7 +106,7 @@ def s53(S):
     street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1157:44,1186:30},f,True); t=truck(S,lambda f:(TX,Y(f))); S.on(lambda f:sun(S,.205,.27,.062) if not hasattr(S,'_sun') and f>=1160 else None)
     S.camera({1157:dict(P=lambda f:(TX,Y(f)-2.5,1.55),az=6,el=0,H=3.3,at=(.51,.50),fov=36,roll=-2),1163:dict(H=3.25,at=(.50,.55),roll=-1),1169:dict(H=2.75,at=(.505,.60),roll=0),1174:dict(H=2.25,at=(.50,.70)),1180:dict(H=1.75,at=(.49,.86)),1186:dict(H=.98,at=(.485,1.14),az=4)}); S.meta=dict(mb=(0,3,1157,1186))
 def s54(S):
-    street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1187:26,1205:17},f,True); truck(S,lambda f:(TX,Y(f)),spin=47)
+    street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1187:26,1205:17},f,True); truck(S,lambda f:(TX,Y(f)),spin=47,make=props.truck_side)
     S.camera({1187:dict(P=lambda f:(TX-1.15,Y(f)-1.6,.47),az=50,el=-3,H=2.75,at=(.53,.48),fov=42,roll=-3),1190:dict(H=2.45,at=(.53,.47)),1198:dict(H=1.80,at=(.54,.45),az=62),1205:dict(H=1.38,at=(.575,.44),az=74,roll=-2)}); S.meta=dict(mb=(-24,8,1187,1205),wheelblur=1)
 def s55(S):
     street(S,lit=None); az=121; o=(-1.6,5.6); X=lambda f:curve({1206:-.18,1232:.22},f); D=lambda f:curve({1206:.6,1232:-.5},f); way=lambda f:(-1.46+(f-1206)/26*-1.74,6.31+(f-1206)/26*1.30,curve({1206:-.05,1212:0,1218:.01,1228:.06,1232:.09},f))
@@ -115,9 +121,14 @@ def s56(S):
     m=props.Mesh(); m.cyl((0,0,0),(0,0,6),.075,T('lp_k','#2A1E38','#8E86B8'),14); m.lathe((0,0,0),(0,0,1),[(0,.19),(.5,.17),(.62,.10)],T('lp_k','#2A1E38','#8E86B8'),16); pl=m.obj('pole',S.col,None,.012); q=G(1.55,-2.1,az,o); pl.location=q
     S.camera({1233:dict(P=G(0,2.0,az,o)[:2]+(1.9*KS,),az=az,el=1,H=5.6,at=(.44,.60),fov=40,roll=-1),1245:dict(P=G(.35,2.0,az,o)[:2]+(1.9*KS,)),1263:dict(P=G(.95,1.9,az,o)[:2]+(1.85*KS,),H=4.7)}); S.meta={}
 def s57(S):
-    street(S,lit=(-40,-30),row=True,fog=('#A8688A',4,110,.78)); Y=lambda f:curve({1264:6.07,1290:-2.45},f,True); truck(S,lambda f:(-1.8,Y(f)),bob=.02)
-    k,sc=ride(S,lambda f:P(pos=(-1.35,-9.9,0),yaw=178,head=(2*math.sin(f*.2),0,0))); k.facecam=0
-    S.camera({1264:dict(P=lambda f:tuple(k.pt('head',(0,.05,0))),az=4,el=2,H=.92,at=(.79,.64),fov=33,roll=0),1274:dict(H=.80,at=(.785,.66)),1290:dict(H=.54,at=(.885,.60))}); S.meta={}; focus(S,lambda f:(.35,Y(f)-2.5,1),.35)
+    street(S,lit=(-40,-30),row=True,fog=('#A8688A',4,110,.78)); Y=lambda f:curve({1264:2.9,1276:2.1,1290:.05},f); tk=truck(S,lambda f:(-1.8,Y(f)),bob=.02); S.on(lambda f:S.put(tk,scale=.835))
+    A={1264:(.185,.255,.46,.487),1276:(.155,.165,.46,.49),1290:(.105,-.02,.50,.50)}; flats(S,'blkA','#A56D92',61,A); flats(S,'blkB','#945F78',62,{1264:(.10,.36,.20,.487),1276:(.03,.31,.17,.49),1290:(-.02,.12,.12,.50)}); flats(S,'blkD','#9F6680',63,{1264:(.325,.13,.42,.3),1276:(.335,-.02,.44,.3),1290:(.345,-.1,.6,.3)}); flats(S,'gapA','#F6B490',60,{1264:(.291,.312,.312,.335),1276:(.293,.238,.324,.275),1290:(.291,.103,.337,.15)})
+    for i,(x,y) in enumerate(((.03,.16),(.10,.14),(.20,.12),(.03,.42),(.23,.34))): flats(S,f'win{i}','#9A6284',60.5,{f:(lambda a:(a[0]+x*(a[2]-a[0])*1.2,a[1]+y*(a[3]-a[1])*1.6,a[0]+(x+.05)*(a[2]-a[0])*1.2,a[1]+(y+.10)*(a[3]-a[1])*1.6))(a) for f,a in A.items()})
+    Zm=lambda x0,y0,x1,y1:{f:tuple((.304,.40)[i%2]+((x0,y0,x1,y1)[i]-(.304,.40)[i%2])*z for i in range(4)) for f,z in((1264,1),(1276,1.38),(1290,1.95))}; OC=((.30,0),(.72,.03),(1,.34),(.94,.72),(.66,1),(.28,.95),(0,.62),(.05,.26))
+    flats(S,'trk','#34273A',7.2,Zm(.905,.20,1.10,.80)); flats(S,'fcd','#4A2F45',9.5,Zm(.80,.02,1.2,.40))
+    for i,(x,y,w,h,c) in enumerate(((.555,-.02,.10,.25,'#4A6A52'),(.64,-.10,.17,.33,'#464D69'),(.60,.10,.10,.17,'#3F6A5C'),(.72,-.03,.16,.30,'#39615E'),(.68,.16,.10,.14,'#435A64'),(.84,-.12,.20,.30,'#4B6480'),(.90,.08,.16,.28,'#435A64'),(.80,.12,.11,.17,'#3A5A62'))): flats(S,f'fol{i}',c,6.6+.05*i,Zm(x,y,x+w,y+h),OC)
+    kp=by_head(S,{1264:(.777,.640,.216),1272:(.773,.652,.238),1280:(.770,.682,.278),1288:(.769,.742,.343),1290:(.767,.762,.364)}); k,sc=ride(S,lambda f:P(pos=kp(f),yaw=192,head=(2*math.sin(f*.2),0,0))); k.facecam=0
+    S.camera({1264:dict(P=(-1.5,-9.9,2.6),az=4,el=2,H=.92,at=(.79,.64),fov=33,roll=0),1274:dict(H=.80,at=(.785,.66)),1290:dict(H=.54,at=(.885,.60))}); S.meta={}; focus(S,lambda f:(.35,Y(f)-2.5,1),.35)
 def s58(S):
     street(S,lit=None,left=False); az=88; o=(-2.5,5.8); j,_=props.jar(S.col); j2=lambda f:(f-1291)/14
     kp=by_head(S,{1292:(.357,.400,.171),1300:(.378,.422,.164),1308:(.380,.466,.152),1312:(.385,.476,.150),1316:(.383,.484,.147),1321:(.383,.489,.146)}); k,sc=ride(S,lambda f:P(pos=kp(f),yaw=-34-cam_az(S,f),eye='calm' if f<1300 else 'sad',mouth='frown',head=(2,0,curve({1291:-10,1300:-4,1307:8,1321:-10},f))),bar=.80); k.facecam=.2
