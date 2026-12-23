@@ -118,7 +118,7 @@ def s56(S):
     S.actor('woman',fn=lambda f:w((f-1233)/30,pos=G(curve({1233:-2.7,1263:-3.2},f,True),curve({1233:-.75,1263:-1.55},f,True),az,o),yaw=-52-az,hL=(.06,-.36,1.06),hR=(-.10,-.38,1.02),sL='grip',sR='grip'))
     S.actor('man',fn=lambda f:w((f-1233)/28+.3,pos=G(curve({1233:3.7,1263:2.55},f,True),curve({1233:2.2,1263:1.2},f,True),az,o),yaw=-30-az,eye='calm'),name='man')
     h=S.actor('hero',fn=lambda f:P(walk((f-1240)/22,stride=.56,arm=.5),JAR,pos=G(curve({1236:2.2,1246:2.1,1263:2.05},f),curve({1236:4.6,1246:3.0,1263:1.35},f),az,o)[:2]+(.153,),yaw=-14-az,hL=(.27,-.26,.98),eL=(1,.6,-.4),eye='calm',mouth='line',vis=f>=1238)); hold(S,j,h,yaw=-az,k=.86)
-    m=props.Mesh(); m.cyl((0,0,0),(0,0,6),.075,T('lp_k','#2A1E38','#8E86B8'),14); m.lathe((0,0,0),(0,0,1),[(0,.19),(.5,.17),(.62,.10)],T('lp_k','#2A1E38','#8E86B8'),16); pl=m.obj('pole',S.col,None,.012); q=G(1.55,-2.1,az,o); pl.location=q
+    m=props.Mesh(); m.cyl((0,0,0),(0,0,6),.075,T('lp_k','#2A1E38','#8E86B8'),14); m.lathe((0,0,0),(0,0,1),[(0,.19),(.5,.17),(.62,.10)],T('lp_k','#2A1E38','#8E86B8'),16); pl=m.obj('pole',S.col,None); q=G(1.55,-2.1,az,o); pl.location=q
     S.camera({1233:dict(P=G(0,2.0,az,o)[:2]+(1.9*KS,),az=az,el=1,H=5.6,at=(.44,.60),fov=40,roll=-1),1245:dict(P=G(.35,2.0,az,o)[:2]+(1.9*KS,)),1263:dict(P=G(.95,1.9,az,o)[:2]+(1.85*KS,),H=4.7)}); S.meta={}
 def s57(S):
     street(S,lit=(-40,-30),row=True,fog=('#A8688A',4,110,.78)); Y=lambda f:curve({1264:2.9,1276:2.1,1290:.05},f); tk=truck(S,lambda f:(-1.8,Y(f)),bob=.02); S.on(lambda f:S.put(tk,scale=.835))
@@ -192,33 +192,32 @@ def s65(S):
     h=S.actor('old',fn=of); h.facecam=0; nohead(h)
     S.camera({1500:dict(P=lambda f:(TX,Y(f)-2.55,1.3),az=az,el=1,H=3.75,at=(.18,.45),fov=36,roll=-1),1510:dict(H=3.45,at=(.165,.455)),1524:dict(H=2.75,at=(.10,.44),roll=-4)}); S.meta={}
 def grille(S,t):
-    """soft grille that dents in a wave around the badge"""
-    yF=-2.55; BZ=1.29; m=props.Mesh(); nv=T('tk_n','#1B2246','#8E86B8'); st=emit('tk_sl','#2E5E90'); wh=emit('tk_w','#FFF0CE'); te=T('tk_t','#1883A6','#7F86B8'); si=T('tk_s','#AEB0D8','#9A90C4'); N=44
-    def strip(z0,z1,y,mt,w=.60):
-        for i in range(N): a,b=-w+2*w*i/N,-w+2*w*(i+1)/N; m.quad((a,y,z0),(b,y,z0),(b,y,z1),(a,y,z1),mt)
-    for k in range(10): strip(.86+k*.052,.86+(k+1)*.052,yF-.140,nv)
-    for k in range(6): strip(.912+k*.082,.930+k*.082,yF-.147,st,.57)
-    for z0,z1 in((.835,.862),(1.378,1.405)): strip(z0,z1,yF-.150,si,.64)
-    o=m.obj('grille',S.col,t,recalc=False); b0=[v.co.copy() for v in o.data.vertices]; e=props.Mesh(); e.box((0,-.008,0),(.150,.022,.146),wh,bev=.010); e.box((0,-.021,0),(.080,.008,.066),te,bev=.0035); bd=e.obj('badge',S.col,t,.006); bd.location=(0,yF-.155,BZ)
+    """the soft nose of the van dents in a wave around the badge"""
+    BZ=1.32; o=next(c for c in t.children if c.name.startswith('truck_face')); b0=[v.co.copy() for v in o.data.vertices]
     def up(f):
-        A=curve({1538:0,1540:.085,1545:.055,1550:.065,1556:.042,1580:.040},f); w=curve({1538:0,1541:1,1548:.45,1556:.12,1562:0},f)
+        A=curve({1538:0,1540:.072,1545:.055,1550:.058,1556:.050,1572:.042,1599:.035},f); w=curve({1538:0,1541:.62,1548:.24,1556:.08,1562:.06,1575:.03,1599:.02},f)
+        def D(x,z): h=math.exp(-(math.hypot(x,(z-BZ)*1.6)/.42)**2); return A*h,.075*w*math.exp(-(x/.45)**2)*math.cos(x*7+.3-(f-1541)*.45)+.006*math.sin(x*5.5+.6)*min(1,A*14)*math.exp(-((z-1.35)/.45)**2)-.02*w
+        d0=D(0,BZ)
         for v,c in zip(o.data.vertices,b0):
-            r=math.hypot(c.x,(c.z-BZ)*1.6); g=math.exp(-(c.x/.30)**2); v.co=(c.x,c.y+A*math.exp(-(r/.30)**2),c.z+(.075*w*g*math.cos(c.x*7-(f-1539)*.7)+A*.55*math.exp(-(c.x/.34)**2)*math.exp(-((c.z-BZ)/.4)**2))-.02*w)
-        o.data.update(); S.put(bd,(0,yF-.155+A,BZ+A*.45))
-    S.on(up); return bd
+            h,z=d0 if c.y<-2.55-.0945 and abs(c.x)<.105 else D(c.x,c.z); v.co=(c.x,c.y+h,c.z+z)
+        o.data.update(); S.key and None
+    S.on(up); return o
 def s66(S):
-    street(S,lit=(9.4,13)); S.camK=1; az=62; T0=(TX,TU); Yt=lambda f:curve({1525:13.2,1530:12.8,1539:T0[1]},f,True); t=truck(S,lambda f:(T0[0],Yt(f)),bob=.0,spin=0); bd=grille(S,t); tip=V((T0[0]+.03,T0[1]-2.55-.170,1.32)); j,_=props.jar(S.col)
+    street(S,lit=(9.4,13)); S.camK=1; az=62; T0=(TX,TU); Yt=lambda f:T0[1]+curve({1525:1.95,1527:1.68,1529:1.42,1531:1.16,1533:.88,1535:.595,1537:.29,1539:0},f,True); t=truck(S,lambda f:(T0[0],Yt(f),0.),bob=.0,spin=0); grille(S,t); tip=V((T0[0]+.03,T0[1]-2.55-.070,1.315)); j,_=props.jar(S.col)
+    OH={1525:(1.143,.20,.55),1550:(1.30,.25,.55),1562:(1.19,.27,.50),1568:(.886,.332,.362),1572:(.702,.313,.264),1575:(.601,.315,.190),1578:(.572,.327,.172),1582:(.565,.328,.167),1587:(.486,.355,.122),1592:(.422,.381,.0835),1598:(.407,.391,.0765)}; op=by_head(S,OH,.80,.95,1.46,0)
+    def hp(f):   # the wrist, from where the picture has the finger tip
+        S.look(f); e,d,r,u=S._v; T_=math.tan(R(S._c['fov'])/2); x,y=(curve({a:v[i] for a,v in {1525:(.445,.47),1541:(.440,.485),1550:(.445,.46),1562:(.43,.445),1568:(.37,.425),1572:(.34,.405),1575:(.33,.40),1582:(.322,.41),1590:(.31,.47)}.items()},f) for i in(0,1)); D=(tip-e).dot(d)-.02; return e+(d+r*((x-.5)*32/9*T_)-u*((y-.5)*2*T_))*D+r*.212-u*.050-d*.02
     def of(f):
-        a=curve({1586:0,1594:1},f); tw=curve({1566:1,1580:0},f); th=tip+V((.03,-.125,-.01)).lerp(V((.105,-.062,.0)),tw); q=P(OLD,BAGARM,pos=(T0[0]+.60,T0[1]-3.35,0),yaw=-24-az+30,head=(2,0,-10),chest=(0,0,-4),sR='point' if f<1588 else 'fist'); down=V((T0[0]+.20,T0[1]-3.25,.80)); p=th.lerp(down,a); q['hR']=('w',p.x,p.y,p.z); q['eR']=(-.4,.4,-1); d=Matrix.Rotation(R(-q['yaw']),3,'Z')@V((-.12,1,.10)).lerp(V((-1,.55,.02)),tw); q['oR']=(tuple(d.lerp(V((0,-.2,-1)),a)),(-.4,-.8,.3)); return q
-    h=S.actor('old',fn=of); h.facecam=0; bag_seen(S,h,{1560:(1.45,1.05,.62,15),1567:(1.24,.93,.55,15),1575:(.875,.735,.41,15),1583:(.775,.655,.33,15),1590:(.56,.56,.185,14),1596:(.50,.53,.135,14),1599:(.485,.53,.125,14)},-.27)
-    he=S.actor('hero',fn=lambda f:P(walk((f-1561)/40+.1,stride=.6,arm=.2),JAR,pos=G(1.02,.35,az,(T0[0]+.75,T0[1]-3.75)),yaw=-34-az,hL=(.27,-.20,.86),eL=(1,.6,-.4),eye='calm',mouth='talk',head=(6,0,14),vis=f>=1570)); hold(S,j,he,yaw=-az,k=.86)
+        a=curve({1584:0,1587:.18,1591:1},f); q=P(OLD,BAGARM,pos=op(f),yaw=-88,head=(2,0,-6),chest=(0,0,-4),sR='point' if f<1589 else 'fist'); down=V((T0[0]+.20,T0[1]-3.25,.80)); p=hp(f).lerp(down,a); q['hR']=('w',p.x,p.y,p.z); q['eR']=(-.4,.4,-1); d=Matrix.Rotation(R(-q['yaw']),3,'Z')@V((-.47,.86,.12)); q['oR']=(tuple(d.lerp(V((0,-.2,-1)),a)),(-.4,-.8,.3)); return q
+    h=S.actor('old',fn=of); h.facecam=0; h.post=lambda p,f:p.update({k:v for k,v in of(f).items() if k in('hR','oR','sR')}) if f<1591 else None; bag_seen(S,h,{1560:(1.45,1.05,.62,15),1567:(1.24,.93,.55,15),1575:(.875,.735,.41,15),1583:(.775,.655,.33,15),1590:(.56,.56,.185,14),1596:(.50,.53,.135,14),1599:(.485,.53,.125,14)},-.27)
+    ep=by_head(S,{1570:(1.25,.05,.20),1575:(1.10,.06,.185),1578:(1.03,.065,.175),1582:(1.05,.078,.165),1587:(.797,.171,.121),1592:(.642,.26,.082),1598:(.596,.285,.0685)},1.,.74,1.47,0); he=S.actor('hero',fn=lambda f:P(walk((f-1561)/40+.1,stride=.6,arm=.2),JAR,pos=ep(f),yaw=-34-az,hL=(.27,-.20,.86),eL=(1,.6,-.4),eye='calm',mouth='talk',head=(6,0,14),vis=f>=1570)); hold(S,j,he,yaw=-az,k=.86)
     S.KP=None
     def kid_(f):
         if S.KP is None: S.KP=tuple(floor_at(S,1596,.905,.925))
         return P(pos=S.KP,yaw=-118)
     ride(S,kid_)
     S.on(lambda f:S.track('touch',tuple(tip)))
-    S.camera({1525:dict(P=tuple(tip),az=60,el=2,H=.44,at=(.44,.48),fov=24,roll=0),1533:dict(az=52),1539:dict(at=(.42,.485),H=.40,az=40),1556:dict(at=(.42,.48),H=.40),1562:dict(H=.44,at=(.40,.46),az=43),1566:dict(H=.52,at=(.375,.445),az=48),1570:dict(H=.68,at=(.345,.42),az=61,fov=19),1575:dict(H=.96,az=73,at=(.325,.405),fov=16),1583:dict(H=1.14,at=(.308,.405),az=77,fov=17),1590:dict(H=1.85,at=(.29,.415),az=80,fov=20,el=1),1596:dict(az=81,H=2.45,at=(.293,.42),fov=21,el=.5),1599:dict(H=2.52)}); S.meta=dict(burst=(1540,'touch','star'),shake=[(1539,.012,3)]); focus(S,lambda f:tuple(tip) if f<1575 else tuple(h.pt('head')),.8)
+    S.camera({1525:dict(P=tuple(tip),az=60,el=2,H=.44,at=(.44,.48),fov=24,roll=0),1533:dict(az=52),1539:dict(at=(.42,.485),H=.40,az=40),1556:dict(at=(.42,.48),H=.40),1562:dict(H=.44,at=(.40,.46),az=43),1566:dict(H=.52,at=(.375,.445),az=48),1570:dict(H=.68,at=(.345,.42),az=61,fov=19),1575:dict(H=.96,az=73,at=(.325,.405),fov=16),1583:dict(H=1.14,at=(.308,.405),az=77,fov=17),1590:dict(H=1.85,at=(.29,.415),az=80,fov=20,el=1),1596:dict(az=81,H=2.45,at=(.293,.42),fov=21,el=.5),1599:dict(H=2.52)}); S.meta=dict(burst=(1538,'touch','star'),shake=[(1539,.012,3)]); focus(S,lambda f:(T0[0]+.5,Yt(f)-2.5,1.2) if f<1575 else tuple(h.pt('head')),.8)
 def s67(S):
     street(S,lit=None); az=90; o=(-1.3,8.1); j,_=props.jar(S.col); kp=by_head(S,{1600:(.758,.532,.110),1602:(.755,.527,.111),1608:(.744,.489,.115),1614:(.725,.482,.122),1620:(.718,.452,.1244)}); k,sc=ride(S,lambda f:P(pos=kp(f),yaw=-44-az,head=(2+3*math.sin(max(0,f-1609)*.7)*(f>1609),curve({1608:0,1611:4,1614:-3,1617:3,1620:0},f),0),eye='calm' if f<1612 else 'half' if f<1618 else 'happy',mouth='line' if f<1612 else 'smile'),bar=.80)
     def hf(f):

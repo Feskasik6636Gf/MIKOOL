@@ -47,9 +47,9 @@ def bulbs(col,a,b,sag=.7,n=14,c='#FFE9A8',parent=None,r=.05):
     a,b=V(a),V(b); m=Mesh(); w=emit('wire','#1A1632'); y=emit('bulb'+c,c,1.3); P=[a.lerp(b,i/n)+V((0,0,-sag*4*(i/n)*(1-i/n))) for i in range(n+1)]
     for i in range(n): m.cyl(P[i],P[i+1],.013,w,5,cap=False); m.ball(P[i]+V((0,0,-.09)),r,y,8)
     return m.obj('bulbs',col,parent)
-def bollard(col,x,y,parent=None): m=Mesh(); p=T('boll','#23245A','#8E86B8'); m.cyl((0,0,0),(0,0,1.02),.10,p,14); m.cyl((0,0,.74),(0,0,.90),.106,emit('boll_y','#F6C23C'),14); m.ball((0,0,1.02),.10,p,14); o=m.obj('bollard',col,parent,.010); o.location=(x,y,0); return o
+def bollard(col,x,y,parent=None): m=Mesh(); p=T('boll','#23245A','#8E86B8'); m.cyl((0,0,0),(0,0,1.02),.10,p,14); m.cyl((0,0,.74),(0,0,.90),.106,emit('boll_y','#F6C23C'),14); m.ball((0,0,1.02),.10,p,14); o=m.obj('bollard',col,parent); o.location=(x,y,0); return o
 def hydrant(col,x,y,s=1.45):
-    m=Mesh(); r=T('hyd','#A8483E','#9A84B0'); m.cyl((0,0,0),(0,0,.06),.17,r,14); m.cyl((0,0,.06),(0,0,.58),.115,r,14); m.cyl((0,0,.58),(0,0,.64),.15,r,14); m.ball((0,0,.64),(.125,.125,.12),r,14); m.cyl((-.20,0,.42),(.20,0,.42),.05,r,10); m.cyl((0,-.18,.42),(0,0,.42),.06,r,10); o=m.obj('hydrant',col,None,.008); o.location=(x,y,.14); o.scale=(s,)*3; return o
+    m=Mesh(); r=T('hyd','#A8483E','#9A84B0'); m.cyl((0,0,0),(0,0,.06),.17,r,14); m.cyl((0,0,.06),(0,0,.58),.115,r,14); m.cyl((0,0,.58),(0,0,.64),.15,r,14); m.ball((0,0,.64),(.125,.125,.12),r,14); m.cyl((-.20,0,.42),(.20,0,.42),.05,r,10); m.cyl((0,-.18,.42),(0,0,.42),.06,r,10); o=m.obj('hydrant',col,None); o.location=(x,y,.14); o.scale=(s,)*3; return o
 def board(col,x,y,yaw=10,s=1.41):
     m=Mesh(); f=T('cb_f','#8A5A44','#9A84B0'); k=emit('cb_k','#262338'); w=emit('cb_w','#D8D2E0'); rx=Matrix.Rotation(R(-9),3,'X'); P=lambda a,z,q=0:rx@V((a,-.02-q,z)); m.box(P(0,.52),(.62,.05,1.0),f,rx); m.box(P(0,.54,.026),(.52,.01,.84),k,rx)
     for i in range(5): m.box(P(-.04+.03*(i%2),.82-i*.13,.034),(.30-.05*(i%3),.006,.026),w,rx)

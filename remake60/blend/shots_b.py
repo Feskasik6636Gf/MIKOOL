@@ -90,7 +90,7 @@ def stones(S,n,x,y,s=(.05,.20),seed=3):
     rd=random.Random(seed); m=props.Mesh(); ms=[T('stone_a','#5E5684','#9A90C0'),T('stone_b','#443E6A','#9A90C0')]
     for i in range(n):
         r=rd.uniform(*s)*rd.random()**.6+.02; p=V((rd.uniform(*x),rd.uniform(*y),r*.45)); v=[p+V((math.cos(a)*r*rd.uniform(.7,1.2),math.sin(a)*r*rd.uniform(.7,1.2),z*r)) for z,k in((-.45,0),(.35,.5)) for a in [k+6.283*j/5 for j in range(5)]]+[p+V((0,0,r*.6))]; m.add(v,[[j,(j+1)%5,5+(j+1)%5,5+j] for j in range(5)]+[[5+j,5+(j+1)%5,10] for j in range(5)],ms[i%2])
-    return m.obj('stones',S.col,None,.006,recalc=False)
+    return m.obj('stones',S.col,None,recalc=False)
 H1=(-68.9,4.75,0); H2=(-66.6,2.6,0); H3=(-65.0,2.2,0)
 def s29(S):
     street(S,walls=(0,0,0),stand=False,lot=False,stop=False); S.ks=KS; S.actor('hero',{601:P(SLIDE,pos=H1,yaw=34,hip=(0,.02,-.50),chest=(26,0,0),head=(10,24,0)),605:P(hip=(0,0,-.34),chest=(16,0,8),head=(4,10,0),hL=(.50,-.30,.62),hR=(-.34,-.20,.52),sL='fist',sR='fist'),608:P(P(HS,chest=(6,0,4)),hip=(0,0,-.12),hL=(.36,-.24,.74),hR=(-.32,-.10,.74)),611:P(STAND,eye='calm',mouth='line')})
@@ -175,8 +175,8 @@ def s37(S):
     P0,P1=at(-.35,13.5),at(.60,12.); h=props.Mesh(); L=(P1-P0).length/12.; q=[tuple(p+V((0,0,z))) for p,z in((P0,-.35),(P1,-.35),(P1,13),(P0,13))]; h.quad(*q,city.etx('towerl1'),((0,0),(L,0),(L,1.11),(0,1.11))); n=(E-P0); n.z=0; n=n.normalized()*.05; h.quad(*[tuple(p+n+V((0,0,z))) for p,z in((P0,0),(P1,0),(P1,.62),(P0,.62))],em('k','#252044')); h.obj('back37',c,recalc=False)
     rd=random.Random(8); bx=props.Mesh()
     for i in range(17): p=gr(-.06+.029*i,.835-.0032*i+rd.uniform(-.02,.02)); hh=rd.uniform(.28,.46); bx.box((p.x,p.y,hh/2),(rd.uniform(.25,.5),.30,hh),T('rb'+str(i%5),('#5A5490','#C98A45','#4D4884','#7E78B8','#43407A')[i%5],'#8A80BC'),bev=.015)
-    bx.obj('rub37',c,None,.006)
-    row,F=lifted37(S,{f:(1.25,4.8,z,k,0,0) for f,z,k in((780,2.05,-1),(784,1.923,-1.4),(790,1.27,-3),(797,.685,-5),(803,.20,-5),(805,.17,-5))}); e=props.Mesh(); e.box((0,1.10,-.10),(6.46,.10,.28),T('dk_o','#C8762E','#A8809C')); e.box((0,1.11,.035),(6.48,.12,.045),emit('dk_y','#FFC94A')); [e.lathe((2.944-.601*k,1.155,-.10),(0,1,0),[(0,.045),(.02,.045),(.03,.02)],emit('dk_b','#E8C8A8'),12) for k in range(11) if 2.944-.601*k>-3.2]; e.obj('row_back',c,row,.010)
+    bx.obj('rub37',c,None)
+    row,F=lifted37(S,{f:(1.25,4.8,z,k,0,0) for f,z,k in((780,2.05,-1),(784,1.923,-1.4),(790,1.27,-3),(797,.685,-5),(803,.20,-5),(805,.17,-5))}); e=props.Mesh(); e.box((0,1.10,-.10),(6.46,.10,.28),T('dk_o','#C8762E','#A8809C')); e.box((0,1.11,.035),(6.48,.12,.045),emit('dk_y','#FFC94A')); [e.lathe((2.944-.601*k,1.155,-.10),(0,1,0),[(0,.045),(.02,.045),(.03,.02)],emit('dk_b','#E8C8A8'),12) for k in range(11) if 2.944-.601*k>-3.2]; e.obj('row_back',c,row)
     H0,H1=gr(.575,.945),gr(.58,.838); H0=E+(H0-E)*1.0; hp=lambda f:curve({784:tuple(at(.572,5.5)),797:tuple(at(.585,6.0))},f)
     def hk(f):
         z=curve({780:1.75,784:1.70,790:1.2,797:.85,805:.45},f); q=keyed({780:P(HS,hip=(0,.04,-.06),fL=(.10,-.06,0,0,6),fR=(-.10,.10,0,0,-6)),790:P(hip=(0,.10,-.20),chest=(22,0,0),pelvis=(6,0,0),fR=(-.10,.20,0,10,-6)),797:P(hip=(0,.14,-.40),chest=(38,0,0)),805:P(hip=(0,.16,-.50),chest=(46,0,0),fR=(-.10,.22,.03,34,-6))},f); x,y,_=hp(f); h=V((x,y,0))-r*.62+d*.35; k=V((x,y,0))-r*.45+d*.15; return P(q,pos=(x,y,0),yaw=360-(90+233.23)+8,hL=('w',k.x,k.y,z),hR=('w',h.x,h.y,z),sL='open',sR='open',head=(-curve({780:12,805:22},f),0,0))

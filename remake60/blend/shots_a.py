@@ -59,9 +59,9 @@ def s03(S):
     def bm(f):
         pit=curve({78:0,90:-2,95:-7,99:-30},f); up=curve({78:0,90:.03,99:.10},f); M=Matrix.Translation(piv+V((0,0,up)))@rot(BY); q=Matrix.Translation((0,-4.7,1.5))@Matrix.Rotation(R(-pit),4,'X')@Matrix.Translation((0,4.7,-1.5)); S.bM=M@q; S.put(b,mat=S.bM); S.put(b,scale=1.0)
     S.on(bm)
-    def hk(f):
-        p=keyed({78:P(STAND,pos=H,yaw=34,hip=(0,.04,-.03),chest=(2,0,8),head=(0,0,4),eye='calm'),90:P(hip=(0,.02,-.02)),99:P(hip=(0,-.06,-.20),chest=(10,-6,14),head=(-6,6,-10))},f); t=curve({78:0,90:.03,99:.10},f); return P(p,hL=('w',hp.x+t*.5,hp.y,hp.z+t),oL=((-.05,-.2,1),(0,-1,.1)),sL='open')
-    S.actor('hero',fn=hk); S.on(lambda f:S.track('hit',tuple(hp)))
+    hp=by_head(S,{79:(.364,.46,.180),84:(.328,.452,.185),90:(.322,.485,.190),95:(.341,.566,.195),98:(.233,.701,.198),99:(.172,.72,.201)},1.,.74,1.47)
+    hk=lambda f:P(keyed({78:P(STAND,yaw=56,hip=(0,.04,-.03),chest=(2,0,4),head=(0,0,-20),face=(16,0),eye='calm',hL=(.52,-.30,1.62),oL=((-.05,-.2,1),(-.95,.30,.1)),sL='open'),99:P(chest=(10,-6,8),head=(-6,6,-30),oL=((-.35,-.2,1),(-.95,.30,.1)))},f),pos=hp(f))
+    h=S.actor('hero',fn=hk); h.post=lambda p,f:p.update(eyL=(0,-38,0),nostr=True); S.on(lambda f:S.track('hit',h.W@h.LM['haL'].translation))
     S.camera({78:dict(P=(-1,0,1.505),az=2,el=-5,H=1.12,at=(.36,.42),fov=34,roll=0),90:dict(at=(.33,.41),el=-7),95:dict(at=(.29,.44),roll=-1),99:dict(at=(.19,.49),el=-13,roll=-6,H=1.14)})
 def s04(S):
     from shots_c import sky

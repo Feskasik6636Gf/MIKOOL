@@ -97,8 +97,8 @@ class Actor:
         else:
             rs=[(xe+.13,.071*slim),(xw-.030,.070*slim),(xw-.006,.068*slim),(xw,.044)]; pr=prof+rs; v,f=loft([sring((g*x,0,z),r,r,(0,1,0),(0,0,1),18) for x,r in pr]); B.add(v,f,M['top'],[W(x) for x,_ in pr for _ in range(18)])
             if c['cut']=='tunic':
-                teal=T('teal','#2E7E74','#A8A0B8')
-                for a,b,r in ((xw-.060,xw-.040,.064),(xw-.028,xw+.004,.068)): v,f=loft([sring((g*x,0,z),q,q,(0,1,0),(0,0,1),18) for x,q in ((a,r-.01),(a+.002,r),(b-.002,r),(b,r-.012))]); (B if b>xw else D).add(v,f,teal,'fa'+sd)
+                teal=T('teal','#235F61','#A8A0B8'); q=.0655; v,f=loft([sring((g*x,0,z),r,r,(0,1,0),(0,0,1),24) for x,r in ((xw-.058,q-.004),(xw-.056,q),(xw+.002,q),(xw+.004,q-.004))]); B.add(v,f,teal,'fa'+sd)
+                for a,b,c_ in ((xw-.076,xw-.058,'#DBC59B'),(xw-.058,xw-.049,'#1E4F58'),(xw-.049,xw-.030,'#55AC95'),(xw-.006,xw+.0025,'#7C968C')): v,f=loft([sring((g*x,0,z),q+.0014,q+.0014,(0,1,0),(0,0,1),24) for x in (a,b)]); D.add(v,f,emit('cuf_'+c_[1:],c_),'fa'+sd)
         Sl=lambda u,x:(V((g*x,math.cos(R(u))*.0735*slim,z+math.sin(R(u))*.0735*slim)),V((0,math.cos(R(u)),math.sin(R(u)))))
         k=1.05 if gaunt else 1
         if gaunt: Sl=lambda u,x:(V((g*x,math.cos(R(u))*.0775,z+math.sin(R(u))*.0775)),V((0,math.cos(R(u)),math.sin(R(u)))))

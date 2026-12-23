@@ -60,10 +60,10 @@ class Frame:
         """colour of the set (not of the characters): spread and shift in Lab, the shift changes with the height in the picture"""
         L=LOOK.get(s.n)
         if not L or 'scale' not in L: return
-        p=f'{s.dir}/i_{s.f:04d}.png'; i=cv2.imread(p,-1) if os.path.exists(p) else None; q=cv2.cvtColor(s.im/255,cv2.COLOR_RGB2LAB); B=np.ones((s.H,s.W),np.float32) if i is None else ((i if i.ndim==2 else i[:,:,0])==0).astype(np.float32); B=cv2.erode(B,np.ones((3,3))); B=gb(B,1.0*s.H/1080); w=B.sum()+1
+        p=f'{s.dir}/i_{s.f:04d}.png'; i=cv2.imread(p,-1) if os.path.exists(p) else None; q=cv2.cvtColor(s.im/255,cv2.COLOR_RGB2LAB); B=np.ones((s.H,s.W),np.float32) if i is None else ((i if i.ndim==2 else i[:,:,0])==0).astype(np.float32); B=cv2.erode(B,np.ones((3,3))); B=gb(B,1.0*s.H/1080); w=B.sum()+1; Bk=B*(1-ss(86,95,q[...,0]))   # lamps stay white
         mu=[(q[...,c]*B).sum()/w for c in range(3)]; y=s.yy[:,0]; o=q.copy()
         for c in range(3): o[...,c]=mu[c]+(q[...,c]-mu[c])*L['scale'][c]+np.interp(y,[t[0] for t in L['shift']],[t[1+c] for t in L['shift']]).astype(np.float32)[:,None]
-        o[...,0]=np.clip(o[...,0],0,100); o=np.clip(cv2.cvtColor(o.astype(np.float32),cv2.COLOR_LAB2RGB),0,1)*255; s.im=s.im*(1-B[...,None])+o*B[...,None]
+        o[...,0]=np.clip(o[...,0],0,100); o=np.clip(cv2.cvtColor(o.astype(np.float32),cv2.COLOR_LAB2RGB),0,1)*255; s.im=s.im*(1-Bk[...,None])+o*Bk[...,None]
     def swipe(s):
         """two see-through wedges behind a flying fist: base across the wrist, tip on the upper arm"""
         for n in [n for n in s.pts if n.startswith('sm_') and n.endswith('_w')]:
@@ -82,7 +82,9 @@ class Frame:
     def dof(s,k):
         p=s.pts.get('focus',{}).get(str(s.f)); zf,Hf=(p[2],p[3]) if p else (s.D,s.Hc)
         if zf<=0: return
-        ap=PRE['aperture']*k; zz=np.where(s.z>zf+.6,s.z-.6,np.where(s.z<zf-.7,zf-(zf-.7-s.z)*.45,zf)); c=ap*(zz-zf)/s.z/Hf*s.H*.42; tol=.018*s.H*.0+.9*s.H/1080
+        ap=PRE['aperture']*k; zz=np.where(s.z>zf+.6,s.z-.6,np.where(s.z<zf*.45,zf-(zf*.45-s.z)*.45,zf)); c=ap*(zz-zf)/s.z/Hf*s.H*.42; tol=.018*s.H*.0+.9*s.H/1080
+        I=cv2.imread(f'{s.dir}/i_{s.f:04d}.png',-1) if not s.meta.get('dofall') and os.path.exists(f'{s.dir}/i_{s.f:04d}.png') else None
+        if I is not None: c=np.where((I if I.ndim==2 else I[:,:,0])>0,0,c)   # the drawn characters are always sharp
         near=c<-tol; mx=LOOK.get(s.n,{}).get('max',PRE['dof_max'])*s.H; sg=np.clip(np.abs(c)-tol,0,mx)
         M=(c>tol).astype(np.float32); M=cv2.erode(M,np.ones((3,3)))
         if M.any():

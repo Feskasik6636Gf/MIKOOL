@@ -8,8 +8,8 @@ def masks(F):
     p=f'{D}/i_{F.f:04d}.png'; i=cv2.imread(p,-1); i=i if i.ndim==2 else i[:,:,0]; k=cv2.dilate((i>0).astype(np.uint8),np.ones((3,3))); k=cv2.resize(k,(W,H),interpolation=cv2.INTER_NEAREST); return cv2.dilate(k,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(27,27)))==0
 def sharp(i,m):
     """share of fine detail in all detail: falls with blur, does not care about contrast"""
-    g=cv2.cvtColor(cv2.resize(i,(960,540),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY).astype(np.float32); m=cv2.resize(m.astype(np.uint8),(960,540),interpolation=cv2.INTER_NEAREST)>0; b=[cv2.GaussianBlur(g,(0,0),s) for s in(.8,1.6,3.2,6.4)]
-    e=[float(np.sqrt(np.mean((x-y)[m]**2))) for x,y in zip(b,b[1:])]; return np.log((e[0]+.02)/(e[2]+.05))
+    g=cv2.cvtColor(cv2.resize(i,(960,540),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2GRAY).astype(np.float32); m=cv2.resize(m.astype(np.uint8),(960,540),interpolation=cv2.INTER_NEAREST)>0; b=[cv2.GaussianBlur(g,(0,0),s) for s in(1.2,2.4,4.8,9.6)]
+    e=[float(np.sqrt(np.mean((x-y)[m]**2))) for x,y in zip(b,b[1:])]; return np.log((e[0]+.12)/(e[2]+.3))
 def run(f,look):
     fx.LOOK={}; F=fx.Frame(D,f); fx.LOOK={F.n:look}; return F.run(),F
 def shot(n):
@@ -19,12 +19,13 @@ def shot(n):
     M={f:masks(fx.Frame(D,f)) for f in fr}; use=[f for f in fr if M[f].mean()>.10]
     if not use: return n,None
     ref={f:sharp(R[f],M[f]) for f in use}; best=None; cur=[]
-    for k in(0,.3,.6,1.,1.6,2.5,4.,6.5):
+    for k in(0,.3,.6,1.,1.6,2.5,4.,6.5,10.):
         L=dict(dof=k,max=.0115*max(1,min(2.2,k/1.6))); d=[sharp(run(f,L)[0],M[f])-ref[f] for f in use]; cur.append((k,float(np.median(d))))
     ks=[c[0] for c in cur]; ds=[c[1] for c in cur]
     if ds[0]<=0: k=0
     elif min(ds)>0: k=ks[int(np.argmin(ds))]
     else: j=next(i for i,d in enumerate(ds) if d<=0); t=ds[j-1]/(ds[j-1]-ds[j]+1e-6); k=ks[j-1]+(ks[j]-ks[j-1])*t
+    if os.environ.get('BLUR'): return n,dict(dof=round(k,2),max=round(.0115*max(1,min(2.2,k/1.6)),4),sharp=[round(x,2) for x in ds],err=0)
     look=dict(dof=round(k,2),max=round(.0115*max(1,min(2.2,k/1.6)),4),scale=[1,1,1],shift=[[.17,0,0,0],[.5,0,0,0],[.83,0,0,0]]); e0=None
     for it in range(3):
         S=[]; T=[[],[],[]]; E=[]
@@ -42,5 +43,5 @@ if __name__=='__main__':
     N=[int(q) for q in sys.argv[2:]] or [n for n in range(1,len(ST)+1)]; J=json.load(open(OUT)) if os.path.exists(OUT) else {}
     with Pool(4) as p:
         for n,l in p.imap_unordered(shot,N):
-            if l: J[str(n)]=l; print(n,'blur',l['dof'],l['sharp'],'Lab error',l['err'],flush=True)
+            if l: J[str(n)]={**J.get(str(n),{}),**l,'err':l['err'] or J.get(str(n),{}).get('err',0)}; print(n,'blur',l['dof'],l['sharp'],'Lab error',l['err'],flush=True)
     json.dump({k:J[k] for k in sorted(J,key=int)},open(OUT,'w'),indent=0)

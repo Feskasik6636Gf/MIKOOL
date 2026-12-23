@@ -68,8 +68,8 @@ def busstop(c):
     w0,w1,z0,z1=.86,1.646,1.466,2.824; m.quad((w0,K-.010,z0),(w1,K-.010,z0),(w1,K-.010,z1),(w0,K-.010,z1),emit('bs_pw','#F6EBD8')); q=lambda u,v:(w0+u*(w1-w0),K-.020,z0+v*(z1-z0))
     for (a,b,k) in(((.22,.80),(.92,.86),'#2F8F96'),((.22,.80),(.88,.70),'#C8433E'),((.22,.80),(.78,.58),'#2F6F96')): m.cyl(q(*a),q(*b),.018,emit('bs'+k,k),6)
     for k in range(6): m.box(q(.60,.46-.055*k),(.57,.006,.031),emit('ps_ln','#2A1F48'))
-    m.quad((-1.72,K-.010,1.504),(-.781,K-.010,1.504),(-.781,K-.010,2.864),(-1.72,K-.010,2.864),emit('bs_or','#F6A42E')); m.box((-1.78,-1.36,2.98),(.66,.09,.09),cy); m.box((1.78,-1.36,2.90),(.66,.09,.09),cy); m.obj('bs_body',c,e,.010); t=text('07',.77,emit('ps_ln','#2A1F48'),c,(-1.25,K-.022,2.19),(R(90),0,0)); t.parent=e
-    s=Mesh(); s.box((0,-1.35,3.38),(3.96,.14,.62),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e,.012); t=text('07   BUS STOP',.585,emit('bs_t','#FFF2C0',1.1),c,(0,-1.428,3.37),(R(90),0,0)); t.parent=e
+    m.quad((-1.72,K-.010,1.504),(-.781,K-.010,1.504),(-.781,K-.010,2.864),(-1.72,K-.010,2.864),emit('bs_or','#F6A42E')); m.box((-1.78,-1.36,2.98),(.66,.09,.09),cy); m.box((1.78,-1.36,2.90),(.66,.09,.09),cy); m.obj('bs_body',c,e); t=text('07',.77,emit('ps_ln','#2A1F48'),c,(-1.25,K-.022,2.19),(R(90),0,0)); t.parent=e
+    s=Mesh(); s.box((0,-1.35,3.38),(3.96,.14,.62),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e); t=text('07   BUS STOP',.585,emit('bs_t','#FFF2C0',1.1),c,(0,-1.428,3.37),(R(90),0,0)); t.parent=e
     p,q_=V((-9.36,1.03,0)),V((-9.62,3.85,0)); d=(q_-p).normalized(); L=(q_-p).length; g=Mesh(); g.box((L/2,0,1.36),(L,.05,2.72),T('bs_g2','#2A6EA0','#8E86C8')); g.box((.04,0,1.36),(.10,.12,2.72),bl); [g.box((.95+.20*k,-.03,1.95),(.05,.012,.62),cy,Matrix.Rotation(R(-22),3,'Y')) for k in range(3)]; g.box((L/2,-.03,1.28),(L-.3,.012,.07),cy); A=g.obj('bs_glass',c); A.location=p; A.rotation_euler[2]=math.atan2(d.y,d.x); return {'e':e,'glass':A,'pane':(p,q_)}
 KEEP=(6,3,3)   # courses that stay standing in the rear part of the three walls
 def wall(c,x,i,h=6.12,th=.40,hole=(2.2,1.55)):
@@ -109,7 +109,7 @@ def row(c,name,n=7,w=6.4,parent=None):
     for k in range(n):
         x=-w/2+w*(k+.5)/n; q=w/n; m.box((x,.24,.44),(q*.92,.74,.12),T('seat_s','#5B62B8','#8A86C8'),bev=.03); m.box((x,.68,.84),(q*.955,.12,.98),st,bev=.05); m.box((x,.755,.80),(q*.55,.03,.10),sb); m.box((x,.755,.98),(q*.55,.03,.05),sb); m.box((x,.35,.20),(.12,.12,.42),sb)
     for g in(1,-1): m.cyl((g*(w/2-.05),.85,0),(g*(w/2-.05),.85,1.9),.045,rl,8); m.cyl((g*(w/2-.05),-.64,0),(g*(w/2-.05),-.64,1.05),.04,rl,8); m.cyl((g*(w/2-.05),-.64,1.05),(g*(w/2-.05),.85,1.65),.04,rl,8)
-    m.obj(name+'_m',c,e,.010); return e
+    m.obj(name+'_m',c,e); return e
 RK=1.1; ROW=(18.2,4.1,2.73)   # size of the rows; middle of the front edge of the lowest row at rest (deck top)
 def row_at(x,y,z): return (x,y+.72*RK,z)
 def grandstand(c):

@@ -237,8 +237,14 @@ def bus():
     for x in(770,1530): d.rectangle((x-4,420,x+4,540),fill=H('#8E5A1C'))
     for k in range(5): d.rectangle((2240,424+k*24,2360,434+k*24),fill=H('#7A4E1E'))
     im.save(O+'bus_side.png')
-    im=Image.new('RGB',(1000,1000),H('#CF8D2A')); d=ImageDraw.Draw(im); d.rectangle((40,20,960,130),fill=nv); d.text((500,78),'07 DOWNTOWN',font=ImageFont.truetype(FB,84),fill=H('#F7D98A'),anchor='mm'); d.rounded_rectangle((50,150,950,530),26,fill=nv); d.rounded_rectangle((70,168,490,512),16,fill=H('#4680AC')); d.rounded_rectangle((510,168,930,512),16,fill=H('#4680AC'))
-    for x in (70,510): d.polygon([(x,320),(x+420,300),(x+420,372),(x,392)],fill=H('#6BA2CC')); d.line((x+80,505,x+230,350),fill=H('#1F2E5E'),width=12); d.line((x+205,420,x+262,300),fill=H('#1F2E5E'),width=24)
+    im=Image.fromarray(vgrad(1000,1000,[(0,'#C4872C'),(.46,'#B27828'),(.56,'#C08430'),(1,'#CF8D2A')]).clip(0,255).astype('uint8')); d=ImageDraw.Draw(im)   # nose: glass over the whole width up to the far edge, navy frame at the door side
+    d.rectangle((0,0,978,456),fill=nv); d.rectangle((0,18,935,118),fill=H('#1A1830')); d.text((440,70),'07 DOWNTOWN',font=ImageFont.truetype(FB,88),fill=H('#F7D98A'),anchor='mm')
+    g=Image.fromarray(vgrad(890,280,[(0,'#4F8CBC'),(.42,'#4680AC'),(.62,'#36648A'),(1,'#2C4E70')]).clip(0,255).astype('uint8')); e=ImageDraw.Draw(g); e.polygon([(0,112),(890,92),(890,150),(0,176)],fill=H('#6FB2DE'))
+    for x in(60,250,470,700): e.polygon([(x,0),(x+46,0),(x+20,280),(x-30,280)],fill=H('#5A98C6'))
+    rg=np.random.default_rng(4)
+    for k in range(150): x,y,q=rg.uniform(0,890),rg.uniform(186,274),rg.uniform(4,11); e.ellipse((x-q,y-q*1.3,x+q,y+q*1.3),fill=H(('#38668E','#406A9C','#2E5878')[k%3]))
+    im.paste(g,(0,132)); d.line((372,130,372,412),fill=nv,width=7)
+    for x in(60,430): d.line((x+20,420,x+190,250),fill=H('#232B62'),width=18); d.line((x+120,330,x+235,170),fill=H('#232B62'),width=34)
     im.save(O+'bus_front.png')
 def roads(): asphalt('road_night','#3A3560','#5A4A80',2); asphalt('road_day','#6A4A70','#9A6078',3); asphalt('walk_night','#6E6288','#7A6A90',4,streak=(40,40)); asphalt('walk_day','#94707E','#A87A86',6,streak=(40,40)); asphalt('metal','#5A6CAE','#6A78B8',9,streak=(3,60))
 def labels():
