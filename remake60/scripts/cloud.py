@@ -2,7 +2,7 @@
   python3 scripts/cloud.py plan            -> job matrix from cloud.json
   python3 scripts/cloud.py render A B OUT  -> frames A..B: Blender raw frames in 4 processes, 2-D stage, checks, retries, progress"""
 import sys,json,os,subprocess,time,glob,shutil,threading
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); C=json.load(open('cloud.json')); ST=json.load(open('blend/shots.json'))
+os.environ.pop('PWD',None); ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); C=json.load(open('cloud.json')); ST=json.load(open('blend/shots.json'))
 shot=lambda f:next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b)
 cost=lambda f:(lambda n:1.0 if n<22 or 40<=n<=51 else 1.4 if n<40 else 2.0)(shot(f))
 def split(F,n):
@@ -13,17 +13,18 @@ def split(F,n):
     return o
 if sys.argv[1]=='plan':
     print('matrix='+json.dumps({'include':[{'i':i,'a':p[0],'b':p[-1]} for i,p in enumerate(split(list(range(C['from'],C['to']+1)),C['jobs']))]})); print('name='+C['name']); sys.exit()
-A,B,OUT=int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; RAW=OUT+'_raw'; os.makedirs(RAW,exist_ok=True); os.makedirs(OUT,exist_ok=True); F=list(range(A,B+1)); X=F+([1059] if any(shot(f) in(50,51) for f in F) and 1059 not in F else [])   # the picture inside the eye
+A,B,OUT=int(sys.argv[2]),int(sys.argv[3]),os.path.abspath(sys.argv[4]); RAW=OUT+'_raw'; os.makedirs(RAW,exist_ok=True); os.makedirs(OUT,exist_ok=True); F=list(range(A,B+1)); X=F+([1059] if any(shot(f) in(50,51) for f in F) and 1059 not in F else [])   # the picture inside the eye
 t0=time.time(); have=lambda:{int(os.path.basename(p)[2:6]) for p in glob.glob(RAW+'/f_*.png') if os.path.getsize(p)>20000}
 def run(L):
     G={}
     for f in L: G.setdefault(shot(f),[]).append(f)
     for n,q in G.items():
         for i in range(0,len(q),40):   # batches: a break costs at most one of them
-            subprocess.run(['blender','-b','-t','1','-P','blend/render.py','--','--frames',','.join(map(str,q[i:i+40])),'--w',str(C['w']),'--spp',str(C['spp']),'--out',RAW],stdout=open(f'{RAW}/log_{L[0]}.txt','a'),stderr=subprocess.STDOUT)
+            subprocess.run(['blender','-b','-t','1','-P',ROOT+'/blend/render.py','--','--frames',','.join(map(str,q[i:i+40])),'--w',str(C['w']),'--spp',str(C['spp']),'--out',RAW],stdout=open(f'{RAW}/log_{L[0]}.txt','a'),stderr=subprocess.STDOUT)
 for attempt in range(3):
     L=[f for f in X if f not in have()]
     if not L: break
+    if attempt and not have(): break   # nothing at all came out: no use in trying again
     T=[threading.Thread(target=run,args=(p,)) for p in split(L,4) if p]; [t.start() for t in T]; last=0
     while any(t.is_alive() for t in T):
         time.sleep(5); d=len(have()); e=time.time()-t0

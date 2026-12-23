@@ -33,7 +33,12 @@ jobs:
         id: bl
         with: {path: ~/blender, key: blender-4.5.18}
       - if: steps.bl.outputs.cache-hit != 'true'
-        run: mkdir -p ~/blender && curl -fsSL --retry 5 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+        run: |   # blender.org sometimes refuses the runners: official mirrors next, the checksum is the one published by blender.org
+          n=blender-4.5.18-linux-x64.tar.xz; mkdir -p ~/blender
+          for u in https://download.blender.org/release https://mirrors.dotsrc.org/blender/release https://ftp.nluug.nl/pub/graphics/blender/release https://mirror.clarkson.edu/blender/release; do
+            curl -fsSL --retry 3 -o /tmp/$n $u/Blender4.5/$n && echo "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad  /tmp/$n" | sha256sum -c && break; rm -f /tmp/$n
+          done
+          tar xJf /tmp/$n -C ~/blender --strip-components=1
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 fonts-liberation > /dev/null
           pip install --break-system-packages -q numpy opencv-python-headless pillow

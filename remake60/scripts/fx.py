@@ -138,7 +138,7 @@ class Frame:
     def ring(s,f0,name):
         t=s.f-f0; p=s.P(name,f0)
         if p is None or not 0<=t<=2: return
-        r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.016*s.H))**2)*.95+np.exp(-(d/(.045*s.H))**2)*.45)*(1,.85,.4)[t])
+        r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.016*s.H))**2)*.95+np.exp(-(d/(.045*s.H))**2)*.45)*(1,.85,.0)[t])
     def shards2d(s,f0,x0=.5):
         t=s.f-f0
         if not 0<=t<=9: return
@@ -146,8 +146,18 @@ class Frame:
         for i in range(46):
             x=(x0+rg.normal()*.13)*s.W; vx=rg.normal()*.022; vy=-.030-rg.random()*.045; X=x+vx*t*s.W; Y=(1.0+vy*t+.0042*t*t)*H; a=rg.random()*6.28+t*.5; r=(.018+.040*rg.random())*H; k=.18+.22*rg.random(); d.polygon([(X+r*math.cos(a),Y+r*math.sin(a)),(X+r*k*math.cos(a+2.2),Y+r*k*math.sin(a+2.2)),(X+r*k*math.cos(a-2.2),Y+r*k*math.sin(a-2.2))],fill=((44,42,74),(92,90,130),(232,206,160))[i%3])
         s.im=np.asarray(im,np.float32)
-    def whitefloor(s,k,y0=.76):
-        l=s.im.mean(2); s.over((250,250,246),k*ss(y0,.95,s.yy)*ss(38,78,l)*(1-ss(60,120,s.im[...,0]-s.im[...,1])))
+    def flyoff(s,f0,name):
+        """the rival is out of the picture in one frame: purple streaks towards the upper right corner, light wave running away over the floor"""
+        t=s.f-f0; p=s.P(name,f0-1)
+        if p is None or not 0<=t<=2: return
+        W,H=s.W,s.H; rg=np.random.default_rng(3)
+        if t==0:
+            o=[]
+            for i in range(11): k=(i+rg.random()*.6)/11; a=np.array((p[0]+(.02+.10*rg.random())*W,p[1]-(.02+.10*k)*H)); o.append((np.array([a,(W*(1.02),H*(-.10+.40*k))]),(5+9*rg.random())*H/1080,.42+.2*rg.random()))
+            s.strokes(o,(150,128,214),mode='over')
+        y=(.775,.715,.690)[t]+.010*np.cos((s.xx/s.xx.max()-.5)*3); d=s.yy-y; s.add((255,246,250),(np.exp(-(d/.006)**2)*.85+np.exp(-(d/.020)**2)*.35)*(1,.75,.45)[t]*(.55+.45*np.cos((s.xx/s.xx.max()-.45)*2.4)))
+    def whitefloor(s,k,y0=.76,th=(38,78)):
+        l=s.im.mean(2); s.over((250,250,246),k*ss(y0,.95,s.yy)*ss(*th,l)*(1-ss(60,120,s.im[...,0]-s.im[...,1])))
     def floorwave(s,f0,name):
         t=s.f-f0; p=s.P(name,f0)
         if p is None or not 0<=t<=13: return
@@ -280,7 +290,8 @@ class Frame:
         if s.n==2 and f>=63: s.whitefloor(lerpk([(63,1),(64,.75),(65,.5),(70,.22),(77,0)],f),.80); s.sparks(s.P('hit') if 'hit' in s.pts else (.485*s.W,.40*s.H),max(0,f-63)+1,26,63,.16,.05,w=1.8)
         if 'paledust' in m: 
             a,b=m['paledust']
-            if a<=f<=b: s.whitefloor(1.,.70); s.shards2d(942,.52)
+            if a<=f<=b: s.whitefloor(lerpk([(a,1),(943,1),(944,.45),(946,.25)],f),.70,(82,125)); s.shards2d(942,.52)
+        if 'flyoff' in m: s.flyoff(*m['flyoff'])
         if 'ringwave' in m: s.ring(*m['ringwave'])
         if 'burst' in m: s.burst(*m['burst'])
         if 'sparklines' in m:
