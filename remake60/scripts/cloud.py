@@ -4,7 +4,7 @@
 import sys,json,os,subprocess,time,glob,shutil,threading
 os.environ.pop('PWD',None); ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); C=json.load(open('cloud.json')); ST=json.load(open('blend/shots.json'))
 shot=lambda f:next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b)
-cost=lambda f:(lambda n:1.0 if n<22 or 40<=n<=51 else 1.4 if n<40 else 2.0)(shot(f))
+cost=lambda f:(lambda n:2.8 if n in(63,64,72,73) else 2.1 if 23<=n<=31 or 34<=n<=36 or 53<=n<=62 else 1.4 if n in(22,32,33,51,52,65) or n>65 else 1.1 if n>8 else .75)(shot(f))   # measured on the runners
 def split(F,n):
     t=sum(map(cost,F)); o=[[]]; s=0
     for f in F:

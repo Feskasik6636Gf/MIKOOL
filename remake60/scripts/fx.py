@@ -303,7 +303,7 @@ class Frame:
             tail=[edge(ang-g),(tip[0]*W,tip[1]*H),edge(ang+g)]; o=.0042*H
             for poly,cl in((body,(22,16,24,255)),(tail,(22,16,24,255))): d.polygon(poly,fill=cl); d.line(poly+[poly[0]],fill=cl,width=int(2*o),joint='curve')
             for poly in(body,tail): d.polygon(poly,fill=(255,255,255,255))
-            L=full.split('|'); sz=b.get('fs',.066)*H*k; ft=ImageFont.truetype(FONT['comic'],int(sz)); lh=sz*1.10; y0=Y-lh*(len(L)-1)/2; left=len(shown)
+            L=full.split('|'); sz=b.get('fs',.0722)*H*k; ft=ImageFont.truetype(FONT['comic'],int(sz)); lh=sz*1.10; y0=Y-lh*(len(L)-1)/2; left=len(shown)
             if b.get('at_f'):   # every new letter lands big and settles in two frames
                 n=0
                 for i,l in enumerate(L):

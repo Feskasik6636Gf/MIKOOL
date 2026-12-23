@@ -1,3 +1,4 @@
+import os
 """Shots 52-73: sunset street, runaway bread truck, one finger."""
 import bpy, math, random
 from mathutils import Vector as V, Matrix, Euler
@@ -100,10 +101,20 @@ def flats(S,name,col,D,K,pts=((0,0),(1,0),(1,1),(0,1))):
         x0,y0,x1,y1=curve(K,f); e,d,r,u=S._v; t=math.tan(R(S._c['fov'])/2); p=e+(d+r*((x0-.5)*32/9*t)-u*((y1-.5)*2*t))*D; S.put(o,mat=Matrix(((r.x,d.x,u.x,p.x),(r.y,d.y,u.y,p.y),(r.z,d.z,u.z,p.z),(0,0,0,1)))); S.put(o,scale=((x1-x0)*32/9*t*D,1,(y1-y0)*2*t*D))
     S.late=getattr(S,'late',[])+[up]; return o
 def s52(S):
-    street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1123:33.0,1156:24.0},f,True); truck(S,lambda f:(TX,Y(f)))
+    street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1123:33.0,1156:24.0},f,True); truck(S,lambda f:(TX,Y(f))); widen(S,5.5)
     S.camera({1123:dict(P=lambda f:(TX,Y(f),1.55),az=33,el=-1,H=7.6,at=(.465,.475),fov=40,roll=0),1136:dict(H=7.0,at=(.455,.46)),1149:dict(H=5.4,at=(.44,.42),az=35),1156:dict(H=4.35,at=(.415,.41),az=37,roll=-4)}); S.meta=dict(mb=(-8,3,1143,1156))
+def widen(S,q):
+    """the far side of the street stands q metres further away"""
+    for o in S.A['col'].objects:
+        if o.name.startswith(('sky','road','sun')) or o.type!='MESH' and o.type!='FONT' and o.type!='EMPTY': continue
+        if o.parent: continue
+        if abs(o.location.x)>.5:
+            if o.location.x<-8.2: o.location.x-=q
+        elif o.type=='MESH' and len(o.data.vertices):
+            for v in o.data.vertices:
+                if v.co.x<-8.2: v.co.x-=q
 def s53(S):
-    street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1157:44,1186:30},f,True); t=truck(S,lambda f:(TX,Y(f))); S.on(lambda f:sun(S,.205,.27,.062) if not hasattr(S,'_sun') and f>=1160 else None)
+    street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1157:30,1186:16.5},f,True); t=truck(S,lambda f:(TX,Y(f)),yaw=2); flats(S,'sunhalf','#FFFBE8',62,{1157:(.193,.19,.228,.335),1161:(.203,.205,.237,.34),1165:(.213,.19,.247,.315),1168:(.222,.20,.252,.315),1171:(.19,.20,.215,.315),1175:(-.2,.2,-.17,.3)},[(0,0),(.55,.02),(.86,.18),(1,.42),(1,.62),(.86,.86),(.55,.98),(0,1)]); widen(S,5.5)
     S.camera({1157:dict(P=lambda f:(TX,Y(f)-2.5,1.55),az=6,el=0,H=3.3,at=(.51,.50),fov=36,roll=-2),1163:dict(H=3.25,at=(.50,.55),roll=-1),1169:dict(H=2.75,at=(.505,.60),roll=0),1174:dict(H=2.25,at=(.50,.70)),1180:dict(H=1.75,at=(.49,.86)),1186:dict(H=.98,at=(.485,1.14),az=4)}); S.meta=dict(mb=(0,3,1157,1186))
 def s54(S):
     street(S,lit=None,sky=PINK,fog=VFOG,trees=(30.5,57,78)); Y=lambda f:curve({1187:26,1205:17},f,True); truck(S,lambda f:(TX,Y(f)),spin=47,make=props.truck_side)
@@ -168,14 +179,14 @@ def s62(S):
     S.camera({1415:dict(P=G(0,0,az,o)[:2]+(1.50*KS,),az=az,el=0,H=1.78,at=(.50,.32),fov=36,roll=0),1427:dict(H=1.62,at=(.50,.34)),1430:dict(H=1.60,at=(.50,.37)),1441:dict(H=1.18,at=(.52,.40)),1447:dict(P=G(0,0,az,o)[:2]+(1.50*KS,),H=.92,at=(.70,.40)),1450:dict(P=G(-.26,0,az,o)[:2]+(1.45*KS,),H=.84,at=(.62,.44)),1456:dict(P=G(-.72,0,az,o)[:2]+(1.46*KS,),H=.62,at=(.46,.50),roll=2)}); S.meta={}; focus(S,HP,1.0)
 OLD=P(HS,eye='calm',mouth='line')
 def s63(S):
-    street(S,lit=None); az=92; o=(3.6,7.6); h=S.actor('old',{1457:P(OLD,BAGARM,pos=G(0,0,az,o),yaw=-16-az,head=(2,0,-6),hR=(-.44,-.32,1.205),eR=(-1,-.4,-1.6),sR='point',oR=((-.20,-.12,1),(0,-1,-.1))),1467:P(hR=(-.45,-.33,1.22),oR=((-.24,-.14,1),(0,-1,-.1)))}); h.facecam=0
+    street(S,lit=None); az=92; o=(3.6,7.6); h=S.actor('old',{1457:P(OLD,BAGARM,pos=G(0,0,az,o),yaw=-16-az,head=(2,0,-6),hR=(-.44,-.32,1.205),eR=(-1,-.4,-1.6),sR='point',oR=((-.50,-.12,1),(0,-1,-.1)),slimR=.80),1467:P(hR=(-.45,-.33,1.22),oR=((-.54,-.14,1),(0,-1,-.1)))}); h.facecam=0
     S.camera({1457:dict(P=lambda f:tuple(h.palm('R',(0,.05,0)).translation),az=az,el=10,H=.37,at=(.41,.62),fov=26,roll=0),1467:dict(H=.36,at=(.415,.61))}); S.meta={}; focus(S,lambda f:tuple(h.palm('R').translation),1.0)
 def legs(S,o_,az,xs,**k): pass
 def s64(S):
     street(S,lit=None); az=90; o=(-1.6,4.8)
     def of(f):
         x=curve({1468:-.10,1480:.0,1487:.03,1499:.03},f); q=P(OLD,BAGARM,pos=G(0,0,az,o),yaw=-10-az,hR=(-.24,-.05,.80))
-        a=curve({1468:(-.10,-.02,0),1474:(-.06,-.05,0),1480:(-.10,-.08,0)},f); b=curve({1468:(.04,.28,0),1472:(.03,.26,.03),1477:(.12,.12,.22),1481:(.20,.04,.24),1485:(.24,-.02,.03),1487:(.24,-.04,0)},f); q['fR']=a+(0,-6); q['fL']=b+(curve({1468:20,1474:10,1481:-6,1487:0},f),8); q['hip']=(curve({1468:-.16,1480:-.02,1487:.07},f),.08,-.08+.02*math.sin(f*.3)); return q
+        a=curve({1468:(-.10,-.02,0),1474:(-.06,-.05,0),1480:(-.10,-.08,0)},f); b=curve({1468:(-.22,.28,0),1472:(-.13,.26,.0),1475:(-.03,.20,.10),1478:(.08,.10,.21),1481:(.17,.03,.22),1485:(.24,-.02,.03),1487:(.24,-.04,0)},f); q['fR']=a+(0,-6); q['fL']=b+(curve({1468:20,1474:10,1481:-6,1487:0},f),8); q['hip']=(curve({1468:-.16,1480:-.02,1487:.07},f),.08,-.08+.02*math.sin(f*.3)); return q
     S.actor('old',fn=of); S.actor('hero',{1468:P(HS,pos=G(.76,.24,az,o),yaw=-62-az,fL=(.10,-.30,0,0,6),fR=(-.10,.30,0,10,-6))})
     S.camera({1468:dict(P=G(0,0,az,o)[:2]+(.0*KS,),az=az,el=0,H=.82,at=(.45,.80),fov=30,roll=0),1480:dict(H=.68,at=(.46,.78)),1499:dict(H=.64,at=(.46,.77))}); S.meta=dict(ripple=[(1469,'f1'),(1486,'f2')]); S.on(lambda f:(S.track('f1',G(-.10,0,az,o)),S.track('f2',G(.2,0,az,o)))); focus(S,G(0,0,az,o)[:2]+(.2*KS,),1.0)
 def nohead(h):
@@ -244,18 +255,18 @@ def s69(S):
     bag_seen(S,q,{1642:(.715,1.02,.40,18),1645:(.715,1.05,.40,18),1660:(.735,1.15,.40,18),1680:(.76,1.36,.40,18)},.22,bread=False)
     h=S.actor('hero',fn=lambda f:P(HS,pos=G(curve({1642:.55,1651:.62,1687:.66},f),.35,az,o),yaw=-24-az,head=(8,0,0),mouth='talk' if f<1650 else 'line',hip=(0,0,curve({1642:-.24,1649:-.10,1656:.12},f))))
     S.camera({1642:dict(P=lambda f:tuple(q.pt('head',(0,.05,0))),az=az,el=5,H=.66,at=(.345,.86),fov=27,roll=0),1660:dict(H=.63,at=(.35,.88)),1687:dict(H=.60,at=(.345,.89))}); S.meta=dict(bubble=dict(t=[(1642,"YOU DIDN'T RUN.")],a=1638,b=1687,at=(.622,.225),size=(.168,.118),tail=(.51,.44),italic=1,at_f=[1642,1643,1645,1645,1647,1649,1651,1653,1655,1658,1659,1660,1662,1666,1670])); focus(S,lambda f:tuple(q.pt('head')),1.0)
-def jar_seen(S,h,K,L,fing=True):
+def jar_seen(S,h,K,L,fing=True,sq=1.0):
     """jar held by the hero: K {f:(x of the middle, y of the bottom, height)} in the picture, L {f:(right, up, tilt)} of the lid in jar heights"""
     j,l=props.jar(S.col); m=props.Mesh(); hm=T('jf','#2C2634','#8E86B8'); [m.ball((0,0,.028*i),(.020,.026,.0135),hm,14) for i in range(3)]; fo=m.obj('jfing',S.col,None,.0035)
     def up(f):
-        x,y,hh=curve(K,f); e,d,r,u=S._v; z=S.proj(h.pt('chest',(0,.12,0)))[2]-.33*KS; H=2*z*math.tan(R(S._c['fov'])/2); k=hh*H/.27; p=e+d*z+r*((x-.5)*H*16/9)-u*((y-.5)*H); m0=Matrix.Translation(p)@facing(S); S.put(j,mat=m0); S.put(j,scale=k)
-        a,b,t=curve(L,f); S.put(l,mat=Matrix.Translation(V((a*.27,0,.258+b*.27)))@Matrix.Rotation(R(t),4,'Y')); S.LP=m0@V(((a*.27-.045)*k,-.02*k,(.285+b*.27)*k)); S.put(fo,mat=m0@Matrix.Translation(V((-.094,-.035,.115))*k)@Matrix.Rotation(R(-14),4,'Y')); S.put(fo,scale=k)
+        x,y,hh=curve(K,f); e,d,r,u=S._v; z=S.proj(h.pt('chest',(0,.12,0)))[2]-.33*KS; H=2*z*math.tan(R(S._c['fov'])/2); k=hh*H/.27; p=e+d*z+r*((x-.5)*H*16/9)-u*((y-.5)*H); m0=Matrix.Translation(p)@facing(S); S.put(j,mat=m0); S.put(j,scale=(k,k,k*sq))
+        a,b,t=curve(L,f); S.put(l,mat=Matrix.Translation(V((a*.27,0,.258+b*.27)))@Matrix.Rotation(R(t),4,'Y')); S.LP=m0@V(((a*.27-.045)*k,-.02*k,(.285+b*.27)*k*sq)); S.put(fo,mat=m0@Matrix.Translation(V((-.094,-.035,.115))*k)@Matrix.Rotation(R(-14),4,'Y')); S.put(fo,scale=k)
     S.late=getattr(S,'late',[])+[up]; return j,l
 def s70(S):
     street(S,lit=None); az=90; o=(-2.5,7.0); JP=V(G(.24,-.30,az,o)[:2]+(.70*KS,))
     h=S.actor('hero',{1688:P(HS,pos=G(.24,.10,az,o),yaw=-12-az,hL=(.12,-.20,.92),eL=(1,.6,-.4),hR=(-.26,-.06,.70),chest=(0,0,4)),1700:P(hip=(0,0,-.02))})
     q=S.actor('old',fn=lambda f:P(OLD,BAGARM,pos=G(-.46,.0,az,o),yaw=74-az,head=(0,0,curve({1688:-20,1712:-26},f)),hL=('c',.14,-.34,.62),hR=(-.30,-.40,1.0),eR=(-.4,.2,-1),sR='open',oR=((-.2,-1,-.35),(-.2,-.3,1)))); q.facecam=0; bag_seen(S,q,{1688:(.42,.655,.36,25),1690:(.42,.66,.36,25),1698:(.432,.685,.38,25),1705:(.44,.775,.40,25),1715:(.485,.92,.44,25),1725:(.50,1.05,.46,25),1730:(.50,1.10,.46,25)},.05)
-    jar_seen(S,h,{1688:(.788,1.0,.51),1690:(.780,.99,.49),1694:(.70,.985,.52),1698:(.655,.98,.55),1701:(.63,1.0,.575),1705:(.62,1.03,.62),1710:(.625,1.10,.64),1715:(.63,1.17,.665),1720:(.637,1.27,.67),1725:(.64,1.35,.67),1730:(.64,1.385,.67)},{1717:(0,0,0),1720:(-.08,.10,-8),1725:(-.20,.36,-15),1730:(-.21,.40,-8)})
+    jar_seen(S,h,{1688:(.797,.995,.50),1690:(.780,.97,.50),1694:(.70,.965,.54),1698:(.65,.965,.575),1701:(.622,.975,.59),1705:(.617,.995,.61),1709:(.621,1.045,.63),1713:(.625,1.115,.655),1717:(.632,1.185,.665),1719:(.635,1.195,.665),1722:(.645,1.235,.665),1725:(.650,1.300,.665),1730:(.646,1.305,.665)},{1719:(0,0,0),1720:(-.04,.10,-5),1722:(-.13,.33,-9),1725:(-.24,.49,-13),1730:(-.25,.49,-11)},sq=.86)
     S.camera({1688:dict(P=tuple(JP+V((0,0,.13))),az=az,el=9,H=.62,at=(.79,.72),fov=14,roll=0),1696:dict(H=.60,at=(.70,.70)),1705:dict(H=.53,at=(.63,.69)),1713:dict(H=.48,at=(.64,.75)),1722:dict(H=.45,at=(.655,.85)),1730:dict(H=.44,at=(.655,.90))}); S.meta={}; focus(S,lambda f:tuple(h.pt('chest')),1.0)
 def s71(S):
     street(S,lit=None,left=False); az=90; o=(-4.0,6.8); truck(S,lambda f:(TX,TY+.70),bob=0,spin=0)
