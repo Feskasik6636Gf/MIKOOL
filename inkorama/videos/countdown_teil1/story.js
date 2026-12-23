@@ -111,5 +111,7 @@ export default function(vo){
     {id:'schuelerin',start:S0(25),set:'klasse',dof:4,cam:[{t:0,pos:[-1.9,1.35,.6],at:[-1.0,1.15,-1.4],fov:40},{t:2,pos:[-1.8,1.33,.45],at:[-1.0,1.16,-1.4],fov:40}],
       actors:[{id:'girl',pos:[-.95,-1.45],act:[{t:0,pose:'think',face:'flat',yaw:-.3,prop:count([[W(25,'drei'),'3 Wochen']])}]},du([-2.0,-.75],[{t:0,pose:'idle',back:true,face:'flat'}])],sfx:[{t:W(25,'drei')-L(25),n:'pop'}]}
   ];
+  // Schnitt genau auf ein Bild legen, sonst wird die Zeit im Shot minimal negativ
+  for(const s of shots)s.start=Math.max(0,Math.floor(s.start*25)/25-.002);
   return {title:'Countdown 1', dur:END, lines:vo.lines, cast, sets:{klasse}, props, shots};
 }
