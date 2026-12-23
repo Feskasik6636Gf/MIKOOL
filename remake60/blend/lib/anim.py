@@ -90,7 +90,7 @@ class Shot:
         c=bpy.data.cameras.new('CAM'); o=bpy.data.objects.new('CAM',c); s.col.objects.link(o); c.sensor_width=36; c.clip_start=.05; c.clip_end=800; bpy.context.scene.camera=o; s.cam_o=o
     def actor(s,kind,keys=None,fn=None,name=None,shadow=True,rim='shot',ground=0.0,k=None):
         """keys {frame: pose} or fn(f)->pose"""
-        a=Actor(kind,name,rim=getattr(s,'rim',None) if rim=='shot' else rim); a.keys=keys; a.fn=fn; k and (setattr(a,'k',k),setattr(a.arm,'scale',(k,)*3)); a.ground=ground; a.blob=blob(a.name+'_sh',s.col,.42*a.k) if shadow else None; s.act.append(a); return a
+        k=k or getattr(s,'ks',None); a=Actor(kind,name,rim=getattr(s,'rim',None) if rim=='shot' else rim); a.keys=keys; a.fn=fn; k=k and k*a.k; k and (setattr(a,'k',k),setattr(a.arm,'scale',(k,)*3)); a.ground=ground; a.blob=blob(a.name+'_sh',s.col,.42*a.k) if shadow else None; s.act.append(a); return a
     def on(s,fn): s.ups.append(fn); return fn
     def camera(s,K,lin=False):
         """K {frame: dict(P=(x,y,z) or fn(f), az, el, H, at=(x,y), fov=vertical deg, roll)}; values carry over"""
