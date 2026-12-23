@@ -1,0 +1,9 @@
+{
+ "name": "final_60s",
+ "frames": "render/final/f",
+ "fps": 30,
+ "audio": "audio/ref_full.wav",
+ "reference": "ref/ref_60s.mp4",
+ "crf": 16,
+ "out": "out"
+}

@@ -1,5 +1,6 @@
 """Cel materials. Everything is emission with the light step computed in the shader: no light sampling, no noise."""
-import bpy, math
+import bpy, math, json, os
+_P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..","style_preset.json")))
 def lin(h,a=1.0):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return tuple((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for x in c)+(a,)
@@ -32,7 +33,7 @@ def set_light(d=None,tint=None,glow=None):
         for i in range(3): n['GPOS'].inputs[i].default_value=p[i]
         n['GCOL'].outputs[0].default_value=lin(c); n['GR'].outputs[0].default_value=r; n['GK'].outputs[0].default_value=k
 CAM=False   # True while characters are built: their light, shine and contour lines follow the camera
-def set_cam(d,r,u,key=None,ld=(-.62,.55,.38)):
+def set_cam(d,r,u,key=None,ld=tuple(_P['light']['character_dir'])):
     """camera forward/right/up -> light from the upper left of the picture"""
     n=bpy.data.node_groups['SHOT_LIGHT'].nodes; v=[r[i]*ld[0]-d[i]*ld[1]+u[i]*ld[2] for i in range(3)]; l=math.sqrt(sum(x*x for x in v))
     for nm,w in(('CDIR',[x/l for x in v]),('CRIGHT',r),('CUP',u)):
@@ -48,7 +49,7 @@ def _arc(nt,geo,lg,src,col,r0,r1,a0,a1,k,fade=None):
     f=m('MULTIPLY',m('MULTIPLY',st(rad,r0,.018),st(rad,r1,.018,-1)),m('MULTIPLY',st(an,-h,.05),st(an,h,.05,-1)))
     if fade: f=m('MULTIPLY',f,m('ADD',m('MULTIPLY',an,fade/h),1-abs(fade),True))
     x=_n(nt,'ShaderNodeMix',data_type='RGBA'); L(m('MULTIPLY',f,k),x.inputs['Factor']); L(src,x.inputs[6]); x.inputs[7].default_value=lin(col); return x.outputs[2]
-def toon(name,col,shade='#B08FC4',hl=0.0,thr=-.05,tint=True,tex=None,arcs=()):
+def toon(name,col,shade='#B08FC4',hl=0.0,thr=_P['light']['shade_step'],tint=True,tex=None,arcs=()):
     """col: base hex; shade: multiply colour of the shadow step; hl: strength of the narrow highlight step."""
     m=bpy.data.materials.get(name)
     if m: return m

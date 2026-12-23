@@ -1,4 +1,127 @@
 {
+ "about": "Style of the film. Change a value here and render again: the scripts read this file. Colours of characters: skin, top (clothes), sh (tint of the shade), leg, shoe, eye, mouth, line (seams), string, hatc (hat), hatd (cuff); k is the height, hs the size of the head.",
+ "characters": {
+  "hero": {
+   "k": 1.0,
+   "hs": 0.74,
+   "skin": "#26232E",
+   "top": "#DB1B27",
+   "sh": "#B2949C",
+   "leg": "#24222E",
+   "shoe": "#F6F3EE",
+   "mark": "#D8202A",
+   "eye": "#F7E8B8",
+   "mouth": "#F3E2B4",
+   "cut": "hoodie",
+   "line": "#8E0F1B",
+   "string": "#FFF4E6",
+   "hat": "beanie",
+   "hatc": "#CE1722",
+   "hatd": "#A30F1C",
+   "w": 1.0
+  },
+  "rival": {
+   "k": 1.22,
+   "hs": 0.83,
+   "skin": "#312A36",
+   "top": "#812DDB",
+   "sh": "#B5A0C6",
+   "leg": "#24222E",
+   "shoe": "#EEF6F2",
+   "fs": 0.86,
+   "mark": "#7C4BE0",
+   "eye": "#B6FBEB",
+   "mouth": "#C6FCF0",
+   "cut": "hoodie",
+   "line": "#4E1C98",
+   "string": "#F4F0FF",
+   "hat": "spikes",
+   "w": 1.02
+  },
+  "kid": {
+   "k": 0.68,
+   "hs": 0.98,
+   "skin": "#372C3E",
+   "top": "#F6C354",
+   "sh": "#CF9A86",
+   "leg": "#3B3852",
+   "shoe": "#FBF7F0",
+   "mark": "#2F8F96",
+   "eye": "#FFF8E6",
+   "mouth": "#CFC6DA",
+   "cut": "chevron",
+   "line": "#9A5F2C",
+   "hat": "helmet",
+   "w": 0.9
+  },
+  "old": {
+   "k": 0.8,
+   "hs": 0.95,
+   "skin": "#3A2D40",
+   "top": "#EFE0B8",
+   "sh": "#C9B4B0",
+   "leg": "#3B3748",
+   "shoe": "#25746C",
+   "mark": "#E8D9A0",
+   "eye": "#F5E8D0",
+   "mouth": "#FFFFFF",
+   "cut": "tunic",
+   "line": "#A98E6C",
+   "hat": "tufts",
+   "w": 0.98
+  },
+  "woman": {
+   "k": 0.9,
+   "hs": 0.8,
+   "skin": "#372C3E",
+   "top": "#9A6394",
+   "sh": "#B6A0B8",
+   "leg": "#3A3550",
+   "shoe": "#F6EFE8",
+   "mark": "#C9B8C8",
+   "eye": "#FFF6E6",
+   "mouth": "#CFC6DA",
+   "cut": "plain",
+   "line": "#5E3A66",
+   "hat": "pony",
+   "w": 0.92
+  },
+  "man": {
+   "k": 0.98,
+   "hs": 0.78,
+   "skin": "#372C3E",
+   "top": "#4E88A6",
+   "sh": "#A8A4BC",
+   "leg": "#3A3754",
+   "shoe": "#F6EFE8",
+   "mark": "#C9B8C8",
+   "eye": "#FFF6E6",
+   "mouth": "#CFC6DA",
+   "cut": "band",
+   "line": "#2C5470",
+   "hat": "cap",
+   "w": 0.98
+  }
+ },
+ "light": {
+  "character_dir": [
+   -0.62,
+   0.55,
+   0.38
+  ],
+  "character_dir_help": "from the picture: right, towards the lens, up",
+  "shade_step": -0.05
+ },
+ "outline": {
+  "character": 0.0092,
+  "crowd": 0.013
+ },
+ "render": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "samples": 10
+ },
  "post": {
   "haze_color": [
    213,

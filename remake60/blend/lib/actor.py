@@ -20,6 +20,8 @@ SPEC=dict(
 )
 for i,(n,t,h,hc) in enumerate((('c0','#E8622E','beret','#C8452A'),('c1','#F2B02E','none',''),('c2','#9068DE','beret','#B84458'),('c3','#1FBF9C','band','#22C7A4'),('c4','#F8748E','strip','#EDBE58'),('c5','#EE8A28','none',''),('c6','#4490E4','bandb','#4FA0F0'))):
     SPEC[n]=dict(k=.94,hs=1.12,skin='#2A2833',top=t,sh='#C2A8C0',leg='#2A2838',shoe='#FFF6E8',mark=t,eye='#FFF3D0',mouth='#FFF3D0',cut='zip' if n in('c3','c6') else 'crowd',line='#5A2A40',string='#FFE9C0',hat=h,hatc=hc,hatd=hc,w=.86,round=True)
+_P=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','style_preset.json')))   # the style file has the last word
+for _k,_v in _P.get('characters',{}).items(): SPEC[_k]=dict(SPEC.get(_k,{}),**_v)
 EYES=dict(calm=(.041,.002,.021,.20),open=(.040,.016,.026,.05),wide=(.040,.034,.036,0),half=(.040,.001,.013,.10),angry=(.046,.004,.028,.48),sad=(.040,.006,.024,-.28),closed=('arc',.036,.0045,.012),happy=('arc',.034,.0050,-.018),squeeze=('chev',.038,.020,.0060),blink=('arc',.036,.0035,.004))
 MOUTH=dict(line=(.017,.0028,-.10,0),smirk=(.026,.0042,.16,.006),smile=(.034,.0048,0,.020),frown=(.026,.0040,0,-.012),open=(.026,.018,.05,.004),oh=(.014,.020,0,0),grit=(.056,.0115,0,0),yell=(.058,.036,.06,.004),talk=(.024,.014,-.05,0))
 FACE=('eyL','eyR','brL','brR','mth','erL','erR','fac','bb')   # face details: every one slides over the head on its own
@@ -80,7 +82,7 @@ class Actor:
         v,f=sellipsoid(s.H0,[s.r0*c['hs']]*3,1,1,40,24); B.add(v,f,M['skin'],'head')
         for sd,g in(('L',1),('R',-1)): s.arm_mesh(B,D,sd,g,gaunt); s.leg_mesh(B,D,sd,g)
         s.costume(B,D); s.headgear(B,D)
-        s.body=B.build(n+'_body',s.arm,s.col); s.detail=D.build(n+'_detail',s.arm,s.col); s.ot=(.0092 if not c.get('round') else .0130)/(s.k**.5); toon.outline(s.body,s.ot); s.addrim(s.body)
+        s.body=B.build(n+'_body',s.arm,s.col); s.detail=D.build(n+'_detail',s.arm,s.col); s.ot=(_P['outline']['character'] if not c.get('round') else _P['outline']['crowd'])/(s.k**.5); toon.outline(s.body,s.ot); s.addrim(s.body)
         s.hands(); s.face()
         Actor.count=getattr(Actor,'count',0)%40+1; s.index=Actor.count
         for o in s.col.objects: o.pass_index=s.index
