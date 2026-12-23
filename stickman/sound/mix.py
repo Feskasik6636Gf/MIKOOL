@@ -24,7 +24,10 @@ def hit(n,k=0,L=.6,pitch=1,lp=0,hp=0,fade=.5):
     if hp:y=filt(y,'high',hp)
     m=int(len(y)*fade);y[-m:]*=np.linspace(1,0,m)**1.5;y[:96]*=np.linspace(0,1,96);return y/(abs(y).max()+1e-9)
 def seg(n,a,L,lp=0,hp=0,fi=.05,fo=.1,pitch=1):
-    x=src(n);y=x[int(a*SR):int((a+L*pitch)*SR)].copy()
+    x=src(n);T_=len(x)/SR
+    if a+L*pitch>T_:a=a%max(.01,T_-L*pitch) if T_>L*pitch else 0   # a short recording: start somewhere that fits
+    if L*pitch>T_:x=np.tile(x,int(L*pitch/T_)+2)
+    y=x[int(a*SR):int((a+L*pitch)*SR)].copy()
     if pitch!=1:y=np.interp(np.arange(0,len(y)-1,pitch),np.arange(len(y)),y)
     if lp:y=filt(y,'low',lp)
     if hp:y=filt(y,'high',hp)
@@ -124,5 +127,5 @@ pk=10**(-1.7/20)   # only the effects give way where the sum would go over, the 
 a=np.maximum(pk-abs(vo),.02);need=np.minimum(1,a/np.maximum(abs(mix).max(0),1e-9));need=minimum_filter1d(need,int(.005*SR));sm=np.hanning(int(.004*SR));sm/=sm.sum();mix*=np.minimum(fftconvolve(need,sm,'same'),1);out=mix+vo
 pf=np.maximum(fftconvolve((mix**2).mean(0),w,'same'),1e-12);gap=10*np.log10(pv/pf)[talk]
 print('voice LUFS, peak',L0,vp,'| film LUFS, true peak',lufs(out),'| voice over effects while speaking, dB: median %.1f, worst 5%% %.1f, min %.1f'%(np.median(gap),np.percentile(gap,5),gap.min()),'| effects held back in %.2f%% of samples'%((need<.999).mean()*100))
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-c:a','pcm_s16le',here+'/mix.wav'],input=out.T.astype(np.float32).tobytes(),check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-c:a','flac','-sample_fmt','s16',here+'/mix.flac'],input=out.T.astype(np.float32).tobytes(),check=True)
 json.dump(sorted(log),open(here+'/cues.json','w'));print(len(log),'named cues',sorted(used))
