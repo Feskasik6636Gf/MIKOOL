@@ -45,7 +45,7 @@ def build(walls=(1,1,1),stand=True,shops=True,lot=True,stop=True,front=()):
         m=Mesh(); m.box((2,4.35,.004),(20,.08,.004),emit('ln_w','#A79CCB')); [m.box((x,6.8,.004),(.10,4.8,.004),emit('ln_o','#9A8684')) for x in(-8.82,-5.21,-1.61,2.0,5.6,9.2)]; m.obj('lotlines',c,recalc=False); far_crowd(c)
     if stop: A['stop']=busstop(c)
     A['walls']=[wall(c,x,i) if walls[i] else None for i,x in enumerate(WX)]
-    if stand: A['stand']=grandstand(c)
+    if stand: A['stand']=endzone(c) if stand=='sign' else grandstand(c)
     for x,y in front: bollard(c,x,y)
     sky(c); toon.set_light((-.35,-.75,.55),'#DCD2F6'); toon.set_fog('#2A2458',30,150,.45); return A
 def sky(c,col='#120E2C'):
@@ -53,17 +53,19 @@ def sky(c,col='#120E2C'):
     for _ in range(140): a=rd.random()*6.28; e=rd.uniform(.25,1.3); p=V((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)))*260; u=p.orthogonal().normalized()*rd.uniform(.25,.5); w=u.cross(p.normalized()); n=len(vs); vs+=[p-u,p-w,p+u,p+w]; fs.append((n,n+1,n+2,n+3))
     me=bpy.data.meshes.new('st'); me.from_pydata(vs,[],fs); me.materials.append(emit('star','#DCE4FF',fogged=False)); c.objects.link(bpy.data.objects.new('stars_n',me))
 def far_crowd(c):
-    """pieces of the arena bowl behind the lot and the stand"""
-    g=empty('bowl',c); g.location=(25,-14,0); cm=arena.crowd_mat() if 'crowd' not in bpy.data.materials else bpy.data.materials['crowd']; nu=128*arena.SEAT*.62
-    for i in range(3):
-        r0,z0=38.6+2.3*i,7.7+2.15*i
-        for j,(a0,a1) in enumerate(((38,81),(82,111-1.5*i))): L=2*math.pi*r0*(a1-a0)/360; o=arena.grid(f'fb{i}{j}',[(r0,z0),(r0+2.1,z0+2.0)],cm,c,n=24,u=-L/nu/1.7,a0=a0,a1=a1,v=[.21*i,.21*i+2.9/(arena.SEAT*.5625*1.05)/64]); o.parent=g
-        o=arena.grid(f'ff{i}',[(r0+2.1,z0+2.0),(r0+2.3,z0+2.2)],emit('fas_n','#221E48'),c,n=24,a0=38,a1=111-1.5*i); o.parent=g
-    o=arena.grid('ff9',[(38.5,0),(38.5,7.7)],emit('fas_w','#3E3868'),c,n=24,a0=38,a1=110); o.parent=g
-    for a,w in((106,2.2),(98,1.2),(88,3.0),(74,4)): m=Mesh(); m.box((0,0,0),(w,.2,.24),emit('cyb','#57C4E8')); o=m.obj('ffl',c,g); t=math.radians(a); o.location=(38.3*math.cos(t),38.3*math.sin(t),7.4); o.rotation_euler[2]=t-math.pi/2
+    """balcony of the arena behind the lot: twelve steps with two rows of people each, the ring and its stepped end are fitted to the reference"""
+    g=empty('bowl',c); g.location=(41.5,-36.5,0); cm=arena.tex_mat('crowd_near','crowd_near.png',.30,'#5F86F2',1.3); dk=emit('fas_n','#1A1838')
+    for i in range(12):
+        r0,z0=56.55+.49*i,4.6+.78*i; a0,a1=62,119.5-.165*i; L=2*math.pi*r0*(a1-a0)/360; o=arena.grid(f'fb{i}',[(r0,z0),(r0+.10,z0+.74)],cm,c,n=30,u=-L/(64*.40),a0=a0,a1=a1,v=[(2*i%8)/8,(2*i%8+2)/8]); o.parent=g
+        o=arena.grid(f'ff{i}',[(r0+.55,z0-.05),(r0,z0-.05),(r0,z0)],dk,c,n=30,a0=a0,a1=a1); o.parent=g
+def endzone(c):
+    """sign of the grandstand as it stands during the run through the walls"""
+    e=empty('endzone',c); m=Mesh(); bk=T('st_bk','#51467A','#8A80BC'); sg=T('st_sg','#1B1C42','#8A80BC'); cy=emit('cyb','#57C4E8'); og=emit('st_o','#F2B048')
+    m.box((23.5,9.75,2.1),(14.2,.3,4.2),bk); [m.box((x,9.56,4.26),(1.5,.10,.17),cy) for x in(17.2,18.95,20.7,22.45)]; m.box((20.55,9.42,2.62),(8.3,.10,1.62),sg); [m.box((x,9.5,4.1),(.10,.10,.5),og) for x in(18.08,19.83,21.58,23.6)]
+    m.obj('endzone_m',c,e); t=text('END ZONE   07',1.52,emit('bs_t','#FFF2C0',1.1),c,(20.5,9.36,2.68),(R(90),0,0)); t.parent=e; return e
 def busstop(c):
     """shelter 4.9 x 2.1 m measured on the original, open to -Y, a glass partition in the middle breaks; origin: middle of the back wall on the ground"""
-    e=empty('busstop',c); e.location=(-9.80,4.39,0); m=Mesh(); bl=T('bs_f','#1B3E72','#8E86C8'); dk=T('bs_k','#1D2C5C','#8E86C8'); wd=T('bs_w','#8A5248','#9A84B0'); gl=T('bs_g','#22548A','#8E86C8'); gs=emit('bs_gs','#4A7FB4'); sd=T('bs_s','#3A7CA4','#8E86C8'); rf=T('bs_rf','#2A5096','#8E86C8'); cy=emit('bs_c','#8FF0FF',1.1); X=2.45
+    e=empty('busstop',c); e.location=(-9.80,4.39,0); m=Mesh(); bl=T('bs_f','#1B3E72','#8E86C8'); dk=T('bs_k','#1D2C5C','#8E86C8'); wd=T('bs_w','#8A5248','#9A84B0'); gl=emit('bs_gl2','#234C7C'); gs=emit('bs_gs','#4A7FB4'); sd=T('bs_s','#3A7CA4','#8E86C8'); rf=emit('bs_rf2','#4776DA'); cy=emit('bs_c','#8FF0FF',1.1); X=2.45
     m.box((-.20,-.60,3.72),(6.12,2.90,.32),rf); rb=emit('bs_r','#2B4FA6'); [m.box((-3.0+k*.45,-.60,3.555),(.05,2.8,.03),rb) for k in range(13)]
     m.box((0,.05,1.78),(2*X,.10,3.56),gl); m.box((X+.12,-.06,1.78),(.23,.22,3.56),dk); m.box((X+.24,.42,1.78),(.04,1.10,3.56),sd); m.box((-X-.05,-.06,1.78),(.12,.14,3.56),dk)
     m.box((0,-.52,.88),(2*X-.02,.54,.17),wd); [m.box((x,-.50,.40),(.11,.42,.80),bl) for x in(-1.3,1.95)]
@@ -72,7 +74,7 @@ def busstop(c):
     for (a,b,k) in(((.22,.80),(.92,.86),'#2F8F96'),((.22,.80),(.88,.70),'#C8433E'),((.22,.80),(.78,.58),'#2F6F96')): m.cyl(q(*a),q(*b),.024,emit('bs'+k,k),6)
     for k in range(6): m.box(q(.60,.46-.055*k),(.73,.006,.042),emit('ps_ln','#2A1F48'))
     m.quad((-2.21,-.014,1.22),(-.90,-.014,1.22),(-.90,-.014,3.12),(-2.21,-.014,3.12),emit('bs_or','#F6A42E')); m.box((-2.98,-1.99,3.49),(.46,.09,.10),cy); m.box((2.62,-1.99,3.49),(.46,.09,.10),cy); m.obj('bs_body',c,e); t=text('07',1.0,emit('ps_ln','#2A1F48'),c,(-1.555,-.03,2.18),(R(90),0,0)); t.parent=e
-    s=Mesh(); s.box((-.085,-2.055,3.825),(5.09,.14,.81),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e); t=text('07   BUS STOP',.93,emit('bs_t','#FFF2C0',1.1),c,(-.10,-2.133,3.815),(R(90),0,0)); t.parent=e
+    s=Mesh(); s.box((-.085,-2.055,3.825),(5.09,.14,.81),emit('bs_sg2','#2650A4')); s.obj('bs_sign',c,e); t=text('07   BUS STOP',.93,emit('bs_t','#FFF2C0',1.1),c,(-.10,-2.133,3.815),(R(90),0,0)); t.parent=e
     p,q_=V((-9.80,1.13,0)),V((-9.53,4.24,0)); d=(q_-p).normalized(); L=(q_-p).length; g=Mesh(); g.box((L/2,0,1.72),(L,.05,3.44),T('bs_g2','#25608F','#8E86C8')); g.box((.05,0,1.72),(.12,.14,3.44),dk); g.box((L/2+.1,-.028,3.13),(L-.35,.012,.42),emit('bs_g3','#3F6A9C'))
     [g.box((.86+.235*k,-.035,2.23),(.075,.012,.80),cy,Matrix.Rotation(R(-31),3,'Y')) for k in range(3)]; g.box((1.43,-.035,1.565),(2.58,.012,.10),cy,Matrix.Rotation(R(-2.4),3,'Y')); A=g.obj('bs_glass',c); A.location=p; A.rotation_euler[2]=math.atan2(d.y,d.x)
     return {'e':e,'glass':A,'pane':(p,q_)}
@@ -91,9 +93,9 @@ def wall(c,x,i,h=6.03,th=.41,hole=(2.2,1.55)):
     for g in(1,-1): m.box((g*(th*.46+.012),4.91,1.98),(.02,.86,.11),ln); m.box((g*(th*.46+.012),4.91,H-.38),(.02,.86,.17),ln)
     m.box((0,4.46,H-.38),(th*.92,.02,.17),ln)
     if i==0:   # the first wall goes on to the back of the lot, with a gate of orange lights
-        m.box((0,7.6,2.3),(th*.7,4.5,4.6),T('wall_k0','#4A4478','#7A70A8')); [m.box((g*(th*.35+.012),7.5,1.98),(.02,4.2,.11),ln) for g in(1,-1)]
+        m.box((.92,18.4,2.8),(1.26,17.0,5.6),T('wall_k0','#4A4478','#7A70A8')); m.box((.28,18.4,1.98),(.02,17.0,.11),ln); m.box((.28,13.0,4.97),(.02,.55,.14),emit('cyb','#57C4E8'))   # long wall of the arena
         for k in range(12):
-            for g in(1,-1): z=.28+.50*k; X=g*(th*.46+.012); m.quad((X,5.12,z-.13),(X,5.30,z-.02),(X,5.30,z+.20),(X,5.12,z+.09),dm)
+            for g in(1,): z=.28+.50*k; X=g*(th*.46+.012); m.quad((X,5.12,z-.13),(X,5.30,z-.02),(X,5.30,z+.20),(X,5.12,z+.09),dm)
     m.obj(f'wall{i}_s',c,e,recalc=False); bl=[]
     for k,(p,mt,by,bd) in enumerate(L):
         g=Mesh(); cbox(g,(0,0,0),(th*.98,by*.985,bz*.975),mt,.5 if k%3==0 else 0); cap(g,(0,0,0),by*.97) if bd else None; o=g.obj(f'wall{i}_b{k}',c,e); o.location=p; o['r']=tuple(o.location); bl.append(o)
@@ -121,13 +123,13 @@ def row(c,name,n=7,w=6.4,parent=None):
 RK=1.1; ROW=(18.2,4.1,2.73)   # size of the rows; middle of the front edge of the lowest row at rest (deck top)
 def row_at(x,y,z): return (x,y+.72*RK,z)
 def grandstand(c):
-    e=empty('stand',c); m=Mesh(); p=T('st_p','#3E4A8E','#8E86B8'); lg=T('lamp_p','#262350','#8E86B8'); bk=T('st_bk','#51467A','#8A80BC'); dk=T('st_dk','#2A2450','#8A80BC'); sg=T('st_sg','#1B1C42','#8A80BC'); br=T('st_br','#6E6AAE','#8A80BC'); cy=emit('cyb','#57C4E8'); og=emit('st_o','#F2B048')
+    e=empty('stand',c); m=Mesh(); p=T('st_p','#3E4A8E','#8E86B8'); lg=T('lamp_p','#262350','#8E86B8'); bk=emit('st_bk2','#50426F'); dk=emit('st_dk2','#4A4468'); sg=T('st_sg','#1B1C42','#8A80BC'); br=T('st_br','#6E6AAE','#8A80BC'); cy=emit('cyb','#57C4E8'); og=emit('st_o','#F2B048')
     for x in(15.5,20.6):
         for y,h in((4.2,2.55),(5.8,3.3),(7.2,4.0)): m.box((x,y,h/2),(.20,.20,h),p)
         g=1 if x>18 else -1; m.cyl((x-.55*g,4.05,.95),(x+.25*g,4.0,2.52),.085,br,8); m.box((x+.18*g,3.98,2.52),(.42,.16,.17),og); m.box((x+.75*g,4.6,2.45),(1.5,.12,.12),br)
     m.box((18.6,9.75,1.9),(10.4,.3,3.8),bk); m.box((18.6,9.56,3.78),(10.6,.10,.13),cy); m.box((19.35,9.42,2.05),(8.9,.10,1.72),sg)
     for x in(15.2,17.2,19.2,21.3,23.4): m.box((x,9.45,.6),(.16,.10,1.2),lg)
-    r=Mesh(); r.box((29.6,10.2,2.6),(11.4,1.2,5.2),dk); r.box((27.0,9.55,3.75),(6.2,.10,.13),cy); r.box((29.5,9.55,1.75),(2.4,.06,2.3),T('st_door','#24608C','#8A80BC')); r.box((29.6,9.53,3.2),(1.9,.06,.12),og); [r.box((x,9.5,2.2),(.35,.3,4.4),bk) for x in(24.6,27.6)]
+    r=Mesh(); r.box((29.6,10.2,2.6),(11.4,1.2,5.2),dk); r.box((27.0,9.55,3.75),(6.2,.10,.13),cy); r.box((29.5,9.55,1.75),(2.4,.06,2.3),emit('st_door2','#3C5688')); r.box((29.6,9.53,3.2),(1.9,.06,.12),og); [r.box((x,9.5,2.2),(.35,.3,4.4),bk) for x in(24.6,27.6)]
     for k in range(5): r.cyl((28.7+.35*k,9.50,.75),(29.0+.35*k,9.50,2.8),.012,emit('st_gl','#5FA8CC'),4)
     r.box((24.05,9.0,3.9),(.10,.10,.5),og); r.obj('stand_r',c,e); m.obj('stand_m',c,e); t=text('END ZONE   07',1.673,emit('bs_t','#FFF2C0',1.1),c,(15.286+3.54*1.185,9.36,2.13),(R(90),0,0)); t.parent=e
     rows=[row(c,f'row{k}',parent=e) for k in range(4)]

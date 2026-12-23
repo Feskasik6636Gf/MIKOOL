@@ -183,9 +183,9 @@ class Frame:
         R=(.55+.16*t)*s.H; q=np.hypot((X-x)/R,(Y-y)/(R*.16)); s.add((255,190,130),np.exp(-((q-1)/.05)**2)*max(0,1-t/6)*(Y>y)*1.0)
     # ---- dust
     def tex(s,sx,sy,ox=0,oy=0): return cv2.remap(NZ,((s.xx*sx+ox)*1024%1024).astype(np.float32),((s.yy*sy+oy)*1024%1024).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
-    def cloud(s,p,t,life=16,w=.30,h=.055,k=.85,drift=.012):
+    def cloud(s,p,t,life=16,w=.30,h=.055,k=.85,drift=.012,g0=0):
         if not 0<=t<=life: return
-        g=1-math.exp(-(t+1)/3.); a=k*min(1,(t+1)/2)*(1-t/life)**.8; x,y=p[0]+drift*t*s.H,p[1]-.004*t*s.H; W,Hh=w*g*s.H,h*(.7+.5*g)*s.H; d=((s.xx*s.H-x)/W)**2+((s.yy*s.H-y)/Hh)**2; n=s.tex(.9,1.6,x/s.H*.0+.1,.3); s.over(DUST,a*np.exp(-d*(1.55-n*1.1)))
+        g=g0+(1-g0)*(1-math.exp(-(t+1)/3.)); a=k*min(1,(t+1)/2)*(1-t/life)**.8; x,y=p[0]+drift*t*s.H,p[1]-.004*t*s.H; W,Hh=w*g*s.H,h*(.7+.5*g)*s.H; d=((s.xx*s.H-x)/W)**2+((s.yy*s.H-y)/Hh)**2; n=s.tex(.9,1.6,x/s.H*.0+.1,.3); s.over(DUST,a*np.exp(-d*(1.55-n*1.1)))
     def trail(s,f0,name,f1):
         t=s.f-f0; p=s.P(name)
         if p is None or t<2: return
@@ -329,7 +329,7 @@ class Frame:
         if 'floorwave' in m: s.floorwave(*m['floorwave'])
         if 'sparkle' in m: s.sparkle(m['sparkle'])
         if 'ripple' in m: s.ripple(m['ripple']); s.drops(m['ripple'])
-        for f0,n in m.get('dust',[]): s.P(n,f0) and s.cloud(s.P(n,f0),f-f0)
+        for f0,n,*q in m.get('dust',[]): s.P(n,f0) and s.cloud(s.P(n,f) if q and s.P(n,f) else s.P(n,f0),f-f0,**(dict(w=q[0],h=q[1],k=1.0,g0=.55) if q else {}))
         for f0,n,r in m.get('puffs',[]): p=s.P(n,f0); s.cloud(p,f-f0,9,r*p[2]/s.H*1.5,r*p[2]/s.H*.55,.9,.006)
         if 'puff' in m:
             a,b,n=m['puff']; p=s.P(n)

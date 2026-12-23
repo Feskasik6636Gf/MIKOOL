@@ -13,7 +13,7 @@ def lips(f,rest='grit',hi='yell'):
 def street(S,**k): S.rim=RIM; S.A=night.build(**k); S.noglossy=True; return S.A   # the wet road mirrors the street, not the characters
 def debris(S,i,t0,keep=0,**k):
     """wall i explodes at frame t0"""
-    w=S.A['walls'][i]; B=w['blocks']; night.burst(B,(0,2.6,1.7),t0,S.a,S.b,seed=i+3,**k); [setattr(q,'hide_render',True) for j,o in enumerate(B) if keep and (j%keep or o['r'][1]<2.7) for q in [o]+list(o.children)]
+    w=S.A['walls'][i]; B=w['blocks']; night.burst(B,(0,2.6,1.7),t0,S.a,S.b,seed=i+3,**k); [setattr(q,'hide_render',True) for j,o in enumerate(B) if keep and (j%keep or keep>4 and o['r'][1]<2.7) for q in [o]+list(o.children)]
 def drag(S,KX,y,yr,yh,rate,ph0=0,gap=1.06,lift=.36):
     """the rival runs with the hero in his arms; KX {frame: x between them}"""
     from shots_a import CARRY, grab
@@ -33,20 +33,21 @@ def chase(S,n,rate,ph0,yr,yh,w0=.55):
     import json,os
     D=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cam','heads_chase.json')))[str(n)]; K={a:{int(f):v for f,v in d.items()} for a,d in D.items()}; f0=min(min(v) for v in K.values())
     S.ks=KS; Q=by_head(S,K['rival'],KS*1.22,hs=.83,hz=1.46); H=by_head(S,K['hero'],KS,hs=.74); w=lambda f:math.sin((f-f0)*w0)
-    def rk(f): p=seat(P(grab(ph0+(f-f0)*rate)),Q(f),yr,k=KS*1.22); return P(p,hip=tuple(a+b for a,b in zip(p['hip'],(0,0,0))))
-    S.actor('rival',fn=rk); S.actor('hero',fn=lambda f:P(CARRY,pos=H(f),yaw=yh,chest=(0,0,0),pelvis=(0,0,0),head=(4,0,0),hip=(0,0,0),fL=(.09,-.16+.10*w(f),.10,24+20*w(f),6),fR=(-.09,.26-.12*w(f),.16,46-14*w(f),-6))); return Q,H
+    def rk(f): p=seat(P(grab(ph0+(f-f0)*rate)),Q(f),yr,k=KS*1.22); return P(p,vis=n!=23 or f>=489)
+    S.actor('rival',fn=rk); S.actor('hero',fn=lambda f:P(CARRY,vis=n!=23 or f>=489,pos=H(f),yaw=yh,chest=(0,0,0),pelvis=(0,0,0),head=(4,0,0),hip=(0,0,0),fL=(.09,-.16+.10*w(f),.10,24+20*w(f),6),fR=(-.09,.26-.12*w(f),.16,46-14*w(f),-6))); return Q,H
 def s22(S):
     street(S,shops=False,stop=False,stand=False); toon.set_light((.45,-.70,.55)); Q,H=chase(S,22,.10,.2,-62,70)
+    m=night.Mesh(); m.box((10.5,28,3),(3,26,6),T('wall_k0','#4A4478','#7A70A8')); m.box((12.012,28,1.98),(.02,26,.11),emit('wall_ln0','#F4A04A')); m.obj('longwall',S.A['col'])   # long wall of the arena behind the gate
     S.camera({476:dict(P=(15,2.5,1.6),az=-46,el=-2,H=3.6,at=(.66,.60),fov=36,roll=-3)}); S.meta=dict(mb=(22,0,476,486),speed=(476,486))
 def s23(S):
-    street(S,shops=False,stop=False); [setattr(o,'hide_render',True) for r in S.A['stand']['rows'] for o in r.children_recursive]; Q,H=chase(S,23,.095,.3,-64,66)
+    street(S,shops=False,stop=False,stand='sign',front=((9.42,-1.2),)); Q,H=chase(S,23,.095,.3,-64,66)
     for i,t in enumerate((489,501,513)): debris(S,i,t)
-    S.on(lambda f:[S.track(f'hit{i}',(x,2.6,1.8)) for i,x in enumerate(night.WX)]); S.on(lambda f:S.track('ground',(Q(f)[0]+1.0,Q(f)[1],.2)))
+    S.on(lambda f:[S.track(f'hit{i}',(x+1.2,3.7,.95)) for i,x in enumerate(night.WX)]); S.on(lambda f:S.track('ground',(Q(f)[0]+1.0,Q(f)[1],.2)))
     S.camera({487:dict(P=(8,3,1.6),az=30,el=0,H=6,at=(.5,.6),fov=36,roll=1)})
-    S.meta=dict(shake=[(489,.02,3),(501,.02,3),(513,.02,3)],flash=(489,501,513),mb=(14,0,487,518),dust=[(489,'hit0'),(501,'hit1'),(513,'hit2')])
+    S.meta=dict(shake=[(489,.02,3),(501,.02,3),(513,.02,3)],flash=(489,501,513),mb=(14,0,487,518),dust=[(489,'hit0',.46,.075),(501,'hit1',.40,.06),(513,'hit2',.40,.06)])
 def s24(S):
-    street(S,shops=False); chase(S,24,.085,.55,-50,74)
-    for i,t in enumerate((489,501,513)): debris(S,i,t); S.A['walls'][i]['e'].location.y=.46
+    street(S,shops=False,stand='sign'); S.A['stand'].location.y=.46; chase(S,24,.085,.55,-50,74)
+    for i,t in enumerate((489,501,513)): debris(S,i,t,**({'v':(1.5,5.5,4.5),'spread':4.2,'keep':3} if i==2 else {})); S.A['walls'][i]['e'].location.y=.46
     S.camera({519:dict(P=(0,3.3,1.6),az=13,el=2,H=3.6,at=(.52,.56),fov=36,roll=-1)}); S.meta=dict(mb=(20,0,519,540),speed=(526,540))
 def shards(S,n,c0,t0,v=(-6.0,-.3,2.4),spread=3.6,seed=4,size=(.10,.34),box=(.05,1.5,2.1)):
     rd=random.Random(seed); ob=[]; ms=[emit('sh_a','#5BA2D0'),emit('sh_b','#3E7CB8'),emit('sh_c','#6FB4DA'),emit('sh_d','#1E2A58'),emit('sh_e','#D8F6FF',1.1)]
@@ -139,24 +140,27 @@ def s31(S):
     S.camera({624:dict(P=(-65,2.2,2.12),az=-46,el=2,H=1.8,at=(.525,.36),fov=23,roll=0)}); S.meta=dict(puff=(628,638,'puff'))
 # ---------- shout, jump and the grandstand
 def s32(S):
-    A=street(S); [debris(S,i,t,keep=9) for i,t in enumerate((489,501,513))]; A['stop']['glass'].hide_render=True; row=A['stand']['rows'][0]; S.ks=KS; YR=3.3
+    A=street(S); [debris(S,i,t,keep=2) for i,t in enumerate((489,501,513))]; A['stop']['glass'].hide_render=True; row=A['stand']['rows'][0]; S.ks=KS
     for k,rw in enumerate(A['stand']['rows'][1:]): fans(S,rw,'g'*7,phase=k*2+1)
     fans(S,row,poses=lambda f,k:dict(mouth='oh') if f>700 and k!=4 else {})
-    S.on(lambda f:(lambda c:S.put(row,night.row_at(*c[:3]),(c[4],c[3],c[5])))(curve({639:(18.2,4.1,2.73,0,0,0),701:(18.2,4.1,2.73,0,0,0),707:(18.12,4.05,2.63,.5,0,0),714:(17.1,3.6,2.95,-6.8,0,0)},f)))
-    X=lambda f:curve({639:-11.0,676:-11.0,678:-10.4,684:-5.9,688:.7,691:5.5,694:12.4,697:17.7,700:17.8,714:17.4},f,True); Y=lambda f:curve({639:3.4,675:3.4,684:3.0,691:2.6,694:4.0,697:3.4,714:3.2},f,True)
-    city.board(S.A['col'],-11.7,6.9,-6); city.lamp(S.A['col'],-13.3,5.9)
+    S.on(lambda f:(lambda c:S.put(row,night.row_at(*c[:3]),(c[4],c[3],c[5])))(curve({639:(18.2,4.1,2.73,0,0,0),701:(18.2,4.1,2.73,0,0,0),707:(18.12,4.05,2.63,.5,0,0),712:(17.35,5.0,2.50,-6.8,0,0),714:(17.2,5.0,2.62,-6.8,0,0)},f)))
+    A['stand']['e'].location=(1.60,-1.40,.49); sh=next(o for o in A['col'].objects if o.name.startswith('shops')); sh.location.x+=.6
+    for o in A['col'].objects:
+        if o.type=='FONT' and 'MART' in o.data.body: o.location.x+=.6
+        if o.name.startswith('board') and abs(o.location.x+11.7)<.1: o.location.x=-12.3; o.rotation_euler[2]=0
+    [setattr(o,'hide_render',True) for o in A['col'].objects if o.name.split('.')[0] in('fb10','fb11','ff10','ff11')]; from shots_a import by_head; Q=by_head(S,{int(f):v for f,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cam','heads_chase.json')))['32']['rival'].items()},KS*1.22,hs=.83,hz=1.46)
     def rk(f):
         v=LIP.get(f,0); p=P(STAND,eye='angry')
         if f<676:
             a=keyed({639:P(hL=(.34,-.18,.98),hR=(-.36,-.22,.98),chest=(6,0,0),yaw=-62),644:P(hR=(-.40,-.30,.96)),649:P(hR=(-.66,-.34,1.30),hL=(.42,-.20,1.34),chest=(2,0,8),sR='open',sL='open',yaw=-54),656:P(hR=(-.72,-.30,1.36),hL=(.44,-.18,1.32),chest=(4,-4,10)),662:P(hR=(-.40,-.40,1.06),hL=(.40,-.26,1.24),sL='fist',sR='fist',chest=(10,0,0),yaw=-62),669:P(hR=(-.38,-.34,1.02),hL=(.38,-.28,1.26),chest=(8,0,0)),675:P(hR=(-.36,-.30,1.0),hL=(.36,-.28,1.14),chest=(10,0,0),yaw=-50)},f)
-            return P(p,a,pos=(X(f),Y(f),0),head=(-5-5*v,0,0),mouth=lips(f),fL=(.16,.06,0,0,16),fR=(-.16,-.06,0,0,-16),eL=(1,.2,-.6),eR=(-1,.2,-.6))
+            return seat(P(p,a,head=(-5-5*v,0,0),mouth=lips(f),fL=(.16,.06,0,0,16),fR=(-.16,-.06,0,0,-16),eL=(1,.2,-.6),eR=(-1,.2,-.6)),Q(f),k=KS*1.22)
         if f<697:
-            j=curve({676:0,681:.7,686:1.7,690:1.3,694:0},f); q=run(.15+(f-676)*.075,stride=.85,lift=.40,lean=26); return P(q,pos=(X(f),Y(f),j),yaw=curve({676:40,679:76,692:80,697:10},f),eye='angry',mouth='grit',**(dict(hR=(-.30,-.72,1.36),hL=(.28,.40,1.10),fL=(.1,-.50,.10,-10,0),fR=(-.1,.62,.30,60,0)) if 681<=f<=687 else {}))
+            q=run(.15+(f-676)*.075,stride=.85,lift=.40,lean=26); return seat(P(q,yaw=curve({676:40,679:76,692:80,697:10},f),eye='angry',mouth='grit',**(dict(hR=(-.30,-.72,1.36),hL=(.28,.40,1.10),fL=(.1,-.50,.10,-10,0),fR=(-.1,.62,.30,60,0)) if 681<=f<=687 else {})),Q(f),k=KS*1.22)
         q=keyed({697:P(hip=(0,0,-.34),chest=(14,0,0),fL=(.30,-.10,0,0,24),fR=(-.30,.02,0,0,-24),hL=(.40,-.20,.98),hR=(-.40,-.20,.98),yaw=0),700:P(hip=(0,0,-.36)),704:P(hip=(0,0,-.22),chest=(4,0,0),hL=(.24,-.05,1.80),hR=(-.24,-.05,1.80)),708:P(hip=(0,0,-.24)),714:P(hip=(0,0,-.05),chest=(0,0,0),hL=(.24,-.02,1.98),hR=(-.24,-.02,1.98),fL=(.26,-.02,0,0,24),fR=(-.26,.08,0,0,-24))},f)
-        return P(p,q,pos=(X(f),Y(f),0),sL='open',sR='open',mouth='grit',head=(-6,0,0),eL=(1,0,.2),eR=(-1,0,.2))
-    r=S.actor('rival',fn=rk); S.on(lambda f:S.track('mouth',r.pt('head',(0,0,0))))
-    S.camera({639:dict(P=(-11.0,3.4,2.35),az=5,el=-1,H=2.5,at=(.70,.47),fov=48,roll=3),677:dict(at=(.60,.44),H=2.6),684:dict(P=(0,1.6,2.8),az=0,el=2,H=7.3,at=(.40,.47),roll=0),690:dict(P=(18,YR,2),H=8.7,at=(.36,.45),az=0)})
-    S.meta=dict(mb=(46,0,677,694),bubble=dict(t=[(642,'WHY'),(648,"WHY WON'T"),(653,"WHY WON'T YOU"),(659,"WHY WON'T YOU|FIGHT"),(665,"WHY WON'T YOU|FIGHT BACK?!")],a=635,b=677,at=(.28,.36),size=(.27,.135),tail='mouth',italic=1))
+        return seat(P(p,q,sL='open',sR='open',mouth='grit',head=(-6,0,0),eL=(1,0,.2),eR=(-1,0,.2)),Q(f),k=KS*1.22)
+    r=S.actor('rival',fn=rk); kR=KS*1.22; S.on(lambda f:S.track('mouth',V((Q(f)[0],Q(f)[1],Q(f)[2]+1.46*kR))-S._v[2]*.08*kR))
+    S.camera({639:dict(P=(-11.0,3.4,2.35),az=5,el=-1,H=2.5,at=(.70,.47),fov=48,roll=3),677:dict(at=(.60,.44),H=2.6),684:dict(P=(0,1.6,2.8),az=0,el=2,H=7.3,at=(.40,.47),roll=0),690:dict(P=(18,3.3,2),H=8.7,at=(.36,.45),az=0)})
+    S.meta=dict(mb=(46,0,677,694),bubble=dict(t=[(642,'WHY'),(648,"WHY WON'T"),(653,"WHY WON'T YOU"),(659,"WHY WON'T YOU|FIGHT"),(665,"WHY WON'T YOU|FIGHT BACK?!")],a=635,b=675,at=(.285,.36),size=(.245,.128),tail='mouth',italic=1))
 def rowp(K,off=(0,0,0)): return lambda f:tuple(curve(K,f)[i]+off[i] for i in range(3))
 def lifted(S,K,rows=True,xy=None,**k):
     """grandstand row 0 is free; K {frame: middle of its front edge x,y,z (deck top), tilt around Y, tilt around X, yaw}"""
