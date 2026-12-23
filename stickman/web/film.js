@@ -2,7 +2,7 @@ import {T,V,G,SUN,FIST,makeRenderer,toon,solid,put,inkMat} from './engine.js';
 import {makeHero,cape,makePerson,spoon,TEAL} from './cast.js';
 import * as S from './sets.js';
 {const P=CanvasRenderingContext2D.prototype,a=P.arc,e=P.ellipse;P.arc=function(x,y,r,...z){return a.call(this,x,y,Math.max(0,r)||0,...z);};P.ellipse=function(x,y,r,q,...z){return e.call(this,x,y,Math.max(0,r)||0,Math.max(0,q)||0,...z);};}
-const q=new URLSearchParams(location.search);export const FPS=30,END=341.0,CH=['ch2','ch3'];const SS=+(q.get('ss')||1),W=1920,H=1080,RW=Math.round(W*SS),RH=Math.round(H*SS);
+const q=new URLSearchParams(location.search);export const FPS=30,END=454.85,CH=['ch2','ch3','ch4'];const SS=+(q.get('ss')||1),W=1920,H=1080,RW=Math.round(W*SS),RH=Math.round(H*SS);
 const words=await (await fetch('/voice/words.json')).json();
 /** start of the n-th occurrence of a word, two frames early: every cut and hit comes from here */
 export const w=(x,n=0,end=0)=>{const k=words.filter(a=>a[0].toLowerCase().replace(/[^a-z']/g,'')===x)[n];if(!k)throw Error('word '+x);return k[1+end];};const cut=(x,n=0)=>w(x,n)-2/FPS;
@@ -182,7 +182,7 @@ shot(cut('from',0),'class',t=>{const a=clear();night(1);solo(a,t,{hy:-.7,rs:.5,s
   [[a.gi,.62,3.0],[a.g2,.18,2.98],[a.bo,-.28,2.9]].forEach(([F,x,z],i)=>{vis(F.root,true);const G0=place(F,[x,0,z],1.75+.15*i);F.face({gape:i===1?.05:0,mouth:-.12});F.pose({...G0,head:[.10+.06*Math.sin(t*12.8+i),.1,.05*Math.sin(t*6+i)],hips:[0,-.02-.015*Math.sin(t*12.8+i),0],footL:{p:[.09,.07,0]},footR:{p:[-.09,.07,0]}});});
   SUN.size=4;SUN.center.set(1.3,.6,2.4);const u=E.io(cl((t-31.8)/1.4));cam=C(mix([.10,1.24,.95],[.22,1.16,1.20],u),[1.62,.74,2.75],55);},{size:'wide group',angle:'front'});
 const snap=x=>{const k=words.reduce((b,a)=>Math.abs(a[1]-x)<Math.abs(b[1]-x)?a:b);if(Math.abs(k[1]-x)>.16)throw Error('no word at '+x);return k[1];};const HX={};
-const ctx={scenes,T,V,G,SUN,S,O,W,H,E,K,B,OPEN,GRIP,REST,POINT,FIST,TEAL,cl,mix,sh,add,breathe,lp,ld,place,hold,walk,mk,P3,puff,ring,act,vis,turtle,turtleK,prone,kneel,lerpPose,blink,HAND,night,clear,spoon,cape,makeHero,makePerson,toon,solid,put,ovl:f=>ovl.push(f),setCam:(...a)=>{cam=C(...a);return cam;},alt:(x,size,angle,cm)=>{const k=snap(x)-2/FPS;const p=shots.filter(a=>a.t0<k-.01).reduce((a,b)=>b.t0>a.t0?b:a);const f0=p.base||p.f;shot(k,p.scene,cm?t=>{f0(t);cm(t);}:f0,{size,angle});shots[shots.length-1].base=f0;},shot:(x,scene,f,size,angle)=>shot(snap(x)-2/FPS,scene,f,{size,angle}),snap,HX,shots};
+const ctx={cityBase,cseat:seat,flail,scenes,T,V,G,SUN,S,O,W,H,E,K,B,OPEN,GRIP,REST,POINT,FIST,TEAL,cl,mix,sh,add,breathe,lp,ld,place,hold,walk,mk,P3,puff,ring,act,vis,turtle,turtleK,prone,kneel,lerpPose,blink,HAND,night,clear,spoon,cape,makeHero,makePerson,toon,solid,put,ovl:f=>ovl.push(f),setCam:(...a)=>{cam=C(...a);return cam;},alt:(x,size,angle,cm)=>{const k=snap(x)-2/FPS;const p=shots.filter(a=>a.t0<k-.01).reduce((a,b)=>b.t0>a.t0?b:a);const f0=p.base||p.f;shot(k,p.scene,cm?t=>{f0(t);cm(t);}:f0,{size,angle});shots[shots.length-1].base=f0;},shot:(x,scene,f,size,angle)=>shot(snap(x)-2/FPS,scene,f,{size,angle}),snap,HX,shots};
 (await import('./ch1.js')).default(ctx);(await import('./kit.js')).default(ctx);for(const c of CH)(await import('./'+c+'.js')).default(ctx);
 shots.sort((a,b)=>a.t0-b.t0);
 // ---------- flat drawings ----------

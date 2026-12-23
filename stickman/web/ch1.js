@@ -163,5 +163,5 @@ A(118.3,'extreme close','tag',[[-2.45,1.30,2.65],[-2.6,1.20,1.3]],[-2.5,1.28,2.5
 A(120.6,'close','hero',[[-.62,.82,1.2],[-.40,.74,0]],[-.55,.80,1.08]);
 A(123.1,'close','hero listens',[[.28,.84,1.05],[-.38,.75,0]],[.20,.83,.98]);
 A(125.7,'extreme close','eyes',[[-.30,.80,.85],[-.40,.79,.05]],[-.32,.80,.72],[34,32]);
-Object.assign(c,{go,sun,talk,F,hide,DOWN,crossed,SK,mkSuper,supers,clean,star,seat,sky1,starRed,A,flyPose});
+Object.assign(c,{under,go,sun,talk,F,hide,DOWN,crossed,SK,mkSuper,supers,clean,star,seat,sky1,starRed,A,flyPose});
 };
