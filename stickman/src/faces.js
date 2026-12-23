@@ -35,10 +35,10 @@ export function drawHuman(g,N,kind,o={}){g.clearRect(0,0,N,N);g.save();g.transla
   g.strokeStyle=INK;g.lineWidth=.009;g.beginPath();const ny=kind==='june'?-.165:-.176;g.moveTo(-.028,ny+.008);g.quadraticCurveTo(0,ny-.010,.028,ny+.008);g.stroke();
   if(kind==='death'){g.strokeStyle=INK;g.lineWidth=.012;g.beginPath();g.moveTo(-.085,-.272);g.quadraticCurveTo(-.02,-.262,.0,-.268);g.quadraticCurveTo(.05,-.262,.092,-.258);g.stroke();g.strokeStyle=D.sh;g.lineWidth=.009;g.beginPath();g.moveTo(-.036,-.312);g.lineTo(.036,-.310);g.stroke();
     for(const s of [-1,1]){g.beginPath();g.moveTo(s*.092,-.165);g.quadraticCurveTo(s*.125,-.21,s*.122,-.262);g.stroke();}}
-  if(kind==='june'){ // open grin, both upper front teeth missing
+  if(kind==='june'){g.save();const mo=o.mouth??1;g.translate(0,-.235);g.scale(1-.18*(1-mo),mo);g.translate(0,.235); // open grin, both upper front teeth missing
     g.beginPath();g.moveTo(-.115,-.232);g.quadraticCurveTo(0,-.268,.115,-.232);g.bezierCurveTo(.10,-.36,-.10,-.36,-.115,-.232);g.closePath();g.fillStyle='#7a2136';g.fill();g.save();g.clip();g.fillStyle='#ef8b86';g.beginPath();g.ellipse(0,-.345,.06,.035,0,0,7);g.fill();
     g.fillStyle='#fffdf8';for(const s of [-1,1]){g.beginPath();g.moveTo(s*.040,-.22);g.lineTo(s*.120,-.22);g.lineTo(s*.120,-.268);g.lineTo(s*.043,-.284);g.closePath();g.fill();}g.strokeStyle='#b9a4c4';g.lineWidth=.005;for(const s of [-1,1]){g.beginPath();g.moveTo(s*.078,-.22);g.lineTo(s*.078,-.285);g.stroke();}g.restore();
     g.strokeStyle=INK;g.lineWidth=.012;g.beginPath();g.moveTo(-.115,-.232);g.quadraticCurveTo(0,-.268,.115,-.232);g.bezierCurveTo(.10,-.36,-.10,-.36,-.115,-.232);g.closePath();g.stroke();
-    g.fillStyle='rgba(240,125,115,.45)';for(const s of [-1,1]){g.beginPath();g.ellipse(s*.225,-.135,.045,.024,0,0,7);g.fill();}g.fillStyle='#c9785a';for(const [a,b] of [[.18,-.10],[.225,-.115],[.20,-.075]])for(const s of [-1,1]){g.beginPath();g.arc(s*a,b,.006,0,7);g.fill();}}
-  if(kind==='driver'){g.strokeStyle=INK;g.lineWidth=.013;g.beginPath();g.moveTo(-.075,-.272);g.quadraticCurveTo(0,-.258,.075,-.276);g.stroke();}
+    g.restore();g.fillStyle='rgba(240,125,115,.45)';for(const s of [-1,1]){g.beginPath();g.ellipse(s*.225,-.135,.045,.024,0,0,7);g.fill();}g.fillStyle='#c9785a';for(const [a,b] of [[.18,-.10],[.225,-.115],[.20,-.075]])for(const s of [-1,1]){g.beginPath();g.arc(s*a,b,.006,0,7);g.fill();}}
+  if(kind==='driver'&&o.open){g.fillStyle='#5a1a2c';g.strokeStyle=INK;g.lineWidth=.010;g.beginPath();g.ellipse(0,-.272,.052,.034*o.open,0,0,7);g.fill();g.stroke();}else if(kind==='driver'){g.strokeStyle=INK;g.lineWidth=.013;g.beginPath();g.moveTo(-.075,-.272);g.quadraticCurveTo(0,-.258,.075,-.276);g.stroke();}
   g.restore();}

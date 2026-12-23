@@ -82,7 +82,7 @@ export function build(name){
     const horn=(s)=>{const p=[];for(let i=0;i<=8;i++){const t=i/8;p.push([s*(.028+.050*t+.018*t*t),P.headY+.205+.135*t-.035*t*t,.03-.02*t-.075*t*t]);}return U(.004,...p.slice(1).map((q,i)=>cap(p[i],q,.0165*(1-(i/8)**2*.9),.0165*(1-((i+1)/8)**2*.92))));};
     parts.push({name:'mark',rigid:'head',f:U(.004,horn(1),horn(-1)),h:.005,mat:M('#0d0a17','#0d0a17'),ol:0,lo:[-.15,1.64,-.12],hi:[.15,1.86,.1]});
     // his object: a silver dollar on a red cord
-    const cord=(x,y,z)=>{const t=clamp((1.165-y)/.17,0,1);const front=shirt(x,y,z)-.010;return smax(Math.abs(front)-.0045,Math.abs(Math.abs(x)-lerp(.074,.004,t))-.0036,.002)+Math.max(0,-z*9)+Math.max(0,y-1.168,.992-y);};
+    const cord=(x,y,z)=>{const t=clamp((1.165-y)/.17,0,1);const front=shirt(x,y,z)-.010;return smax(Math.abs(front)-.0045,Math.abs(Math.abs(x)-lerp(.074,.004,t))-.0036,.002)+Math.max(0,-z*9)+Math.max(0,y-1.168,1.000-y);};
     parts.push({name:'cord',f:cord,h:.004,mat:M('#e2433a','#8c1f3c'),ol:.003,lo:[-.1,.98,.02],hi:[.1,1.19,.15],bones:['chest','spine']});
     const cz=.128;const disc=(r,t,z0)=>(x,y,z)=>smax(Math.hypot(x,y-.968)-r,Math.abs(z-z0)-t,.003);
     parts.push({name:'coin',rigid:'spine',f:sub(disc(.035,.005,cz),disc(.029,.004,cz+.006),.001),h:.0032,mat:M('#e9ecf2','#8f97b8'),ol:.004,lo:[-.045,.92,.10],hi:[.045,1.015,.16]});
@@ -140,7 +140,7 @@ export function build(name){
     const top=U(.025,grow(T,.014),traps(P,.044,.030),mir(cap([P.shX-.006,P.shY-.004,0],[P.shX+.12*S,P.shY-.12*S,0],.045,.055)),(x,y,z)=>{const t=clamp((.62*H-y)/(.24*H),0,1),a=Math.atan2(z,x);const w=lerp(.088*H,.118*H,t)*(1+.03*t*Math.sin(a*6)),d=lerp(.072*H,.096*H,t)*(1+.03*t*Math.sin(a*6));return smax((Math.hypot(x/w,z/d)-1)*Math.min(w,d),Math.max(y-.62*H,.38*H+.005*Math.sin(a*4)-y),.02);});
     const nh=ell([0,.812*H,.015],[.062,.036,.07]);
     parts.push({name:'shirt',f:I(.003,sub(top,nh,.005),along(P,.115)),h:.0075,mat:M('#f47c6b','#a83f63'),lo:[-.32,.36*H,-.16],hi:[.32,.86*H,.16],bones:'coat'});
-    parts.push({name:'stripe',f:I(.002,grow(top,.0025),(x,y,z)=>Math.min(Math.abs(y-.655*H),Math.abs(y-.62*H))-.0085,(x,y,z)=>Math.abs(x)-.13),h:.0055,mat:M('#fdf1e2','#b9a4c4'),lo:[-.15,.58*H,-.14],hi:[.15,.69*H,.14],bones:'coat',ol:0});
+    parts.push({name:'stripe',f:I(.002,grow(top,.0025),(x,y,z)=>Math.min(Math.abs(y-.655*H),Math.abs(y-.62*H))-.0085,(x,y,z)=>Math.abs(x)-.085,(x,y,z)=>-z),h:.0055,mat:M('#fdf1e2','#b9a4c4'),lo:[-.15,.58*H,-.14],hi:[.15,.69*H,.14],bones:'coat',ol:0});
     // pool towel over the shoulders
     const tw=(x,y,z)=>{const ax=Math.abs(x);const sh=U(.03,grow(T,.024),traps(P,.053,.030))(x,y,z);const strip=Math.max(.052-ax,ax-.118)-.004*Math.sin(y*40);const bodyF=Math.max(Math.abs(sh)-.008,strip,.545*H-y,-z-.0);const back=Math.max(Math.abs(sh)-.008,ax-.118,.60*H-y,z);const cut=y-.80*H;return Math.max(smin(bodyF,back,.004),cut);};
     parts.push({name:'towel',f:tw,h:.006,mat:M('#5bb8e8','#3a63ad'),lo:[-.17,.52*H,-.15],hi:[.17,.84*H,.15],bones:['chest','spine','hips'],ol:.005});
@@ -176,6 +176,37 @@ export function build(name){
     R('collar',box([e[0],2.03,0],[.036,.045,.026],.012),.005,M('#3d4163','#1c1b33'),[-.1,1.95,-.05],[.1,2.12,.05],.005);
     return {name,P,B,parts,face:{kind:'none',c:[0,0,0],s:1}};
   }
+  if(name==='truck'){ // front = +z, ground = 0, metres
+    P={headY:1};B=[{name:'body',parent:null,o:[0,0,0],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:1},...[['wFL',.80,1.62],['wFR',-.80,1.62],['wBL',.80,-1.52],['wBR',-.80,-1.52]].map(([n,x,z])=>({name:n,parent:'body',o:[x,.39,z],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:.1})),{name:'steer',parent:'body',o:[.40,1.12,.62],X:[1,0,0],Y:[0,1,0],Z:[0,0,1],L:.1}];
+    const Y=M('#f6bd1c','#a2592f'),K=M('#2a2836','#14121f'),CR=M('#d9dde8','#7d83a6'),big=[[-1.15,.2,-2.75],[1.15,1.95,2.8]];
+    const R=(n,f,m,h=.022,ol=.011,bx=big,bone='body')=>parts.push({name:n,rigid:bone,f,h,mat:m,lo:bx[0],hi:bx[1],ol});
+    const arch=mir(U(.01,...[1.62,-1.52].map(z=>(x,y,zz)=>smax(Math.hypot(y-.40,zz-z)-.475,.62-x,.02))));
+    const low=U(.05,box([0,.70,0],[.93,.29,2.55],.09),box([0,.93,1.62],[.86,.17,.93],.10),box([0,.86,-1.55],[.93,.20,1.0],.05));
+    const cabO=(x,y,z)=>{const t=clamp((y-1.0)/.80,0,1);const zf=lerp(1.02,.42,t),zb=lerp(-.62,-.50,t),w=lerp(.90,.76,t);const a=Math.max(Math.abs(x)-w,(z-zf)*.8,zb-z,y-1.80,.75-y);return smax(smax(smax(Math.abs(x)-w,(z-zf)*.8,.12),zb-z,.10),smax(y-1.80,.75-y,.05),.12);};
+    const cabI=grow(cabO,-.065);const inside=(x,y,z)=>Math.max(cabI(x,y,z),.62-y);
+    const sideW=(x,y,z)=>{const t=clamp((y-1.0)/.80,0,1);return smax(smax(Math.max(1.08-y,y-1.66),Math.max(-.40-z,z-lerp(.86,.30,t)),.06),.35-Math.abs(x),.01);};
+    const frontW=(x,y,z)=>smax(smax(Math.max(1.12-y,y-1.67),Math.abs(x)-lerp(.76,.64,clamp((y-1.1)/.6,0,1)),.07),.18-z,.01);
+    const backW=(x,y,z)=>smax(smax(Math.max(1.20-y,y-1.64),Math.abs(x)-.60,.06),z+.3,.01);
+    const cab=sub(sub(sub(sub(cabO,inside,.01),sideW,.012),frontW,.012),backW,.012);
+    const bedIn=box([0,1.05,-1.57],[.80,.40,.90],.04),cabHole=(x,y,z)=>Math.max(inside(x,y,z),.72-y);
+    const groove=(x,y,z)=>Math.max(Math.abs(Math.abs(x)-.93)-.10,Math.min(Math.max(Math.abs(z+.47)-.010,.52-y,y-1.10),Math.max(Math.abs(z-.90)-.010,.52-y,y-1.02),Math.max(Math.abs(y-.52)-.010,-.47-z,z-.90)));
+    R('body',sub(sub(sub(sub(U(.03,low,cab),arch,.03),bedIn,.02),cabHole,.02),groove,.006),Y,.019);
+    R('trim',U(.004,box([0,.50,2.56],[.95,.105,.10],.04),box([0,.50,-2.58],[.95,.09,.08],.03)),CR);
+    R('rail',U(.004,mir(box([.945,.62,0],[.012,.022,1.05],.01)),mir(box([.955,.96,-.30],[.014,.018,.075],.01))),CR,.012,.006,[[-1,.5,-1.2],[1,1.05,1.2]]);
+    R('grille',sub(box([0,.84,2.545],[.50,.125,.05],.03),(x,y,z)=>Math.max(Math.abs((y*18)%1-.5)*.055-.011,Math.abs(x)-.44,2.56-z),.004),K,.012,.007,[[-.6,.65,2.4],[.6,1.05,2.65]]);
+    R('lamprim',mir(sub(box([.70,.84,2.54],[.165,.135,.065],.04),box([.70,.84,2.62],[.13,.10,.05],.03),.004)),CR,.012,.007,[[-.95,.65,2.4],[.95,1.05,2.68]]);
+    parts.push({name:'lamp',rigid:'body',f:mir(box([.70,.84,2.565],[.135,.105,.02],.02)),h:.012,mat:{light:'#fff3b8',shade:'#fff3b8',glow:1},lo:[-.95,.65,2.4],hi:[.95,1.05,2.68],ol:0});
+    R('tail',mir(box([.80,.86,-2.55],[.075,.13,.03],.02)),M('#d8343a','#7c1b3a'),.012,.006,[[-1,.6,-2.65],[1,1.1,-2.4]]);
+    R('mirror',mir(U(.02,box([1.04,1.18,.80],[.065,.09,.035],.03),cap([.86,1.10,.80],[1.02,1.14,.80],.02))),K,.012,.006,[[-1.15,1,.65],[1.15,1.35,.95]]);
+    R('plate',box([0,.52,2.665],[.17,.055,.008],.005),M('#f3efe8','#aaa2c8'),.008,.004,[[-.25,.4,2.6],[.25,.62,2.7]]);
+    R('dash',U(.02,box([0,1.00,.80],[.80,.10,.17],.05)),K,.014,.006,[[-.9,.8,.5],[.9,1.2,1.05]]);
+    R('seat',U(.03,box([0,.74,-.02],[.74,.09,.27],.06),box([0,1.05,-.33],[.74,.32,.09],.07)),M('#7b5a48','#3d2a40'),.018,.007,[[-.85,.6,-.5],[.85,1.45,.35]]);
+    R('wheel',frame((x,y,z)=>Math.hypot(Math.hypot(x,y)-.175,z)-.014,[.40,1.12,.58],[1,0,0],[0,.82,.57],[0,-.57,.82]),K,.009,.005,[[.15,.9,.35],[.65,1.35,.8]],'steer');
+    for(const b of B.slice(1,5)){const o=b.o,c=(r,t,xo=0)=>(x,y,z)=>smax(Math.hypot(y-o[1],z-o[2])-r,Math.abs(x-o[0]-xo*Math.sign(o[0]))-t,.03);const bx=[[o[0]-.2,-.05,o[2]-.45],[o[0]+.2,.85,o[2]+.45]];
+      R('ty'+b.name,sub((x,y,z)=>c(.385,.125)(x,y,z)-.006*Math.sign(Math.sin(Math.atan2(y-o[1],z-o[2])*30)),c(.235,.06,.12),.01),K,.016,.009,bx,b.name);
+      R('rim'+b.name,(x,y,z)=>{const a=Math.atan2(y-o[1],z-o[2]);return Math.max(c(.228,.075,.02)(x,y,z),-(Math.hypot((((a/(Math.PI*.4))%1+1)%1-.5)*.18,Math.hypot(y-o[1],z-o[2])-.15)-.040));},CR,.013,.005,bx,b.name);}
+    return {name,P,B,parts,face:{kind:'none',c:[0,0,0],s:1}};
+  }
   if(name==='driver'){
     P=human(1.82,{w:1.22,heads:7.6});B=skeleton(P);const H=P.H,F=M('#eab08c','#a8657e');
     const T=trunk([[.47*H,.108*H,.080*H,0],[.515*H,.110*H,.086*H,.006],[.585*H,.112*H,.098*H,.020],[.67*H,.110*H,.086*H,.012],[.745*H,.112*H,.074*H,0],[.795*H,.088*H,.056*H,-.006],[.83*H,.044*H,.042*H,-.008]]);
@@ -198,7 +229,7 @@ export function build(name){
     headPart(P,parts,'hair',(x,y,z)=>smax(smax(U(.03,grow(hm,.012),ell([0,-.12,-.27],[.27,.20,.15]),mir(ell([.32,-.08,.0],[.045,.16,.05])))(x,y,z)-.006*Math.sin(x*60+y*30),z-.05,.02),-.30-y,.02),M('#5a3a2a','#2c1829'),.62,.0062,{ol:.004});
     // short beard: shell on the jaw
     const hd=headF({jaw:1.32,nose:.6,cheek:1.18,brow:1.05,wide:1.06,chin:.9});
-    headPart(P,parts,'beard',(x,y,z)=>{const ax=Math.abs(x);const line=-.235+.55*Math.max(0,ax-.13)+ (ax<.13?.0:0);const mouth=Math.hypot(x/.105,(y+.268)/.034)-1;const mus=smax(Math.abs(y+.205-.02*Math.cos(x*20))-.032,ax-.125,.02);return smax(smax(hd(x,y,z)-.022-.005*Math.sin(x*55)*Math.sin(y*45),smin(y-line,mus,.01),.015),Math.max(-mouth*.034,-(z+.02)),.008);},M('#5a3a2a','#2c1829'),.62,.0062,{ol:.004});
+    headPart(P,parts,'beard',(x,y,z)=>{const ax=Math.abs(x);const line=-.235+.55*Math.max(0,ax-.13)+ (ax<.13?.0:0);const mouth=Math.hypot(x/.105,(y+.272)/.044)-1;const mus=smax(Math.abs(y+.205-.02*Math.cos(x*20))-.032,ax-.125,.02);return smax(smax(hd(x,y,z)-.022-.005*Math.sin(x*55)*Math.sin(y*45),smin(y-line,mus,.01),.015),Math.max(-mouth*.034,-(z+.02)),.008);},M('#5a3a2a','#2c1829'),.62,.0062,{ol:.004});
     // trucker cap
     const cp=(x,y,z)=>smax(grow(ell([0,.16,-.045],[.385,.40,.44]),.012)(x,y,z),.185+.0*z-y,.015);
     headPart(P,parts,'cap',cp,M('#d99a2b','#8a4a3c'),.70,.0068,{ol:.006});
@@ -217,8 +248,9 @@ export function weights(spec,part,pos){const P=spec.P,names=Array.isArray(part.b
     if(/^ua/.test(n))return [add(b.o,b.X,.03*k),e,.05*k];if(/^th[LR]/.test(n))return [add(b.o,b.X,.05*k),e,part.bones==='coat'?-.02*k:.06*k];
     if(/^hand/.test(n))return [b.o,add(b.o,b.X,.055*P.hs),part.fall?.022*P.hs:.03];if(part.fall&&/^fa/.test(n))return [b.o,add(e,b.X,-.012),.02];
     if(part.fall)return [b.o,e,.012*P.hs];return [b.o,e,.04*k];});
+  const skirt=part.bones==='coat',arm=ix.map((_,i)=>/^(ua|fa)/.test(names[i]));
   const fall=part.fall||.020*k,n=pos.length/3,I4=new Uint16Array(n*4),W=new Float32Array(n*4);
-  for(let v=0;v<n;v++){const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2];const d=seg.map(([a,b,r],i)=>[cap(a,b,r)(x,y,z),ix[i]]).sort((a,b)=>a[0]-b[0]).slice(0,4);let s=0;const w=d.map(q=>{const e=Math.exp(-(q[0]-d[0][0])/fall);s+=e;return e;});d.forEach((q,i)=>{I4[v*4+i]=q[1];W[v*4+i]=w[i]/s;});}
+  for(let v=0;v<n;v++){const x=pos[v*3],y=pos[v*3+1],z=pos[v*3+2];const d=seg.map(([a,b,r],i)=>[cap(a,b,r)(x,y,z)+(skirt&&arm[i]&&y<P.waistY+.04&&(P.shX<.13||Math.abs(x)<P.shX*1.9)?9:0),ix[i]]).sort((a,b)=>a[0]-b[0]).slice(0,4);let s=0;const w=d.map(q=>{const e=Math.exp(-(q[0]-d[0][0])/(skirt&&P.shX<.13&&y<P.waistY?fall*4:fall));s+=e;return e;});d.forEach((q,i)=>{I4[v*4+i]=q[1];W[v*4+i]=w[i]/s;});}
   return {si:I4,sw:W};}
 
 // axis of the scythe pole: x offset at height y

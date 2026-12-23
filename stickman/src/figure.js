@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {toon,ink} from './toon.js';import {drawHero,drawHuman} from './faces.js';
+import * as THREE from 'three';import {poleX} from './spec.js';import {toon,ink} from './toon.js';import {drawHero,drawHuman} from './faces.js';
 const V=(a)=>new THREE.Vector3(...a);const cache={};
 export async function loadChar(n){if(cache[n])return cache[n];const j=await (await fetch(`/out/chars/${n}.json`)).json(),b=await (await fetch(`/out/chars/${n}.bin`)).arrayBuffer();
   for(const p of j.parts){const g=new THREE.BufferGeometry(),F=(q,T,s)=>new THREE.BufferAttribute(new T(b,q[0],q[1]),s);g.setAttribute('position',F(p.pos,Float32Array,3));g.setAttribute('normal',F(p.nor,Float32Array,3));g.setIndex(F(p.idx,Uint32Array,1));if(p.si){g.setAttribute('skinIndex',F(p.si,Uint16Array,4));g.setAttribute('skinWeight',F(p.sw,Float32Array,4));}p.g=g;const h=new THREE.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(g.index);h.setAttribute('normal',F(p.oln,Float32Array,3));p.gl=h;}
@@ -10,7 +10,7 @@ export class Figure{
     this.cv=document.createElement('canvas');this.cv.width=this.cv.height=1024;this.cx=this.cv.getContext('2d');this.tex=new THREE.CanvasTexture(this.cv);this.tex.anisotropy=8;this.tex.premultiplyAlpha=true;
     this.meshes={};for(const p of j.parts){const f=p.mat.kind==='ball'||p.mat.kind==='face'?{tex:this.tex,...j.face}:null;const w=p.ol===undefined?.0065:p.ol;
       const mk=(mat,layer)=>{const G=layer?p.gl:p.g;let m;if(p.rigid){m=new THREE.Mesh(G,mat);m.matrixAutoUpdate=false;m.matrix.copy(this.b[p.rigid].userData.bind).invert();this.b[p.rigid].add(m);}else{m=new THREE.SkinnedMesh(G,mat);this.root.add(m);m.bind(this.skel,new THREE.Matrix4());}m.frustumCulled=false;m.layers.set(layer);return m;};
-      this.meshes[p.name]=[mk(toon(p.mat,f),0)];if(w)this.meshes[p.name].push(mk(ink(w),1));}
+      this.meshes[p.name]=[mk(toon({...p.mat,hero:j.name==='hero'},f),0)];if(w)this.meshes[p.name].push(mk(ink(w),1));}
     this.face('calm');}
   face(e,o){const k=this.j.face.kind;if(k==='none')return;if(k==='ball')drawHero(this.cx,1024,e,o);else drawHuman(this.cx,1024,k,o||{});this.tex.needsUpdate=true;}
   show(names){for(const n in this.meshes)this.meshes[n].forEach(m=>m.visible=!names||names.includes(n));}
@@ -47,4 +47,27 @@ export class Figure{
     for(let y=0;y<=2;y+=.1)for(let z=-.2;z<=1.8;z+=.1)for(let c=-.1;c<=1;c+=.1){T[0].quaternion.copy(T[0].userData.rq).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,y*sg,-z,'YZX')));for(const k of [1,2])T[k].quaternion.copy(T[k].userData.rq).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,c*.6*sg,-c*.5)));T[0].updateWorldMatrix(false,true);
       const pts=[mid(T[1],.5),mid(T[1],1),mid(T[2],.5),mid(T[2],1)];let e=pts[2].distanceTo(tg);for(const p of pts)for(const q of F)e+=Math.max(0,.0265*hs-p.distanceTo(q))*2;if(!best||e<best.e)best={e,q:T.map(b=>b.quaternion.clone())};}
     T.forEach((b,i)=>b.quaternion.copy(best.q[i]));return best.e;}
+  flat(col,edge){for(const n in this.meshes){const [a,b]=this.meshes[n];const s=(m,c)=>{if(m)m.material.uniforms.uFlat.value.set(...(c?[...new THREE.Color().setStyle(c,THREE.LinearSRGBColorSpace).toArray(),1]:[0,0,0,0]));};s(a,col);s(b,edge);}}
+  place(x,y,z,yaw=0){this.root.position.set(x,y,z);this.root.rotation.set(0,yaw,0);return this;}
+  fig(w){this.root.updateMatrixWorld(true);return V(w).applyMatrix4(this.root.matrixWorld.clone().invert()).toArray();}
+  figd(d){return V(d).applyQuaternion(this.root.quaternion.clone().invert()).toArray();}
+  world(bone,l=[0,0,0]){this.root.updateMatrixWorld(true);return V(l).applyMatrix4(this.b[bone].matrixWorld);}
+  hips(x,dy,z){this.b.hips.position.set(x,this.P.hipY+dy,z);return this;}
+  leg(n,ankle,knee=[0,0,1],toe=[0,0,1],toeUp=[0,1,0]){this.root.updateMatrixWorld(true);const s=this.root.matrixWorld.clone().invert(),o=this.b['th'+n].getWorldPosition(new THREE.Vector3()).applyMatrix4(s),a=this.P.th,b=this.P.sh,d=V(ankle).sub(o),D=d.length(),L=Math.min(D,(a+b)*.9995);d.normalize();
+    const c=(a*a+L*L-b*b)/(2*a*L),h=a*Math.sqrt(Math.max(0,1-c*c)),p=V(knee);p.addScaledVector(d,-p.dot(d)).normalize();const u=d.clone().multiplyScalar(a*c).addScaledVector(p,h),f=d.clone().multiplyScalar(L).sub(u);this.aim('th'+n,u.toArray(),p.toArray());this.aim('sh'+n,f.toArray(),p.toArray());this.aim('foot'+n,toe,toeUp);return Math.max(0,D-L);}
+  get ankle(){return this.P.hipY-this.P.th-this.P.sh;}
+  // flat palm on a surface point c with outward normal nrm (from surface to hand), fingers along X
+  palm(n,c,nrm,fingers,elbow){const hs=this.P.hs,N=V(nrm).normalize(),X=V(fingers);X.addScaledVector(N,-X.dot(N)).normalize();const w=V(c).addScaledVector(X,-.055*hs).addScaledVector(N,.0165*hs);const m=this.reach(n,w.toArray(),elbow);this.aim('hand'+n,X.toArray(),N.toArray());return m;}
+  // grip a scythe-like pole object at height h (its own metres); k = 0 open and away .. 1 closed
+  hold(n,sc,h,fingers,elbow,k=1,away=[0,0,0]){sc=sc.root||sc;sc.updateMatrixWorld(true);const c=sc.localToWorld(new THREE.Vector3(poleX(h),h,0)).toArray(),d=sc.localToWorld(new THREE.Vector3(poleX(h+.05),h+.05,0)).toArray(),C=this.fig(c),D=this.fig(d),A=D.map((x,i)=>x-C[i]);
+    const g=this.grip(n,C,A,.0185,fingers,elbow);if(k<1){const F=[];for(const f of ['ix','md','rg','pk','th'])for(let i=0;i<3;i++)F.push(this.b[f+i+n]);const Q=F.map(b=>b.quaternion.clone());const hq=new THREE.Quaternion();this.b['hand'+n].getWorldQuaternion(hq);const X=new THREE.Vector3(1,0,0).applyQuaternion(hq),Y=new THREE.Vector3(0,1,0).applyQuaternion(hq);const inv=this.root.quaternion.clone().invert();X.applyQuaternion(inv);Y.applyQuaternion(inv);
+      const o=this.fig(this.world('hand'+n).toArray());this.reach(n,o.map((x,i)=>x+away[i]*(1-k)),elbow);this.aim('hand'+n,X.toArray(),Y.toArray());this.curl(n,.22,.05,.1);F.forEach((b,i)=>b.quaternion.slerp(Q[i],k));}return g;}
+  // thumb and index finger meet with a gap; returns the middle point and the direction between the pads (world)
+  pinch(n,gap){const hs=this.P.hs,sg=n==='L'?1:-1;this.curl(n,[.62,.42,.34,.24],.05,0);this.root.updateMatrixWorld(true);const T=['th0','th1','th2'].map(x=>this.b[x+n]),I=this.b['ix2'+n];const tip=b=>new THREE.Vector3(b.userData.L*.75,0,0).applyMatrix4(b.matrixWorld);const p=tip(I),want=(.0128*.88+.0142*.88)*hs+gap;let best=null;
+    for(let y=0;y<=1.6;y+=.08)for(let z=-.3;z<=1.5;z+=.08)for(let c=0;c<=.8;c+=.2){T[0].quaternion.copy(T[0].userData.rq).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,y*sg,-z,'YZX')));for(const k of [1,2])T[k].quaternion.copy(T[k].userData.rq).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-c)));T[0].updateWorldMatrix(false,true);const e=Math.abs(tip(T[2]).distanceTo(p)-want)+.0002*(c+y);if(!best||e<best.e)best={e,q:T.map(b=>b.quaternion.clone())};}
+    T.forEach((b,i)=>b.quaternion.copy(best.q[i]));T[0].updateWorldMatrix(false,true);const a=tip(T[2]);return {gap:best.e,mid:a.clone().lerp(p,(.0142*.88*hs+gap/2)/a.distanceTo(p)),dir:p.clone().sub(a).normalize()};}
+  walk(s,L,o={}){const A=this.ankle,cyc=2*L,hz=o.hz||1;const bob=.014*Math.cos(s/L*Math.PI*2+.6);this.reset();this.hips(.012*Math.sin(s/L*Math.PI),-(o.drop||.035)+bob,0);const sw=Math.sin(s/L*Math.PI);this.turn('hips',.03,.10*sw,0).turn('chest',.02,-.16*sw,0);
+    for(const [n,sg,off] of [['L',1,0],['R',-1,.5]]){let u=((s/cyc+off)%1+1)%1,z,y=0,p=0;if(u<.6){z=.6*L-cyc*u;p=u<.08?-.25*(1-u/.08):u>.42?.65*((u-.42)/.18)**2:0;y=p>0?.17*Math.sin(p)*.62:0;}else{const v=(u-.6)/.4,e=v*v*(3-2*v);z=-.6*L+1.2*L*e;y=.085*Math.sin(Math.PI*v)+.06*(1-e);p=.65*(1-e)-.25*e*e;}
+      this.leg(n,[sg*this.P.legX*.9,A+y,z],[sg*.06,0,1],[sg*.10,-Math.sin(p),Math.cos(p)],[0,Math.cos(p),Math.sin(p)]);const a=-sg*sw*.42*(o.arm??1);this.aim('ua'+n,[sg*.15,-1,-a*.9-.05],[sg,.2,-.1]);this.aim('fa'+n,[sg*.03,-1,-a*.9+.32],[sg,.1,0]);this.aim('hand'+n,[sg*.0,-1,-a*.9+.25],[sg,0,.05]);this.curl(n,[.45,.5,.55,.6],.02,.4);}return this;}
+  sway(t,k=1){this.b.hips.position.x+=.006*k*Math.sin(t*1.1);this.b.hips.position.y+=.003*k*Math.sin(t*1.9);return this;}
 }

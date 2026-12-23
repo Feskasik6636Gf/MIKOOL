@@ -1,0 +1,83 @@
+name: stickman
+# Runs when stickman/render.json changes: renders the frames in parallel parts, joins them with the sound,
+# result: artifact and renders/<name>.mp4 on the render-output branch.
+on:
+  push:
+    paths: ['stickman/render.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      name: ${{ steps.p.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open('stickman/render.json'))
+          a, b, n = r['from'], r['to'], r['jobs']
+          print('matrix=' + json.dumps({'include': [{'i': i, 'a': a + (b - a) * i // n, 'b': a + (b - a) * (i + 1) // n - 1} for i in range(n)]}))
+          print('name=' + r['name'])
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: stickman/package-lock.json}
+      - name: deps
+        working-directory: stickman
+        run: |
+          npm ci --no-audit --no-fund
+          npm i --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium > /dev/null
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu > /dev/null
+      - name: characters
+        working-directory: stickman
+        run: node tools/build_chars.mjs
+      - name: frames ${{ matrix.a }}-${{ matrix.b }}
+        working-directory: stickman
+        run: |
+          node tools/render.mjs out=out/fr w=1920 aa=2 frames=${{ matrix.a }}-${{ matrix.b }} jobs=3
+          test "$(ls out/fr/*.jpg | wc -l)" -eq $((${{ matrix.b }} - ${{ matrix.a }} + 1))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: stickman/out/fr
+          retention-days: 3
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: parts, pattern: 'part-*'}
+      - name: join
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
+          mkdir -p fr stickman/out && mv parts/part-*/*.jpg fr/ && ls fr | wc -l
+          (cd stickman && python3 tools/mix.py out/mix.wav)
+          ffmpeg -v error -y -framerate 30 -pattern_type glob -i 'fr/*.jpg' -i stickman/out/mix.wav -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 17 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 256k -ar 48000 -movflags +faststart film.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv film.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ needs.plan.outputs.name }}', path: film.mp4, retention-days: 7}
+      - name: push to render-output
+        run: |
+          git config --global user.name "render-bot"; git config --global user.email "render-bot@users.noreply.github.com"
+          git clone --depth 1 --branch render-output "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out
+          mkdir -p out/renders && cp film.mp4 "out/renders/${{ needs.plan.outputs.name }}.mp4"
+          cd out && git add -A && git commit -qm "render ${{ needs.plan.outputs.name }} (${{ github.sha }})" && git push -q origin render-output

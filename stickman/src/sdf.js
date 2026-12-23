@@ -26,7 +26,7 @@ export function mesh(f,lo,hi,h){
   const B=8,n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h/B)*B+1),[nx,ny,nz]=n,V=new Float32Array(nx*ny*nz).fill(1),id=(i,j,k)=>i+nx*(j+ny*k);
   const half=B*h/2,diag=half*1.7321*1.9,act=[];
   for(let k=0;k<nz-1;k+=B)for(let j=0;j<ny-1;j+=B)for(let i=0;i<nx-1;i+=B){
-    const d=f(lo[0]+i*h+half,lo[1]+j*h+half,lo[2]+k*h+half),on=Math.abs(d)<diag;if(on)act.push([i,j,k]);
+    const d=f(lo[0]+i*h+half,lo[1]+j*h+half,lo[2]+k*h+half);let on=Math.abs(d)<diag;/* cut planes make f jump: look at the corners too */for(let c=0;c<8&&!on;c++){const e=f(lo[0]+(i+(c&1)*B)*h,lo[1]+(j+(c>>1&1)*B)*h,lo[2]+(k+(c>>2)*B)*h);on=Math.abs(e)<half*1.8||(e<0)!==(d<0);}if(on)act.push([i,j,k]);
     for(let c=0;c<=B;c++)for(let b=0;b<=B;b++)for(let a=0;a<=B;a++){const q=id(i+a,j+b,k+c);if(on)V[q]=f(lo[0]+(i+a)*h,lo[1]+(j+b)*h,lo[2]+(k+c)*h);else if(d<0&&V[q]===1)V[q]=-1;}
   }
   const P=[],vid=new Int32Array(nx*ny*nz).fill(-1),idx=[];
