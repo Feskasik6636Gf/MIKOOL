@@ -12,3 +12,4 @@ films/*/*.wav
 films/*/*.mp3
 films/*/*.m4a
 out/
+blend_files/

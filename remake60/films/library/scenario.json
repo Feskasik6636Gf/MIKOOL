@@ -1,0 +1,6 @@
+{"fps": 30, "shots": [
+ {"seconds": 1.0, "place": "shops", "camera": {"view": "wide", "move": "drift", "on": ["man", "old", "hero", "rival", "kid", "woman"]},
+  "actors": {"man": {"x": -1.9, "do": "stand"}, "old": {"x": -1.15, "do": "stand"}, "hero": {"x": -0.4, "do": "stand", "holds": "jar"}, "rival": {"x": 0.45, "do": "stand"}, "kid": {"x": 1.2, "do": "stand"}, "woman": {"x": 1.9, "do": "stand"}}},
+ {"seconds": 1.0, "place": "arena", "camera": {"view": "wide", "move": "drift", "on": ["man", "old", "hero", "rival", "kid", "woman"]},
+  "actors": {"man": {"x": -1.9, "do": "shrug"}, "old": {"x": -1.15, "do": "point"}, "hero": {"x": -0.4, "do": "guard"}, "rival": {"x": 0.45, "do": "hands_up"}, "kid": {"x": 1.2, "do": "wave"}, "woman": {"x": 1.9, "do": "think"}}}
+]}
