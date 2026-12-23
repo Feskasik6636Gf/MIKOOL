@@ -87,14 +87,14 @@ def s06(S):
     S.on(dm); S.on(lambda f:S.track('ctr',CR))
     S.camera({135:dict(P=(0,0,0),az=8,el=60,H=9.0,at=(.64,.60),fov=36,roll=-4),142:dict(H=8.0,at=(.60,.62)),150:dict(H=6.9,at=(.56,.55),el=57),153:dict(H=6.7,at=(.53,.54)),160:dict(H=6.3,at=(.53,.54),el=55)}); S.meta=dict(shake=[(152,.02,3)],flash=(152,),puffs=[(153,'ctr',.55),(157,'ctr',.45)])
 def s07(S):
-    base(S,score=0); k=props.heldrock(S.col); r=S.actor('rival',fn=lambda f:P(STAND,pos=tuple(curve({161:(-1.30,-1.18,-.80),165:(-1.0,-1.28,-1.0),168:(-.4,-1.3,-1.6),181:(-.4,-1.3,-3)},f)),yaw=-84,eye='angry',mouth='grit',head=(-22,0,14)),shadow=False)
+    base(S,score=0); k=props.heldrock(S.col); rp=by_head(S,{161:(.655,.745,.190),162:(.718,.815,.215),163:(.757,.905,.238),164:(.862,.985,.262),165:(.945,1.0,.272),166:(1.045,1.02,.285),167:(1.16,1.04,.30)},1.22,.83,1.46); r=S.actor('rival',fn=lambda f:P(STAND,pos=rp(min(f,167)),yaw=-62,eye='angry',mouth='grit',head=(4,0,0),hL=(.28,-.1,.75),hR=(-.28,-.1,.75),vis=f<167),shadow=False)
     WK=P(STAND,pos=(-2.5,.0,0),yaw=30,eye='calm'); w=lambda ph,**q:P({k_:v for k_,v in walk(ph).items()},**q)
     h=S.actor('hero',{161:P(w(.10),pos=(-2.65,.35,0),yaw=28,hR=(-.20,-.30,1.08),sR='open',oR=((.2,-.5,.6),(0,-1,0)),eye='calm',mouth='line'),165:P(w(.35),pos=(-2.50,.10,0),hR=(-.16,-.34,1.16),sR='open'),167:P(hR=(.12,-.16,1.24),sR='open',oR=((.1,-.2,1),(0,-1,0)),eR=(-.6,-.3,-.8)),169:P(STAND,pos=(-2.42,-.02,0),yaw=30,hR=(.26,-.13,1.24),sR='grip',oR=((.1,-.3,1),(0,-1,0)),eR=(-.6,-.3,-.8)),181:P(hR=(.26,-.13,1.24),head=(0,0,2))})
     def rm(f):
         x,y=curve({161:(.60,.41),163:(.555,.455),165:(.50,.475),167:(.53,.52),169:(.56,.58),171:(.57,.61),176:(.598,.645),181:(.61,.67)},f); t=min(1,(f-161)/8); D=S.proj(h.W@V((h.p.get('hip',(0,0,0))[0],h.p.get('hip',(0,0,0))[1],1.3)))[2]; D=min(D-.2,S.proj(h.palm('R',(0,.05,0)).translation)[2]-.10); S.put(k,S.world(x,y,D*2*math.tan(R(S._c['fov'])/2)),(-8,10+(1-t)*500,20+(1-t)*300),.50)
-    S.on(rm); rk=[props.rock(S.col,f'dr{i}',.06+.12*((i*7)%5)/5,i+3) for i in range(22)]
+    S.on(rm); rk=[props.rock(S.col,f'dr{i}',.05+.07*((i*7)%5)/5,i+3) for i in range(22)]
     def dm(f):
-        for i,o in enumerate(rk): t=(f-161)/30+.16; x=-3.9+5.2*((i*11)%22)/22; y=-1.6+3.6*((i*5)%7)/7; z=2.0+1.1*((i*3)%5)/5-1.0*t-4.2*t*t; S.put(o,(x,y,z),(t*200+i*50,t*160,i*30),vis=z>.05)
+        for i,o in enumerate(rk): t=(f-161)/30+.16; x=-3.2+4.0*((i*11+3*(i//2))%22)/22; y=2.5+1.8*((i*5)%7)/7; z=1.45+1.3*((i*3)%5)/5-1.0*t-4.2*t*t; S.put(o,(x,y,z),(t*200+i*50,t*160,i*30),vis=z>.05)
     S.on(dm)
     S.camera({161:dict(P=lambda f:(curve({161:-2.65,165:-2.50,169:-2.42},f),curve({161:.35,165:.10,169:-.02},f),1.25),az=2,el=5,H=1.95,at=(.25,.36),fov=36,roll=5),165:dict(H=1.70,at=(.36,.55),roll=4),169:dict(H=1.36,at=(.42,.61),el=2,roll=2,az=0),181:dict(H=1.31,at=(.44,.64),roll=0,az=-2)})
 def s08(S):

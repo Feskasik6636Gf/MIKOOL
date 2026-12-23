@@ -12,6 +12,7 @@ def axes(C):
 def proj(C,X):
     """C (T,7), X (N,3) -> picture (T,N,2) in frame heights from the middle, depth"""
     d,r,u=axes(C); q=X[None]-C[:,None,:3]; z=np.einsum('tni,ti->tn',q,d); zz=np.maximum(z,.05); t=2*np.exp(C[:,6])[:,None]; return np.stack((np.einsum('tni,ti->tn',q,r)/zz/t,-np.einsum('tni,ti->tn',q,u)/zz/t),-1),z
+AN=float(os.environ.get('AN','3'))   # how many pixels the old fits may be wrong
 SG=float(os.environ.get('SG','1'))
 def rz(a): a=a*SG; c,s=np.cos(a),np.sin(a); return np.array([[c,-s,0],[s,c,0],[0,0,1]])
 def shot(n):
@@ -63,7 +64,7 @@ def shot(n):
         for j in range(7): e=C.copy(); e[:,j]+=sc[j]*.01; J[...,j]=(proj(e,X)[0]-U0)/.01      # parameters are counted in units of sc
         N=T*7; M=np.zeros((N,N)); G=np.zeros(N); va=vis&np.isfinite(A0).all(-1)
         for i in range(T):
-            v=va[i]; r_=(U0[i,v]-A0[i,v])*H/3.; w=1/np.sqrt(1+(r_**2).sum(-1))/max(1,v.sum()); j=J[i,v]*H/3.; s=slice(7*i,7*i+7); M[s,s]+=np.einsum('nac,nad,n->cd',j,j,w); G[s]+=np.einsum('nac,na,n->c',j,r_,w)
+            v=va[i]; r_=(U0[i,v]-A0[i,v])*H/AN; w=1/np.sqrt(1+(r_**2).sum(-1))/max(1,v.sum()); j=J[i,v]*H/AN; s=slice(7*i,7*i+7); M[s,s]+=np.einsum('nac,nad,n->cd',j,j,w); G[s]+=np.einsum('nac,na,n->c',j,r_,w)
             if i<T-1:
                 v=Wm[i]>0
                 if v.any(): r_=(U0[i+1,v]-U0[i,v]-Fm[i,v])*H/.12; w=Wm[i,v]**2/np.sqrt(1+(r_**2).sum(-1)/4); j=np.concatenate((-J[i,v],J[i+1,v]),-1)*H/.12; s=slice(7*i,7*i+14); M[s,s]+=np.einsum('nac,nad,n->cd',j,j,w); G[s]+=np.einsum('nac,na,n->c',j,r_,w)
@@ -89,6 +90,9 @@ if __name__=='__main__':   # 53 is solved on the van, 54 rides with it
                 for v in q.values():
                     for k_,w in v['keys'].items():
                         i=min(max(int(k_)-F[0],0),len(F)-1); M0,M1=bas(K[i]),bas(C[i]); R_=M1@M0.T; e=C[i,:3]+R_@(np.array(w[:3])-K[i,:3])*np.exp(K[i,6]-C[i,6]); z=(Q_.from_matrix(R_)*Q_.from_quat([w[4],w[5],w[6],w[3]])).as_quat(); v['keys'][k_]=[round(float(x_),5) for x_ in(*e,z[3],z[0],z[1],z[2])]
+                    X_=sorted(v['keys'],key=int)   # one sign of the quaternion all the way
+                    for a_,b_ in zip(X_,X_[1:]):
+                        if np.dot(v['keys'][a_][3:7],v['keys'][b_][3:7])<0: v['keys'][b_][3:7]=[-x_ for x_ in v['keys'][b_][3:7]]
                 json.dump(q,open(pj,'w'))
             if tj: TJ[str(n)]={str(F[0]):round(float(np.degrees(t0)),3)}
     if not dry: json.dump(TJ,open(TURN,'w'))
