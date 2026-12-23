@@ -1,5 +1,5 @@
 export default {
-  du:{hair:'cowlick',hairCol:'#4a2a22',top:'hoodie',topCol:'#e0452c',scale:.86,seed:1},
+  du:{hair:'hero',hairCol:'#8a3a12',skin:'#ffd9bd',top:'hoodie',topCol:'#ff6a10',trim:'#ffffff',scale:.86,seed:1},
   ben:{hair:'curls',hairCol:'#c4621f',top:'tee',topCol:'#2f9e6e',freckles:true,build:1.1,scale:.86,seed:2},
   lotte:{hair:'buns',hairCol:'#6b3420',top:'dungarees',topCol:'#f2b23a',lashes:true,blush:true,scale:.66,seed:3},
   krueger:{hair:'short',hairCol:'#7a4a24',top:'cardigan',topCol:'#6a7f3f',glasses:'#2b096a',moustache:'#6e4a32',build:1.12,seed:4},
