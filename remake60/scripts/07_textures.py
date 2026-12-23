@@ -161,6 +161,34 @@ def day_shop(name,kind,W=1800,h=620,seed=1,n=5):
 def door():
     """brick bay with a glazed shop door"""
     W,h=520,700; im=brick('','#8E4C54','#6A3644',W,h,6,40,18,4); d=ImageDraw.Draw(im); tl=H('#245A66'); d.rectangle((170,60,500,h),fill=H('#1E3040')); d.rectangle((186,76,484,h),fill=tl); d.rectangle((214,110,456,470),fill=H('#7E6A70')); d.polygon([(240,470),(330,470),(456,230),(456,110),(430,110)],fill=H('#96808A')); d.rectangle((214,500,456,h-30),fill=H('#1C4A56')); d.rectangle((222,330,234,440),fill=H('#E0C088')); d.rectangle((0,0,16,h),fill=H('#E0A070')); d.rectangle((506,0,W,h),fill=H('#E0A070')); im.save(O+'ds_door.png')
+def inside(name,kind,W=1400,h=560,seed=1):
+    """back wall of a shop seen through the glass at sunset: warm light and faint shelves (market: full shelves)"""
+    r=np.random.default_rng(seed); pal={'market':('#F2B890','#D99A80'),'bakery':('#F2C08C','#C98F6C'),'flora':('#F0B09C','#D08C86'),'records':('#A878D8','#6E48A8'),'cafe':('#EDB488','#B97C64')}[kind]; A,B=[np.array(H(c),float) for c in pal]
+    yy=np.linspace(0,1,h)[:,None,None]; a=A+(B-A)*yy; a=np.repeat(a,W,1); xx=np.linspace(0,1,W)[None]
+    for c in(.12,.37,.63,.88): a+=(np.exp(-((xx-c)/.075)**2)*np.exp(-((np.linspace(0,1,h)[:,None]-.42)/.24)**2))[...,None]*(np.array([26,26,30]) if kind=='records' else np.array([14,34,34]))
+    im=Image.fromarray(np.clip(a,0,255).astype('uint8')); d=ImageDraw.Draw(im); mx=lambda t:tuple(int(A[i]*(1-t)*.5+B[i]*(1-t)*.5+np.array(H('#4A3048' if kind!='records' else '#3A2468'))[i]*t) for i in range(3))
+    if kind=='market':
+        C=['#3F8E96','#E0774A','#8FA046','#B8465A','#3F7F98','#E58A50','#4F9AA0','#C8584E']; d.rectangle((70,120,W,h),fill=H('#D4917C'))
+        for y in(215,305,395,485):
+            x=86
+            while x<W-10:
+                c=C[r.integers(len(C))]; w=int(r.integers(30,44)); hh=int(r.integers(54,66)); b=H(c); d.rectangle((x,y-hh,x+w,y),fill=tuple(int(v*.94) for v in b)); d.rectangle((x+w-5,y-hh,x+w,y),fill=tuple(int(v*.78) for v in b)); x+=w+1
+            d.rectangle((70,y,W,y+13),fill=H('#6E8CA0')); d.rectangle((70,y+9,W,y+13),fill=H('#4E6A84'))
+        for x in(70,400,730,1060,1390): d.rectangle((x-6,120,x+6,h),fill=H('#5E7C92'))
+    else:
+        for y in(215,300,385,470):
+            x=10
+            while x<W:
+                L=int(r.integers(150,300)); d.rectangle((x,y,x+L,y+6),fill=mx(.36)); q=x+6
+                while q<x+L-20: w=int(r.integers(14,26)); hh=int(r.integers(20,56)); (r.random()<.66) and d.rectangle((q,y-hh,q+w,y),fill=mx(.16+.14*r.random())); q+=w+int(r.integers(4,12))
+                x+=L+int(r.integers(20,70))
+    im.save(O+name+'.png')
+def insides(): [inside('in_'+k,k,seed=i+3) for i,k in enumerate(('market','bakery','flora','records','cafe'))]
+def dbrick(): brick('','#A8505C','#8A3E50',512,512,9,58,26,14).save(O+'ds_brick.png')
+def specials():
+    im=Image.new('RGB',(300,420),H('#2C4560')); d=ImageDraw.Draw(im); d.text((150,52),'SPECIALS',font=ImageFont.truetype(FB,46),fill=H('#A8C4C8'),anchor='mm')
+    for t,(a,b) in enumerate(((60,150),(60,190),(70,160),(60,200),(60,140),(60,180))): d.rectangle((a,120+t*46,b,128+t*46),fill=H('#8FB0B8')); d.rectangle((228,120+t*46,250,128+t*46),fill=H('#8FB0B8'))
+    im.save(O+'specials.png')
 def dshops(): [day_shop('ds_'+k,k,seed=i) for i,k in enumerate(('market','bakery','records','flora','cafe'))]; door()
 def facades(): facade('fac_night','#4A4068','#3A3158','#2A2348',['#F8DE8C','#F0B070','#E8906A','#FFE9A6'],3); facade('fac_day','#7E4F6E','#6A4262','#3A2A4E',['#F7D08A','#F2B078'],8,p=.30,sill='#A87890'); facade('fac_day2','#5E4468','#4E3A5C','#33284A',['#F7D08A','#F2B078'],9,p=.24,sill='#8E6E90')
 def sky():
@@ -209,4 +237,4 @@ def labels():
 def heavy(d,xy,s,size,fill,k,im):
     """condensed heavy lettering: bold face squeezed sideways and thickened"""
     f=ImageFont.truetype(FB,size); w=int(f.getlength(s))+40; t=Image.new('L',(w,size*2),0); ImageDraw.Draw(t).text((w/2,size),s,font=f,fill=255,anchor='mm',stroke_width=max(2,size//22)); t=t.resize((int(w*k),int(size*2*1.12)),Image.LANCZOS); im.paste(Image.new('RGB',t.size,fill),(int(xy[0]-t.width/2),int(xy[1]-t.height/2)),t)
-import sys; [globals()[n]() for n in(sys.argv[1:] or ['crowd','boards','fascia','floor','score','nshops','facades','towers','planks','dshops','sky','bus','roads','labels'])]
+import sys; [globals()[n]() for n in(sys.argv[1:] or ['crowd','boards','fascia','floor','score','nshops','facades','towers','planks','dshops','insides','specials','dbrick','sky','bus','roads','labels'])]

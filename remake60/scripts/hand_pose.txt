@@ -88,9 +88,9 @@
 21 hero 470 shR .345 .47 elR .30 .535 wrR .35 .51 shL .415 .47 elL .44 .58 wrL .49 .56
 21 hero 472 shR .345 .48 elR .312 .555 wrR .36 .54 shL .41 .50 elL .42 .62 wrL .455 .595
 21 hero 475 shR .36 .48 elR - wrR - shL .41 .48 elL .44 .565 wrL -
-22 rival 477 shR .76 .50 elR .67 .54 wrR .605 .495 elL - wrL -
-22 rival 481 shR .72 .47 elR .645 .475 wrR .58 .43 shL .775 .39 elL .84 .47 wrL .87 .55
-22 rival 485 shR .69 .41 elR .615 .42 wrR .555 .385 shL .75 .33 elL - wrL .835 .45
+22 rival 477 shR .76 .50 elR .67 .54 wrR .605 .495 elL - wrL - hpR .775 .79 hpL .82 .79 knR .685 .88 anR .69 1.03 knL .87 .88 anL .80 .965
+22 rival 481 shR .72 .47 elR .645 .475 wrR .58 .43 shL .775 .39 elL .84 .47 wrL .87 .55 hpR .78 .74 hpL .825 .74 knR .68 .70 anR .74 .86 knL .82 .86 anL .85 .97
+22 rival 485 shR .69 .41 elR .615 .42 wrR .555 .385 shL .75 .33 elL - wrL .835 .45 hpR .77 .69 hpL .815 .70 knR .675 .56 anR .775 .78 knL .77 .83 anL .90 1.0
 22 hero 477 shR .567 .475 elR .538 .575 wrR .54 .585 elL - wrL -
 22 hero 481 shR .535 .42 elR .52 .48 wrR .53 .50 elL - wrL -
 22 hero 485 shR .515 .385 elR .492 .45 wrR .505 .46 elL - wrL -

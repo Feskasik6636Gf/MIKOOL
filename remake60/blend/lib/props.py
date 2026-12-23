@@ -161,7 +161,7 @@ def truck(col,name='truck'):
     zt=2.80; sl=.20
     for g in(1,-1):
         m.poly([(g*(w-.03),yF+.02,1.60),(g*(w-.03),yF+.17,1.60),(g*(w-.10),yF+sl+.15,zt),(g*(w-.10),yF+sl,zt)],(-g*.13,0,0),te); m.box((g*(w-.07),yC-.05,2.2),(.10,.14,1.25),te); m.box((g*(w-.035),(yF+yC)/2+.05,1.70),(.05,1.36,.20),te)
-        m.box((g*(w+.23),yF-.02,2.10),(.17,.13,.44),te,bev=.045); m.box((g*(w+.23),yF-.088,2.10),(.115,.012,.36),T('tk_mir','#0F5674','#7F86B8')); m.cyl((g*(w-.06),yF+.12,1.86),(g*(w+.23),yF,1.88),.02,nv,8); m.cyl((g*(w-.06),yF+.14,2.42),(g*(w+.23),yF,2.32),.02,nv,8)
+        m.box((g*(w+.16),yF-.02,2.05),(.17,.13,.44),te,bev=.045); m.box((g*(w+.16),yF-.088,2.05),(.115,.012,.36),T('tk_mir','#0F5674','#7F86B8')); m.cyl((g*(w-.06),yF+.12,1.86),(g*(w+.16),yF,1.85),.02,nv,8); m.cyl((g*(w-.06),yF+.14,2.42),(g*(w+.16),yF,2.27),.02,nv,8)
     m.box((0,yF+sl+.02,zt-.07),(W-.20,.10,.16),dk); m.box((0,(yF+yC)/2+.12,zt+.07),(W-.06,yC-yF-.02,.17),si,bev=.05); m.box((0,yC+.02,2.2),(W-.10,.05,1.25),nv); m.box((0,yC-.02,2.32),(.52,.03,.36),T('tk_win','#8793AE','#8E86B8'),bev=.008); m.box((0,yF+.50,1.60),(W-.16,.62,.10),nv); m.box((0,yF+.9,1.30),(W-.20,1.2,.06),nv)
     for k in range(5): m.box((-.80+k*.40,yF+.22,zt+.19),(.17,.12,.075),nv,bev=.015); m.box((-.80+k*.40,yF+.155,zt+.195),(.13,.03,.05),am)
     # seats, wheel
@@ -178,8 +178,8 @@ def truck(col,name='truck'):
     for k in range(6): m.box((0,yF-.085,.92+k*.082),(1.14,.02,.018),st)
     m.box((0,yF-.105,1.33),(.19,.05,.125),wh,bev=.02); m.box((0,yF-.134,1.33),(.10,.012,.055),te)
     for g in(1,-1): m.box((g*.905,yF-.02,1.18),(.36,.09,.30),si,bev=.035); m.box((g*.905,yF-.065,1.18),(.28,.04,.215),lm,bev=.015); m.box((g*.905,yF-.035,.965),(.35,.06,.085),am,bev=.015)
-    m.box((0,yF-.10,.70),(W+.06,.24,.21),si,bev=.05); m.box((0,yF+.5,.50),(W-.4,1.0,.16),nv); m.box((0,yF-.228,.70),(.54,.012,.19),emit('plate_y2','#FFBE36'),bev=.004)
-    m.box((0,yF-.12,.88),(W-.1,.10,.10),dk)
+    m.box((0,yF-.10,.58),(W+.06,.24,.21),si,bev=.05); m.box((0,yF+.5,.50),(W-.4,1.0,.16),nv); m.box((0,yF-.228,.58),(.54,.012,.19),emit('plate_y2','#FFBE36'),bev=.004)
+    m.box((0,yF-.10,.77),(W-.1,.12,.18),dk)
     # cargo box
     m.box((0,(yC+yB)/2+.03,2.02),(W+.08,yB-yC,1.98),te,bev=.03); m.box((0,(yC+yB)/2+.03,3.0),(W+.12,yB-yC+.04,.11),si,bev=.03); m.box((0,(yC+yB)/2+.03,1.035),(W+.12,yB-yC+.04,.10),wh); m.box((0,(yC+yB)/2+.03,.93),(W-.1,yB-yC,.14),nv)
     for g in(1,-1):
@@ -188,7 +188,7 @@ def truck(col,name='truck'):
         for k in range(3): m.box((g*(w-.06),.82,.62+k*.125),(.06,1.7,.075),si,bev=.012)
         for q in(yF+.95,2.05): m.lathe((g*(w-.02),q,.52),(g,0,0),[(0,.60),(.055,.60)],nv,32)
     m.obj(name+'_body',col,e,.013); from arena import text
-    t=text('B7  218',.155,emit('plate_t','#1C1A30'),col,(0,yF-.238,.70),(R(90),0,0)); t.parent=e
+    t=text('B7  218',.155,emit('plate_t','#1C1A30'),col,(0,yF-.238,.58),(R(90),0,0)); t.parent=e
     e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.43),.43,.26,g,'#A8A6CC').name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
 def spin(e,col,ang,f=None):
     for n in e['w']: o=bpy.data.objects[n]; o.rotation_euler[0]=ang; f is not None and o.keyframe_insert('rotation_euler',frame=f)

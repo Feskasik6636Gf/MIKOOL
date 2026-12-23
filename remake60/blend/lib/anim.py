@@ -98,7 +98,7 @@ class Shot:
         for f in sorted(K): cur={**cur,**K[f]}; full[f]=cur
         s.cams=(full,lin)
     def cam_at(s,f):
-        K,lin=s.cams; c={k:curve({x:(K[x][k]) for x in K},f,lin) for k in('az','el','at','fov','roll')}; c['H']=math.exp(curve({x:math.log(K[x]['H']) for x in K},f,lin))
+        K,lin=s.cams; c={k:curve({x:(K[x][k]) for x in K},f,lin) for k in('az','el','at','fov','roll')}; c['H']=math.exp(curve({x:math.log(K[x]['H']) for x in K},f,lin))*getattr(s,'camK',1)
         def pt(v): v=v(f) if callable(v) else v; return tuple(v)
         xs=sorted(K); c['P']=curve({x:pt(K[x]['P']) for x in xs},f,lin) if not all(callable(K[x]['P']) and K[x]['P'] is K[xs[0]]['P'] for x in xs) else pt(K[xs[0]]['P'])
         ft=getattr(s,'fit',None)

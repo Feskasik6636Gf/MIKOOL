@@ -27,7 +27,7 @@ def fans(S,row,kinds='ccccccc',poses=None,w=6.4,phase=0,**k):
     S.late=getattr(S,'late',[])+[lambda f:[a.update(f,S._v[0],poses(f,k) if poses else {}) for k,a in enumerate(F)]]; return F
 # ---------- walls and parking lot
 def s22(S):
-    street(S,shops=False,stop=False,stand=False); toon.set_light((.45,-.70,.55)); X=drag(S,{476:16.9,480:16.2,486:15.5},2.5,-88,70,.10,ph0=.2)
+    street(S,shops=False,stop=False,stand=False); toon.set_light((.45,-.70,.55)); X=drag(S,{476:16.9,480:16.2,486:15.5},2.5,-62,70,.10,ph0=.2)
     S.camera({476:dict(P=lambda f:(X(f),2.5,1.6),az=-46,el=-2,H=3.6,at=(.66,.60),fov=36,roll=-3)}); S.meta=dict(mb=(22,0,476,486),speed=(476,486))
 def s23(S):
     street(S,shops=False,stop=False); [setattr(o,'hide_render',True) for r in S.A['stand']['rows'] for o in r.children_recursive]; X=drag(S,{487:15.1,489:13.5,493:11.4,499:7.9,506:5.9,512:3.7,518:2.5},3.1,-64,66,.095,ph0=.3)
@@ -152,18 +152,28 @@ def s36(S):
     S.actor('hero',fn=hk); S.camera({750:dict(P=(hx,hy,1.3),az=2,el=1,H=9,at=(.46,.74),fov=36,roll=0)}); S.meta=dict(shake=[(754,.01,3)])
 def lifted37(S,K):
     row=S.A['stand']['rows'][0]; row.parent=None; S.on(lambda f:(lambda c:S.put(row,c[:3],(c[4],c[3],c[5])))(curve(K,f))); return row,fans(S,row)
+K37=dict(eye=(6.873,10.102,1.529),el=1.99,t=math.tan(R(17.05)),az={780:232.7,784:233.23,797:236.93,805:237.6})   # scripts/18_row_fit.py
 def s37(S):
-    street(S,walls=(0,0,0),stand=False,lot=False,shops=False,stop=False); S.ks=KS; HXX,HYY=1.25-3.52-.62,5.35; toon.set_light((-.45,.70,.55)); c=S.A['col']; S.A['stand']=night.grandstand(c); [setattr(o,'hide_render',True) for o in S.A['stand']['e'].children if not o.name.startswith('row')]; [setattr(o,'hide_render',True) for r in S.A['stand']['rows'][1:] for o in r.children_recursive]
-    for k,(x,y,h) in enumerate(((-34,-26,46),(-16,-44,46),(-50,-4,40),(4,-52,46))): city.tower(c,x,y,24,16,h,k%3)
-    AZ=235; em=lambda n,h:emit('bw_'+n,h); LA,DA,OR,YE,LN,LD=em('a','#64557E'),em('d','#443D67'),em('o','#D48A3C'),em('y','#F6C04C'),em('l','#8C80D0'),em('m','#4E4470'); m=props.Mesh()
-    m.box((.485,1.9,3),(1.53,.9,14),LA); m.box((.485,1.44,2.55),(1.53,.012,1.32),OR); m.box((.485,1.435,1.93),(1.53,.012,.10),YE); m.box((.485,1.435,3.2),(1.53,.012,.10),YE)
-    for z in(-3.3,-2.0,-.7,.6,1.88,4.5,5.8): m.box((.485,1.43,z),(1.53,.014,.028),LN); m.box((.485,1.43,z-.035),(1.53,.014,.04),LD)
-    m.box((3.35,1.2,3),(4.2,1.2,14),DA); [m.box((3.35,.595,z),(4.2,.01,.05),em('e','#3C355C')) for z in(-.4,.9,3.9)]; m.box((3.35,.59,2.98),(4.2,.012,.30),YE); w_=m.obj('bigwall',c,recalc=False); w_.rotation_euler[2]=R(-AZ-9); zw=lambda f:curve({780:-.12,784:0,790:.66,797:1.28,805:1.36},f); w_.scale=(KS,)*3; S.on(lambda f:S.put(w_,(HXX,HYY,zw(f)*KS)))
-    g=props.Mesh(); g.quad((-.28,-6,.004),(7,-6,.004),(7,2,.004),(-.28,2,.004),em('f','#5E5078')); g_=g.obj('bigfloor',c,recalc=False); g_.scale=(KS,)*3; g_.location=(HXX,HYY,0); g_.rotation_euler[2]=R(-AZ); K={f:(1.25,4.8,z,t,0,0) for f,z,t in((780,2.46,2),(784,2.35,2),(790,1.55,1),(797,.78,0),(803,.42,0),(805,.40,0))}
-    row,F=lifted37(S,K); e=props.Mesh(); e.box((0,1.03,-.09),(6.46,.10,.26),T('dk_o','#C8762E','#A8809C')); e.box((0,1.04,.035),(6.48,.12,.035),emit('dk_y','#FFC94A')); [e.box((-3.2+6.4*(k+.5)/12,1.085,-.10),(.05,.02,.05),emit('dk_b','#FFE2A8')) for k in range(12)]; e.obj('row_back',c,row,.010)
+    """the row comes down behind the runner; every wall is laid out from the measured camera"""
+    street(S,walls=(0,0,0),stand=False,lot=False,shops=False,stop=False); S.ks=KS; toon.set_light((-.45,.70,.55)); c=S.A['col']; S.A['stand']=night.grandstand(c); [setattr(o,'hide_render',True) for o in S.A['stand']['e'].children if not o.name.startswith('row')]; [setattr(o,'hide_render',True) for r in S.A['stand']['rows'][1:] for o in r.children_recursive]
+    E=V(K37['eye']); t=K37['t']; S.kcam={f:dict(eye=tuple(E),az=R(z),el=R(K37['el']),ro=0,lt=math.log(t)) for f,z in K37['az'].items()}; az,el=R(233.23),R(1.99); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d)
+    ray=lambda x,y:d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t); at=lambda x,D:(lambda p:V((p.x,p.y,0)))(E+ray(x,.443)*D); gr=lambda x,y:(lambda q:E+q*(-E.z/q.z))(ray(x,y)); em=lambda n,h:emit('bw_'+n,h)
+    LA,DA,OR,YE,LN,LD=em('a','#64557E'),em('d','#443D67'),em('o','#D48A3C'),em('y','#F6C04C'),em('l','#8C80D0'),em('m','#4E4470'); A,B,C=at(.513,8.2),at(.787,7.4),at(1.12,5.9); m=props.Mesh(); piv=props.empty('piv37',c); piv.location=E
+    def face(P,Q,z0,z1,mt,o=0.): n=(Q-P).cross(V((0,0,1))).normalized(); n=n if n.dot(E-P)>0 else -n; m.quad(*[tuple(p+n*o+V((0,0,z))-E) for p,z in((P,z0),(Q,z0),(Q,z1),(P,z1))],mt)
+    face(A,B,-6,9,LA); face(A,B,1.98,4.4,OR,.02); face(A,B,1.86,2.0,YE,.03); face(A,B,2.0,2.05,em('w','#FFE28A'),.04); face(B,C,-6,9,DA); face(B,C,3.12,3.7,YE,.02)
+    for z in(-.10,5.2): face(A,B,z,z+.045,LN,.03); face(A,B,z-.05,z,LD,.03)
+    for z in(-1.5,.9,5.4): face(B,C,z,z+.05,em('e','#3C355C'),.02)
+    w_=m.obj('bigwall',c,piv,recalc=False); zw=lambda f:curve({780:-.25,784:0,790:1.15,797:2.40,805:2.55},f); S.on(lambda f:S.put(piv,tuple(E+V((0,0,zw(f)))),(0,0,233.23-curve(K37['az'],f))))
+    g=props.Mesh(); g.quad(*[tuple(gr(x,y)+V((0,0,.006))) for x,y in((.513,.735),(.513,1.12),(1.12,1.12),(1.12,.86))],em('f','#5E5078')); g.obj('bigfloor',c,recalc=False)
+    P0,P1=at(-.35,13.5),at(.60,12.); h=props.Mesh(); L=(P1-P0).length/12.; q=[tuple(p+V((0,0,z))) for p,z in((P0,-.35),(P1,-.35),(P1,13),(P0,13))]; h.quad(*q,city.etx('towerl1'),((0,0),(L,0),(L,1.11),(0,1.11))); n=(E-P0); n.z=0; n=n.normalized()*.05; h.quad(*[tuple(p+n+V((0,0,z))) for p,z in((P0,0),(P1,0),(P1,.62),(P0,.62))],em('k','#252044')); h.obj('back37',c,recalc=False)
+    rd=random.Random(8); bx=props.Mesh()
+    for i in range(17): p=gr(-.06+.029*i,.835-.0032*i+rd.uniform(-.02,.02)); hh=rd.uniform(.28,.46); bx.box((p.x,p.y,hh/2),(rd.uniform(.25,.5),.30,hh),T('rb'+str(i%5),('#5A5490','#C98A45','#4D4884','#7E78B8','#43407A')[i%5],'#8A80BC'),bev=.015)
+    bx.obj('rub37',c,None,.006)
+    row,F=lifted37(S,{f:(1.25,4.8,z,k,0,0) for f,z,k in((780,2.05,-1),(784,1.923,-1.4),(790,1.27,-3),(797,.685,-5),(803,.20,-5),(805,.17,-5))}); e=props.Mesh(); e.box((0,1.10,-.10),(6.46,.10,.28),T('dk_o','#C8762E','#A8809C')); e.box((0,1.11,.035),(6.48,.12,.045),emit('dk_y','#FFC94A')); [e.lathe((2.944-.601*k,1.155,-.10),(0,1,0),[(0,.045),(.02,.045),(.03,.02)],emit('dk_b','#E8C8A8'),12) for k in range(11) if 2.944-.601*k>-3.2]; e.obj('row_back',c,row,.010)
+    H0,H1=gr(.575,.945),gr(.58,.838); H0=E+(H0-E)*1.0; hp=lambda f:curve({784:tuple(at(.572,5.5)),797:tuple(at(.585,6.0))},f)
     def hk(f):
-        z=curve(K,f)[2]-.14; q=keyed({780:P(HS,hip=(0,.04,-.06),fL=(.10,-.06,0,0,6),fR=(-.10,.10,0,0,-6)),790:P(hip=(0,.10,-.20),chest=(22,0,0),pelvis=(6,0,0),fR=(-.10,.20,0,10,-6)),797:P(hip=(0,.14,-.40),chest=(38,0,0)),805:P(hip=(0,.16,-.50),chest=(46,0,0),fR=(-.10,.22,.03,34,-6))},f); return P(q,pos=(HXX,HYY,0),yaw=100,hL=('w',HXX+.72,HYY+.05,z),hR=('w',HXX+.70,HYY-.35,z),sL='open',sR='open',head=(-curve({780:12,805:22},f),0,0))
-    S.actor('hero',fn=hk).facecam=0; S.camera({780:dict(P=(HXX,HYY,1.2),az=AZ,el=0,H=3.88,at=(.565,.63),fov=36,roll=0),790:dict(at=(.56,.63)),805:dict(H=3.7,at=(.54,.61))})
+        z=curve({780:1.75,784:1.70,790:1.2,797:.85,805:.45},f); q=keyed({780:P(HS,hip=(0,.04,-.06),fL=(.10,-.06,0,0,6),fR=(-.10,.10,0,0,-6)),790:P(hip=(0,.10,-.20),chest=(22,0,0),pelvis=(6,0,0),fR=(-.10,.20,0,10,-6)),797:P(hip=(0,.14,-.40),chest=(38,0,0)),805:P(hip=(0,.16,-.50),chest=(46,0,0),fR=(-.10,.22,.03,34,-6))},f); x,y,_=hp(f); h=V((x,y,0))-r*.62+d*.35; k=V((x,y,0))-r*.45+d*.15; return P(q,pos=(x,y,0),yaw=360-(90+233.23)+8,hL=('w',k.x,k.y,z),hR=('w',h.x,h.y,z),sL='open',sR='open',head=(-curve({780:12,805:22},f),0,0))
+    S.actor('hero',fn=hk).facecam=0; S.camera({780:dict(P=tuple(at(.572,5.5))[:2]+(1.2,),az=233,el=2,H=3.4,at=(.565,.63),fov=34,roll=0)})
 def s38(S):
     street(S); [debris(S,i,t,keep=9) for i,t in enumerate((489,501,513))]
     def ps(f,k):

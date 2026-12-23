@@ -33,6 +33,13 @@ def draw(p,L,q):
     for x0,(fx,fy),r in((-.42,f0,q.get('fr',(.6,-.5))[0]),(.42,f1,q.get('fr',(.6,-.5))[1])):
         if back: continue
         k=(x0*1.25+.25*fx,-.55); p.tube([(x0,.05),k,(fx,fy)],.24,LEG); d=(math.cos(r)*.28,math.sin(r)*.28); p.tube([(fx-d[0],fy-.05-d[1]),(fx+d[0],fy-.05+d[1])],.19,CREAM); p.cap((fx-d[0]*.8,fy-.05-d[1]*.8),(fx+d[0]*.8,fy-.05+d[1]*.8),.075,T)
+    if back:   # only the head shows above the seats, with a sliver of the top under it
+        hc=(q['h'][0],3.0+q['h'][1]); p.disc(hc[0],hc[1]-.16,.93,c=T,n=48); p.disc(*hc,1.075,c=OUT,n=56); p.disc(*hc,1.0,c='#38323F',n=56)
+        if L.get('hat'):
+            k,c=L['hat']; x,y=hc
+            if k=='beanie': p.disc(x-.05,y+.78,.24,.22,c)
+            else: p.line([(x-.36,y+.52),(x+.36,y+.42)],.17,c)
+        return
     B=[(-.90,-.02),(-.80,1.62),(-.62,1.82),(.62,1.82),(.80,1.62),(.90,-.02)]; B=[(x+le*max(0,y)/1.8,y) for x,y in B]; p.shape(B,T); at=lambda x,y:(x+le*y/1.8,y)
     if not back:
         if L.get('zip'): p.line([at(0,.1),at(0,1.7)],.025,CREAM)
@@ -74,4 +81,4 @@ class Fan:
         if not front:
             for a,b in(('eL','eR'),('wL','wR')): q[a],q[b]=(-q[b][0],q[b][1]),(-q[a][0],q[a][1])
             q['h']=(-q['h'][0],q['h'][1])
-        pu=min(.75,D*.25) if front else 0; k=s.r*sc*(D-pu)/D; B=B+n*pu; p=Pen(); draw(p,s.look,q); me=s.o.data; me.clear_geometry(); me.from_pydata([tuple(B+(rt*x+u*y)*k+n*(z*.0016*k/.3)) for x,y,z in p.v],[],p.f); me.materials.clear(); [me.materials.append(m) for m in p.mats]; me.polygons.foreach_set('material_index',p.m); me.update()
+        pu=min(.75,D*.25) if front else min(1.0,D*.25); k=s.r*sc*(D-pu)/D; B=B+n*pu; p=Pen(); draw(p,s.look,q); me=s.o.data; me.clear_geometry(); me.from_pydata([tuple(B+(rt*x+u*y)*k+n*(z*.0016*k/.3)) for x,y,z in p.v],[],p.f); me.materials.clear(); [me.materials.append(m) for m in p.mats]; me.polygons.foreach_set('material_index',p.m); me.update()
