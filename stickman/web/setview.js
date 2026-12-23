@@ -1,0 +1,5 @@
+import {T,V,makeRenderer,SUN,G} from './engine.js';import * as S from './sets.js';
+const q=new URLSearchParams(location.search),W=+(q.get('w')||1920),H=+(q.get('h')||1080);const R=makeRenderer(W,H),sc=new T.Scene();
+const n=q.get('s');const g=S[n]();sc.add(g);if(n==='city'){const k=S.gorilla();k.position.z=8;sc.add(k);k.userData.reach('L',[14,56,16],new T.Quaternion());k.userData.reach('R',[-22,8,4],new T.Quaternion());}
+const L=g.userData.look;SUN.dir.set(...L.sun).normalize();G.uKey.value.set(L.key);G.uShadeTint.value.setRGB(...L.shade);G.uHaze.value.set(L.haze);G.uHazeR.value.set(...L.hz);G.uAmb.value.set(L.amb);
+const P=JSON.parse(q.get('c'));SUN.size=P[7]||4;SUN.center.set(P[3],P[4],P[5]);const c=new T.PerspectiveCamera(P[6],W/H,.05,1500);c.position.set(P[0],P[1],P[2]);c.lookAt(P[3],P[4],P[5]);c.updateMatrixWorld();const t=performance.now();R.shot(sc,c);const px=new Uint8Array(4);R.getContext().readPixels(0,0,1,1,6408,5121,px);console.warn(n,'ms',Math.round(performance.now()-t),R.info.render.triangles);window.DONE=1;

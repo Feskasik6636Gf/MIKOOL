@@ -1,0 +1,61 @@
+name: stickman
+# Push that changes stickman/render.json starts it. Frames are drawn with three.js in headless Chrome
+# on at most 10 runners, joined, and the sound track is laid under the picture.
+on:
+  push:
+    paths: ['stickman/render.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stickman-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    defaults: {run: {working-directory: stickman}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: stickman/package-lock.json}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium > /dev/null
+          pip install -q numpy scipy scikit-image
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: people
+        run: python3 tools/build_people.py
+      - name: frames
+        run: |
+          read N SS < <(python3 -c "import json;r=json.load(open('render.json'));print(r['frames'],r['ss'])")
+          A=$(( ${{ matrix.part }} * N / 10 )); B=$(( (${{ matrix.part }} + 1) * N / 10 - 1 ))
+          time node tools/render.mjs out/f $A-$B $SS 4 | tee out/log.txt
+          test $(ls out/f/*.jpg | wc -l) = $(( B - A + 1 ))
+          ffmpeg -v error -framerate 30 -start_number $A -i out/f/%05d.jpg -vf "scale=1920:1080:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 14 -g 30 -color_primaries bt709 -color_trc bt709 -colorspace bt709 out/part.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: 'part-${{ matrix.part }}', path: "stickman/out/part.mp4\nstickman/out/log.txt", retention-days: 3}
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: parts, pattern: 'part-*'}
+      - name: join
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          for i in 0 1 2 3 4 5 6 7 8 9; do echo "file '$PWD/parts/part-$i/part.mp4'"; done > list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy video.mp4
+          if [ -f stickman/sound/mix.wav ]; then ffmpeg -v error -y -i video.mp4 -i stickman/sound/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -movflags +faststart film.mp4; else cp video.mp4 film.mp4; fi
+          ffprobe -v error -count_frames -show_entries stream=codec_type,nb_read_frames,width,height,duration film.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: film, path: film.mp4, retention-days: 7}

@@ -2,7 +2,7 @@ import * as T from 'three';
 export {T};
 export const V=(x,y,z)=>new T.Vector3(x,y,z);
 export const SUN={dir:V(-.55,.62,.56).normalize(),size:4,center:V(0,1,0)};
-const common={uSun:{value:V(0,1,0)},uSunM:{value:new T.Matrix4()},uSM:{value:null},uRes:{value:new T.Vector2(1920,1080)},uShadeTint:{value:new T.Color(.60,.57,.78)},uHaze:{value:new T.Color('#fff')},uHazeR:{value:new T.Vector2(1e4,2e4)},uKey:{value:new T.Color(1,1,1)},uShadowOn:{value:1}};
+const common={uSun:{value:V(0,1,0)},uSunM:{value:new T.Matrix4()},uSM:{value:null},uRes:{value:new T.Vector2(1920,1080)},uShadeTint:{value:new T.Color(.60,.57,.78)},uHaze:{value:new T.Color('#fff')},uHazeR:{value:new T.Vector2(1e4,2e4)},uKey:{value:new T.Color(1,1,1)},uShadowOn:{value:1},uAmb:{value:new T.Color(1,1,1)},uTime:{value:0}};
 export const HS={value:V(0,1,0)};
 export const G=common;
 const VS=`
@@ -27,19 +27,26 @@ float box2(vec2 p,vec2 c,vec2 h){vec2 q=abs(p-c)-h;return max(q.x,q.y);}
 float seg(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;return length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec2 puv(vec3 r,vec3 n){vec3 a=abs(n);return a.y>.6?r.xz:(a.x>.6?r.zy:r.xy);}
+float fbm(vec2 p){return noise(p)*.5+noise(p*2.03+7.)*.27+noise(p*4.1+3.)*.15+noise(p*8.3)*.08;}
+float fade(vec2 p,float k){return 1.-smoothstep(.25,.9,max(fwidth(p.x),fwidth(p.y))*k);}   // hide fine detail before it turns to moire
+vec3 brick(vec2 p,vec3 c,vec3 m){vec2 g=p/vec2(.24,.082);g.x+=.5*mod(floor(g.y),2.);vec2 i=floor(g),f=fract(g);float k=fade(p,9.);float e=min(min(f.x,1.-f.x)*.24,min(f.y,1.-f.y)*.082);vec3 b=c*(.86+.26*hash(i));b=mix(b,c*.72,step(.90,hash(i+3.)));b*=.96+.08*noise(p*60.);vec3 o=mix(m,b,aa(.0055-e));return mix(mix(c,m,.12),o,k)*(1.-.16*smoothstep(.45,.75,fbm(p*.7)));}
+vec3 wood(vec2 p,vec3 c,float w){float i=floor(p.y/w);float f=fract(p.y/w)*w;float g=noise(vec2(p.x*3.+i*7.,p.y*70.));float k=fade(p,8.);vec3 o=c*(.88+.2*hash(vec2(i,2.)));o=mix(o,c*.78,k*.7*aa(abs(fract(g*4.+p.x*.6)-.5)-.06));float jx=abs(fract(p.x/2.1+hash(vec2(i,5.)))-.5)*2.1;o=mix(o,c*.18,k*max(aa(min(f,w-f)-.003),aa(jx-.003)));return o;}
+vec3 metal(vec2 p,vec3 c){float s=noise(vec2(p.x*2.,p.y*90.));return c*(.94+.10*s);}
+vec3 plaster(vec2 p,vec3 c){float n=fbm(p*1.7);vec3 o=c*(1.-.07*smoothstep(.5,.52,n)-.05*smoothstep(.62,.64,n));float cr=abs(noise(p*2.3)-.5);o=mix(o,c*.70,fade(p,10.)*aa(cr-.0035)*step(.66,noise(p*.9+4.)));return o;}
 const vec3 INK=vec3(.0040,.0030,.0086);
 `;
 const FS=(paint)=>`
 #include <common>
 varying vec3 vR,vN,vW,vRN; varying float vZ;
-uniform vec3 uSun,uShadeTint,uHaze,uKey,uC1,uC2,uC3,uSkinShade; uniform vec2 uHazeR; uniform mat4 uSunM; uniform highp sampler2D uSM; uniform sampler2D uTex; uniform float uShadowOn,uHeadY,uHeadR,uP;
+uniform vec3 uAmb; uniform float uTime,uGlow; uniform vec3 uSun,uShadeTint,uHaze,uKey,uC1,uC2,uC3,uSkinShade; uniform vec2 uHazeR; uniform mat4 uSunM; uniform highp sampler2D uSM; uniform sampler2D uTex; uniform vec3 uS; uniform float uShadowOn,uHeadY,uHeadR,uP;
 ${LIB}
 float shadow(vec3 N){ vec4 s=uSunM*vec4(vW+N*.012,1.); vec3 q=s.xyz/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;
  float r=0.; for(int i=0;i<4;i++){vec2 o=(vec2(float(i%2),float(i/2))-.5)/vec2(textureSize(uSM,0)); r+=step(q.z-.0016,texture2D(uSM,q.xy+o).r);} return mix(1.,smoothstep(.35,.65,r*.25),uShadowOn);}
 void paint(in vec3 r,in vec3 n,inout vec3 c,inout vec3 s,inout float flat_){ ${paint} }
 void main(){ vec3 N=normalize(gl_FrontFacing?vN:-vN); vec3 c=uC1,s=uC1*uShadeTint; float fl=0.; s=vec3(-1.); paint(vR,vRN,c,s,fl); if(s.x<0.)s=c*uShadeTint;
- float d=dot(N,uSun); float w=fwidth(d); float lit=smoothstep(.12-w,.12+w,d)*shadow(N); lit=mix(lit,1.,fl);
- vec3 o=mix(s,c*uKey,lit); o=mix(o,uHaze,smoothstep(uHazeR.x,uHazeR.y,vZ)); gl_FragColor=vec4(o,1.);
+ float d=dot(N,uSun); float w=fwidth(d); float lit=smoothstep(.12-w,.12+w,d)*shadow(N); lit=mix(lit,1.,min(fl,1.));
+ vec3 o=mix(s,c*uKey,lit); o*=mix(uAmb,vec3(1.),clamp(max(uGlow,fl-1.),0.,1.)); o=mix(o,uHaze,smoothstep(uHazeR.x,uHazeR.y,vZ)); gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`;
 const OVS=`
@@ -61,7 +68,7 @@ void main(){
  m.xyz+=normalize(m.xyz)*uW*.12; gl_Position=projectionMatrix*m; }`;
 export function toon(paint='',u={}){
   const C=x=>({value:new T.Color(x||'#888')});
-  return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS(paint),side:T.DoubleSide,uniforms:{...common,uC1:C(u.c1),uC2:C(u.c2),uC3:C(u.c3),uSkinShade:C(u.ss),uTex:{value:u.tex||null},uHeadY:{value:u.hy||0},uHeadR:{value:u.hr||.2},uP:{value:u.p||0}}});}
+  return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS(paint),side:T.DoubleSide,uniforms:{...common,uC1:C(u.c1),uC2:C(u.c2),uC3:C(u.c3),uSkinShade:C(u.ss),uTex:{value:u.tex||null},uHeadY:{value:u.hy||0},uHeadR:{value:u.hr||.2},uP:{value:u.p||0},uGlow:{value:u.glow||0},uS:{value:new T.Vector3(...(u.s||[1,1,1]))}}});}
 export function inkMat(w){return new T.ShaderMaterial({vertexShader:OVS,fragmentShader:`varying float vZ;uniform vec3 uHaze;uniform vec2 uHazeR;void main(){vec3 o=mix(vec3(.0040,.0030,.0086),uHaze,smoothstep(uHazeR.x,uHazeR.y,vZ)); gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`,side:T.BackSide,uniforms:{...common,uW:{value:w}}});}
@@ -74,6 +81,8 @@ export function smoothNormals(geo){const g=geo.clone();const p=g.attributes.posi
 // ---------- figures ----------
 const q0=new T.Quaternion(),mA=new T.Matrix4(),mB=new T.Matrix4();
 function frame(dir,pole,out=new T.Quaternion()){const a=dir.clone().normalize();const b=pole.clone().addScaledVector(a,-pole.dot(a)).normalize();const c=a.clone().cross(b);mA.makeBasis(a,b,c);return out.setFromRotationMatrix(mA);}
+/** box with real size, standing on y=0 when `up` */
+export function put(o,x=0,y=0,z=0,ry=0,rx=0,rz=0){o.position.set(x,y,z);o.rotation.set(rx,ry,rz);return o;}
 export async function loadFigure(name,dress){
   const man=await (await fetch(`people/${name}.json`)).json(),buf=await (await fetch(`people/${name}.bin`)).arrayBuffer();
   const root=new T.Group(),bones={},list=[];

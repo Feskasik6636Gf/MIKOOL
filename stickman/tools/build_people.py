@@ -120,7 +120,7 @@ class Fig:
         D=np.stack([cone(v,s.B[b][1],s.B[b][2]+1e-6,0,0) for b in bones],1)
         fing=[('hand' if not b[0] in 'ft' or b.startswith(('farm','foot','thigh')) else b[:2] if b[0]=='f' else 't') for b in bones]
         near=np.array(fing)[D.argmin(1)]; M=np.stack([(np.array(fing)=='hand')|(np.array(fing)==n) for n in near]) if len(v) else D>0
-        D=np.where(M,D,9); bl=np.where(np.isin(near,['hand']),blend,min(blend,.017))
+        D=np.where(M,D,9); bl=np.where(np.isin(near,['hand']),blend,min(blend,.024))
         W=np.clip(1-(D-D.min(1)[:,None])/bl[:,None],0,1)**2
         o=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,o,1)
         if w.shape[1]<4: o=np.pad(o,((0,0),(0,4-w.shape[1]))); w=np.pad(w,((0,0),(0,4-w.shape[1])))
@@ -216,7 +216,7 @@ def headf(s,p,o):
     n=o.get('nose',(.020,.013)); d=smin(d,cone(q,V(0,.012,.080),V(0,-.026,.088+n[0]),.007,n[1]),.012)
     for x in (-1,1):
         d=smin(d,ell(q,(x*.040,-.022,.050),(.024,.022,.020)),.02)
-        e=np.maximum(ell(q,(x*.083,-.006,-.010),(.013,.031,.019)),-ell(q,(x*.095,-.004,-.004),(.010,.018,.010))); d=smin(d,e,.006)
+        E_=o.get('ear',1); e=np.maximum(ell(q,(x*(.077+.008*E_),-.004,-.010),(.013*E_,.028*E_**.5,.017*E_**.5)),-ell(q,(x*(.083+.017*E_),-.002,-.002),(.010*E_,.017*E_**.5,.010*E_**.5))); d=smin(d,e,.006)
     if o.get('jowl'): d=smin(d,ell(q,(0,-.088,.020),(.066,.034,.056)),.03)
     return d*o.get('sc',1)
 def person(name,o,tr,top,hair,extra=None,**k):
@@ -278,8 +278,75 @@ def mom():
         s.add('shirt',lambda p:np.maximum(s.trunk(p)-.004,np.maximum(np.maximum(1.18-p[...,1],p[...,1]-1.372),np.abs(p[...,0])-.02-.30*np.clip(p[...,1]-1.18,0,1))),(-.16,1.16,-.1),(.16,1.40,.17),.005,TOR,.05,'shirt')
         s.add('legs',s.legs(.010,.09,.93,1.03,.006),(-.25,.06,-.19),(.25,.96,.19),.0066,LEG,.055,'legs'); shoes(s); armparts(s,.335)
     person('mom',dict(jw=.052,cw=.021,nose=(.001,.0095),nk=.044,sc=1.16),tr,top,hair,hipy=.86,waisty=.985,chesty=1.14,shy=1.325,shx=.158,necky=1.375,heady=1.530,headr=.108,ua=.265,fa=.235,ar=(.041,.034,.024),hipx=.080,th=.385,sn=.395,lr=(.082,.054,.040),hs=.88,fs=.96)
+def glasses(s,sc):
+    y=s.heady; 
+    def f(p):
+        q=(p-V(0,y,.012))/sc; d=np.full(p.shape[:-1],9.)
+        for x in (-1,1):
+            r=np.linalg.norm((q[...,:2]-np.array([x*.034,.011]))*np.array([1,1.15]),axis=-1)
+            d=np.minimum(d,np.maximum(np.abs(r-.027)-.0034,np.abs(q[...,2]-.092)-.0035))
+            d=np.minimum(d,cone(q,V(x*.060,.014,.090),V(x*.088,.010,-.005),.003,.003))
+        d=np.minimum(d,cone(q,V(-.008,.016,.096),V(.008,.016,.096),.003,.003)); return d*sc
+    s.add('glasses',f,(-.13,y-.07,-.02),(.13,y+.08,.14),.0028,['head'],.05,'glasses',.0025)
+def teacher():
+    tr=[(.83,.11,.09,0),(.97,.138,.104,0),(1.10,.122,.096,.004),(1.24,.140,.102,.004),(1.38,.146,.098,0),(1.48,.128,.084,-.006),(1.54,.080,.066,-.008),(1.59,.05,.052,-.008)]
+    def hair(q,p):   # bald crown, grey sides, thin comb-over
+        d=cap(q,.011,lambda q:np.maximum(q[...,1]-.052,np.where(q[...,2]>.012,.9,np.where(q[...,2]>-.03,-.012-q[...,1],-.055-q[...,1]))))
+        for i in range(4): d=np.minimum(d,cone(q,V(-.070,.060+.004*i,-.040+.020*i),V(.052,.106-.003*i,-.030+.020*i),.0045,.0028))
+        for x in (-1,1): d=smin(d,cone(q,V(x*.030,.040,.088),V(x*.056,.040,.074),.006,.005),.003)
+        return d-.0016*np.sin(q[...,1]*190+q[...,2]*90)
+    def top(s):
+        t=s.sleeves(.013,.55,1.12,.035)
+        def coat(p):
+            d=t(p,.84,flare=.034,neck=((0,1.58,.035),(.066,.07,.10)),yt=1.56)
+            for x in (-1,1): d=smin(d,ell(p,(x*.158,1.492,0),(.05,.024,.056)),.02)
+            return np.maximum(d,-np.maximum(np.maximum(np.abs(p[...,0])-(.99-p[...,1])*.35,p[...,1]-.99),.02-p[...,2]))
+        s.add('top',coat,(-.62,.80,-.19),(.62,1.60,.2),.0075,TOR,.038,'top')
+        def shirt(p):
+            d=np.maximum(np.abs(sect(p,[(1.50,.076,.070,-.004),(1.545,.062,.062,-.006),(1.595,.057,.059,-.006)],0))-.005,np.maximum(1.50-p[...,1],p[...,1]-1.588))
+            for sd in 'LR':
+                sh=s.B['farm'+sd][1]; a=s.hand[sd][1]; u=(p-sh)@a; d=np.minimum(d,np.maximum(s.arm(p,sd,.011,1.05),np.maximum(.20-u,u-.262)))
+            return d
+        s.add('shirt',shirt,(-.62,1.0,-.12),(.62,1.62,.13),.0055,TOR,.05,'shirt')
+        s.add('legs',s.legs(.011,.09,1.02,1.04,.008),(-.25,.06,-.19),(.25,1.06,.19),.0075,LEG,.055,'legs'); shoes(s); armparts(s,.525); glasses(s,1.12)
+    person('teacher',dict(jw=.050,cw=.022,nose=(.016,.0125),nk=.046,sc=1.12),tr,top,hair,hipy=.98,waisty=1.12,chesty=1.30,shy=1.495,shx=.168,necky=1.545,heady=1.735,ua=.305,fa=.275,ar=(.043,.035,.026),th=.445,sn=.455,lr=(.076,.052,.040))
+KTR=[(.52,.09,.075,0),(.65,.116,.092,0),(.75,.104,.086,.006),(.88,.116,.086,.004),(.97,.112,.076,0),(1.025,.078,.058,-.004),(1.075,.040,.042,-.004)]
+KID=dict(hipy=.65,waisty=.75,chesty=.88,shy=1.0,shx=.132,necky=1.04,heady=1.175,headr=.104,ua=.205,fa=.185,ar=(.036,.030,.022),hipx=.062,th=.295,sn=.30,lr=(.062,.046,.036),hs=.74,fs=.80)
+def kid(name,o,hair,long=False,extra=None):
+    def top(s):
+        end=.375 if long else .13; t=s.sleeves(.013,end,1.2,.03)
+        s.add('top',lambda p:t(p,.60,flare=.014,neck=((0,1.075,.012),(.062,.045,.066)),yt=1.052),(-.45,.56,-.15),(.45,1.09,.16),.0065,TOR,.032,'top')
+        s.add('legs',s.legs(.005,.10,.70,1.06,.008),(-.2,.07,-.14),(.2,.73,.14),.0065,LEG,.045,'legs'); shoes(s,.02); armparts(s,.35 if long else .11)
+        if extra: extra(s)
+    person(name,dict(dict(jw=.054,cw=.018,nose=(-.006,.0088),nk=.036,sc=1.12),**o),KTR,top,hair,**KID)
+def eddie():
+    def hair(q,p):   # a cloud of tight curls
+        d=cap(q,.024,lambda q:np.where(q[...,2]>.0,.064-q[...,1]-.10*np.abs(q[...,0]),np.where(q[...,2]>-.03,.012-q[...,1],-.052-q[...,1])))
+        n=np.sin(q[...,0]*115+1)*np.sin(q[...,1]*110)*np.sin(q[...,2]*115+2); return d-.0085*n-.004
+    def phones(s):
+        y=s.shy
+        def f(p):   # headphones round the neck
+            q=p-V(0,y+.045,.012); r=np.linalg.norm(q[...,[0,2]]/np.array([1,.92]),axis=-1)
+            d=np.maximum(np.maximum(np.abs(r-.077)-.008,np.abs(q[...,1])-.010),q[...,2]-.035)
+            for x in (-1,1): d=np.minimum(d,rbox(p,V(x*.062,y+.026,.074),(V(x*.55,0,.83),V(0,1,0),V(-.83,0,x*.55)),(.017,.034,.030),.012))
+            return d
+        s.add('phones',f,(-.13,y-.05,-.1),(.13,y+.09,.14),.0035,['chest'],.05,'phones',.004)
+    kid('eddie',dict(jw=.056,ear=1.75),hair,True,phones)
+def girl():
+    def hair(q,p):
+        d=cap(q,.016,lambda q:np.where(q[...,2]>.0,.066-q[...,1]-.25*np.abs(q[...,0]),np.where(q[...,2]>-.02,-.0-q[...,1],-.07-q[...,1])))
+        for x in (-1,1):
+            d=np.minimum(d,ell(q,(x*.118,.060,-.028),(.016,.016,.016))); d=smin(d,ell(q,(x*.146,.026,-.028),(.032,.052,.030)),.006); d=smin(d,cone(q,V(x*.150,.0,-.028),V(x*.158,-.058,-.022),.024,.004),.01)
+        return d-.0022*np.sin(q[...,0]*130+q[...,1]*60)
+    kid('girl',{},hair)
+def boy():
+    def hair(q,p):
+        d=cap(q,.013,lambda q:np.where(q[...,2]>.0,.060-q[...,1]-.12*np.abs(q[...,0]),np.where(q[...,2]>-.03,.015-q[...,1],-.045-q[...,1])))
+        for i,(x,z) in enumerate([(-.05,.05),(-.018,.066),(.018,.062),(.05,.045),(0,.02),(-.045,0),(.045,0)]): d=smin(d,cone(q,V(x,.092,z),V(x*1.25+.012,.138,z+.022),.022,.004),.010)
+        return d
+    kid('boy',dict(jw=.058),hair)
 if __name__=='__main__':
-    J=dict(kid=lambda:hero('kid'),janitor=lambda:hero('janitor'),boss=lambda:hero('boss'),mayor=mayor,mom=mom)
+    J=dict(kid=lambda:hero('kid'),janitor=lambda:hero('janitor'),boss=lambda:hero('boss'),mayor=mayor,mom=mom,teacher=teacher,eddie=eddie,girl=girl,boy=boy)
     from concurrent.futures import ProcessPoolExecutor
     names=sys.argv[1:] or list(J)
     ps=[os.fork() or (J[n](),os._exit(0)) for n in names]
