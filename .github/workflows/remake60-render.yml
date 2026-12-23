@@ -1,0 +1,58 @@
+name: remake60-render
+# Only for remake60/: starts when remake60/cloud.json changes. Frames are rendered in parallel parts, then joined into one silent mp4.
+on:
+  push:
+    paths: ['remake60/cloud.json']
+permissions:
+  contents: read
+concurrency:
+  group: remake60-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      name: ${{ steps.p.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: remake60}
+      - id: p
+        run: python3 remake60/scripts/cloud.py plan >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: remake60}
+      - uses: actions/cache@v4
+        id: bl
+        with: {path: ~/blender, key: blender-4.5.18}
+      - if: steps.bl.outputs.cache-hit != 'true'
+        run: mkdir -p ~/blender && curl -fsSL --retry 5 https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 fonts-liberation > /dev/null
+          pip install --break-system-packages -q numpy opencv-python-headless pillow
+          sudo ln -sf ~/blender/blender /usr/local/bin/blender && blender -v | head -1
+      - run: python3 remake60/scripts/cloud.py render ${{ matrix.a }} ${{ matrix.b }} out
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.i }}", path: remake60/out, compression-level: 0, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: "cal-${{ matrix.i }}", path: remake60/out_cal, compression-level: 0, retention-days: 3, if-no-files-found: ignore}
+  join:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: frames-*, merge-multiple: true, path: f}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls f | wc -l; ls f | head -1; n=$(ls f | head -1 | sed 's/f_0*\([0-9]*\).png/\1/')
+          ffmpeg -v error -framerate 30 -start_number $n -i f/f_%04d.png -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p -r 30 ${{ needs.plan.outputs.name }}.mp4
+          ls -la *.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "video", path: "*.mp4", compression-level: 0, retention-days: 14}
