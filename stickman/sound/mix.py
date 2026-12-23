@@ -2,7 +2,7 @@
 Every effect is a recording from bigsoundbank.com (CC0). Times come from the film itself (shots.json: HITS)."""
 import sys,json,subprocess,os,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve,resample
-raw,voice,sj=sys.argv[1:4];SR=48000;D=33.2;N=int(D*SR);here=os.path.dirname(os.path.abspath(__file__))
+raw,voice,sj=sys.argv[1:4];SR=48000;D=float(json.load(open(sj))['shots'][-1]['t1']);N=int(D*SR);here=os.path.dirname(os.path.abspath(__file__))
 def dec(f,ch=1):
     a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float);return a.reshape(-1,ch).T if ch>1 else a
 J=json.load(open(sj));H=J['hits'];S=J['shots'];used={}
@@ -48,7 +48,7 @@ c0=Sx[5];wall=[s for s in S if s['scene']=='wall'][0];amb(c0,wall['t1'],'2762',2
 ey=[s for s in S if s['scene']=='eyes'][0];amb(ey['t0'],ey['t1'],'1632',60,-14,lp=500)
 pn=[s for s in S if s['scene']=='city'][-1];amb(pn['t0'],pn['t1'],'1632',42,-6);amb(pn['t0'],pn['t1'],'2762',60,-18)
 st=[s for s in S if s['scene']=='street'][0];amb(st['t0'],st['t1'],'2372',20,-6)
-cl=[s for s in S if s['scene']=='class'];amb(cl[0]['t0'],H['switch'],'2740',120,-19,lp=1600);amb(H['switch'],D,'2740',300,-27,lp=700)
+cl=[s for s in S if s['scene']=='class' and s['t0']<33.3];amb(cl[0]['t0'],H['switch'],'2740',120,-19,lp=1600);amb(H['switch'],cl[-1]['t1'],'2740',300,-27,lp=700)
 # ---- helpers for the big blows: boom + body + crack on one frame, whoosh five frames earlier
 def blow(t,g,body,pan=0,name=''):
     add(t,hit('1023',0,1.6,pitch=.8,lp=260),g,pan);add(t,body,g-2,pan);add(t,hit('1807',0,.25,hp=900),g-8,pan);add(t-5*F,hit('1797',0,.5),g-9,pan);log.append((round(t,3),name))
@@ -92,7 +92,7 @@ for i,x in enumerate(H['kn']):knock(x,-1,0,-.1,0,'knock on pipe')
 for i,x in enumerate(H['kn2']):knock(x,-4,1,.25,0,'answer in the pipe')
 # Eddie: the same two hands as in the picture
 T8,bt=H['T8'],H['beat'];n=0
-while bt+n*T8<D-.05:
+while bt+n*T8<cl[-1]['t1']-.05:
     x=bt+n*T8;acc=[0,-7,-4,-7,-1,-6,-3,-5][n%8]
     if n%2==0:
         k=((n//2)*7)%5%3;pit=[1.0,.8,1.0][k];add(x,hit('0543',1,.3,pitch=pit),-5+acc,-.2,name='pail' if n<2 else '');add(x,hit(['2338','2339','2338'][k],0,.5),-6+acc,-.2)
@@ -101,6 +101,11 @@ while bt+n*T8<D-.05:
         if k==1:add(x,hit('0543',2,.3,pitch=.8),-6+acc,-.1);add(x,hit('2340',0,.4),-8+acc,-.1)
         else:knock(x,-5+acc,0,.25,0)
     n+=1
+W_=json.load(open(here+'/../voice/words.json'))
+def wd(x):
+    k=min(W_,key=lambda a:abs(a[1]-x));assert abs(k[1]-x)<.17,x;return k[1]
+import glob
+for p_ in sorted(glob.glob(here+'/ch*.py')):exec(open(p_).read())
 # ---- balance
 vo=dec(voice)[:N];vo[-240:]*=np.linspace(1,0,240)
 def lufs(x):

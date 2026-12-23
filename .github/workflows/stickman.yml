@@ -37,8 +37,8 @@ jobs:
       - name: frames
         run: |
           mkdir -p out/f
-          read N SS < <(python3 -c "import json;r=json.load(open('render.json'));print(r['frames'],r['ss'])")
-          A=$(( ${{ matrix.part }} * N / 10 )); B=$(( (${{ matrix.part }} + 1) * N / 10 - 1 ))
+          read S N SS < <(python3 -c "import json;r=json.load(open('render.json'));print(r['from'],r['to']-r['from']+1,r['ss'])")
+          A=$(( S + ${{ matrix.part }} * N / 10 )); B=$(( S + (${{ matrix.part }} + 1) * N / 10 - 1 ))
           time node tools/render.mjs out/f $A-$B $SS 4 | tee out/log.txt
           test $(ls out/f/*.jpg | wc -l) = $(( B - A + 1 ))
           ffmpeg -v error -framerate 30 -start_number $A -i out/f/%05d.jpg -vf "scale=1920:1080:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 14 -g 30 -color_primaries bt709 -color_trc bt709 -colorspace bt709 out/part.mp4
@@ -56,7 +56,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           for i in 0 1 2 3 4 5 6 7 8 9; do echo "file '$PWD/parts/part-$i/part.mp4'"; done > list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy video.mp4
-          if [ -f stickman/sound/mix.wav ]; then ffmpeg -v error -y -i video.mp4 -i stickman/sound/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -movflags +faststart film.mp4; else cp video.mp4 film.mp4; fi
+          if [ -f stickman/sound/mix.wav ]; then SS=$(python3 -c "import json;print(json.load(open('stickman/render.json'))['from']/30)"); ffmpeg -v error -y -i video.mp4 -ss $SS -i stickman/sound/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest -movflags +faststart film.mp4; else cp video.mp4 film.mp4; fi
           ffprobe -v error -count_frames -show_entries stream=codec_type,nb_read_frames,width,height,duration film.mp4
       - uses: actions/upload-artifact@v4
         with: {name: film, path: film.mp4, retention-days: 7}

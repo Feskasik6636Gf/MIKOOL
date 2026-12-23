@@ -91,7 +91,7 @@ export async function loadFigure(name,dress){
   for(const p of man.parts){let o=p.off;const f=(n,C)=>{const a=new C(buf.slice(o,o+n*C.BYTES_PER_ELEMENT));o+=n*C.BYTES_PER_ELEMENT;return a;};
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(f(p.nv*3,Float32Array),3));g.setAttribute('normal',new T.BufferAttribute(f(p.nv*3,Float32Array),3));g.setAttribute('skinWeight',new T.BufferAttribute(f(p.nv*4,Float32Array),4));g.setAttribute('skinIndex',new T.BufferAttribute(f(p.nv*4,Uint16Array),4));g.setIndex(new T.BufferAttribute(f(p.nf*3,Uint32Array),1));
     const mat=dress(p,man);if(!mat)continue;const m=new T.SkinnedMesh(g,mat);m.bind(sk,new T.Matrix4());m.frustumCulled=false;root.add(m);
-    if(p.ink){const k=new T.SkinnedMesh(g,inkMat(p.ink));k.bind(sk,new T.Matrix4());k.frustumCulled=false;k.userData.ink=1;root.add(k);}parts[p.name]=m;}
+    if(p.ink){const k=new T.SkinnedMesh(g,inkMat(p.ink));k.bind(sk,new T.Matrix4());k.frustumCulled=false;k.userData.ink=1;root.add(k);m.userData.inkMesh=k;}parts[p.name]=m;}
   const F={root,bones,man,parts,extras:[]};F.pose=p=>pose(F,p);return F;}
 const E=(a)=>new T.Quaternion().setFromEuler(new T.Euler(a?.[0]||0,a?.[1]||0,a?.[2]||0,'YXZ'));
 /** pose: {pos,yaw,scale,hips:[dx,dy,dz],hipsR,spine,chest,neck,head, arm{L,R}:{p|dir,fore,pole,along,palm,fing,thumb}, foot{L,R}:{p,yaw,pitch,pole}}  — targets in figure space */
