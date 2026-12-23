@@ -123,8 +123,8 @@ gap=10*np.log10(pv/pf);talk=np.interp(np.arange(N),np.arange(m)*h,act)>.6;red=np
 red=minimum_filter1d(np.minimum(red,0),int(.16*SR));kk=np.hanning(int(.12*SR));kk/=kk.sum();red=fftconvolve(red,kk,'same');mix*=10**(red/20)
 e=int(.18*SR);mix[:,-e:]*=np.linspace(1,0,e)
 from scipy.ndimage import maximum_filter1d
-pk=10**(-1.7/20)   # only the effects give way where the sum would go over, the voice is never touched
-a=np.maximum(pk-abs(vo),.02);need=np.minimum(1,a/np.maximum(abs(mix).max(0),1e-9));need=minimum_filter1d(need,int(.005*SR));sm=np.hanning(int(.004*SR));sm/=sm.sum();mix*=np.minimum(fftconvolve(need,sm,'same'),1);out=mix+vo
+pk=10**(-2.5/20)   # only the effects give way where the sum would go over, the voice is never touched
+a=np.maximum(pk-abs(vo),.004);need=np.minimum(1,a/np.maximum(abs(mix).max(0),1e-9));need=minimum_filter1d(need,int(.005*SR));sm=np.hanning(int(.004*SR));sm/=sm.sum();mix*=np.minimum(fftconvolve(need,sm,'same'),1);out=mix+vo
 pf=np.maximum(fftconvolve((mix**2).mean(0),w,'same'),1e-12);gap=10*np.log10(pv/pf)[talk]
 print('voice LUFS, peak',L0,vp,'| film LUFS, true peak',lufs(out),'| voice over effects while speaking, dB: median %.1f, worst 5%% %.1f, min %.1f'%(np.median(gap),np.percentile(gap,5),gap.min()),'| effects held back in %.2f%% of samples'%((need<.999).mean()*100))
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-c:a','flac','-sample_fmt','s16',here+'/mix.flac'],input=out.T.astype(np.float32).tobytes(),check=True)
