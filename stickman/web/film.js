@@ -2,7 +2,7 @@ import {T,V,G,SUN,FIST,makeRenderer,toon,solid,put,inkMat} from './engine.js';
 import {makeHero,cape,makePerson,spoon,TEAL} from './cast.js';
 import * as S from './sets.js';
 {const P=CanvasRenderingContext2D.prototype,a=P.arc,e=P.ellipse;P.arc=function(x,y,r,...z){return a.call(this,x,y,Math.max(0,r)||0,...z);};P.ellipse=function(x,y,r,q,...z){return e.call(this,x,y,Math.max(0,r)||0,Math.max(0,q)||0,...z);};}
-const q=new URLSearchParams(location.search);export const FPS=30,END=454.85,CH=['ch2','ch3','ch4'];const SS=+(q.get('ss')||1),W=1920,H=1080,RW=Math.round(W*SS),RH=Math.round(H*SS);
+const q=new URLSearchParams(location.search);export const FPS=30,END=583.25,CH=['ch2','ch3','ch4','ch5'];const SS=+(q.get('ss')||1),W=1920,H=1080,RW=Math.round(W*SS),RH=Math.round(H*SS);
 const words=await (await fetch('/voice/words.json')).json();
 /** start of the n-th occurrence of a word, two frames early: every cut and hit comes from here */
 export const w=(x,n=0,end=0)=>{const k=words.filter(a=>a[0].toLowerCase().replace(/[^a-z']/g,'')===x)[n];if(!k)throw Error('word '+x);return k[1+end];};const cut=(x,n=0)=>w(x,n)-2/FPS;
