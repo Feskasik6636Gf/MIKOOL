@@ -77,6 +77,8 @@ p=H['drop']
 for i in range(6):add(p-.02+i*.035,hit('0666',i,.35),-14,-.6+i*.24,name='chair and desk');add(p+.28+i*.035,hit('0516',i,.35,lp=1100),-9,-.6+i*.24,name='body on the floor')
 b=H['books']
 for i in range(5):x=b-.12+i*.13+.42;add(x,room(hit('0516',i+1,.4)),-7,-.3+i*.17,name='book on desk');add(x,hit('1220',0,.3,pitch=.7),-13,-.3+i*.17)
+th=[w for w in json.load(open(here+'/../voice/words.json')) if w[0].lower().startswith('thursday')][0][1]
+for q in (.07,.21):add(th+q,hit('1220',0,.18,lp=3000),-12,-.3,name='finger on the calendar')
 s=H['switch'];add(s,room(hit('3061',0,.4),.4),-3,.35,name='light switch')
 f=H['fall'];add(f-.50,seg('0616',4,.48,fi=.1,fo=.05,hp=250),-8,0,name='desk creaks');blow(f,1,room(hit('0516',0,1.0),.5),0,'desk falls');add(f+.01,hit('2436',0,.5),-5,-.1);add(f+.05,seg('1251',20,.7,fi=.03,fo=.3),-8,.2,name='papers')
 for i in range(4):add(f+.18+i*.07,hit('1195',i+3,.2,hp=1500),-15,-.4+i*.25,name='pencils')
