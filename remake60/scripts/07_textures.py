@@ -191,18 +191,20 @@ def specials():
     im.save(O+'specials.png')
 def dshops(): [day_shop('ds_'+k,k,seed=i) for i,k in enumerate(('market','bakery','records','flora','cafe'))]; door()
 def facades(): facade('fac_night','#4A4068','#3A3158','#2A2348',['#F8DE8C','#F0B070','#E8906A','#FFE9A6'],3); facade('fac_day','#7E4F6E','#6A4262','#3A2A4E',['#F7D08A','#F2B078'],8,p=.30,sill='#A87890'); facade('fac_day2','#5E4468','#4E3A5C','#33284A',['#F7D08A','#F2B078'],9,p=.24,sill='#8E6E90')
+def _fbm(W,h,sx,sy,seed,oct_=6,gain=.55):
+    """smooth noise built of enlarged random grids"""
+    r=np.random.default_rng(seed); o=np.zeros((h,W)); t=0; am=1.
+    for k in range(oct_):
+        nx,ny=max(2,int(sx*2**k)),max(2,int(sy*2**k)); g=Image.fromarray((r.random((ny+3,nx+3))*255).astype('uint8')); o+=am*np.asarray(g.resize((W,h),Image.BICUBIC),float)/255; t+=am; am*=gain
+    return o/t
+def _sky(name,grad,cloud,edge,thr,seed,warp=150):
+    """evening sky: big torn clouds with a thin bright rim"""
+    W,h=2048,1024; a=vgrad(W,h,grad); c=vgrad(W,h,cloud); e=vgrad(W,h,edge); yy,xx=np.mgrid[0:h,0:W]; u=_fbm(W,h,5,3,seed+1)-.5; v=_fbm(W,h,5,3,seed+2)-.5; f=_fbm(W,h,6,4,seed,7,.50); X=np.clip(xx+u*warp*3,0,W-1).astype(int); Y=np.clip(yy+v*warp*2,0,h-1).astype(int); f=f[Y,X]
+    q=np.interp(np.arange(h)/h,[0,.35,.7,1],thr)[:,None]; d=f-q; m=np.clip(d/.0035,0,1)[...,None]; w=.007+.010*_fbm(W,h,14,8,seed+4); k=(np.clip(1-np.abs(d-w*.4)/w,0,1)**.8*(.35+.65*_fbm(W,h,9,6,seed+5)*1.6).clip(0,1))[...,None]; sh=np.clip((d-.03)/.10,0,1)[...,None]
+    o=a*(1-m)+(c*(1-.10*sh)+a*.10*sh)*m; o=o*(1-k)+e*k; Image.fromarray(o.clip(0,255).astype('uint8')).save(O+name+'.png')
 def sky():
-    """sunset sky: gradient + stepped cumulus shapes"""
-    W,h=2048,1024; a=vgrad(W,h,[(0,'#7A5590'),(.30,'#B0688E'),(.55,'#EE8F84'),(.78,'#FFC08A'),(1,'#FFDFA0')]); r=np.random.default_rng(12); yy,xx=np.mgrid[0:h,0:W]
-    im=Image.fromarray(a.astype('uint8')); 
-    for lay,(col,y0,n,s) in enumerate((('#D07A92',330,26,90),('#F0967E',520,30,75),('#FFB889',680,30,60),('#FFD79C',800,26,46))):
-        m=Image.new('L',(W,h),0); d=ImageDraw.Draw(m)
-        for _ in range(n):
-            x=r.integers(0,W); y=y0+r.normal(0,60)
-            for k in range(9): q=s*(.35+.65*r.random()); xx0=x+(k-4)*s*.62; [d.ellipse((xx0+o-q,y-q*.62,xx0+o+q,y+q*.30),fill=255) for o in(0,W,-W)]
-            [d.rectangle((x-s*3+o,y+s*.12,x+s*3+o,y+s*.3),fill=0) for o in(0,)]
-        im.paste(Image.new('RGB',(W,h),H(col)),(0,0),m)
-    im.save(O+'sky_sunset.png')
+    _sky('sky_dusk',[(0,'#5E3A7C'),(.35,'#7E4688'),(.60,'#C8688E'),(.80,'#F59A90'),(.93,'#FFC89A'),(1,'#FFDCA0')],[(0,'#D8689C'),(.4,'#F274A2'),(.65,'#FA8C9E'),(.85,'#FDB094'),(1,'#FFD0A0')],[(0,'#F0A080'),(.4,'#FDAE78'),(.7,'#FFC27E'),(1,'#FFE0A0')],[.52,.50,.52,.56],21)
+    _sky('sky_gold',[(0,'#E88A92'),(.35,'#F4A28E'),(.65,'#F8B694'),(1,'#FBCB9C')],[(0,'#F6A890'),(.4,'#F9C488'),(.7,'#FBD68C'),(1,'#FCDD98')],[(0,'#FFC890'),(.5,'#FFE08C'),(1,'#FFEBA0')],[.54,.50,.50,.52],34)
 def bus():
     W,h=2400,620; im=Image.new('RGB',(W,h),H('#DC9A2A')); d=ImageDraw.Draw(im); nv=H('#1E1F40'); gl=H('#2A5468'); lt=H('#5E93AC')
     d.rectangle((0,0,W,18),fill=H('#B9BAD8')); d.rectangle((0,18,W,312),fill=nv); d.rectangle((0,322,W,374),fill=H('#F3E8CF')); d.rectangle((0,374,W,398),fill=H('#B5402E')); d.rectangle((0,560,W,584),fill=nv)

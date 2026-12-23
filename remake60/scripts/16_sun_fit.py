@@ -17,7 +17,7 @@ def point(n,t):
     if n=='wl': return (N,t['yw'],0)
     q={'pier':(-4.67,FX-.36,N),'pierL':(-14.25,FX-.36,N),'post':(-6.96,FX-.33,N),'postL':(-11.75,FX-.33,N),'aw':(N,FX-1.3,3.24),'ct':(N,FX-.25,1.13),'gb':(N,FX-.2,t['kz']),'kb':(N,t['ky'],0)}
     if n in q: return q[n]
-    T={'thub':(-1.18,-1.6,.43),'tplate':(0,-2.78,.58),'tbadge':(0,-2.70,1.35),'thlR':(-.905,-2.64,1.18),'thlL':(.905,-2.64,1.18)}
+    T={'thub':(-1.18,-1.6,.43),'tplate':(0,-2.78,.58),'tbadge':(0,-2.70,1.35),'thlR':(-.905,-2.64,1.18),'thlL':(.905,-2.64,1.18),'tgTR':(.66,-2.68,1.40),'tstR':(1.14,-2.57,1.56)}
     if n in T: a=T[n]; return (-t['TY']-a[1],-1.66+a[0],a[2])
     U={'badge':(0,-2.72,1.31),'bL':(-.075,-2.74,1.31),'bR':(.075,-2.74,1.31),'bT':(0,-2.74,1.383),'bB':(0,-2.74,1.237),'gTR':(.66,-2.68,1.40),'gBR':(.66,-2.68,.84),'gTL':(-.66,-2.68,1.40),'gBL':(-.66,-2.68,.84),'hlR':(-.905,-2.64,1.18),'hlL':(.905,-2.64,1.18),'plate':(0,-2.78,.58),'stL':(1.14,-2.57,1.56)}
     if n[0] in 'uv' and n[1:] in U: a=U[n[1:]]; return (-t['TU' if n[0]=='u' else 'TV']-a[1],-1.66+a[0],a[2])
@@ -33,7 +33,7 @@ def start(n,f,v,t):
     return [np.array([c+dx,y,1.4,-dx*.09,0,0,l]) for dx in(-4,0,4) for y in(-4,1) for l in(-1.4,-.9)]
 def world(v): ex,ey=v[0],v[1]; v[0],v[1]=ey,-ex; v[3]+=math.pi/2; return v
 # shoes on the road or the pavement and people standing straight give the size of the characters
-CT={1345:('hero',.500,.785),1360:('hero',.385,.750),1375:('hero',.415,.850),1385:('hero',.500,.970),1330:('kid',.565,.885),1596:('hero',.505,.93)}
+CT={1345:('hero',.500,.785),1360:('hero',.385,.750),1375:('hero',.415,.850),1385:('hero',.500,.970),1330:('kid',.565,.885),1596:('hero',.505,.93),1797:('hero',.525,.818)}
 PV={1246:('hero',.575,.745),1316:('hero',.665,.985)}
 ex=actor_terms(CT,{1420:'hero',1397:'hero'},lambda t:0.)
 ex2=actor_terms(PV,{},lambda t:t['kz'])

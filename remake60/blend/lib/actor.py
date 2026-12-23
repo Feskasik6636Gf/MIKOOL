@@ -188,7 +188,7 @@ class Actor:
         elif h=='tufts':
             wh=T('old_white','#F7F4F2','#B9B2CE')
             for g in(1,-1):
-                pf=[(.140,-.104),(.140,.084),(.196,.068),(.246,.080),(.296,.128),(.284,.070),(.262,.044),(.294,.016),(.262,-.006),(.282,-.042),(.238,-.054),(.212,-.088)]; nP=len(pf); P3=[]
+                pf=[(.136,-.112),(.136,.062),(.200,.066),(.294,.106),(.276,.056),(.292,.038),(.262,.002),(.278,-.016),(.240,-.058),(.252,-.071)]; nP=len(pf); P3=[]
                 for off,k_ in((-.050,.97),(-.005,1),(.045,.97)): P3+=[hv((g*(xx if xx<.15 else xx*k_),off+max(0,xx-.14)*.25,zz*k_+.004)) for xx,zz in pf]
                 B.add(P3,[list(range(nP))[::-1],[2*nP+j for j in range(nP)]]+[[i*nP+j,i*nP+(j+1)%nP,(i+1)*nP+(j+1)%nP,(i+1)*nP+j] for i in range(2) for j in range(nP)],wh,'head',False)
             def flat(pts,th,mat,bone='head'): # raised patch on the face

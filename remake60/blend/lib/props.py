@@ -38,9 +38,15 @@ def outline(o,t,col=LK):
     me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); d=bpy.data.objects.new(o.name+'_o',me); o.users_collection[0].objects.link(d); d.parent=o; toon.shell(d,t,col); return d
 def empty(name,col): e=bpy.data.objects.new(name,None); col.objects.link(e); return e
 def tx(name,shade='#A89AC4',**k): return T('tx_'+name,'#FFFFFF',shade,tex=TEX+name+'.png',**k)
-def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False,cap=True):
+def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False,cap=True,rim=False):
     """rotating wheel, axis x; side = outward x direction. returns the object to spin around its local x"""
     m=Mesh(); tyre=T('tyre','#23203A','#8A84A8'); h=T('hub',hub,'#8E86B4'); d=T('hubdark','#4A4870','#8E86B4'); y=T('hubcap','#EDAE3C','#B08A94'); x=V((side,0,0)); q=V((0,0,0))
+    if rim:   # wide two-tone rim, light disc, amber cap
+        e_=[emit('rm_'+c_,c_) for c_ in('#8F8EC4','#2A2A56','#A9A6D6','#DDD6F0','#232650','#F2A531')]; m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.04,r),(w/2,r*.94),(w/2,r*.62)],tyre,44)
+        for i,(a_,b_) in enumerate(((.655,.55),(.55,.525),(.525,.44),(.44,.215),(.215,.135),(.135,.0))): m.lathe(q,x,[(w/2+.004+.003*i,r*a_),(w/2+.0045+.003*i,r*max(b_,.002))],e_[i],44)
+        for k in range(5): a=k*2*math.pi/5+.3; m.box(x*(w/2+.018)+V((0,math.cos(a),math.sin(a)))*r*.355,(.004,r*.055,r*.055),e_[4],Matrix.Rotation(a,3,'X'))
+        for a in(.9,.9+math.pi): m.box(x*(w/2+.010)+V((0,math.cos(a),math.sin(a)))*r*.60,(.004,r*.05,r*.085),e_[3],Matrix.Rotation(a,3,'X'))
+        o=m.obj(name,col,parent,.014); o.location=c; return o
     m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.04,r),(w/2,r*.94),(w/2,r*.70)],tyre,40); m.lathe(q,x,[(w/2-.01,r*.70),(w/2+.012,r*.68),(w/2+.012,r*.58),(w/2-.03,r*.55),(w/2-.03,.01)],h,36)
     for k in range(8):
         a=k*math.pi/4; m.box(x*(w/2-.022)+V((0,math.cos(a),math.sin(a)))*r*.40,(.012,r*.13,r*.13),d,Matrix.Rotation(a,3,'X'))
@@ -153,7 +159,7 @@ def heldrock(col,name='held'):
     m.add([(p[0]*.98,p[1]*.98,p[2]+.004) for p in P[:5]],[[0,1,2],[0,2,3,4]],d); m.add([(P[0][0],P[0][1]-.004,P[0][2]-.004),(P[1][0],P[1][1]-.004,P[1][2]-.004),(P[2][0]+.002,P[2][1]-.004,P[2][2]-.004),(P[1][0]+.02,P[1][1]-.002,P[1][2]-.040),(-.04,-.092,.03)],[[0,4,3,2,1]],b); return m.obj(name,col,None,.009,recalc=False)
 def truck(col,name='truck'):
     """DAILY BREAD step van, front -Y, grille centre z 1.15"""
-    e=empty(name,col); W=2.30; w=W/2; m=Mesh(); te=T('tk_t','#1883A6','#7F86B8'); dk=T('tk_d','#136A8C','#7F86B8'); nv=T('tk_n','#1B2246','#8E86B8'); wh=T('tk_w','#F6E9D2','#B8A0C0'); si=T('tk_s','#AEB0D8','#9A90C4'); lm=emit('tk_lamp','#FFFFFF',1.15); am=emit('tk_am','#FFB92E'); st=emit('tk_sl','#2E5E90'); gl=T('tk_gl','#16202F','#8E86B8')
+    e=empty(name,col); W=2.30; w=W/2; m=Mesh(); te=T('tk_t','#1883A6','#7F86B8'); dk=T('tk_d','#136A8C','#7F86B8'); nv=T('tk_n','#1B2246','#8E86B8'); wh=emit('tk_w','#FFF0CE'); si=T('tk_s','#AEB0D8','#9A90C4'); lm=emit('tk_lamp','#FFFFFF',1.15); am=emit('tk_am','#FFB92E'); st=emit('tk_sl','#2E5E90'); gl=T('tk_gl','#16202F','#8E86B8')
     yF,yC,yB=-2.55,-1.02,3.05; z0=.62
     # cab: lower nose box, pillars, roof
     m.box((0,(yF+yC)/2,1.08),(W-.04,yC-yF,.98),te,bev=.07); m.box((0,yF-.008,1.56),(W-.02,.05,.085),wh,bev=.02); 
@@ -186,10 +192,15 @@ def truck(col,name='truck'):
         X=g*(w+.045); m.box((X,yC+.06,2.0),(.05,.09,1.95),si); m.box((X,yB,2.0),(.05,.09,1.95),si); m.box((X+g*.008,(yC+yB)/2,1.19),(.03,yB-yC-.1,.06),am)
         m.quad(*( [(X+g*.006,yC+.25,1.42),(X+g*.006,yB-.2,1.42),(X+g*.006,yB-.2,2.80),(X+g*.006,yC+.25,2.80)] if g>0 else [(X+g*.006,yB-.2,1.42),(X+g*.006,yC+.25,1.42),(X+g*.006,yC+.25,2.80),(X+g*.006,yB-.2,2.80)]),tx('bread','#B8A8D0'))
         for k in range(3): m.box((g*(w-.06),.82,.62+k*.125),(.06,1.7,.075),si,bev=.012)
-        for q in(yF+.95,2.05): m.lathe((g*(w-.02),q,.52),(g,0,0),[(0,.60),(.055,.60)],nv,32)
+        for q in(yF+.95,2.05):
+            m.lathe((g*(w-.02),q,.47),(g,0,0),[(0,.55),(.012,.55)],nv,32)
+            if q<0:   # flared front arch
+                A_=[math.pi*k/16-.05+.1*k/16 for k in range(17)]; pt=lambda a,rr,xx:(g*xx,q+rr*math.cos(a),.45+rr*math.sin(a))
+                for k in range(16):
+                    a0,a1=A_[k],A_[k+1]; m.quad(pt(a0,.52,w+.075),pt(a1,.52,w+.075),pt(a1,.60,w+.075),pt(a0,.60,w+.075),nv); m.quad(pt(a0,.60,w+.075),pt(a1,.60,w+.075),pt(a1,.64,w+.01),pt(a0,.64,w+.01),te); m.quad(pt(a0,.52,w+.075),pt(a1,.52,w+.075),pt(a1,.52,w-.10),pt(a0,.52,w-.10),nv)
     m.obj(name+'_body',col,e,.013); from arena import text
     t=text('B7  218',.155,emit('plate_t','#1C1A30'),col,(0,yF-.238,.58),(R(90),0,0)); t.parent=e
-    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.43),.43,.26,g,'#A8A6CC').name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.06),yw,.43),.43,.26,g,'#A8A6CC',rim=True).name for i,(g,yw) in enumerate(((1,yF+.95),(-1,yF+.95),(1,2.05),(-1,2.05)))]; return e
 def spin(e,col,ang,f=None):
     for n in e['w']: o=bpy.data.objects[n]; o.rotation_euler[0]=ang; f is not None and o.keyframe_insert('rotation_euler',frame=f)
 def car(col,color,name='car',k=1.0,back=True):
@@ -210,9 +221,8 @@ def jar(col,name='jar',parent=None,h=.27,r=.088,split=True,market=False):
     m.lathe((0,0,0),(0,0,1),[(h*.27,r+.0005),(h*.271,r+.003),(h*.68,r+.003),(h*.681,r+.0005)],lb,32)
     for a,b,z0,z1 in((-62,-50,.03,h*.22),(-62,-50,h*.73,h*.82),(-44,-38,.03,h*.22),(48,56,.03,h*.20)):
         P=lambda t,z:((r+.0012)*math.sin(R(t)),-(r+.0012)*math.cos(R(t)),z); m.quad(P(a,z0),P(b,z0),P(b,z1),P(a,z1),g2)
-    m.obj(name+'_b',col,e,.0065); n=11; W=.112 if market else .128; q=Mesh(); H=h*(.13 if market else .20)
-    for i in range(n):
-        t0,t1=[(-W/2+W*k/n)/(r+.004) for k in(i,i+1)]; P=lambda t,z:((r+.0042)*math.sin(t),-(r+.0042)*math.cos(t),z); q.quad(P(t0,h*.47-H/2),P(t1,h*.47-H/2),P(t1,h*.47+H/2),P(t0,h*.47+H/2),emit('pickles',tex=TEX+'pickles.png'),((i/n,0),((i+1)/n,0),((i+1)/n,1),(i/n,1)))
+    if not market: m.lathe((0,0,0),(0,0,1),[(h*.90,r*.98),(h*.905,r*.90),(h*.955,r*.90),(h*.965,r*.94),(h*.99,r*.94)],T('jar_nk','#9DBD84','#8FA070',thr=-.4),28)
+    m.obj(name+'_b',col,e,.0065); W=.112 if market else .128; q=Mesh(); H=h*(.13 if market else .20); y_=-(r+.0065); q.quad((-W/2,y_,h*.47-H/2),(W/2,y_,h*.47-H/2),(W/2,y_,h*.47+H/2),(-W/2,y_,h*.47+H/2),emit('pickles',tex=TEX+'pickles.png'),((0,0),(1,0),(1,1),(0,1)))
     q.obj(name+'_t',col,e,recalc=False); l=empty(name+'_lid',col); l.parent=e; l.location=(0,0,h*.955); k=Mesh(); yl=T('jar_lid','#E3A63C','#B8909A',thr=-.3); yd=emit('jar_lidl','#C98A22'); k.lathe((0,0,0),(0,0,1),[(0,r*.96),(.004,r*1.0),(.042,r*1.0),(.050,r*.94)],yl,32)
     for i in range(16): t=2*math.pi*i/16; k.box(((r*1.003)*math.sin(t),-(r*1.003)*math.cos(t),.022),(.0022,.003,.022),yd,Matrix.Rotation(t,3,'Z'))
     k.obj(name+'_l',col,l,.0065); return e,l

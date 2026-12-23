@@ -11,7 +11,7 @@ def ik(P,Q,l1,l2,h):
     d=Q-P; L=d.norm(dim=-1,keepdim=True).clamp(min=.05); y=d/L; mx=(l1+l2)*.999; st=torch.clamp(L/mx,1.0,1.30); L2=torch.minimum(L,mx*st); a=l1*st; b=l2*st; ca=torch.clamp((a*a+L2*L2-b*b)/(2*a*L2),-1,1); h=h-y*(h*y).sum(-1,keepdim=True); h=nz(h); return P+y*(a*ca)+h*(a*torch.sqrt(torch.clamp(1-ca*ca,min=1e-6))),P+y*L2,L/mx
 def fk(p,J):
     T=p['hip'].shape[0]; e=lambda *v:V(v,dtype=torch.float32).expand(T,3); c0=p['chest']; pv=p['pelvis']+c0*V([.7,.6,.25]); RP=eul(pv); o=e(0,0,J['hipz']); PM=lambda q:ap(RP,q-o)+o+p['hip']; RC=RP@eul(c0*V([.3,.4,.75])); cv=e(*J['chest']); CM=lambda q:ap(RC,q-cv)+PM(cv); RH=RC@eul(p['head']); nk=e(*J['neck']); HM=lambda q:ap(RH,q-nk)+CM(nk)
-    j=dict(head=HM(e(0,0,J['headz'])),neck=CM(nk)); st=[]
+    j=dict(head=HM(e(0,0,J['headz'])),eyec=HM(e(0,-.205*(J['headz']-1.285)/.225,J['headz']+.004)),neck=CM(nk)); st=[]
     for sd,g in(('L',1),('R',-1)):
         S=CM(e(g*J['sh'][0],0,J['sh'][2])); E,Q,k=ik(S,p['h'+sd],J['ua'],J['fa'],ap(RC,p['e'+sd])); st.append(k); H=PM(e(g*J['hip'][0],0,J['hip'][2])); f=p['f'+sd]; z=torch.zeros(T); RF=eul(torch.stack([f[:,3],z,f[:,4]],-1)); An=f[:,:3]+ap(RF,e(0,0,J['ank'])); kh=p['k'+sd]; K,Q2,k2=ik(H,An,J['th'],J['sn'],kh); st.append(k2)
         j.update({'sh'+sd:S,'el'+sd:E,'wr'+sd:Q,'hp'+sd:H,'kn'+sd:K,'an'+sd:Q2,'toe'+sd:f[:,:3]+ap(RF,e(0,-.19,.03))})
@@ -57,6 +57,17 @@ if os.path.exists('scripts/hand_pose.txt'):
         while i_<len(w_):
             if w_[i_+1]=='-': d_[w_[i_]]=0; i_+=2
             else: d_[w_[i_]]=(float(w_[i_+1]),float(w_[i_+2])); i_+=3
+HEAD={}
+if os.path.exists('scripts/hand_head.txt'):
+    for l_ in open('scripts/hand_head.txt'):
+        w_=l_.split('#')[0].split()
+        if len(w_) in(7,9): HEAD.setdefault((int(w_[0]),w_[1]),{})[int(w_[2])]=[float(x) for x in w_[3:]]
+def heads(n,a,hd,F):
+    """head circles read by eye, straight lines between the read frames"""
+    H=HEAD.get((n,a))
+    if not H: return hd
+    X=sorted(H); g=lambda f,i:float(np.interp(f,X,[H[x][i] for x in X])); return {str(f):dict(c=[g(f,0)*1920,g(f,1)*1080],r=g(f,2)*1080,roll=g(f,3),edge=False,q=1,feat=(hd.get(str(f)) or {}).get('feat',[]),man=1,**(dict(ec=[g(f,4),g(f,5)]) if len(H[X[0]])>4 else {})) for f in F}
+SKIP={(58,'woman'),(59,'woman')}   # half hidden people the solver would pull to the lens: they keep the keyed pose
 SHIFT={}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     F=sorted(map(int,act['fr'])); T=len(F); J=act['J']; q=[act['fr'][str(f)] for f in F]; tt=lambda x:V(np.array(x),dtype=torch.float32); W=tt([z['W'] for z in q]); C=[cam[str(f)] for f in F]; e,d,r,u=[tt([c[i] for c in C]) for i in range(4)]; fv=torch.tan(torch.deg2rad(tt([c[4] for c in C]))/2)*2
@@ -118,10 +129,10 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
     if corr is not None:
         for m,i in KP.items():
             if m in corr: Y[:,i]+=tt(corr[m])
-    HC=np.zeros((T,5))
+    HC=np.zeros((T,5)); EC=tt([[hd[str(f)]['ec'][0]*A,hd[str(f)]['ec'][1]] for f in F]) if hd.get(str(F[0]),{}).get('ec') else None
     for i,f in enumerate(F):
         g=hd.get(str(f))
-        if g and i<len(K):   # the circle has to sit where the skeleton has its face
+        if g and i<len(K) and not g.get('man'):   # the circle has to sit where the skeleton has its face
             fc=K[i,:5]; fc=fc[fc[:,2]>.30]
             if len(fc)==0 or np.hypot(*(fc[:,:2].mean(0)-np.array(g['c'])))>1.5*g['r']: g=None
         if g: HC[i]=[g['c'][0]/1080,g['c'][1]/1080,g['r']/1080,g['roll'],0 if g['edge'] else 1]
@@ -150,7 +161,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
         if len(idx): dl=tt(np.stack([np.interp(np.arange(T),idx,dl[idx,i].numpy()) for i in(0,1)],-1))
         h0=pr(j0['neck'])[1]; dw=r*(dl[:,:1]*h0[:,None])-u*(dl[:,1:]*h0[:,None]); Ri=torch.linalg.inv(W[:,:3,:3]); dv=ap(Ri,dw)
         for m in('hip','hL','hR'): P[m]+=dv
-        air=(W[:,2,3]>.5).float(); go=torch.stack([air*0+1,air*0+1,air],-1)
+        air=(W[:,2,3]>.5).float() if float(S[:,[13,14,15,16]].max(1)[0].mean())>.06 else torch.ones(T); go=torch.stack([air*0+1,air*0+1,air],-1)
         for m in('fL','fR'): P[m][:,:3]+=dv*go
     Zd=lambda p:((ap(W[:,:3,:3],p)+W[:,:3,3]-e)*d).sum(-1)
     z0={m:Zd(P0[m][:,:3]).detach() for m in('hL','hR','fL','fR')}; zh=Zd(P0['hip']).detach(); sc=act['k']; pl={sd:(P0['f'+sd][:,2]<.03).float() for sd in'LR'}
@@ -159,13 +170,14 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
         opt.zero_grad(); j,RH,st=fk(P,J); L=0
         for m,i in KP.items():
             x=(pr(j[m])[0][:,:2]-Y[:,i]).norm(dim=-1); h=.030; L=L+(S[:,i]*WT[m[:2]]*(h*h*(torch.sqrt(1+(x/h)**2)-1))).sum()*900
+        if EC is not None: x=(pr(j['eyec'])[0][:,:2]-EC).norm(dim=-1); L=L+(.0009*(torch.sqrt(1+(x/.03)**2)-1)).sum()*2600
         c,hh=pr(j['head']); x=(c[:,:2]-HC[:,:2]).norm(dim=-1); L=L+(HC[:,4]*(.0016*(torch.sqrt(1+(x/.04)**2)-1))).sum()*2200
         up=ap(W[:,:3,:3]/sc,ap(RH,V([0.,0.,1.]).expand(T,3))); ux,uy=(up*r).sum(-1),(up*u).sum(-1); L=L+(HC[:,4]*((ux-torch.sin(th))**2+(uy-torch.cos(th)).clamp(max=0)**2*.3)).sum()*6
         if a not in('hero','rival'):   # face points give the head of the others
             m=(S[:,1]*S[:,2]); em=(Y[:,1]+Y[:,2])/2; x=(c[:,:2]-em).norm(dim=-1); L=L+(m*.0016*(torch.sqrt(1+(x/.04)**2)-1)).sum()*900
         # weak pull to the keyed pose: decides depth and everything the picture does not show
         zz=Zd(P['hip']); L=L+((zz-zh)**2).sum()*.5+sum(((Zd(P[m][:,:3])-z0[m]-(zz-zh))**2).sum()*(2.2 if m[0]=='h' else 1.6) for m in z0)
-        L=L+((P['pelvis']-P0['pelvis'])**2).sum()*.00035+((P['chest']-P0['chest'])**2).sum()*.00030+((P['head']-P0['head'])**2).sum()*.00035+sum(((nz(P[m])-nz(P0[m]))**2).sum()*.12 for m in('eL','eR','kL','kR'))+sum(((P['f'+s][:,3:]-P0['f'+s][:,3:])**2).sum()*.00012 for s in'LR')
+        L=L+((P['pelvis']-P0['pelvis'])**2).sum()*.00035+((P['chest']-P0['chest'])**2).sum()*.00030+((P['head']-P0['head'])**2).sum()*(.00035 if EC is None else .00004)+sum(((nz(P[m])-nz(P0[m]))**2).sum()*.12 for m in('eL','eR','kL','kR'))+sum(((P['f'+s][:,3:]-P0['f'+s][:,3:])**2).sum()*.00012 for s in'LR')
         for s in'LR': z=P['f'+s][:,2]; L=L+((1-air)*z.clamp(max=0)**2).sum()*60+((1-air)*pl[s]*z**2).sum()*4.0
         L=L+(torch.relu(st-1.0)**2).sum()*30+((1-S[:,[5,6,11,12]].max(1)[0])*(P['hip'][:,2]-P0['hip'][:,2])**2).sum()*12
         if int(ok.sum())>=3: L=L+((torch.log(c[:,2])-torch.log(zt))**2).sum()*6
@@ -244,8 +256,8 @@ if __name__=='__main__':
         g=json.load(open(f'{D}/d_{n:02d}.json')); pf=f'{PO}/p_{n:02d}.json'
         if not os.path.exists(pf): continue
         kp=json.load(open(pf)); hf=f'{PO}/h_{n:02d}.json'; hd=json.load(open(hf)) if os.path.exists(hf) else {}; cf=f'{PO}/c_{n:02d}.json'; co=json.load(open(cf)) if os.path.exists(cf) else {}; qf=f'{PO}/q_{n:02d}.json'; al=json.load(open(qf)) if os.path.exists(qf) else {}; out={}; msg=[]
-        for a in kp:
-            if a not in g['act'] or not kp[a]: continue
-            o,s=solve(n,a,g['act'][a],g['cam'],kp[a],hd.get(a,{}),co.get(a),al.get(a)); msg.append(f'{a} '+(f'seen {s[0]:.2f} err {s[1]:.1f}/{s[2]:.1f}px' if o else f'skipped (seen {s:.2f})'))
+        for a in list(kp)+[a_ for a_ in HAND.get(str(n),{}) if a_ not in kp]:
+            if a not in g['act'] or (n,a) in SKIP or not(kp.get(a) or a in HAND.get(str(n),{})): continue
+            o,s=solve(n,a,g['act'][a],g['cam'],kp.get(a) or {},heads(n,a,hd.get(a,{}),sorted(map(int,g['act'][a]['fr']))),co.get(a),al.get(a)); msg.append(f'{a} '+(f'seen {s[0]:.2f} err {s[1]:.1f}/{s[2]:.1f}px' if o else f'skipped (seen {s:.2f})'))
             if o: out[a]=o
         json.dump(out,open(f'{MO}/s{n:02d}.json','w'),separators=(',',':')); print(n,'; '.join(msg),flush=True)

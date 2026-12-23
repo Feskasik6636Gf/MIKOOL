@@ -143,6 +143,7 @@ class Shot:
                     w=lambda j,T:math.sin(2*math.pi*(f/T)+sd*.7+i*2.1+j*1.3); e=1 if b[:2]!='ey' else .55; a.kind!='rival' and p.setdefault(b,(am*e*(.6*w(0,31)+.4*w(1,17)),am*.6*e*(.6*w(2,27)+.4*w(3,14)),am*.5*w(4,37)))
             mc=getattr(s,'moc',None) and s.moc.get(a.name,{}).get(str(f))
             if mc: p.update({k_:tuple(v_) if isinstance(v_,list) else v_ for k_,v_ in mc.items()})   # captured motion replaces the keyed pose
+            if getattr(a,'post',None): a.post(p,f)
             if vis!=getattr(a,'_vis',True) or key: a.show(vis,k); a._vis=vis
             if vis is not False: a.apply(p,k)
             if a.blob:

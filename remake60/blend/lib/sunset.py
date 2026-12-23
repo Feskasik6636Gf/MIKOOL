@@ -63,19 +63,19 @@ def tree(c,x,y,h=4.6,seed=0,day=True):
         a=rd.random()*6.28; r=rd.uniform(.1,1.05); s=rd.uniform(.55,.95); p=V((math.cos(a)*r,math.sin(a)*r,h*.72+rd.uniform(-.2,1.25))); n=6; ps=[]
         M=Matrix.Rotation(rd.random()*3,3,'Z')@Matrix.Rotation(rd.random()*3,3,'X'); v,f=props.geo.sellipsoid((0,0,0),(s,s,s*.8),1,1,7,5); m.add([p+M@V(q) for q in v],f,g[rd.randrange(4)])
     o=m.obj('tree',c); o.location=(x,y,0); return o
-def build(lit=(15,24),mul='#8C7496',near=False,far=True,tint=None,lampy=None,skip=()):
-    """lampy: X of the street lamps (default: by the kerb); skip: indices of lamps left out"""
+def build(lit=(15,24),mul='#8C7496',near=False,far=True,tint=None,lampy=None,skip=(),fog=None,left=True,row=False,trees=None,sky='gold'):
+    """lampy: X of the street lamps (default: by the kerb); skip: indices of lamps left out; left False: nothing on the far side (the camera stands there); row: dense row of trees and lamps along the kerb; trees: list of Y instead of the usual ones"""
     c=bpy.data.collections.new('SUNSET'); bpy.context.scene.collection.children.link(c); A={'col':c}; LY=KY+.35 if lampy is None else lampy
     rd=random.Random(3)
-    road=toon.ground('road_d',TEX+'road_day.png',9,(.30,.92),.025,(.22,2.2,.5),'#E6C8F0',lines=[(0,YB,.12,'#F2B45A',None,None),(0,YA,.12,'#F2B45A',None,None),(0,KY-.29,.09,'#E8C0C0',None,None),(0,LK+.3,.09,'#E8C0C0',None,None)],dapple=(1.05,(1.7,.75),.535,'#7C5A86',.66),lit=(1,lit[0],lit[1],'#DDA072') if lit else None,mul=mul)
-    plane(c,-60,-60,60,190,0,road,'road'); m=Mesh(); wk=toon.ground('walk_d',TEX+'walk_day.png',5,(.10,.70),.03,(.12,2,2),'#E6C8F0',lines=[],mul='#D8B4D8'); cb=T('curb_d','#9A82A8','#A890C0')
-    for a,b in((KY+.30,FX+.3),(-12.6,LK-.30)): m.quad((a,-60,KZ),(b,-60,KZ),(b,170,KZ),(a,170,KZ),wk)
-    m.box((KY+.15,55,KZ/2),(.30,230,KZ),cb); m.box((LK-.15,55,KZ/2),(.30,230,KZ),cb); m.obj('walk_d',c,recalc=False)
+    road=toon.ground('road_d',TEX+'road_day.png',9,(.30,.92),.025,(.22,2.2,.5),'#E6C8F0',lines=[(0,YB,.12,'#F2B45A',None,None),(0,YA,.12,'#F2B45A',None,None),(0,KY-.29,.09,'#E8C0C0',None,None),(0,LK+.3,.09,'#E8C0C0',None,None)],dapple=(1.6,(1.9,.70),.535,'#7C5A86',.66),lit=(1,lit[0],lit[1],'#DDA072') if lit else None,mul=mul)
+    plane(c,-60,-60,60,190,0,road,'road'); m=Mesh(); wk=toon.ground('walk_d',TEX+'walk_day.png',5,(.10,.70),.03,(.12,2,2),'#E6C8F0',lines=[],mul='#D8B4D8'); cb=T('curb_d','#A48896','#A890B0')
+    for a,b in((KY+.13,FX+.3),(-12.6,LK-.30)): m.quad((a,-60,KZ),(b,-60,KZ),(b,170,KZ),(a,170,KZ),wk)
+    m.box((KY+.065,55,KZ/2),(.13,230,KZ),cb); m.box((LK-.15,55,KZ/2),(.30,230,KZ),cb); m.obj('walk_d',c,recalc=False)
     g=empty('shops',c); g.location=(FX,0,.0); g.rotation_euler[2]=R(-90)   # local x -> -Y, local -Y -> -X
     for i,q in enumerate(SH): front(c,g,i,*q)
     for x,s_,h in((-12.476,'OPEN','#F2DDA0'),(-22.6,'OPEN','#74E6F2'),(-34.6,'OPEN','#F2DDA0')): m=Mesh(); m.box((0,0,0),(1.10,.05,.44),emit('op_b','#2A2040')); o=m.obj('open',c,g); o.location=(x,-.16,2.24); t=text(s_,.36,emit('op_'+h,h),c,(x,-.20,2.24),(R(90),0,0)); t.parent=g
     for k,(x,col,pr) in enumerate(((-3.64,'#E0503C','$2.49'),(-2.087,'#E0503C','$1.19'),(-.644,'#A9B83E','$1.99'),(.789,'#EE9A34','99¢'))): crate(c,-x,1.50,col,pr)
-    for k,x in enumerate((-5.35,-8.9,-12.9,-16.4,-21.3,-26.8,-33,5.9,12.6,16.5)): plant(c,FX-.80,-x,1.45,k,True)
+    for k,x in enumerate((-5.5,-11.3,-16.4,-21.3,-26.8,-33,5.9,12.6,16.5)): plant(c,FX-.80,-x,1.45,k,True)
     q=plant(c,FX-1.05,1.42,1.30,3,True)
     m=Mesh(); dg=T('sg_h','#1C4852','#9A90B8'); nb=emit('dneon2','#E6F0A0',1.1)
     for x,s_ in((4.35,'MARKET'),(-5.1,'HONEY'),(-25.2,'CAFE'),(-37,'EAT'),(13.4,'FLORA')):
@@ -85,22 +85,24 @@ def build(lit=(15,24),mul='#8C7496',near=False,far=True,tint=None,lampy=None,ski
     for i,y in enumerate((-31.2,-19.8,-8.6,10.5,21.4,32.3,43.2,54.1,65,76,87,98,109)):
         if i not in skip: lamp(c,LY,y,(-1,0),True,h=6.4)
         if i>1 and i not in skip: b=Mesh(); b.box((0,0,0),(.80,.05,1.9),emit('bn_d','#2B3F94')); b.lathe((0,-.03,.45),(0,-1,0),[(0,.24),(.01,.24)],emit('bn_o','#F2A83C'),16); [b.box((-.02,-.03,-.10-.16*k),(.42,.012,.05),emit('bn_w','#C8D4F0')) for k in range(3)]; o=b.obj('ban',c); o.location=(LY-.50,y,4.7)
-        if y>9: tree(c,KY+1.2,y+5.4,5.2,i); y>20 and tree(c,KY+1.4,y+8.0,4.6,i+20)
+        if y>9 and trees is None: tree(c,KY+1.2,y+5.4,5.2,i); y>20 and tree(c,KY+1.4,y+8.0,4.6,i+20)
         if y>20 and y<80: bulbs(c,(LY,y,6.2),(LY,y+10.9,6.2),1.1,14)
-    for i in range(18): y=-34+i*7.4; lamp(c,LK-.45,y,(1,0),True,h=3.9); tree(c,LK-1.0,y+3.6,2.9,i+50)
+    for i,y in enumerate(trees or ()): tree(c,KY+1.5,y,5.4,i+3)
+    for i in range(22 if row else 0): y=-7.5+i*3.7; tree(c,KY+1.0+.5*(i%2),y,5.6+.5*(i%3),i+90); lamp(c,KY+.45,y+1.7,(-1,0),True,h=6.0); q=Mesh(); [q.cyl((KY+1.6+1.1*k,y+.9*k,0),(KY+1.6+1.1*k,y+.9*k,4.2),.09,T('trunk','#5A3A50','#9A84B0'),7) for k in range(3)]; q.obj('row',c)
+    for i in range(18 if left else 0): y=-34+i*7.4; lamp(c,LK-.45,y,(1,0),True,h=3.9); tree(c,LK-1.0,y+3.6,2.9,i+50)
     # far side: glowing fence under a pink canopy, then house walls in the evening haze
     m=Mesh(); fn=[emit(f'fence{k}',q) for k,q in enumerate(('#F6C08E','#C9809C','#F2D0A0','#E89C8E','#9A6E9A'))]
     for k in range(260): m.box((-12.6,-46+k*.55,1.25),(.10,.52,2.5),fn[(k*7+k//5)%5])
-    m.box((-12.1,30,2.72),(1.3,152,.34),emit('fcan','#E8848E')); m.box((-12.5,30,.2),(.3,152,.4),emit('fbase','#7E4668')); m.obj('fence',c); f=Mesh(); fa=emit('left_w','#B4586E'); fb=emit('left_w2','#9A4A6A'); fl=emit('left_l','#F2B890')
+    m.box((-12.1,30,2.72),(1.3,152,.34),emit('fcan','#E8848E')); m.box((-12.5,30,.2),(.3,152,.4),emit('fbase','#7E4668')); left and m.obj('fence',c); f=Mesh(); fa=emit('left_w','#B4586E'); fb=emit('left_w2','#9A4A6A'); fl=emit('left_l','#F2B890')
     for k in range(13):
         y=-48+k*13.6; h=17+(k*5)%8; f.box((-17,y+6.8,h/2),(6.6,13.5,h),fa if k%2 else fb)
         for a in range(7):
             for b_ in range(int(h/2.1)-1): rd.random()<.30 and f.box((-13.68,y+1.2+a*1.75,3.9+b_*2.1),(.04,.30,.95),fl)
-    f.obj('left',c)
+    if left: f.obj('left',c)
     b=Mesh()
     for k in range(16): x=-46+k*6.4; h=rd.uniform(9,24) if abs(x+3)>9 else rd.uniform(6,11); y=118+rd.uniform(0,20); b.box((x,y,h/2),(6.6,8,h),emit(f'far{k%3}',('#B86E94','#C87C94','#A86490')[k%3])); [rd.random()<.5 and b.box((x+rd.uniform(-2,2),y-4.05,rd.uniform(3,h-1)),(1.1,.05,1.5),emit('farl',('#E8A8A0'))) for _ in range(3)]
-    b.obj('far',c); s=Mesh(); s.quad((-170,185,-6),(170,185,-6),(170,185,110),(-170,185,110),emit('sky_s',tex=TEX+'sky_sunset.png',fogged=False)); s.quad((-90,-60,-6),(-90,185,-6),(-90,185,110),(-90,-60,110),emit('sky_s'),((-.6,0),(.0,0),(.0,1),(-.6,1))); s.obj('sky',c,recalc=False)
-    bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#C07890'); toon.set_light((-.70,-.35,.62),tint or '#ECEEFF'); toon.set_fog('#F09A8E',16,95,.88); return A
+    b.obj('far',c); s=Mesh(); s.quad((-170,185,-6),(170,185,-6),(170,185,110),(-170,185,110),emit('sky_s',tex=TEX+f'sky_{sky}.png',fogged=False)); s.quad((-90,-60,-6),(-90,185,-6),(-90,185,110),(-90,-60,110),emit('sky_s'),((-.6,0),(.0,0),(.0,1),(-.6,1))); s.obj('sky',c,recalc=False)
+    bpy.context.scene.world.node_tree.nodes['Background'].inputs[0].default_value=toon.lin('#C07890'); toon.set_light((-.70,-.35,.62),tint or '#ECEEFF'); toon.set_fog(*(fog or ('#F09A8E',16,95,.88))); return A
 def crate(c,y,w,kind,price):
     """plank crate with fruit and a big price tag"""
     m=Mesh(); wd=T('crate','#C0673E','#A07A98'); wl=T('crate2','#9A4E38','#A07A98'); rd=random.Random(int(y*7)); col=T('fr_'+kind,kind,'#A08098',.25)
