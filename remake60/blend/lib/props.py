@@ -322,3 +322,13 @@ def cup(col,name='cup',coffee=False):
     m=Mesh(); a=T('cup_r','#E2463E' if not coffee else '#F0E2D0','#B08A98',thr=-.3); w=T('cup_w','#FFF3E2','#C0A8B8',thr=-.3); m.lathe((0,0,0),(0,0,1),[(0,.045),(.16,.062)],a,20); m.lathe((0,0,0),(0,0,1),[(.05,.0505),(.051,.0525),(.095,.056),(.096,.054)],w if not coffee else T('cup_s','#8A5A48','#B08A98'),20); m.lathe((0,0,0),(0,0,1),[(.158,.066),(.176,.066)],w if not coffee else T('cup_l','#3A2A3E','#B08A98'),20)
     if not coffee: m.cyl((0,0,.17),(.0,0,.25),.007,emit('straw','#F7C34A'),8); m.cyl((0,0,.25),(-.035,0,.268),.007,emit('straw','#F7C34A'),8)
     return m.obj(name,col,None,.007)
+def _held(fn):
+    """things in the hands belong to the characters: no lens blur, their colours are measured with them"""
+    def g(col,*a,**k):
+        r=fn(col,*a,**k)
+        if not k.get('market'):
+            for e in (r if isinstance(r,tuple) else (r,)):
+                if hasattr(e,'children_recursive'): [setattr(o,'pass_index',60) for o in (e,*e.children_recursive)]
+        return r
+    return g
+jar,bag,heldrock,scooter=map(_held,(jar,bag,heldrock,scooter))

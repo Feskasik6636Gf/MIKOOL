@@ -23,7 +23,7 @@ def shot(n):
         L=dict(dof=k,max=.0115*max(1,min(2.2,k/1.6))); d=[sharp(run(f,L)[0],M[f])-ref[f] for f in use]; cur.append((k,float(np.median(d))))
     ks=[c[0] for c in cur]; ds=[c[1] for c in cur]
     if ds[0]<=0: k=0
-    elif min(ds)>0: k=ks[int(np.argmin(ds))]
+    elif min(ds)>0: k=min(3.2,next(q for q,d in zip(ks,ds) if d<=min(ds)+.05))   # never gets as soft as the reference: the first value close to the best one
     else: j=next(i for i,d in enumerate(ds) if d<=0); t=ds[j-1]/(ds[j-1]-ds[j]+1e-6); k=ks[j-1]+(ks[j]-ks[j-1])*t
     if os.environ.get('BLUR'): return n,dict(dof=round(k,2),max=round(.0115*max(1,min(2.2,k/1.6)),4),sharp=[round(x,2) for x in ds],err=0)
     look=dict(dof=round(k,2),max=round(.0115*max(1,min(2.2,k/1.6)),4),scale=[1,1,1],shift=[[.17,0,0,0],[.5,0,0,0],[.83,0,0,0]]); e0=None
