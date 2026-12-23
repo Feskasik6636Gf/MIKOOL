@@ -239,14 +239,14 @@ def bowl(c,x=66,y=2,a0=-78,a1=78,k=1.0,z=0):
     for o in arena.bowl(c,a0,a1,pre='b2',k=k)[0]: o.parent=g
 def heads(n):
     import os; return {a:{int(f):v for f,v in d.items()} for a,d in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cam','heads_chase.json')))[str(n)].items()}
-def floor_boxes(S,n,L):
+def floor_boxes(S,n,L,till=9999):
     """fallen blocks put back where the picture shows them: (frame, x0,x1, top, bottom, kind[, distance]) in parts of the frame, through the measured camera of shot n"""
     import os; C={int(f):v for f,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cam',f'k_{n}.json'))).items()}
     for i,(f,x0,x1,yt,yb,kd,*D) in enumerate(L):
         v=C[f]; az,el,ro=v['az'],v['el'],v['ro']; t=math.exp(v['lt']); e=V(v['eye']); d=V((math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),-math.sin(el))); r=V((math.cos(az),-math.sin(az),0)); u=r.cross(d); r,u=r*math.cos(ro)+u*math.sin(ro),u*math.cos(ro)-r*math.sin(ro)
         ray=lambda x,y:d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t)
         xc=(x0+x1)/2; q=ray(xc,yb); k=D[0] if D else -e.z/min(q.z,-.02); q=e+q*k; w=(x1-x0)*k*32/9*t; tp=e+ray(xc,yt)*k; h=max(.12,tp.z); lx=.55*w; ly=max(.2,(w-lx*abs(math.cos(az)))/max(.3,math.sin(az)))
-        m=night.Mesh(); night.cbox(m,(0,0,0),(lx,ly,h),kd,.5 if i%2 else 0); o=m.obj(f'fbox{i}',S.A['col']); o.location=(q.x+lx*.5*math.sin(az),q.y+lx*.5*math.cos(az),h/2); o.rotation_euler=(0,0,.10*math.sin(i*2.7))
+        m=night.Mesh(); night.cbox(m,(0,0,0),(lx,ly,h),kd,.5 if i%2 else 0); o=m.obj(f'fbox{i}',S.A['col']); o.location=(q.x+lx*.5*math.sin(az),q.y+lx*.5*math.cos(az),h/2); o.rotation_euler=(0,0,.10*math.sin(i*2.7)); S.on(lambda f,o=o:S.put(o,vis=f<=till))
 def s39(S):
     """the hero runs back past the broken walls and under the stand, everything stands in the same yard as in shots 22-24 and 32"""
     from shots_a import by_head
@@ -260,6 +260,6 @@ def s39(S):
         if 2.81<r[1]<3.8 and k in(1,4,5,6,7): o.location=(.05*math.sin(k*2.3),3.50+.04*math.sin(k*3.1),r[2]-.05*(k==1)); o.scale=(.9,.55,1); o.rotation_euler=(0,0,.09*math.sin(k*1.7)); [setattr(q,'hide_render',False) for q in[o]+list(o.children)]
     floor_boxes(S,39,[(819,.34,.70,.785,1.2,'p',1.5),(819,.62,.88,.80,1.2,'d',1.3),(819,.86,.97,.765,1.15,'#46B4DC',1.7),(819,.96,1.1,.65,1.1,'d',1.4),(819,.64,.775,.66,.785,'#E58A34'),(819,0,.10,.77,.93,'p'),
         (825,.275,.515,.785,1.15,'#E58A34',2.6),(825,0,.215,.84,1.1,'d',2.),(825,.02,.13,.71,.83,'p'),(825,.125,.19,.71,.83,'#E58A34'),(825,.19,.28,.70,.80,'p'),(825,.63,.75,.70,.92,'p'),(825,.73,.87,.68,.88,'d'),(825,.885,1.05,.73,1.1,'p',2.),
-        (829,0,.10,.73,.89,'p'),(829,.12,.265,.68,.83,'p'),(829,.51,.67,.785,1.03,'p'),(829,.60,.73,.74,.87,'d'),(829,.73,.86,.765,1.02,'d'),(829,.86,1.05,.79,1.05,'p'),(829,.69,.79,.68,.75,'p'),(829,.81,.89,.63,.72,'p'),(829,.86,1.,.70,.79,'p'),(833,.55,.85,.93,1.15,'p',1.6)])
+        (829,0,.10,.73,.89,'p'),(829,.12,.265,.68,.83,'p'),(829,.51,.67,.785,1.03,'p'),(829,.60,.73,.74,.87,'d'),(829,.73,.86,.765,1.02,'d'),(829,.86,1.05,.79,1.05,'p'),(829,.69,.79,.68,.75,'p'),(829,.81,.89,.63,.72,'p'),(829,.86,1.,.70,.79,'p')],till=835)
     H=by_head(S,heads(39)['hero'],KS,hs=.74,hz=1.47); S.actor('hero',fn=lambda f:seat(P(run((f-818)/14+.45,stride=.72,lift=.34,lean=12),eye='calm',mouth='line'),H(f),curve({818:96,828:104,840:98},f)))
     S.camera({818:dict(P=(10,4,1.35),az=60,el=0,H=3.4,at=(.44,.55),fov=31,roll=0)}); S.meta=dict(mb=(8,0,818,840))

@@ -27,6 +27,11 @@ def line_blur(a,dx,dy):
     h,w=a.shape[:2]; k=2 if L>14 else 1; b=cv2.resize(a,(w//k,h//k),interpolation=cv2.INTER_AREA) if k>1 else a; dx/=k; dy/=k; n=int(math.ceil(max(abs(dx),abs(dy))))|1; K=np.zeros((n,n),np.float32); c=n//2
     cv2.line(K,(int(round(c-dx/2)),int(round(c-dy/2))),(int(round(c+dx/2)),int(round(c+dy/2))),1.,1,cv2.LINE_AA); K/=K.sum(); b=cv2.filter2D(b,-1,K,borderType=cv2.BORDER_REPLICATE); return cv2.resize(b,(w,h),interpolation=cv2.INTER_LINEAR) if k>1 else b
 R_=math.radians
+def palette(x,T,R):
+    """character colours -> measured colours: gain and offset per channel, then the rest for every flat colour (r g b dr dg db)"""
+    y=np.clip(x*np.float32([t[0] for t in T])+np.float32([t[1] for t in T]),0,255)
+    if not R: return y
+    R=np.float32(R); k=np.stack([np.exp(-((np.float32(x)-r[:3])**2).sum(-1)/(2*16.**2)) for r in R],-1); return np.clip(y+(k@R[:,3:])/(k.sum(-1,keepdims=True)+.12),0,255)
 class Frame:
     def __init__(s,d,f,sh=None,img=None):
         s.dir,s.f=d,f; s.n=sh or next(i for i,(a,b) in enumerate(ST,1) if a<=f<=b); j=json.load(open(f'{d}/t_{s.n:02d}.json')); s.pts,s.meta=j['pts'],j['meta']; i=cv2.imread(f'{d}/f_{f:04d}.png') if img is None else img
@@ -65,6 +70,11 @@ class Frame:
         mu=[(q[...,c]*B).sum()/w for c in range(3)]; y=s.yy[:,0]; o=q.copy()
         for c in range(3): o[...,c]=mu[c]+(q[...,c]-mu[c])*L['scale'][c]+np.interp(y,[t[0] for t in L['shift']],[t[1+c] for t in L['shift']]).astype(np.float32)[:,None]
         o[...,0]=np.clip(o[...,0],0,100); o=np.clip(cv2.cvtColor(o.astype(np.float32),cv2.COLOR_LAB2RGB),0,1)*255; s.im=s.im*(1-Bk[...,None])+o*Bk[...,None]
+    def tone(s):
+        """colour of the characters: gain and offset per channel, measured per shot"""
+        t=LOOK.get(s.n,{}).get('tone'); p=f'{s.dir}/i_{s.f:04d}.png'
+        if not t or not os.path.exists(p): return
+        i=cv2.imread(p,-1); M=((i if i.ndim==2 else i[:,:,0])>0).astype(np.float32); M=gb(M,.6*s.H/1080)[...,None]; q=M[...,0]>.002; s.im[q]=s.im[q]*(1-M[q])+palette(s.im[q],*t)*M[q]
     def swipe(s):
         """two see-through wedges behind a flying fist: base across the wrist, tip on the upper arm"""
         for n in [n for n in s.pts if n.startswith('sm_') and n.endswith('_w')]:
@@ -331,7 +341,7 @@ class Frame:
         if 'starflash' in m and m['starflash'][0]<=f<=m['starflash'][1] and s.P('star'):
             a,b=m['starflash']; p=s.P('star'); k=(.55,1,1.05,1.1,.9,.6,.3)[min(6,f-a)]; L=.040*k; s.local(p[0],p[1],.12,lambda X,Y:np.clip(np.clip(1-np.abs(X)/L,0,1)*np.exp(-(Y/(.0045*np.clip(1-np.abs(X)/L,.02,1)))**2)+np.clip(1-np.abs(Y)/(1.6*L),0,1)*np.exp(-(X/(.0045*np.clip(1-np.abs(Y)/(1.6*L),.02,1)))**2)+np.exp(-(X*X+Y*Y)/.007**2),0,1)+.25*np.exp(-(X*X+Y*Y)/.02**2)*k,(244,244,250))
         if 'negative' in m and f==m['negative']: s.bloom(); s.negative(s.P('hit')); return s.out()
-        s.grade(); s.rim()
+        s.grade(); s.tone(); s.rim()
         if 'mb' in m: s.motion(m['mb'])
         k=LOOK.get(s.n,{}).get('dof',m.get('dof'))
         if k: s.dof(k)

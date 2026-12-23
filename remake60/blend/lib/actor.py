@@ -363,6 +363,7 @@ class Actor:
                 if only and k not in only: w2,h2=.0004,.0002
                 e=.45 if k=='grit' else .8; q=[2*math.pi*j/N for j in range(N)]; cp=lambda v,e:math.copysign(abs(v)**e,v)
                 o[k]=[(w2*cp(math.cos(t),e),h2*cp(math.sin(t),e)+sl*w2*cp(math.cos(t),e)+cv*((w2*math.cos(t)/.034)**2-.4)+(dz if k in('yell','talk','open') else 0)) for t in q]
+                if s.kind=='hero' and k=='talk': wd,hd,zt=(.045,.034,.014) if not ins else (.045-ins*3.6,.034-ins*3.1,.014-ins*1.6); o[k]=[(wd*math.cos(t),zt+.004*math.cos(t)-(hd*(-math.sin(t))**.85 if math.sin(t)<0 else 0)) for t in q] if ins<.01 else [(0.0002*math.cos(t),.0002*math.sin(t)) for t in q]
             return o
         if s.kind=='old':
             arcp=lambda w,cv,t,z=0:[(w*(-1+2*i/(K-1)),z-cv*(-1+2*i/(K-1))**2+t/2) for i in range(K)]+[(w*(1-2*i/(K-1)),z-cv*(1-2*i/(K-1))**2-t/2) for i in range(K)]
