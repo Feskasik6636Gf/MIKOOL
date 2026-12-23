@@ -139,6 +139,22 @@ class Frame:
         t=s.f-f0; p=s.P(name,f0)
         if p is None or not 0<=t<=2: return
         r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.026*s.H))**2)*.75+np.exp(-(d/(.070*s.H))**2)*.38)*(1,.85,.0)[t])
+    def pulse(s,K):
+        """light running under the skin: soft blue halo and a white core, only on the character"""
+        p=f'{s.dir}/i_{s.f:04d}.png'; i=cv2.imread(p,-1) if os.path.exists(p) else None; i=None if i is None else (i if i.ndim==2 else i[:,:,0]); b=s.im.copy()
+        for n,k in K.items():
+            q=s.P('pl_'+n); k=float(np.interp(s.f,sorted(map(int,k)),[v for _,v in sorted((int(a),v) for a,v in k.items())]))
+            if q is None or k<=.01: continue
+            x,y,m,_=q; s.spot(x,y,.40*m,.40*m,(40,120,215),.34*k); s.spot(x,y,.17*m,.17*m,(110,150,255),.55*k); s.spot(x,y,.062*m,.062*m,(130,225,255) if n=='wr' else (240,246,255),1.15*k)
+        if i is not None: M=gb((i>0).astype(np.float32),1.5*s.H/1080)[...,None]; M=M*.92+.08; s.im=b*(1-M)+s.im*M
+    def kick(s,a,b,K):
+        """chips flying from under the back foot"""
+        X_=sorted(map(int,K)); q=[float(np.interp(s.f,X_,[(K.get(k) or K[str(k)])[i] for k in X_]))*(s.W,s.H)[i] for i in(0,1)]; t=s.f-a; z=float(np.interp(s.f,(56,60),(1,.35)))
+        if not a<=s.f<=b: return
+        rg=np.random.default_rng(a); H=s.H; im=Image.fromarray(np.clip(s.im,0,255).astype(np.uint8)); d=ImageDraw.Draw(im)
+        for j in range(64):
+            an=-.12-rg.random()*1.15; v=(.035+.085*rg.random())*(1 if t<2 else .92); r=(.02+v*(t+.6)*1.6)*H*z; X=q[0]+r*math.cos(an)*1.25; Y=q[1]+r*math.sin(an)*.62+.0016*t*t*H; l=(.010+.026*rg.random())*H*(1.25 if t<2 else .8)*z; w_=.18*l+1; u=np.array([math.cos(an),math.sin(an)*.7]); n=np.array([-u[1],u[0]]); c=np.array((X,Y)); d.polygon([tuple(c+u*l),tuple(c-u*l*.5+n*w_),tuple(c-u*l*.5-n*w_)],fill=((214,214,232),(226,196,120),(150,164,214))[j%3])
+        s.im=np.asarray(im,np.float32)
     def shards2d(s,f0,x0=.5):
         t=s.f-f0
         if not 0<=t<=9: return
@@ -259,7 +275,7 @@ class Frame:
         if not a<=s.f<=b: return
         xs=sorted(K); x0,y0,x1,y1=[float(np.interp(s.f,xs,[K[k][i] for k in xs])) for i in range(4)]; W,H=s.W,s.H; scr=cv2.resize(s.im,(int((x1-x0)*W),int((y1-y0)*H)),interpolation=cv2.INTER_AREA); bg=cv2.resize(s.im,None,fx=1.25,fy=1.25)[int(H*.125):int(H*.125)+H,int(W*.125):int(W*.125)+W]; s.im=gb(bg,.018*H)*.20+np.array((6,6,14),np.float32); z=(x1-x0)/.70
         def fr(d,Hk): w=Hk*16/9; q=(x0*w-.028*w*z,y0*Hk-.024*Hk*z,x1*w+.028*w*z,y1*Hk+.026*Hk*z); d.rounded_rectangle(q,.020*Hk*z,fill=(9,9,16,255),outline=(168,164,206,255),width=max(1,int(.0045*Hk))); d.ellipse((x0*w-.018*w*z,.5*Hk-.012*Hk*z,x0*w-.007*w*z,.5*Hk+.008*Hk*z),fill=(36,34,56,255))
-        s.crowd2d(scr) if s.f<=9 else None; s.draw(fr); X,Y=int(x0*W),int(y0*H); s.im[Y:Y+scr.shape[0],X:X+scr.shape[1]]=scr
+        s.draw(fr); X,Y=int(x0*W),int(y0*H); s.im[Y:Y+scr.shape[0],X:X+scr.shape[1]]=scr
         def th(d,Hk):
             w=Hk*16/9
             for c,t in((x0-.024*z,y0+.565*z*.99),(x1+.022*z,y0+.515*z)): d.rounded_rectangle(((c-.031*z)*w,t*Hk,(c+.031*z)*w,(t+.33*z)*Hk),.028*w*z,fill=(66,50,72,255),outline=(24,18,30,255),width=max(1,int(.005*Hk)))
@@ -285,6 +301,8 @@ class Frame:
         if 'speed' in m: s.speed(*m['speed'],m.get('mb'))
         s.bloom()
         for n in m.get('shine',[]): s.glow(n)
+        if 'pulse' in m: s.pulse(m['pulse'])
+        if 'kick' in m: s.kick(*m['kick'])
         if 'glow' in s.pts and 'shine' not in m: s.glow('glow')
         if 'spark' in m: s.spark(m['spark'])
         if s.n==2: s.whitefloor(lerpk([(61,.80),(62,.85),(63,1),(64,.80),(65,.62),(67,.38),(70,.22),(77,.05)],f),.70,(38,78),lerpk([(61,(170,198,246)),(62,(186,206,246)),(63,(250,250,246)),(64,(214,214,240)),(65,(180,190,240)),(70,(130,150,235))],f))
@@ -319,6 +337,7 @@ class Frame:
         for f0,k in h:
             t=f-f0
             if 0<=t<=9: s.over(HAZE,np.float32(k*(.78 if k<.4 else .68)**t))
+        if 'phone' in m and s.f<=9: s.crowd2d(s.im)
         if 'live' in m and m['live'][0]<=f<=m['live'][1]: s.live()
         if 'lower' in m and m['lower'][0]<=f<=m['lower'][1]: s.lower()
         if 'bubble' in m: s.bubble(m['bubble'])

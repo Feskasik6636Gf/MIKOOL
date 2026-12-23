@@ -22,6 +22,7 @@ for n in sh:
     mj=os.path.join(HERE,'mocap',f's{n:02d}.json'); S.moc=json.load(open(mj)) if os.path.exists(mj) and not A.nomoc else {}
     kj=os.path.join(HERE,'cam',f'k_{n:02d}.json'); S.kcam={int(k):v for k,v in json.load(open(kj)).items()} if os.path.exists(kj) and not A.nocam else None
     pj=os.path.join(HERE,'place',f'p{n:02d}.json'); S.place=json.load(open(pj)) if os.path.exists(pj) and not A.nocam else {}
+    pr=os.path.join(HERE,'place',f'ring_{n:02d}.json'); S.ring=json.load(open(pr)) if os.path.exists(pr) else None
     import arena; arena.SHOT=n; tj=os.path.join(HERE,'bowl_turn.json'); S.turn={int(k):v for k,v in json.load(open(tj)).get(str(n),{}).items()} if os.path.exists(tj) and not A.nocam else {}
     mod=importlib.import_module('shots_'+('a' if n<=21 else 'b' if n<=39 else 'c' if n<=51 else 'd')); getattr(mod,f's{n:02d}')(S); s=bpy.context.scene; s.frame_start,s.frame_end=a,b
     if A.dump:   # rig and camera of every frame, input of the motion solver

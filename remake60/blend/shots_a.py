@@ -25,17 +25,28 @@ def glow(S,a,K,pt=lambda a:a.CM and (a.W@a.CM@V((0,-.16,1.10))),col='#B58CFF',r=
 RG=P(GUARD,hL=(.13,-.33,1.20),eL=(.8,.4,-1.2),hR=(-.13,-.52,1.36),eye='angry',mouth='grit',fL=(.13,.24,0,0,20),fR=(-.10,-.30,0,0,0),head=(-4,0,20),chest=(12,0,0))
 RCR=P(RG,hR=(-.06,-.98,1.36),hL=(.14,-.24,1.30),chest=(20,0,24),pelvis=(6,0,10),hip=(0,-.08,-.08),head=(-14,0,0))   # right straight
 RCL=P(RG,hL=(.02,-.92,1.36),hR=(-.17,-.24,1.36),chest=(20,0,-20),pelvis=(6,0,-10),hip=(0,-.08,-.08),head=(-14,0,36))  # left straight
+def by_head(S,K,k,hs=1.22,hz=1.46):
+    """actor where the picture has the head: K {f:(x, y of the centre, radius in picture heights)}; k size of the actor"""
+    def pos(f):
+        x,y=(curve({a:v[i] for a,v in K.items()},f) for i in range(2)); r_=math.exp(curve({a:math.log(v[2]) for a,v in K.items()},f)); o=(S._c,S._v) if hasattr(S,'_v') else None; S.look(f); e,d,r,u=S._v; t=math.tan(R(S._c['fov'])/2); D=.205*hs*k/(r_*2*t); p=e+(d+r*((x-.5)*32/9*t)-u*((y-.5)*2*t))*D
+        if o: S._c,S._v=o
+        return (p.x,p.y,p.z-hz*k)
+    return pos
+OL=dict(oL=((-1,-.15,.10),(0,-.25,-1)),oR=((-.75,-.25,.55),(.1,1,.1))); OS=dict(oL=((0,-1,.10),(0,-.1,-1)))
+RK1={1:P(STAND,yaw=-5,**OL,hL=(.30,-.06,1.70),hR=(-.42,-.30,1.36),eye='angry',mouth='grit',sL='open',sR='grip',fL=(.28,.12,0,0,20),fR=(-.30,-.20,0,0,-10),hip=(0,0,-.10),head=(0,0,-14)),25:P(hR=(-.62,-.22,1.18),hL=(.40,-.10,1.62)),48:P(hR=(-.66,-.26,1.10),hL=(.46,-.06,1.60),yaw=-5),52:P(yaw=-32,hR=(-.40,-.20,1.05),hL=(.38,-.02,1.70)),54:P(yaw=-84,**OS,hL=(.10,-.10,1.90),fL=(.14,.46,0,20,10),fR=(-.12,-.30,0,0,-6)),56:P(yaw=-86,hL=(-.02,-.62,1.52),chest=(26,0,0)),60:P(yaw=-80,hL=(.02,-.50,1.16),hR=(-.3,.1,1.0),chest=(30,0,0))}
 def s01(S):
     """people, bus and board are built at .68 here: the arena has to look huge from the phone"""
-    base(S,False,0); q=.68; b=bus_rig(S); S.sb=props.scoreboard(S.col,(13.7,10.2,8.0),-38,w=11,h=5.6); R0=(9.6,5.2,0); r=S.actor('rival',{1:P(STAND,pos=R0,yaw=-40,hL=(.22,-.10,1.72),hR=(-.42,-.30,1.36),eye='angry',mouth='grit',sL='open',sR='open',fL=(.28,.12,0,0,20),fR=(-.30,-.20,0,0,-10),hip=(0,0,-.16)),25:P(hR=(-.62,-.22,1.18),hL=(.40,-.10,1.62),chest=(-4,8,0)),45:P(hR=(-.66,-.26,1.10),hL=(.46,-.06,1.60),chest=(-8,8,8),yaw=-34),49:P(hR=(-.50,-.20,1.10),hL=(.38,-.02,1.70)),53:P(hL=(.24,.02,1.78),hR=(-.18,.16,.90),chest=(-4,-6,8),yaw=-62,fL=(.14,.46,0,20,10),fR=(-.12,-.36,0,0,-6)),56:P(hL=(-.02,-.62,1.52),chest=(26,0,-10),hip=(0,-.16,-.20)),60:P(hL=(.02,-.66,1.16),hR=(-.3,.3,1.0),chest=(30,0,-16),hip=(0,-.20,-.22))},k=1.27*q)
-    S.actor('hero',{1:P(STAND,pos=(.3,-.2,0),yaw=70)},k=q)
+    base(S,False,0); q=.68; b=bus_rig(S); S.sb=props.scoreboard(S.col,(13.7,10.2,8.0),-38,w=11,h=5.6); R0=(9.6,5.2,0); k=1.06*q   # a little nearer to the lens than the bus, so that the palm shows in front of the belly
+    kp=by_head(S,{2:(0.6271,0.6729,.0080),8:(0.6105,0.6568,.0098),13:(0.5985,0.6130,0.0145),15:(0.5885,0.5770,0.0187),18:(0.5540,0.5840,0.0238),20:(0.5310,0.5920,0.0340),22:(0.5292,0.5851,0.0506),25:(0.5309,0.5717,0.0756),30:(0.5024,0.5661,0.0928),36:(0.4890,0.5627,0.1054),42:(0.4947,0.5569,0.1220),48:(0.4850,0.5371,0.1331),52:(0.4405,0.5382,0.0945),54:(0.4745,0.5400,0.0680),56:(0.5550,0.5770,0.0570),57:(0.6140,0.5800,0.0500),58:(0.6840,0.5800,0.0450),60:(0.8590,0.6600,0.0300)},k,.83,1.47)
+    r=S.actor('rival',fn=lambda f:P(keyed(RK1,f),pos=kp(f)),k=k)
+    hp=by_head(S,{2:(0.4657,0.7400,.0068),8:(0.4099,0.7370,.0078),13:(.197,.745,.0100)},q,.74,1.47); S.actor('hero',fn=lambda f:P(STAND,yaw=70,pos=hp(min(f,13)),vis=f<18),k=q)
     def bm(f):
         # x,y on screen, frame height at the bus depth, heading, pitch (nose up), roll of the belly towards the camera
         x,y,Hb,yw,pit,rol=curve({1:(.62,.600,42,-90,0,0),6:(.615,.605,36,-90,0,0),10:(.605,.610,30,-90,0,0),13:(.595,.565,21.8,-90,3,0),17:(.580,.45,11.2,-91,10,4),20:(.555,.32,6.5,-93,22,0),24:(.62,.17,3.7,-94,25,-14),27:(.64,.10,2.85,-94,26,-22),45:(.58,-.06,2.05,-92,9,-22),50:(.56,.0,2.4,-91,0,-20),53:(.50,.13,2.95,-90,-7,-18),57:(.44,.28,5.0,-82,-8,-6),60:(.46,.32,5.0,-66,-3,-4)},f)
         S.put(b,mat=Matrix.Translation(S.world(x,y,Hb))@rot(yw)@Matrix.Rotation(R(-pit),4,'X')@Matrix.Rotation(R(-rol),4,'Y')@Matrix.Translation((0,0,-1.75*q))); S.put(b,scale=q)
-    S.on(bm); glow(S,r,{1:0,22:0,27:.55,45:1.0,51:.5,55:0},r=.45); W=(9.6,5.2,.72); C=(0,0,0); lr=lambda t:tuple(C[i]+(W[i]-C[i])*t for i in range(3))
+    S.on(bm); S.on(lambda f:[S.track('pl_'+n,p) for n,p in(('chest',r.W@r.CM@V((-.03,-.17,1.00))),('sh',r.W@r.LM['uaL'].translation),('el',r.W@r.LM['faL'].translation),('wr',r.W@r.LM['haL'].translation))]); W=(9.6,5.2,.72); C=(0,0,0); lr=lambda t:tuple(C[i]+(W[i]-C[i])*t for i in range(3))
     S.camera({1:dict(P=C,az=0,el=15,H=33,at=(.485,.715),fov=71,roll=0),6:dict(H=28,at=(.45,.735)),10:dict(H=20.8,at=(.385,.80),el=13),13:dict(P=W,H=18.3,at=(.595,.64),el=8),17:dict(H=10.2,at=(.555,.62),el=3,fov=68),20:dict(H=4.6,at=(.52,.72),el=-8,fov=60,roll=-2),27:dict(P=(9.6,5.2,1.0),H=1.5,at=(.50,.64),el=-20,fov=52,roll=0),45:dict(H=1.16,at=(.49,.72),el=-20),49:dict(H=1.30,at=(.48,.70)),53:dict(H=2.05,at=(.455,.62),el=-17,az=4),57:dict(H=3.6,at=(.62,.72),el=-13),60:dict(H=6.4,at=(.87,.75),el=-11,az=8)})
-    S.meta=dict(phone=(1,12),live=(1,58),lower=(1,20))
+    S.meta=dict(phone=(1,12),live=(1,58),lower=(1,20),pulse=dict(chest={22:0,25:.35,28:.85,31:.5,39:.5,42:.75,44:1.25,46:1.0,47:.55,48:.2,49:0},sh={43:0,44:.45,46:.75,47:.5,48:.15,49:0},el={45:0,46:.6,47:1.0,48:1.2,49:1.0,50:.55,51:0},wr={47:0,48:.7,49:1.15,50:1.3,51:1.15,52:.75,53:.5,54:.15,55:0}),kick=(54,60,{54:(.655,.985),55:(.67,.94),56:(.695,.905),57:(.755,.88),58:(.825,.865),60:(.935,.812)}))
 def s02(S):
     base(S,False,fl=1.18); b=bus_rig(S); H=(-1.0,0,0); hand=('w',-.38,-.12,1.66); BY=-75
     h=S.actor('hero',{61:P(STAND,pos=H,yaw=46,hL=(.02,-.62,1.40),oL=((0,-.3,1),(0,-1,.2)),sL='open',hR=(-.24,.02,.74),fL=(.10,-.36,0,0,6),fR=(-.08,.32,0,14,-10),eye='calm'),63:P(hL=hand,hip=(0,.05,-.05)),65:P(hL=hand,hip=(0,.24,-.20),chest=(-8,0,10),hR=(-.46,.10,.98),fL=(.12,-.30,0,0,8),fR=(-.10,.42,0,10,-20)),69:P(hL=hand,hip=(0,.26,-.20),hR=(-.45,.16,.86)),77:P(hL=hand,hip=(0,.08,-.04),chest=(0,0,6),hR=(-.25,.06,.74))})

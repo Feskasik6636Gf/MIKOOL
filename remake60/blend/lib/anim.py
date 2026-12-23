@@ -159,6 +159,9 @@ class Shot:
         for u_ in s.ups: u_(f)
         for u_ in getattr(s,'late',[]): u_(f)   # drawings that turn to the camera, after everything has moved
         for nm,q in(getattr(s,'place',None) or {}).items(): s.placed(nm,q,f)
+        if getattr(s,'ring',None) and 'arena_floor' in bpy.data.materials:
+            K={int(k):v for k,v in s.ring.items()}; v=curve({k:tuple(v) for k,v in K.items()},max(min(K),min(max(K),f)),True); nd=bpy.data.materials['arena_floor'].node_tree.nodes; q=nd['RINGC'].inputs; w=nd['RINGS'].inputs; q[0].default_value,q[1].default_value,w[0].default_value,w[1].default_value=v[0],v[1],1/v[2],1/v[3]
+            if s.key: [i.keyframe_insert('default_value',frame=f) for i in(q[0],q[1],w[0],w[1])]
         if getattr(s,'turn',None) and 'bowlturn' in bpy.data.objects: s.put(bpy.data.objects['bowlturn'],rot=(0,0,-curve(s.turn,max(min(s.turn),min(max(s.turn),f)),True)))
     def put(s,ob,loc=None,rot=None,scale=None,mat=None,vis=None):
         """place an object for the current frame (rot in degrees)"""

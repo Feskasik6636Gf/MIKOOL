@@ -73,9 +73,12 @@ def bus(col,name='bus'):
     m2=[(w,y1,z0),(w,y0,z0),(w,y0+fx,z1),(w,y1,z1)]; m.quad(*m2,si,((1,0),(0,0),(.03,1),(1,1)))
     fc=lambda t:(y0+fx*t); zf=lambda t:z0+(z1-z0)*t
     m.quad((-w,y0,z0),(w,y0,z0),(w,fc(1),z1),(-w,fc(1),z1),fr); m.quad((-w,y1,z0),(w,y1,z0),(w,y1,z1),(-w,y1,z1),ye); m.box((0,fx/2,z1+.05),(W-.10,L-fx-.05,.14),T('bus_roof','#B9BAD8','#8E86B8'),bev=.05); m.box((0,1.6,z1+.20),(1.5,2.2,.22),gr,bev=.05); m.box((0,-1.8,z1+.17),(1.3,1.4,.16),gr,bev=.05)
-    m.box((0,.05,z0-.05),(W-.12,L-.3,.12),nv); 
-    for k in range(9): m.box((0,y0+.8+k*1.0,z0-.13),(W-.3,.10,.10),T('bus_under','#6E6C9A','#8E86B8'))
-    for x in(-.75,-.25,.25,.75): m.box((x,.1,z0-.15),(.12,L-1.2,.12),T('bus_under','#6E6C9A','#8E86B8'))
+    m.box((0,.05,z0-.05),(W-.12,L-.3,.12),T('bus_ubase','#5E66A6','#6E72AA'))   # belly: long pipes, short cross blades, a pale rail and the plate in the middle
+    ub=T('bus_under','#7C82B8','#8E90BC'); ul=T('bus_under2','#B9B2CE','#C0B8D2')
+    for i,x in enumerate((-1.02,-.72,-.42,-.12,.18,.48,.78)): m.box((x,.1,z0-.13),(.15,L-1.4,.10),ub,bev=.03)
+    for k in range(9):
+        for x in(-.87,-.27,.33,.93): m.box((x+.0,y0+.9+k*.98+(.3 if x>0 else 0),z0-.14),(.13,.05,.14),T('bus_blade','#8E90C0','#A8A4C8'))
+    m.box((1.04,-.95,z0-.20),(.07,2.1,.06),ul); m.box((.62,.62,z0-.215),(.86,1.30,.05),T('bus_uplate','#A896BC','#B49EBC'))
     # nose: grille with blue slats, lamps, bumper, plate, wipers mirrors
     yy=lambda z:y0+fx*(z-z0)/(z1-z0)
     m.box((0,yy(1.18)-.02,1.18),(1.40,.05,.50),nv,bev=.015)
