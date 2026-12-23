@@ -67,7 +67,7 @@ def heads(n,a,hd,F):
     H=HEAD.get((n,a))
     if not H: return hd
     X=sorted(H); g=lambda f,i:float(np.interp(f,X,[H[x][i] for x in X])); return {str(f):dict(c=[g(f,0)*1920,g(f,1)*1080],r=g(f,2)*1080,roll=g(f,3),edge=False,q=1,feat=(hd.get(str(f)) or {}).get('feat',[]),man=1,**(dict(ec=[g(f,4),g(f,5)]) if len(H[X[0]])>4 else {})) for f in F}
-SKIP={(58,'woman'),(59,'woman')}   # half hidden people the solver would pull to the lens: they keep the keyed pose
+SKIP={(58,'woman'),(59,'woman'),(55,'kid'),(62,'kid'),(67,'kid')}   # half hidden people the solver would pull to the lens: they keep the keyed pose
 HOLD={(50,'hero'):1045}   # the body has left the picture: it keeps the last seen pose
 SHIFT={}   # the hand hides the wrist: reading moved by px   # readings known to be wrong: COCO point, first and last frame
 def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
@@ -96,7 +96,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
             for m in('fL','fR'): P[m][:,:3]+=dv; P0[m][:,:3]+=dv
     j0,_,_=fk(P0,J); sx=(pr(j0['shL'])[0]-pr(j0['shR'])[0])[:,0].detach().numpy()
     dx=(K[:,5,0]-K[:,6,0])/1080; hx=(K[:,11,0]-K[:,12,0])/1080; ref=np.hypot(K[:,5,0]-K[:,11,0],K[:,5,1]-K[:,11,1]).clip(20)/1080
-    Pr=np.zeros((T,17,2)); hx_=[g_['r']/1080 if (g_:=hd.get(str(f))) and not g_['edge'] else np.nan for f in F]; hr_=.205*{'hero':.74,'rival':.83}.get(act['kind'],.9)*act['k']; h0_=pr(j0['neck'])[1].detach().numpy()
+    Pr=np.zeros((T,17,2)); hx_=[g_['r']/1080 if (g_:=hd.get(str(f))) and not g_['edge'] else np.nan for f in F]; hr_=.205*{'hero':.74,'rival':.83,'kid':.98}.get(act['kind'],.9)*act['k']; h0_=pr(j0['neck'])[1].detach().numpy()
     if np.isnan(hx_).all():   # head never seen: size from the longest limbs of the reading
         q=np.full(T,np.nan)
         for i in range(T):
@@ -137,7 +137,7 @@ def solve(n,a,act,cam,kp,hd,corr=None,alt=None):
             fc=K[i,:5]; fc=fc[fc[:,2]>.30]
             if len(fc)==0 or np.hypot(*(fc[:,:2].mean(0)-np.array(g['c'])))>1.5*g['r']: g=None
         if g: HC[i]=[g['c'][0]/1080,g['c'][1]/1080,g['r']/1080,g['roll'],0 if g['edge'] else 1]
-    HC=tt(HC); sm=tt([1.0]*T); th=torch.deg2rad(HC[:,3]); hr=(.205*{'hero':.74,'rival':.83}.get(act['kind'],.9))*act['k']
+    HC=tt(HC); sm=tt([1.0]*T); th=torch.deg2rad(HC[:,3]); hr=(.205*{'hero':.74,'rival':.83,'kid':.98}.get(act['kind'],.9))*act['k']
     seen=float((S[:,5:].sum(1)>1.2).float().mean()); vis=(S[:,5:].sum(1)>.8).float()
     if seen<.15: return None,seen
     lr={'hip':.012,'pelvis':1.4,'chest':1.8,'head':1.4,'h':.014,'e':.05,'f':.014,'k':.05}; opt=torch.optim.Adam([{'params':[v],'lr':lr.get(m) or lr[m[0]]} for m,v in P.items()])

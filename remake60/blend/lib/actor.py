@@ -13,7 +13,7 @@ SK='#26232E'; HL='#6A6780'
 SPEC=dict(
  hero=dict(k=1.0,hs=.74,skin=SK,top='#DB1B27',sh='#B2949C',leg='#24222E',shoe='#F6F3EE',mark='#D8202A',eye='#F7E8B8',mouth='#F3E2B4',cut='hoodie',line='#8E0F1B',string='#FFF4E6',hat='beanie',hatc='#CE1722',hatd='#A30F1C',w=1.0),
  rival=dict(k=1.22,hs=.83,skin='#312A36',top='#812DDB',sh='#B5A0C6',leg='#24222E',shoe='#EEF6F2',fs=.86,mark='#7C4BE0',eye='#B6FBEB',mouth='#C6FCF0',cut='hoodie',line='#4E1C98',string='#F4F0FF',hat='spikes',w=1.02),
- kid=dict(k=.68,hs=.90,skin='#372C3E',top='#F2BC45',sh='#C79C9C',leg='#3B3852',shoe='#FBF7F0',mark='#2F8F96',eye='#FFF8E6',mouth='#CFC6DA',cut='chevron',line='#9A5F2C',hat='helmet',w=.98),
+ kid=dict(k=.68,hs=.98,skin='#372C3E',top='#F6C354',sh='#CF9A86',leg='#3B3852',shoe='#FBF7F0',mark='#2F8F96',eye='#FFF8E6',mouth='#CFC6DA',cut='chevron',line='#9A5F2C',hat='helmet',w=.90),
  old=dict(k=.80,hs=.95,skin='#3A2D40',top='#EFE0B8',sh='#C9B4B0',leg='#3B3748',shoe='#25746C',mark='#E8D9A0',eye='#F6EFC8',mouth='#FFFFFF',cut='tunic',line='#A98E6C',hat='tufts',w=.98),
  woman=dict(k=.90,hs=.80,skin='#372C3E',top='#9A6394',sh='#B6A0B8',leg='#3A3550',shoe='#F6EFE8',mark='#C9B8C8',eye='#FFF6E6',mouth='#CFC6DA',cut='plain',line='#5E3A66',hat='pony',w=.92),
  man=dict(k=.98,hs=.78,skin='#372C3E',top='#4E88A6',sh='#A8A4BC',leg='#3A3754',shoe='#F6EFE8',mark='#C9B8C8',eye='#FFF6E6',mouth='#CFC6DA',cut='band',line='#2C5470',hat='cap',w=.98),
@@ -26,7 +26,7 @@ FACE=('eyL','eyR','brL','brR','mth','erL','erR','fac','bb')   # face details: ev
 class Actor:
     def __init__(s,kind,name=None,rim='#C98E5E',col=None):
         s.c=c=SPEC[kind]; s.kind=kind; s.name=name or kind; s.k=c['k']; s.col=bpy.data.collections.new(s.name); (col or bpy.context.scene.collection).children.link(s.col); s.keys=[]
-        s.J=J=dict(hipz=.80,chest=V((0,0,.96)),sh=V(((.158 if kind!='rival' else .170)*c['w'],0,1.205)),neck=V((0,0,1.285)),ua=.265,fa=.245,hip=V((.080,0,.79)),th=.365,sn=.355,ank=.07,headz=1.285+.225*c['hs'])
+        s.J=J=dict(hipz=.80,chest=V((0,0,.96)),sh=V(((.158 if kind!='rival' else .170)*c['w'] if kind!='kid' else .168,0,1.205)),neck=V((0,0,1.285)),ua=.265,fa=.245,hip=V((.080,0,.79)),th=.365,sn=.355,ank=.07,headz=1.285+.225*c['hs'] if kind!='kid' else 1.480)
         s.rest={'pelvis':frame((0,0,.80),(0,0,1),(0,1,0)),'chest':frame(J['chest'],(0,0,1),(0,1,0)),'head':frame(J['neck'],(0,0,1),(0,1,0))}
         for b in FACE: s.rest[b]=s.rest['head'].copy()
         for sd,g in(('L',1),('R',-1)):
@@ -48,7 +48,9 @@ class Actor:
         import mathutils.geometry as mg
         P.add(v,[list(t) for t in mg.tessellate_polygon([[V((a.x,a.z,0)) for a in v]])],mat,bone,False)
     def tprof(s):
-        w=s.c['w']; z0=.60 if s.c['cut']=='tunic' else .725
+        w=s.c['w']
+        if s.kind=='kid': return [(.725,.150*w,.105),(.735,.172*w,.128),(.76,.180*w,.136),(.98,.180*w,.136),(1.12,.176*w,.130),(1.205,.170*w,.122),(1.240,.160*w,.112),(1.252,.130*w,.095),(1.256,.050,.045)]   # a box with a straight neckline
+        z0=.60 if s.c['cut']=='tunic' else .725
         lo=[(z0,.160*w,.118),(z0+.008,.182*w,.138),(z0+.05,.190*w,.146)] if z0<.7 else [(z0,.150*w,.112),(z0+.010,.172*w,.132),(z0+.035,.182*w,.140)]
         return lo+[(.86,.186*w,.143),(.98,.185*w,.142),*([(1.10,.183*w,.140),(1.175,.176*w,.132),(1.225,.152*w,.116),(1.255,.110*w,.094),(1.268,.080,.078)] if s.kind=='rival' or s.c.get('round') else [(1.10,.172*w,.130),(1.175,.164*w,.120),(1.225,.146*w,.106),(1.254,.110*w,.084),(1.264,.070,.060)])]
     def torsoS(s,u,z):
@@ -68,9 +70,9 @@ class Actor:
             for j in range(28):
                 t=2*math.pi*j/28; bk=.5-.5*math.cos(t); hk=1.0 if s.kind=='rival' else .62; cz=(1.252 if hk==1 else 1.236)+.028*bk*hk; ctr=V((math.sin(t)*(.108 if hk==1 else .092),-math.cos(t)*(.090 if hk==1 else .078)+.012,cz)); o=V((math.sin(t),-math.cos(t),0)); rr=(.036+.016*bk)*hk; rings.append(sring(ctr,rr*1.0,rr*1.02,o,(0,0,1),10))
             v=[p for r in rings for p in r]; f=[[i*10+j,i*10+(j+1)%10,((i+1)%28)*10+(j+1)%10,((i+1)%28)*10+j] for i in range(28) for j in range(10)]; B.add(v,f,top,'chest')
-        elif c['cut'] in('chevron','tunic','plain','band'):
+        elif c['cut'] in('tunic','plain','band'):
             v,f=loft([sring((0,.004,z),a,b,(1,0,0),(0,1,0),28,.9) for z,a,b in ((1.24,.085,.080),(1.25,.100,.092),(1.285,.092,.086),(1.292,.078,.072))]); B.add(v,f,top,'chest')
-        v,f=loft(tube((0,0,1.22),(0,0,1.36),[(0,.038 if s.kind!='rival' else .048),(1,.036 if s.kind!='rival' else .046)],14)); B.add(v,f,M['skin'],'head')
+        v,f=loft(tube((0,0,1.22),(0,0,1.36),[(0,.038 if s.kind!='rival' else .048),(1,.036 if s.kind!='rival' else .046)],14)); B.add(v,f,M['skin'],'head' if s.kind not in('hero','kid') else 'chest')
         v,f=sellipsoid(s.H0,[s.r0*c['hs']]*3,1,1,40,24); B.add(v,f,M['skin'],'head')
         for sd,g in(('L',1),('R',-1)): s.arm_mesh(B,D,sd,g,gaunt); s.leg_mesh(B,D,sd,g)
         s.costume(B,D); s.headgear(B,D)
@@ -100,6 +102,8 @@ class Actor:
         Sl=lambda u,x:(V((g*x,math.cos(R(u))*.0735*slim,z+math.sin(R(u))*.0735*slim)),V((0,math.cos(R(u)),math.sin(R(u)))))
         k=1.05 if gaunt else 1
         if gaunt: Sl=lambda u,x:(V((g*x,math.cos(R(u))*.0775,z+math.sin(R(u))*.0775)),V((0,math.cos(R(u)),math.sin(R(u)))))
+        if s.kind=='kid':
+            u0=140 if g<0 else 220; pts=[(u0,x0+.05+.019*i) for i in range(11)]; v,f=ribbon(Sl,pts,.011,.002); D.add(v,f,emit('kidhl','#FCE7A2'),[q for (_,x) in pts for q in [W(x)]*2])
         if not c.get('round'):
             for a0,a1,xa,xb in((200,262,-.02,.035),(-20,-75,-.02,.03),(195,235,-.14,-.115),(212,255,.03,.05)):
                 pts=[(a0+(a1-a0)*i/7,xe+xa+(xb-xa)*i/7+.012*math.sin(i/7*math.pi)) for i in range(8)]; v,f=ribbon(Sl,pts,.0055,.002); D.add(v,f,M['line'],[q for (_,x) in pts for q in [W(x)]*2])
@@ -138,9 +142,10 @@ class Actor:
             for g in(1,-1): rib(L((g*30,.895),(g*44,.800)),.0060,M['line']); rib(L((g*12,1.165),(g*40,1.06)),.0065,M['line']); rib(L((g*48,1.14),(g*78,1.00)),.0060,M['line']); rib(L((g*150,1.15),(g*118,1.02)),.0060,M['line']); rib(L((g*44,.800),(g*46,.775),4),.0060,M['line'])
             rib(L((-30,.895),(30,.895)),.0060,M['line']); rib([(u,.785) for u in range(120,241,10)],.0055,M['line'])
         if cut=='chevron':
-            teal=emit('kidteal','#2F8F96'); 
-            for g in(1,-1): rib(L((0,1.095),(g*52,1.19)),.026,teal)
-            rib([(u,.790) for u in range(-180,181,10)],.0055,M['line']); [rib(L((g*40,.98),(g*62,.90)),.0060,M['line']) for g in(1,-1)]
+            teal=emit('kidteal','#2F7488'); og=emit('kidhem','#D98A3C'); a_=.17*c['w']; ux=lambda x:math.degrees(math.asin(max(-1,min(1,math.copysign(abs(x/a_)**(1/.74),x)))))
+            rib([(ux(.0085*i),1.150+.0068*abs(i)) for i in range(-10,11)],.025,teal,.006)
+            rib([(u,.752) for u in range(-180,181,5)],.050,og,.0060); rib([(u,.779) for u in range(-180,181,5)],.0055,M['line'],.0065)
+            zg=[(-.017,1.045),(.068,1.030),(.043,.968),(.085,.973),(-.026,.892),(.017,.970),(-.020,.970)]; q=[To(ux(x),z) for x,z in zg]; D.add([p_+n_*.007 for p_,n_ in q],[[0,1,2,6],[2,3,5],[3,4,5],[2,5,6]],emit('kidbolt','#FBE38C'),[s.tw(z) for _,z in zg])
         if cut=='band': gr=emit('manband','#B9C4CC'); rib([(u,1.06) for u in range(-180,181,10)],.050,gr)
         if cut=='plain': [rib(L((g*30,1.02),(g*70,.90)),.0060,M['line']) for g in(1,-1)]; rib([(u,.790) for u in range(-180,181,10)],.0055,M['line'])
         if cut=='tunic':
@@ -176,16 +181,13 @@ class Actor:
             PL(B,q([(62,304),(345,240),(476,284),(456,336),(343,293),(62,352)]),1.055,emit('rv_band_d','#7F9BDC'),'bb'); PL(B,q([(62,316),(345,252),(470,297),(461,322),(343,280),(62,341)]),1.065,emit('rv_band','#9DEBFA'),'bb')
             ci=lambda x,y,r:[(x+r*math.cos(2*math.pi*k/22),y+r*math.sin(2*math.pi*k/22)) for k in range(22)]; PL(B,q(ci(456,413,29)),1.03,bk,'erL'); PL(B,q(ci(456,413,20)),1.045,emit('rv_ear','#8FEBFB'),'erL')
             PL(B,q([(327,338),(338,342),(306,489),(292,485)]),1.05,emit('rv_scar','#8696C4'),'fac')
-        elif h=='helmet':
-            m=tilt(-6); hm=T('kid_helmet','#3FC6D6','#8E9CC8',.55,thr=-.10); dome=[(z,math.sqrt(max(1-(z/.246)**2,0))*.236) for z in(-.015,.03,.07,.11,.15,.185,.215,.236,.2455)]; add(B,[circ(z,r,36,m) for z,r in dome],hm)
-            add(B,[circ(z,r,36,m) for z,r in((-.024,.222),(-.030,.240),(-.008,.243),(-.004,.226))],T('kid_brim','#2A96B0','#8E9CC8'))
-            S=lambda u,z:((lambda r:(hv(m@V((r*math.sin(R(u)),-r*math.cos(R(u)),z))),(m@V((r*math.sin(R(u)),-r*math.cos(R(u)),z))).normalized()))(math.sqrt(max(1-(z/.246)**2,0))*.236)); ln=emit('kid_hline','#1F7C98')
-            for u in(-120,-60,0,60,120,180): D.add(*ribbon(S,[(u,.0+.029*i) for i in range(8)],.006,.0025),ln,'head')
-            ctr=m@V((0,-.215,.085)); n=ctr.normalized(); a=V((1,0,0)); e=n.cross(a).normalized(); disc=lambda r,h,nn=20:[hv(ctr+n*h+(a*math.cos(2*math.pi*j/nn)+e*math.sin(2*math.pi*j/nn))*r) for j in range(nn)]
-            v,f=loft([disc(.052,-.02),disc(.052,.014),disc(.049,.017)]); B.add(v,f,T('kid_badge','#FFF3DC','#C8B4BE'),'head'); st=[hv(ctr+n*.0205+(a*math.sin(math.pi*j/5)-e*math.cos(math.pi*j/5)*(1 if e.z<0 else -1)*-1)*(.036 if j%2==0 else .016)) for j in range(10)]; D.add(st+[hv(ctr+n*.0205)],[[10,j,(j+1)%10] for j in range(10)],emit('kid_star','#E59A32'),'head',False)
-            wd=emit('kid_dot','#F5EEE4'); 
-            for g in(1,-1):
-                for p in((.198,-.045,-.050),(.150,-.075,-.130)): v,f=sellipsoid(hv((g*p[0],p[1],p[2])),(.009,.009,.009),1,1,10,6); D.add(v,f,wd,'head')
+        elif h=='helmet':   # one flat drawing measured from the original; it only tilts with the head, the badge slides with the face
+            H=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'kid_head.json'))); H={k:([-1*v[0]*-1,-v[1]] if not isinstance(v[0],list) else [[a,-b] for a,b in v]) for k,v in H.items()}; PL=lambda k,dep,mat,bone='bb': s.plate(D,H[k],dep,mat,bone); PH=lambda k,dep,mat:PL(k,dep,mat,'erR'); bk=emit('kid_bk','#17131F'); cd=emit('kid_hd','#33859A'); ci=lambda x,y,r,m=24:[(x+r*math.cos(2*math.pi*k/m),y+r*math.sin(2*math.pi*k/m)) for k in range(m)]
+            PH('black',1.11,bk); PH('dome',1.12,emit('kid_h','#54D3DC')); PH('dark',1.13,cd); PH('seam1',1.128,cd); PH('seam2',1.128,cd); PH('brim',1.12,emit('kid_br','#2F7488')); PH('brim_l',1.13,emit('kid_brl','#5FAFBE')); hl=emit('kid_hshine','#ABEBE8'); PH('hl',1.132,hl); PH('hl2',1.132,hl)
+            st=emit('kid_st','#41405A'); wd=emit('kid_dot','#F6EFDF')
+            for k in 'LR': PL('strap'+k+'b',1.03,bk); PL('strap'+k,1.04,st); s.plate(D,ci(*H['dot'+k],.075),1.05,bk,'bb'); s.plate(D,ci(*H['dot'+k],.050),1.06,wd,'bb')
+            x,y=0,-.632; s.plate(D,ci(x,y,.322,32),1.15,emit('kid_br','#2F7488'),'erL'); s.plate(D,ci(x,y,.272,32),1.16,emit('kid_badge','#F6F0DA'),'erL')
+            s.plate(D,[(x+q*math.sin(math.pi*j/5+.12),y-q*math.cos(math.pi*j/5+.12)) for j in range(10) for q in [.225 if j%2==0 else .098]],1.17,emit('kid_star','#E59A32'),'erL')
         elif h=='tufts':
             wh=T('old_white','#F7F4F2','#B9B2CE')
             for g in(1,-1):
@@ -211,8 +213,20 @@ class Actor:
         s.H={}; z0=s.J['sh'].z; k=1.12 if s.kind=='rival' else 1.0; sm=s.c.get('round')
         for sd,g in(('L',1),('R',-1)):
             xw=s.J['sh'].x+s.J['ua']+s.J['fa']; O=V((g*xw,0,z0)); X=V((g,0,0)); F=V((0,-1,0)); U=V((0,0,1)); P=lambda a,b,c_:O+X*a+F*b+U*c_
-            for shp in('fist','open','point','grip'):
-                p=Part(); mat=s.M['skin']; cap=lambda A,B_,r,q=4:p.add(*loft(tube(A,B_,round_prof((V(B_)-V(A)).length,r,q),10)),mat,'ha'+sd)
+            for shp in('fist','open','point','grip')+(('stop',) if s.kind=='hero' else ()):
+                p=Part(); mat=s.M['skin']
+                if shp=='stop':   # the drawn mitten of the "stop" sign, seen from its edge
+                    q=lambda x,y:((585-y)/2538,(x-1420)/2538); L=[q(*a) for a in((1340,560),(1285,440),(1290,380),(1312,300),(1340,230),(1380,150),(1420,110),(1470,105),(1490,150),(1520,185),(1555,200),(1560,240),(1540,290),(1520,340),(1520,380),(1505,470),(1490,540),(1440,592),(1380,592))]; n_=len(L)
+                    p.add([P(a,b,c_) for b,e_ in((-.026,.97),(-.018,1),(.018,1),(.026,.97)) for a,c_ in((.10+(a-.10)*e_,c_*e_) for a,c_ in L)],[list(range(n_))[::-1],[3*n_+j for j in range(n_)]]+[[i*n_+j,i*n_+(j+1)%n_,(i+1)*n_+(j+1)%n_,(i+1)*n_+j] for i in range(3) for j in range(n_)],mat,'ha'+sd)
+                    li=emit('hero_hl2','#6A6780')
+                    for W_ in(((1455,170),(1415,200),(1385,245),(1360,300),(1340,370),(1340,415),(1365,437),(1395,425),(1405,395),(1420,370),(1480,360),(1492,335),(1480,315),(1440,310),(1395,320),(1365,340)),((1385,265),(1420,245),(1470,235),(1495,255),(1490,285),(1440,290)),((1415,425),(1420,390),(1450,372))):
+                        for g_ in(1,-1):
+                            r_=[]; 
+                            for i,(x,y) in enumerate(W_):
+                                a_,b_=W_[max(0,i-1)],W_[min(len(W_)-1,i+1)]; dx,dy=b_[0]-a_[0],b_[1]-a_[1]; l=math.hypot(dx,dy); r_+=[P(*(lambda z:(z[0],g_*.0285,z[1]))(q(x-dy/l*3.2,y+dx/l*3.2))),P(*(lambda z:(z[0],g_*.0285,z[1]))(q(x+dy/l*3.2,y-dx/l*3.2)))]
+                            p.add(r_,[[2*i,2*i+1,2*i+3,2*i+2] for i in range(len(W_)-1)],li,'ha'+sd,False)
+                    s.hand_obj(p,sd,shp,sm); continue
+                cap=lambda A,B_,r,q=4:p.add(*loft(tube(A,B_,round_prof((V(B_)-V(A)).length,r,q),10)),mat,'ha'+sd)
                 p.add(*box(P(.055*k,0,0),(.100*k,.100*k,.066*k),bev=.024),mat,'ha'+sd); p.add(*loft(tube(P(-.02,0,0),P(.03,0,0),[(0,.044*k),(1,.046*k)],14)),mat,'ha'+sd)
                 for i in range(4):
                     y=(.036-.0245*i)*k; ln=(.070,.080,.074,.058)[i]*k; rr=.0160*k
@@ -222,13 +236,34 @@ class Actor:
                 if shp=='open': cap(P(.03,.040,-.006),P(.085*k,.092*k,-.012),.0175*k)
                 elif shp=='grip': cap(P(.03,.040,-.012),P(.095*k,.060*k,-.055*k),.0175*k)
                 else: cap(P(.03,.045,-.018),P(.098*k,.030*k,-.050*k),.0175*k)
-                o=p.build(f'{s.name}_hand{sd}_{shp}',s.arm,s.col); obs=[o]
-                if sm: toon.outline(o,s.ot)
-                else:
-                    toon.outline(o,.0019,HL if s.kind!='old' else '#7C7690'); d=bpy.data.objects.new(o.name+'_o',o.data); s.col.objects.link(d); d.parent=s.arm
-                    md=d.modifiers.new('arm','ARMATURE'); md.object=s.arm; toon.shell(d,.0085,'#0E0D18'); obs.append(d)
-                s.H[(sd,shp)]=obs
+                s.hand_obj(p,sd,shp,sm)
+    def hand_obj(s,p,sd,shp,sm):
+        o=p.build(f'{s.name}_hand{sd}_{shp}',s.arm,s.col); obs=[o]
+        if sm: toon.outline(o,s.ot)
+        else:
+            toon.outline(o,.0019,HL if s.kind!='old' else '#7C7690'); d=bpy.data.objects.new(o.name+'_o',o.data); s.col.objects.link(d); d.parent=s.arm
+            md=d.modifiers.new('arm','ARMATURE'); md.object=s.arm; toon.shell(d,.0085,'#0E0D18'); obs.append(d)
+        s.H[(sd,shp)]=obs
     # ---------- face
+    def kid_eyes(s,n,N2=24):
+        r=s.r0*s.c['hs']; L0=[(290,400),(330,390),(395,403),(438,438),(420,470),(380,500),(350,495),(315,455),(295,420)]; R0=[(165,375),(237,385),(230,420),(205,460),(165,485),(135,475),(100,435),(110,400),(135,382)]; t=R(5)
+        def rs(P):
+            d=[0]; m=len(P)
+            for a in range(m): d.append(d[-1]+math.dist(P[a],P[(a+1)%m]))
+            o=[]
+            for a in range(N2):
+                q=d[-1]*a/N2; e=max(k for k in range(m) if d[k]<=q+1e-9); w=(q-d[e])/(d[e+1]-d[e]); A_,B_=P[e],P[(e+1)%m]; o.append((A_[0]+(B_[0]-A_[0])*w,A_[1]+(B_[1]-A_[1])*w))
+            return o
+        for sd,sg,P in(('L',1,L0),('R',-1,R0)):
+            cx,cy=sum(x for x,_ in P)/len(P),sum(y for _,y in P)/len(P); P=rs([((x-cx)/258*math.cos(t)-(cy-y)/258*math.sin(t),(x-cx)/258*math.sin(t)+(cy-y)/258*math.cos(t)) for x,y in P]); fl=[(.25*math.cos(2*math.pi*k/N2),(-.105 if math.sin(2*math.pi*k/N2)<0 else .01)*abs(math.sin(2*math.pi*k/N2))+.02*sg*math.cos(2*math.pi*k/N2)) for k in range(N2)]
+            ln=lambda cv:[(x*1.0,(.018 if k<N2//2 else -.018)+cv*(1-(x/.25)**2)) for k,x in enumerate([.25*math.cos(2*math.pi*k/N2) for k in range(N2)])]; sq=lambda k,j=1:[(x*j,y*k) for x,y in P]
+            sets=dict(calm=P,open=P,wide=sq(1.1,1.04),half=fl,angry=P,sad=P,closed=ln(-.05),happy=ln(.09),squeeze=ln(0),blink=ln(-.03)); pos=lambda Q:[s.H0+V(((x+sg*.39)*r,-1.03*r,(y-.215)*r)) for x,y in Q+[(sum(q[0] for q in Q)/N2,sum(q[1] for q in Q)/N2)]]
+            p=Part(); p.add(pos(P),[[N2,k,(k+1)%N2] for k in range(N2)],emit(n+'_eye',s.c['eye']),'ey'+sd,False); o=p.build(f'{n}_eye{sd}',s.arm,s.col,recalc=False); o.shape_key_add(name='Basis')
+            for kk,Q in sets.items():
+                if kk!='calm':
+                    sk=o.shape_key_add(name=kk)
+                    for i,q in enumerate(pos(Q)): sk.data[i].co=q
+            s.Fc['eye'+sd]=o
     def face(s):
         c=s.c; s.Fc={}; n=s.name; rnd=c.get('round'); K=12; N=2*K
         def eye(sg,pr,q=1.0,dx=0,dz=0):
@@ -283,11 +318,13 @@ class Actor:
         ex,ez={'hero':(.070,-.070),'rival':(.076,-.004),'kid':(.066,-.062),'old':(.068,.004)}.get(s.kind,(.060,.010) if rnd else (.064,-.045))
         E=dict(EYES)
         if rnd: E['calm']=(.030,.026,.026,0); E['open']=(.032,.030,.030,0)
-        if s.kind=='hero': E['calm']=(.055,.003,.036,.16); E['open']=(.050,.010,.036,.12); E['half']=(.050,.001,.018,.14); E['angry']=(.052,.003,.034,.34)
+        if s.kind=='hero': E['calm']=(.055,.003,.036,.16); E['open']=(.050,.010,.036,.12); E['half']=(.050,.001,.018,.14); E['angry']=(.052,.003,.034,.34); E['wide']=(.040,.016,.034,-.20)
         if s.kind=='kid': E['calm']=(.046,.012,.036,-.22); E['open']=E['calm']; E['wide']=(.048,.030,.040,-.1); E['sad']=(.046,.004,.030,-.35)
         if s.kind=='old': E['calm']=(.046,.004,.028,-.10); E['half']=(.046,.002,.016,-.10)
         if riv: E['wide']=(.040,.040,.040,0); E['angry']=(.053,.004,.031,.44)
-        for sg,sd in((1,'L'),(-1,'R')): s.Fc['eye'+sd]=make(f'{n}_eye{sd}',{k:eye(sg,p) for k,p in E.items()},sg*ex,ez,emit(n+'_eye',c['eye']),.004,'calm','ey'+sd)
+        if s.kind=='kid': s.kid_eyes(n)
+        else:
+            for sg,sd in((1,'L'),(-1,'R')): s.Fc['eye'+sd]=make(f'{n}_eye{sd}',{k:eye(sg,p) for k,p in E.items()},sg*ex,ez,emit(n+'_eye',c['eye']),.004,'calm','ey'+sd)
         if riv or rnd:   # iris
             z0={'closed','happy','squeeze','blink'}
             for sg,sd in((1,'L'),(-1,'R')):
@@ -304,7 +341,7 @@ class Actor:
         def mouth(ins,dz=0,sq=1.0,only=None):
             o={}
             for k,(w,h_,sl,cv) in MOUTH.items():
-                if s.kind=='hero' and k=='line': w=w*1.75
+                if s.kind=='hero' and k in('line','frown'): w=w*1.75
                 if s.kind=='rival': w,h_=w*1.18,h_*1.22
                 w2,h2=max(w-ins,.0004),max(h_*sq-ins,.0002)
                 if only and k not in only: w2,h2=.0004,.0002
@@ -341,31 +378,45 @@ class Actor:
             E,Q,h=ik(S,t,J['ua'],J['fa'],CM.to_3x3()@V(g('e'+sd,(sg*.8,1,-.5)))); M['ua'+sd]=seg(S,E,h,J['ua']); M['fa'+sd]=seg(E,Q,h,J['fa']); o=g('o'+sd,None)
             if o and V(o[0]).length>.01: X=V(o[1])*(-sg); y=V(o[0]).normalized(); M['ha'+sd]=frame(Q,y,X.cross(y))
             else: M['ha'+sd]=frame(Q,Q-E,h)
+            z_=g('hs'+sd,None)   # (length, thickness) of the drawn hand
+            if z_ and o: y=V(o[0]).normalized(); n=V(o[1]); n=(n-y*n.dot(y)).normalized(); D3=Matrix([[(i==j)+(z_[0]-1)*y[i]*y[j]+(z_[1]-1)*n[i]*n[j] for j in range(3)] for i in range(3)]).to_4x4(); M['ha'+sd]=Matrix.Translation(Q)@D3@Matrix.Translation(-Q)@M['ha'+sd]
             H=PM@V((sg*J['hip'].x,0,J['hip'].z)); ft=tuple(g('f'+sd,(sg*.10,0,0,0,sg*12))); ft+=(0,)*(5-len(ft)); FM=Matrix.Translation(V(ft[:3]))@Matrix.Rotation(R(ft[4]),4,'Z')@Matrix.Rotation(R(ft[3]),4,'X')
             A=FM@V((0,0,J['ank'])); kh=g('k'+sd,None) or (Matrix.Rotation(R(ft[4]),3,'Z')@V((sg*.12,-1,.0))); E,Q,h=ik(H,A,J['th'],J['sn'],kh); M['th'+sd]=seg(H,E,h,J['th']); M['sn'+sd]=seg(E,Q,h,J['sn'])
             fr=FM.copy(); fr.translation=Q-FM.to_3x3()@V((0,0,J['ank'])); M['ft'+sd]=fr@Matrix.Translation(-V((sg*J['hip'].x,0,0)))@s.rest['ft'+sd]
         return M
     def billboard(s,eye,d,r,u,f=None):
         """hero and rival: the head is a drawing that always looks at the camera; only its tilt turns, the face details slide over it"""
-        if s.kind not in('hero','rival'): return
+        if s.kind not in('hero','rival','kid'): return
         p=s.q; W=s.W; RW=W.to_3x3().normalized(); hc=V((0,0,s.J['headz'])); c=W@(s.HM@hc); D_=(c-V(eye)).length; d=(c-V(eye)).normalized(); r=(V(r)-d*V(r).dot(d)).normalized(); u=r.cross(d); HR=RW@s.HM.to_3x3(); z=HR@V((0,0,1)); a,b=z.dot(r),z.dot(u); l=math.hypot(a,b)
         if l<.08: a,b=0,1
         else: a,b=a/l,b/l
         ho=p.get('ho') or (0,0,0,0); q=math.atan2(a,b)+R(ho[3]) if p.get('roll') is None else R(p['roll']); a,b=math.sin(q),math.cos(q)   # rest to the measured drawing: right, down (head radii), log size, tilt
         up=r*a+u*b; rt=r*b-u*a; Q=Matrix((rt,d,up)).transposed(); BB=Matrix.Translation(s.HM@hc+RW.transposed()@(r*ho[0]-u*ho[1])*(s.r0*s.c['hs']))@(RW.transposed()@Q).to_4x4()@Matrix.Diagonal((math.exp(ho[2]),)*3+(1,)); rest=s.rest['head']; T=Matrix.Translation; g=lambda k,n=3:(tuple(p.get(k) or ())+(0,)*n)[:n]; M={}
-        if s.kind=='hero':
-            fw=HR@V((0,-1,0)); fy,fp=(p['face'][:2] if p.get('face') else (math.degrees(math.atan2(fw.dot(rt),-fw.dot(d))),max(-16,min(16,-math.degrees(math.asin(max(-1,min(1,fw.dot(up)))))))))
+        if s.kind!='rival':
+            hero=s.kind=='hero'; fw=HR@V((0,-1,0)); fy,fp=(p['face'][:2] if p.get('face') else (math.degrees(math.atan2(fw.dot(rt),-fw.dot(d))),max(-16,min(16,-math.degrees(math.asin(max(-1,min(1,fw.dot(up)))))))))
             M['head']=BB@T(-hc)@rest
             k=s.r0*s.c['hs']; K=min(k*s.k*math.exp(ho[2])/D_,.8); g_=1/math.sqrt(1-K*K); ch,ce=(1-1.125*K)*g_,(1-1.065*K)*g_   # drawings in front of the ball must not grow when the camera comes close
-            M['bb']=BB@Matrix.Diagonal((ch,1,ch,1))@T(-hc)@rest; Bf=lambda back:BB@T((0,(1.2 if back else -1.065)*k,0))@Matrix.Diagonal((ce,.03,ce,1))   # flat layer between the forehead shadow and the hat
-            for b_ in('erL','erR'):   # ears: place on the picture plane, behind the ball when the face turns away
+            M['bb']=BB@Matrix.Diagonal((ch,1,ch,1))@T(-hc)@rest; Bf=lambda back,dep=1.065:BB@T((0,(1.2 if back else -dep)*k,0))@Matrix.Diagonal((ce,.03,ce,1))   # flat layer between the forehead shadow and the hat
+            for b_ in('erL','erR') if hero else ():   # ears: place on the picture plane, behind the ball when the face turns away
                 y,q,w=g(b_); a_=R(fy+y+(78 if b_=='erL' else -78)); e_=R(max(-50,min(60,fp+q+24))); fr=math.cos(a_)>.04; cp=1-1.06*K if fr else 1; M[b_]=BB@T((math.sin(a_)*math.cos(e_)*k*(cp if fr else .90),0 if fr else 1.35*k,-math.sin(e_)*k*cp))@Matrix.Rotation(R(w*.4),4,'Y')@Matrix.Diagonal((1-1.03*K,1,1-1.03*K,1) if fr else (1,1,1,1))@T(-hc)@rest
             for b_ in FACE:
-                if b_[:2]=='er' or b_=='bb': continue
-                y,q,w=g(b_); M[b_]=Bf(math.cos(R(fy+y))<.08)@Matrix.Rotation(R(fy+y),4,'Z')@Matrix.Rotation(R(max(-55,min(55,fp+q))),4,'X')@Matrix.Rotation(R(w),4,'Y')@T(-hc)@rest
+                if b_=='bb' or hero and b_[:2]=='er': continue
+                y,q,w=g(b_); x0,z0,hw={'eyL':(.341,-.341,.27),'eyR':(-.341,-.341,.27),'mth':(.088,-.722,.14)}.get(b_,(0,0,.1)) if hero else {'eyL':(.39,-.215,.29),'eyR':(-.39,-.215,.29),'mth':(.02,-.63,.13),'erL':(0,.632,.30)}.get(b_,(0,0,.1)); lf=p.get('lift') or 0
+                if b_=='erR' and not hero: M[b_]=BB@Matrix.Diagonal((ch,1,ch,1))@T((0,0,lf*k))@T(-hc)@rest; continue
+                e0=math.asin(z0); a0=math.asin(x0/math.cos(e0)); a_=a0+R(fy+y); e_=max(-1.2,min(1.2,e0-R(max(-55,min(55,fp+q))))); x,z=math.sin(a_)*math.cos(e_),math.sin(e_); back=math.cos(a_)<.08; ed=math.sqrt(max(0,1-z*z))*(.97 if b_!='erL' else 1.35); z+=lf*(b_=='erL')
+                fx=max(.25,min(1,(ed-abs(x))/hw)); x=math.copysign(min(abs(x),ed-hw*fx),x)   # the drawing slides over the ball, keeps its shape and is squeezed only by the edge of the face
+                M[b_]=Bf(back,1.15 if b_=='erL' else 1.065)@T((x*k,0,z*k))@Matrix.Rotation(R(w),4,'Y')@Matrix.Diagonal((fx,1,1,1))@T((-x0*k,0,-z0*k))@T(-hc)@rest
         else:
             k=s.r0*s.c['hs']; M['head']=BB@T(-hc)@rest; F=g('face',2); lim=lambda x:max(-.22,min(.22,x))
             for b_ in FACE: x,y,w=(0,0,0) if b_=='bb' else g(b_); q=(0,0) if b_ in('bb',) else F; M[b_]=BB@T(((lim(x)+q[0])*k,0,-(lim(y)+q[1])*k))@T(-hc)@rest
+        if s.kind=='kid':
+            to=-(RW.transposed()@d)
+            for sd,sg in(('L',1),('R',-1)):
+                w=(s.CM.to_3x3()@V((sg,0,0))).dot(to); w=max(0,min(1,(w+.42)/.25)); m=T(to*(.135*w))
+                for b_ in('ua','fa','ha'): M[b_+sd]=m@s.LM[b_+sd]
+        if p.get('hfront') and s.kind=='hero':   # the head is drawn over the body: nearer to the lens, same size in the picture
+            e=RW.transposed()@(V(eye)-W.translation)/s.k; a_=p['hfront']/max(.5,D_/s.k); m=T(e*a_)@Matrix.Diagonal((1-a_,)*3+(1,)) 
+            for b_ in list(M): M[b_]=m@M[b_]
         s.BM=M; Q_=s.__dict__.setdefault('_q',{})
         for b_,m in M.items():
             pb=s.arm.pose.bones[b_]; pb.rotation_mode='QUATERNION'; l,q,sc=(s.rinv[b_]@m).decompose(); o=Q_.get(b_)

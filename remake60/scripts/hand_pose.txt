@@ -254,9 +254,9 @@
 45 hero 927 hpR .39 -.2 hpL .44 -.2 knR .385 .22 anR .355 .60 knL .62 .10 anL .43 .40 shL - shR - elL - elR - wrL - wrR -
 45 hero 929 hpR .42 -.24 hpL .50 -.24 knR .46 .36 anR .325 .61 knL .70 .08 anL .625 .55 shL - shR - elL - elR - wrL - wrR -
 45 hero 931 hpR .45 -.24 hpL .55 -.24 knR .475 .36 anR .325 .60 knL .69 .10 anL .655 .57 shL - shR - elL - elR - wrL - wrR -
-55 kid 1222 shR .375 .53 elR .365 .64 wrR .39 .59 shL .455 .53 elL .475 .64 wrL .465 .58 hpR .39 .74 hpL .44 .74 knR .405 .86 knL .44 .86 anR .41 .98 anL .43 .98
-55 kid 1228 shR .38 .56 elR .37 .66 wrR .395 .615 shL .47 .56 elL .50 .665 wrL .485 .61 hpR .395 .79 hpL .46 .79 knR .41 .94 knL .455 .94 anR .415 1.08 anL .445 1.08
-55 kid 1232 shR .385 .57 elR .375 .69 wrR .405 .635 shL .48 .57 elL .51 .68 wrL .505 .63 hpR .40 .81 hpL .47 .81 knR .415 .98 knL .46 .98 anR .42 1.13 anL .45 1.13
+55 kid 1222 shR .375 .53 elR .365 .64 wrR .39 .59 shL .455 .53 elL .475 .64 wrL .465 .58 hpR - hpL - knR - knL - anR - anL -
+55 kid 1228 shR .38 .56 elR .37 .66 wrR .395 .615 shL .47 .56 elL .50 .665 wrL .485 .61 hpR - hpL - knR - knL - anR - anL -
+55 kid 1232 shR .385 .57 elR .375 .69 wrR .405 .635 shL .48 .57 elL .51 .68 wrL .505 .63 hpR - hpL - knR - knL - anR - anL -
 64 old 1469 hpR .26 0 hpL .36 0 knR .413 .39 anR .49 .565 knL .478 .344 anL .413 .518 shL - shR - elL - elR - wrL - wrR -
 64 old 1474 hpR .35 -.12 hpL .43 -.12 knR .40 .27 anR .503 .59 knL .53 .244 anL .477 .44 shL - shR - elL - elR - wrL - wrR -
 64 old 1480 hpR .37 -.28 hpL .47 -.28 knR .367 .094 anR .452 .558 knL .576 .105 anL .602 .36 shL - shR - elL - elR - wrL - wrR -
@@ -333,3 +333,8 @@
 10 rival 231 shR .555 .355 elR .505 .43 wrR .485 .355 shL .595 .345 elL .575 .49 wrL .515 .385
 12 hero 263 shL .32 .56 shR .275 .57 elL .33 .68 wrL .36 .725 elR .285 .68 wrR .345 .73
 12 hero 266 shL .29 .54 shR .25 .555 elL .31 .66 wrL .345 .70 elR .27 .66 wrR .33 .705
+67 hero 1600 shL .478 .66 elL - wrL .468 .82 wrR .495 .93 elR .475 .85
+67 hero 1602 shL .49 .69 elL .515 .85 wrL .54 .705 wrR .53 .965 elR .50 .885
+67 hero 1604 shL .505 .69 elL .545 .69 wrL .582 .565 wrR .545 .985 elR .51 .90
+67 hero 1605 shL .51 .665 elL .562 .60 wrL .600 .495 wrR .55 .985 elR .515 .905
+67 hero 1607 shL .51 .665 elL .566 .565 wrL .612 .425 wrR .555 .985 elR .52 .905

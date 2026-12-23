@@ -236,13 +236,13 @@ def bag(col,name='bag'):
     for a,b,r in(((.0,.02,.25),(.015,.02,.50),.046),((.05,.03,.25),(.215,.0,.545),.042),((.05,-.03,.25),(.125,-.05,.430),.044)):
         a,b=V(a),V(b); f.add(*geo.loft(geo.tube(a,b,geo.round_prof((b-a).length,r,5),14)),cu,smooth=True); q=a.lerp(b,.55); w_=b-a; f.cyl(q+V((0,-r*.97,0)),b.lerp(a,.12)+V((0,-r*.97,0)),.0045,cl,6)
     f.ball((-.012,-.055,.392),.055,og,18); f.box((-.012,-.055,.450),(.012,.012,.018),lf); f.obj(name+'_f',col,e,.007); return e
-def scooter(col,name='scooter'):
+def scooter(col,name='scooter',h=.735):
     """rider faces -Y; deck along Y"""
-    e=empty(name,col); m=Mesh(); wh=T('sc_w','#EDEAF6','#A8A0CC',thr=-.2); te=T('sc_t','#3FB2AC','#8E9CB8',thr=-.2); og=T('sc_o','#F0A84A','#B8909A',thr=-.2); gr=T('sc_g','#C9C4DE','#A8A0CC',thr=-.2); nv=T('tyre','#23203A','#8A84A8')
-    m.box((0,.02,.115),(.115,.52,.030),og,bev=.012); m.cyl((0,-.27,.12),(0,-.215,.74),.0155,wh,12); m.cyl((-.155,-.213,.745),(.155,-.213,.745),.0165,te,12); m.box((0,-.255,.13),(.05,.09,.05),wh)
+    e=empty(name,col); m=Mesh(); wh=emit('sc_w','#E4DAD8'); te=emit('sc_t','#43BCAC'); og=T('sc_o','#F0A84A','#B8909A',thr=-.2); gr=T('sc_g','#C9C4DE','#A8A0CC',thr=-.2); nv=T('tyre','#23203A','#8A84A8')
+    m.box((0,.02,.115),(.115,.52,.030),og,bev=.012); m.cyl((0,-.27,.12),(0,-.213,h-.008),.0135,wh,12); m.box((0,-.213,h),(.232,.020,.034),te); m.box((0,-.255,.13),(.05,.09,.05),wh)
     m.obj(name+'_b',col,e,.007); w=[]
     for i,y in enumerate((-.315,.315)):
-        k=Mesh(); k.lathe((0,0,0),(1,0,0),[(-.022,.068),(-.018,.074),(.018,.074),(.022,.068)],nv,24); [k.lathe((g*.021,0,0),(g,0,0),[(0,.046),(.006,.045),(.007,.02)],gr,18) for g in(1,-1)]; [k.lathe((g*.027,0,0),(g,0,0),[(0,.017),(.003,.015)],emit('sc_h','#6E6A8E'),12) for g in(1,-1)]; [k.box((g*.028,.032*math.cos(a),.032*math.sin(a)),(.004,.010,.010),emit('sc_h','#6E6A8E')) for g in(1,-1) for a in(0,2.1,4.2)]
+        k=Mesh(); k.lathe((0,0,0),(1,0,0),[(-.022,.068),(-.018,.074),(.018,.074),(.022,.068)],nv,24); [k.lathe((g*.021,0,0),(g,0,0),[(0,.058),(.006,.057),(.007,.026)],gr,18) for g in(1,-1)]; [k.lathe((g*.027,0,0),(g,0,0),[(0,.026),(.003,.024)],nv,12) for g in(1,-1)]
         o=k.obj(f'{name}_w{i}',col,e,.007); o.location=(0,y,.078); w.append(o.name)
     e['w']=w; return e
 def phone(col,name='phone'):
