@@ -10,7 +10,7 @@ export default function(){
   const shots=[
     S('restaurant weit','restaurant',2.7,fahrt([[1.0,1.7,4.1],[-.1,.95,-.3]],[[.7,1.62,3.75],[-.05,.97,-.3]],42),[
       du([.35,-.32],[{t:0,pose:'sit',face:'happy',yaw:.1},{t:.9,pose:'cheer',face:'happy'},{t:1.8,pose:'sit',face:'smile',look:[0,1]}],{y:.1}),
-      wer('kellner',[-1.75,-1.75],[{t:0,pose:'idle',face:'smile',yaw:.3},{t:1,pose:'wave',face:'happy'}]),wer('gast',[-1.0,-.6],[{t:0,back:true,pose:'sit',yaw:-.2},{t:1.4,back:false,face:'happy',yaw:.4}],{y:.42})],{mood:'golden'}),
+      wer('kellner',[-1.75,-1.75],[{t:0,pose:'idle',face:'smile',yaw:.3},{t:1,pose:'wave',face:'happy'}]),wer('gast',[-2.65,-.6],[{t:0,back:true,pose:'sit',yaw:-.2},{t:1.4,back:false,face:'happy',yaw:.4}],{y:.42})],{mood:'golden'}),
     S('restaurant nah','restaurant',2.1,fahrt([[.75,1.3,2.35],[.32,.98,-.2]],[[.65,1.27,2.15],[.34,1,-.2]],36),[
       du([.35,-.32],[{t:0,pose:'sit',face:'yell',look:[0,1]},{t:.8,pose:'pointR',face:'happy',yaw:.2}],{y:.1}),wer('kellner',[-1.75,-1.75],[{t:0,pose:'hips',face:'smug',yaw:.4}])],{mood:'golden',dof:3}),
     S('hospital weit','hospital',2.7,fahrt([[1.5,1.75,3.9],[-.35,.9,-.7]],[[1.2,1.68,3.55],[-.35,.92,-.7]],42),[
