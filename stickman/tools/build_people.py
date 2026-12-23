@@ -205,6 +205,44 @@ def hero(kind):
             for x in (-1,1): d=np.minimum(d,ell(q,(x*.236,-.078,0),(.012,.028,.028)))
             return d
         s.add('mask',mask,(-.27,1.28,-.26),(.27,1.48,.26),.0045,['head'],.05,'mask')
+    if kind=='hoodie':
+        t=s.sleeves(.024,.478,1.30,folds=.0026)
+        def top(p):
+            d=t(p,.735,flare=.012,neck=((0,1.250,.035),(.092,.070,.105)),yt=1.215)
+            # ribbed cuffs and hem pull in, the hood lies on the back
+            for sd in 'LR':
+                sh=s.B['farm'+sd][1]; a=s.hand[sd][1]; u=(p-sh)@a
+                d=smin(d,np.maximum(s.arm(p,sd,.017,1.05),np.maximum(.17-u,u-.232)),.006)
+            hood=smax(ell(p,(0,1.165,-.085),(.150,.075,.082)),-ell(p,(0,1.225,-.055),(.108,.060,.062)),.012)
+            roll=np.maximum(np.abs(sect(p,[(1.13,.150,.115,-.004),(1.18,.122,.108,-.006),(1.225,.104,.100,-.010)],0))-.013,np.maximum(1.135-p[...,1],p[...,1]-1.222-.02*np.clip(-p[...,2]/.08,-1,1)))
+            roll=np.maximum(roll,.012-np.abs(p[...,0])-np.where(p[...,2]>0,0,9))
+            return smin(smin(d,hood,.02),roll,.012)
+        s.add('top',top,(-.58,.67,-.22),(.58,1.29,.20),.0066,TOR,.038,'top')
+        g=s.legs(.008,.095,.80,1.08,.012); shoes(s,.03); armparts(s,.45); neck(s,1.13,1.29)
+    if kind=='shirt':
+        t=s.sleeves(.015,.30,1.14)
+        def top(p):
+            d=t(p,.800,neck=((0,1.245,.030),(.078,.055,.10)),yt=1.190)
+            for sd in 'LR':
+                sh=s.B['uarm'+sd][1]; a=s.hand[sd][1]; u=(p-sh)@a
+                d=np.minimum(d,np.maximum(s.arm(p,sd,.025,1.1),np.maximum(.240-u,u-.305)))
+            col=np.maximum(np.abs(sect(p,[(1.15,.118,.092,-.004),(1.19,.094,.088,0),(1.240,.090,.086,0)],0))-.006,np.maximum(1.165-p[...,1],p[...,1]-1.238))
+            col=np.maximum(col,.022-np.abs(p[...,0])-np.where(p[...,2]>0,0,9)); d=np.minimum(d,col)
+            # the tie: a knot and a blade standing off the shirt
+            z=np.where(p[...,1]>1.10,.112,.114-.05*np.clip((1.10-p[...,1])/.25,0,1)*0)
+            w=.015+.012*np.clip((1.16-p[...,1])/.25,0,1); w=np.where(p[...,1]<.895,np.maximum(.027-(.895-p[...,1])*.9,.0),w)
+            fr=-(s.trunk(p,0)-.017); bl=np.maximum(np.maximum(np.abs(p[...,0])-w,np.abs(fr+.006)-.007),np.maximum(p[...,1]-1.185,.865-p[...,1])); bl=np.where(p[...,2]>0,bl,1.)
+            return np.minimum(d,np.minimum(bl,ell(p,(0,1.178,.092),(.024,.020,.017))))
+        s.add('top',top,(-.48,.74,-.18),(.48,1.29,.18),.0058,TOR,.038,'top')
+        g=s.legs(.012,.085,.835,1.06,.010); shoes(s); armparts(s,.27); neck(s,1.11,1.29)
+    if kind=='robe':
+        t=s.sleeves(.026,.175,1.34,folds=.0026)
+        def top(p):
+            d=t(p,.665,flare=.030,neck=((0,1.225,.050),(.080,.105,.10)),yt=1.205)
+            return d
+        s.add('top',top,(-.44,.60,-.2),(.44,1.27,.2),.0066,TOR,.038,'top')
+        tee=s.sleeves(.012,.10,1.1); s.add('tee',lambda p:tee(p,.95,neck=((0,1.240,.012),(.086,.052,.088)),yt=1.212),(-.36,.93,-.15),(.36,1.25,.15),.006,TOR,.038,'tee')
+        g=s.legs(.014,.085,.80,1.14,.016); shoes(s); armparts(s,.15); neck(s,1.11,1.29)
     s.add('legs',g,(-.25,.05,-.17),(.25,.86,.17),.0065,LEG,.055,'legs'); s.save('hero_'+kind)
 
 ADULT=dict(hipy=.93,waisty=1.06,chesty=1.24,shy=1.44,shx=.19,necky=1.49,heady=1.665,headr=.112,ua=.29,fa=.26,ar=(.050,.040,.028),hipx=.088,th=.42,sn=.43,lr=(.085,.058,.045),hs=.98,fs=1.12)
@@ -346,7 +384,7 @@ def boy():
         return d
     kid('boy',dict(jw=.058),hair)
 if __name__=='__main__':
-    J=dict(kid=lambda:hero('kid'),janitor=lambda:hero('janitor'),boss=lambda:hero('boss'),mayor=mayor,mom=mom,teacher=teacher,eddie=eddie,girl=girl,boy=boy)
+    J=dict(kid=lambda:hero('kid'),janitor=lambda:hero('janitor'),boss=lambda:hero('boss'),hoodie=lambda:hero('hoodie'),shirt=lambda:hero('shirt'),robe=lambda:hero('robe'),mayor=mayor,mom=mom,teacher=teacher,eddie=eddie,girl=girl,boy=boy)
     from concurrent.futures import ProcessPoolExecutor
     names=sys.argv[1:] or list(J)
     ps=[os.fork() or (J[n](),os._exit(0)) for n in names]
