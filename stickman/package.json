@@ -1,0 +1,1 @@
+{"name":"stickman-film","private":true,"type":"module","scripts":{"chars":"node tools/build_chars.mjs","sheet":"node tools/shot.mjs sheet"},"dependencies":{"three":"^0.170.0","esbuild":"^0.24.0"}}
