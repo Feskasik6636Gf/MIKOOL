@@ -4,7 +4,7 @@ def cam(n,f,K):
     X=sorted(map(int,K)); f=max(X[0],min(X[-1],f)); g=lambda k,i=None:np.interp(f,X,[K[str(x)][k] if i is None else K[str(x)][k][i] for x in X]); return np.array([g('eye',i) for i in range(3)]),*axes(g('az'),g('el'),g('ro')),math.exp(g('lt'))
 if __name__=='__main__':
     for n in map(int,sys.argv[1:]):
-        S=json.load(open('analysis/street_dims.json'))['s'] if 25<=n<=32 else json.load(open('analysis/sun_dims.json')).get('s',1); K=json.load(open(f'blend/cam/k_{n:02d}.json')); H=json.load(open(f'analysis/pose/h_{n:02d}.json')); P=json.load(open(f'analysis/pose/p_{n:02d}.json')); a,b=ST[n-1]
+        S=json.load(open('analysis/street_dims.json'))['s'] if 22<=n<=39 else json.load(open('analysis/sun_dims.json')).get('s',1); K=json.load(open(f'blend/cam/k_{n:02d}.json')); H=json.load(open(f'analysis/pose/h_{n:02d}.json')); P=json.load(open(f'analysis/pose/p_{n:02d}.json')); a,b=ST[n-1]
         for w in P:
             hr=HR[w]*S
             for f in sorted(set(np.linspace(a,b,6).round().astype(int))):

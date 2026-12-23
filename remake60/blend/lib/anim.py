@@ -90,7 +90,7 @@ class Shot:
         c=bpy.data.cameras.new('CAM'); o=bpy.data.objects.new('CAM',c); s.col.objects.link(o); c.sensor_width=36; c.clip_start=.05; c.clip_end=800; bpy.context.scene.camera=o; s.cam_o=o
     def actor(s,kind,keys=None,fn=None,name=None,shadow=True,rim='shot',ground=0.0,k=None):
         """keys {frame: pose} or fn(f)->pose"""
-        k=k or getattr(s,'ks',None); a=Actor(kind,name,rim=getattr(s,'rim',None) if rim=='shot' else rim); a.keys=keys; a.fn=fn; k=k and k*a.k; k and (setattr(a,'k',k),setattr(a.arm,'scale',(k,)*3)); a.ground=ground; a.blob=blob(a.name+'_sh',s.col,.42*a.k) if shadow else None; s.act.append(a); return a
+        k=k or getattr(s,'ks',None); a=Actor(kind,name,rim=getattr(s,'rim',None) if rim=='shot' else rim); a.keys=keys; a.fn=fn; k=k and k*a.k; k and (setattr(a,'k',k),setattr(a.arm,'scale',(k,)*3)); a.ground=ground; a.blob=blob(a.name+'_sh',s.col,.42*a.k) if shadow else None; s.act.append(a); getattr(s,'noglossy',False) and [setattr(o,'visible_glossy',False) for o in a.col.objects]; return a
     def on(s,fn): s.ups.append(fn); return fn
     def camera(s,K,lin=False):
         """K {frame: dict(P=(x,y,z) or fn(f), az, el, H, at=(x,y), fov=vertical deg, roll)}; values carry over"""
@@ -148,7 +148,7 @@ class Shot:
             if a.blob:
                 a.blob.hide_render=vis is False; W=a.arm.matrix_basis if 0 else a.world(p); h=W@V((p.get('hip',(0,0,0))[0],p.get('hip',(0,0,0))[1],0.0)); lo=min((W@V(p.get(q,(0,0,0))[:3])).z for q in('fL','fR'))-a.ground; g=max(.15,1-lo*.28); a.blob.location=(h.x,h.y,a.ground+.007); a.blob.scale=(.46*a.k*g,.30*a.k*g,1)
                 if key: a.blob.keyframe_insert('location',frame=f); a.blob.keyframe_insert('scale',frame=f)
-        s._c=c=s.cam_at(f); s._v=(e,d,r,u)=s.view(c); kc=getattr(s,'kcam',None)
+        s._c=c=s.cam_at(f); s._v=(e,d,r,u)=s.view(c); kc=getattr(s,'kcam',None) if getattr(s,'kfrom',0)<=f<=getattr(s,'kend',9999) else None
         if kc: (s._v,c['fov'])=s.measured(kc,f,s._v); e,d,r,u=s._v
         m=Matrix.Identity(4)
         for i in range(3): m[i][0],m[i][1],m[i][2]=r[i],u[i],-d[i]
@@ -156,6 +156,7 @@ class Shot:
         if key: o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f); o.data.keyframe_insert('lens',frame=f)
         s.pts.setdefault('cam',{})[f]=[round(c['H']/2/math.tan(R(c['fov'])/2),4),round(c['H'],4)]
         for u_ in s.ups: u_(f)
+        for u_ in getattr(s,'late',[]): u_(f)   # drawings that turn to the camera, after everything has moved
         for nm,q in(getattr(s,'place',None) or {}).items(): s.placed(nm,q,f)
         if getattr(s,'turn',None) and 'bowlturn' in bpy.data.objects: s.put(bpy.data.objects['bowlturn'],rot=(0,0,-curve(s.turn,max(min(s.turn),min(max(s.turn),f)),True)))
     def put(s,ob,loc=None,rot=None,scale=None,mat=None,vis=None):

@@ -97,9 +97,16 @@ def towers():
         r=np.random.default_rng(seed); W,h=1024,1024; im=Image.new('RGB',(W,h),H(w)); d=ImageDraw.Draw(im); n=12
         for j in range(n):
             for i in range(n):
-                q=r.random(); c='#F6E08A' if q<.11 else '#F0A65E' if q<.23 else '#86B4F0' if q<.31 else ['#3B3568','#4A3F74','#57487E','#333A78'][r.integers(4)]; x,y=i*W/n+18,j*h/n+16; d.rectangle((x,y,x+50,y+54),fill=H(c)); 
+                q=r.random(); c='#F6E08A' if q<.11 else '#F0A65E' if q<.22 else '#8AD4E4' if q<.31 else '#A85A78' if q<.36 else ['#3B3568','#4A3F74','#57487E','#333A78'][r.integers(4)]; x,y=i*W/n+18,j*h/n+16; d.rectangle((x,y,x+50,y+54),fill=H(c)); 
                 if q<.31: d.rectangle((x,y,x+50,y+16),fill=tuple(min(255,int(v*1.08)) for v in H(c)))
         im.save(O+f'tower{k}.png')
+    for k,(w,seed) in enumerate((('#2A2450',5),('#262048',6),('#2E2856',7))):   # blocks behind the parking lot: wider pitch, warm and light blue windows
+        r=np.random.default_rng(seed); W=1024; im=Image.new('RGB',(W,W),H(w)); d=ImageDraw.Draw(im); n=12
+        for j in range(n):
+            for i in range(n):
+                q=r.random(); c='#FFE98F' if q<.10 else '#FFB468' if q<.19 else '#8DB4FF' if q<.25 else ['#3A3468','#3B4A88','#53447C','#443A6C','#3E3A6E'][r.integers(5)]; x,y=i*W/n+17,j*W/n+15; d.rectangle((x,y,x+51,y+56),fill=H(c))
+        im.save(O+f'towerl{k}.png')
+    brick('','#5E3E58','#46304E',512,512,7,64,26,9).save(O+'brick_n.png')
 def asphalt(name,base,spread,seed,W=1024,h=1024,streak=(3,40)):
     from scipy.ndimage import gaussian_filter as gf   # wraps, so the tile has no seams
     r=np.random.default_rng(seed)

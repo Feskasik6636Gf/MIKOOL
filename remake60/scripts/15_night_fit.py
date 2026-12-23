@@ -1,7 +1,7 @@
 """Night street: cameras + dimensions from hand-read points (scripts/street_pts.txt). python3 scripts/15_night_fit.py [shots]"""
 import sys,math,numpy as np; sys.path.insert(0,'scripts'); from setfit import *
 SH={k:i for i,k in enumerate('MVACKOT')}
-TH=dict(s=(1.7,.4),so=(.22,.05),sy=(.655,.15),st=(4.53,.2),sb=(3.81,.2),no=(.30,.05),ny=(.30,.1),nt=(3.32,.2),nb=(.82,.4),po=(.95,.15),pz=(1.85,.2),py=(.40,.15),ky=(4.52,.5),kz=(.145,.02),r1=(-2.3,.6),r2=(-2.0,.6),wo=(.28,.05),wt=(3.52,.1),ay=(1.42,.2),az=(3.10,.2),bx=(-8.4,1.),by=(1.2,1.),sw=(.25,.12),bt=(3.51,.4),bb=(2.73,.3),bf=(.25,.12),px=(1.88,.3),pn=(-.745,.1),pf=(.905,.15),pt=(2.55,.4),pb=(.10,.05),w0=(.45,.4),w1=(1.45,.4),wb=(.95,.4),wz=(2.35,.4),o0=(-1.39,.4),o1=(-.61,.4),ob=(.875,.4),oz=(2.225,.4),ux=(-15.8,1.),uy=(4.2,.6),uz=(3.30,.4),tr=(2.12,.3),gz=(0,.3),cz=(.20,.05))
+TH=dict(br1=(0,.4),bx1=(-10,2.),by1=(2.6,1.),br2=(-.2,.4),bx2=(-10,2.),by2=(2.6,1.),br3=(-.2,.4),bx3=(-10,2.),by3=(2.6,1.),br4=(0,.4),bx4=(-9.5,2.),by4=(2.6,1.),s=(1.7,.4),so=(.22,.05),sy=(.655,.15),st=(4.53,.2),sb=(3.81,.2),no=(.30,.05),ny=(.30,.1),nt=(3.32,.2),nb=(.82,.4),po=(.95,.15),pz=(1.85,.2),py=(.40,.15),ky=(4.52,.5),kz=(.145,.02),r1=(-2.3,.6),r2=(-2.0,.6),wo=(.28,.05),wt=(3.52,.1),ay=(1.42,.2),az=(3.10,.2),sw=(.25,.12),bt=(3.51,.4),bb=(2.73,.3),bf=(.25,.12),px=(2.6,.5),pn=(-1.2,.4),pf=(1.2,.4),pt=(2.55,.4),pb=(.10,.05),w0=(.45,.4),w1=(1.45,.4),wb=(.95,.4),wz=(2.35,.4),o0=(-1.39,.4),o1=(-.61,.4),ob=(.875,.4),oz=(2.225,.4),ux=(-15.8,1.),uy=(4.2,.6),uz=(3.30,.4),tr=(2.12,.3),gz=(0,.3),cz=(.20,.05))
 def point(n,t):
     g=lambda k:t[k]
     if n=='kerb': return (N,g('ky'),g('gz')+g('kz'))
@@ -12,12 +12,13 @@ def point(n,t):
     if n=='sbl': return (N,8.5-g('sy'),g('sb'))
     if n=='stl': return (N,8.5-g('sy'),g('st'))
     if n=='us': return (g('ux'),g('uy'),g('uz'))
-    if n in('fp','bp'): return (g('bx')-g('px'),g('by')+(g('pn') if n=='fp' else g('pf')),N)
-    p=n.split('.'); bx,by=g('bx'),g('by')
-    if p[0]=='bs': return (bx+(-1 if p[1][0]=='l' else 1)*(g('px')+g('sw')),by+g('pn')-g('bf'),g('bt') if p[1][1]=='t' else g('bb'))
-    if p[0] in('pn','pf'): return (bx-g('px'),by+g(p[0]),g('pt') if p[1]=='t' else g('gz')+g('pb'))
-    if p[0]=='wp': return (bx+(g('w0') if p[1][0]=='l' else g('w1')),by+g('pf')-.03,g('wz') if p[1][1]=='t' else g('wb'))
-    if p[0]=='op': return (bx+(g('o0') if p[1][0]=='l' else g('o1')),by+g('pf')-.03,g('oz') if p[1][1]=='t' else g('ob'))
+    j=n[-1] if n[-2:-1]=='@' else '1'; n=n.split('@')[0]; p=n.split('.'); al=g('br'+j); c_,s_=math.cos(al),math.sin(al); W=lambda x,y,z:(g('bx'+j)+c_*x-s_*y,g('by'+j)+s_*x+c_*y,z)   # shelter: the reference moves it between the frames, so it has its own place and turn in each of them
+    if n in('fp','bp'): return W(-g('px'),g('pn') if n=='fp' else g('pf'),N)
+    if p[0]=='bs': return W((-1 if p[1][0]=='l' else 1)*(g('px')+g('sw')),g('pn')-g('bf'),g('bt') if p[1][1]=='t' else g('bb'))
+    if p[0] in('pn','pf'): return W(-g('px'),g(p[0]),g('pt') if p[1]=='t' else g('gz'))
+    if p[0]=='rb': return W(g('px'),g('pf'),g('gz'))
+    if p[0]=='wp': return W(g('w0') if p[1][0]=='l' else g('w1'),g('pf')-.03,g('wz') if p[1][1]=='t' else g('wb'))
+    if p[0]=='op': return W(g('o0') if p[1][0]=='l' else g('o1'),g('pf')-.03,g('oz') if p[1][1]=='t' else g('ob'))
     if p[1] in('tc','tr'): return (-9.6-10.6*(SH[p[0]]+.5)+(g('tr') if p[1]=='tr' else 0),8.5-g('sy'),(g('st')+g('sb'))/2)
     p=n.split('.'); i=SH[p[0]]; x0=-9.6-10.6*(i+1); x1=x0+10.6; l=p[1][1:2]=='l'; s=1 if l else -1; a=x0 if l else x1; t_=len(p)>2 and p[2]=='t'
     if p[1][0]=='s': return (a+s*g('so'),8.5-g('sy'),g('st') if t_ else g('sb'))
@@ -35,3 +36,7 @@ t,C=fit(TH,point,'scripts/street_pts.txt',[int(a) for a in sys.argv[1:]] or list
 for n,k in C.items():
     for c in k.values(): c['eye'][2]=round(c['eye'][2]-t['gz'],4)
     json.dump(k,open(f'blend/cam/k_{n:02d}.json','w'))
+import os; os.makedirs('blend/place',exist_ok=True)
+def q(j,f,n,k):   # pushed away from the camera by k and enlarged by the same: same picture, but the rival stands in front of the back panel
+    e=np.array(C[n][str(f)]['eye']); p=e+(np.array([t['bx'+j],t['by'+j],0])-e)*k; return [round(float(v),4) for v in p]+[round(math.cos(t['br'+j]/2),5),0,0,round(math.sin(t['br'+j]/2),5)]
+json.dump({'busstop':dict(keys={'542':q('1',542,25,1.12),'549':q('2',549,25,1.12),'557':q('3',557,25,1.12)},scale=1.12)},open('blend/place/p25.json','w')); json.dump({'busstop':dict(keys={'674':q('4',674,32,1.25)},scale=1.25)},open('blend/place/p32.json','w'))

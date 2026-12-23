@@ -215,3 +215,8 @@
 72 old 1775 hpR .437 .10 hpL - knR .43 .24 anR .411 .67 knL - anL - shL - shR - elL - elR - wrL - wrR -
 72 old 1784 hpR .358 .147 hpL .514 .147 knR .358 .333 anR .30 .68 knL .58 .263 anL .514 .588 shL - shR - elL - elR - wrL - wrR -
 72 old 1794 hpR .36 .216 hpL .45 .216 knR .306 .40 anR .21 .634 knL .548 .40 anL .515 .70 shL - shR - elL - elR - wrL - wrR -
+32 rival 674 shR .604 .567 elR .58 .712 wrR .592 .785 shL .796 .567 elL .843 .67 wrL .825 .743 hpR .66 .90 hpL .75 .90 knL - knR - anL - anR -
+32 rival 684 shR .285 .49 elR .245 .53 wrR .205 .54 shL .345 .47 elL .385 .46 wrL .42 .445
+32 rival 688 shR .265 .47 elR .225 .475 wrR .21 .465 shL .325 .465 elL .36 .465 wrL .385 .445
+32 rival 691 shR .275 .52 elR .27 .455 wrR .245 .40 shL .36 .52 elL .37 .51 wrL .41 .49
+32 rival 697 shR .418 .663 elR .400 .718 wrR .400 .765 shL .484 .663 elL .512 .704 wrL .520 .754 hpR .435 .76 hpL .469 .76 knR .415 .80 knL .492 .793 anR .408 .86 anL .486 .82
