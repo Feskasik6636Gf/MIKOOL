@@ -1,0 +1,1049 @@
+{
+ "title": "",
+ "names": {
+  "N": "Narrator",
+  "mama": "Mama",
+  "lotte": "Lotte",
+  "du": "Du",
+  "papa": "Papa",
+  "ben": "Ben",
+  "feuer": "Feuer"
+ },
+ "lines": [
+  {
+   "who": "N",
+   "text": "Um drei steht ihr mit euren Eltern am alten Bahnhof.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du hast ihnen alles erzählt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa hat sogar bei der Leitstelle angerufen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf der Strecke ist alles in Ordnung.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Der letzte Zug wird heute allerdings mit zwölf Minuten Verspätung erwartet.",
+   "sec": ""
+  },
+  {
+   "who": "mama",
+   "text": "„Immerhin bleibt er sich treu“,",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "sagt Mama.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du hast eine Liste mit Dingen gemacht, die um vier Uhr in der ganzen Stadt gleichzeitig passieren könnten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Stromausfall.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Erdbeben.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Meteoriteneinschlag.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben hat noch das Ende der Sommerzeit dazugeschrieben.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Es ist Juni.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte kniet neben dem Fahrkartenautomaten und nimmt auf, wie das Wechselgeld in die Schale fällt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dafür hat sie inzwischen vier Fahrkarten nach Buxtehude gekauft.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du bleibst so dicht hinter ihr, dass sie beim Aufstehen mit dem Hinterkopf gegen dein Kinn knallt.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Kannst du bitte woanders Angst haben?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du setzt dich auf ihren Koffer.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Warum hast du überhaupt einen Koffer dabei?“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Da sind meine Kabel drin.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Natürlich.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Draußen beginnt es zu regnen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die ersten Tropfen knallen aufs Blechdach.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte hält ihr Mikrofon aus der Tür.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf der anderen Seite vom Fluss verschwinden die Häuser hinter einer grauen Wand.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über den Bergen regnet es seit Tagen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Hier unten war bis eben noch T-Shirt-Wetter.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa schiebt das Fenster am Schalter runter.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Es klemmt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte hält das Mikro hin.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa sieht Mama an.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Ach, du liebe Zeit.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte drückt auf Stopp.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Papa.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Das kaufen wir dir beide nicht ab.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er schiebt das Fenster wieder hoch.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über seinem Kopf bleiben noch sieben Minuten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte setzt sich auf die Bank und spult zurück.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du hörst Münzen klappern, Regen und zweimal deine eigene Stimme.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "„Lotte, komm da weg.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte, bleib hier.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie spult weiter.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Sag mal, hast du heute auch irgendwas anderes zu mir gesagt?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du willst schon antworten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dir fällt tatsächlich nichts ein.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Ich hab einfach Schiss, dass dir gleich was passiert.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie rutscht ein Stück zur Seite, damit du neben ihr Platz hast.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann drückt sie dir einen der beiden Kopfhörer ins Ohr.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Hör mal.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Gestern Abend.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du hörst Papa am Schalter lachen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Schritte auf den Fliesen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Und ganz leise im Hintergrund eine Melodie aus vier Tönen.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Die kenn ich doch.“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Die kommt vor jeder Durchsage.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Pass auf.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die vier Töne erklingen wieder.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Diesmal so leise, dass du sie kaum hörst.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann noch mal.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Und noch mal.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Echo?“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Dachte ich auch.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Aber das letzte spielt einen Ton falsch.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte zieht einen zerknitterten Stadtplan aus ihrem Koffer.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Überall hat sie kleine gelbe Punkte gemalt.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Hier hab ich die Musik gehört.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Hier auch.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Und hier, beim Zahnarzt, auf dem Klo.“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Du nimmst auf dem Klo Geräusche auf?“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Konzentrier dich bitte.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa beugt sich über den Plan.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Ach, die alten Hochwasserlautsprecher.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Die hängen noch überall auf den Dächern.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Früher hat der Bahnhof die ganze Stadt gewarnt, wenn der Fluss über die Ufer trat.“",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Funktionieren die noch?“",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Nur der Gong.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Die Leitung fürs Mikrofon ist seit Jahren kaputt.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Warum?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben steht an der großen Uhr in der Bahnhofshalle.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er hat sein Handy in der Hand.",
+   "sec": ""
+  },
+  {
+   "who": "ben",
+   "text": "„Habt ihr auch gerade den Empfang verloren?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa greift zum Telefon am Schalter.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er lauscht.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Drückt ein paarmal auf die Gabel.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Draußen gehen die Straßenlaternen an.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Für eine Sekunde.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann wird es in der Halle dunkel.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die große Uhr bleibt stehen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über Lottes Kopf laufen die letzten dreißig Sekunden weiter.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du nimmst ihre Hand.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie zieht dich zum Fenster.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Guck mal, die Enten.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf dem Fluss treiben ganze Baumstämme zwischen den kleinen Booten hindurch.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine Familie Enten paddelt mitten über den Parkplatz.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ein Feuerwehrwagen hält vor dem Bahnhof.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine Frau springt raus.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa schließt ihr die Tür auf.",
+   "sec": ""
+  },
+  {
+   "who": "feuer",
+   "text": "„Der Damm oberhalb vom Steinbruch ist gebrochen.",
+   "sec": ""
+  },
+  {
+   "who": "feuer",
+   "text": "Wir müssen die Leute aus der Unterstadt kriegen.",
+   "sec": ""
+  },
+  {
+   "who": "feuer",
+   "text": "Wo ist hier die alte Sprechanlage?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa führt sie zum Schalter.",
+   "sec": ""
+  },
+  {
+   "who": "mama",
+   "text": "„Die Sirenen?“,",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "fragt Mama.",
+   "sec": ""
+  },
+  {
+   "who": "feuer",
+   "text": "„Funk ist weg.",
+   "sec": ""
+  },
+  {
+   "who": "feuer",
+   "text": "Wir fahren schon mit Lautsprechern durch die Straßen, aber bis wir überall waren, steht uns das Wasser bis zum Hals.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Fünf Sekunden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte lässt deine Hand los.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Vier.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie rennt auf die offene Tür zu.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Drei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du greifst nach ihrer Jacke.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zwei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie schlüpft aus den Ärmeln.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eins.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Lotte!“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Bei null bleibt sie auf der Türschwelle stehen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über den Regen hinweg hörst du vier Töne.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die Feuerwehrfrau hat drinnen den Gong ausgelöst.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Vom Dach gegenüber antwortet die Melodie.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann vom Marktplatz.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann aus Richtung Zahnarztpraxis.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Der letzte Ton ist schief.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte dreht sich um.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Ich weiß, wie wir die ganze Stadt erreichen.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Über ihrem Kopf erscheinen sechs Jahre, zwei Monate und neun Tage.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du hättest sie vor Erleichterung fast umgerannt.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Wir haben noch eine Minute“,",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "sagst du.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Dann trag meinen Koffer!“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Am Schalter spricht Papa in das alte Mikrofon.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Draußen bleibt es still.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte kriecht unter den Tisch.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Wo kommt die Musik her?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa öffnet einen kleinen grauen Kasten.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Darin steckt ein uraltes Abspielgerät.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ein schwarzes Kabel führt von der Kopfhörerbuchse zur Wand.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte zieht den Stecker raus.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Den brauch ich.“",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Lotte, das ist der einzige Teil, der noch funktioniert!“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Eben.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie versucht, den Stecker in ihren Rekorder zu schieben.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er ist viel zu dick.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Noch achtunddreißig Sekunden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Du kippst den Koffer aus.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf dem Boden liegen ungefähr zweihundert schwarze Kabel, drei Kekse und ein einzelner Gummistiefel.",
+   "sec": ""
+  },
+  {
+   "who": "du",
+   "text": "„Was suchen wir?“",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Silberner Adapter.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Vorne dünn, hinten dick.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben findet ihn im Stiefel.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Da fällt er nicht raus“,",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "sagt Lotte.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ben hält die Taschenlampe höher.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Im grauen Kasten summt ein kleiner Lüfter.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf der Batterie darunter klebt ein Aufkleber.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Notstrom.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa hat letzte Woche noch darüber geflucht, wie schwer das Ding ist.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Noch fünfundzwanzig Sekunden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte verbindet die Anlage mit ihrem Rekorder und drückt auf Aufnahme.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine rote Lampe leuchtet.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie reicht Papa das Mikrofon.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Du darfst die letzte Durchsage machen.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa sieht die Feuerwehrfrau an.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie schreibt ihm hastig etwas auf die Rückseite einer Fahrkarte.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Noch zwölf Sekunden.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa räuspert sich.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Seine Hand zittert so sehr, dass der gelbe Schwamm gegen seine Zähne stößt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte legt ihre Hand um seine.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Stell dir vor, du redest nur mit Frau Özdemir.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa nickt.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Drei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zwei.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eins.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Achtung, hier spricht der Bahnhof.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf dem Dach gegenüber knackt es.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Der Damm ist gebrochen.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Verlassen Sie sofort die Unterstadt.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Gehen Sie zu Fuß über die Schulstraße hinauf zur Turnhalle.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "Helfen Sie Ihren Nachbarn.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Aus allen Richtungen kommt Papas Stimme zurück.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Auf der anderen Straßenseite gehen Fenster auf.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Ein Mann hebt seine Tochter aus dem Rollstuhl.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zwei Jugendliche tragen den Rollstuhl hinterher.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Die Zahlen über ihren Köpfen springen auseinander.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Zum ersten Mal seit heute Morgen hat wieder jeder seine eigene Zeit.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Eine Stunde später steht ihr oben in der Turnhalle.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Unten im Tal ragt vom Fahrkartenautomaten noch das blaue Schild aus dem Wasser.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Frau Özdemir sitzt neben Lotte auf einer Turnmatte.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Sie hat ihren Wellensittich mitgebracht und die dicke Spinne aus eurem Badezimmer.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Angeblich aus Versehen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Als Papa endlich von der Feuerwehr zurückkommt, hat er die Nachricht, auf die ihr alle wartet.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Alle sind oben angekommen.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte spult die Kassette zurück.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "„Tut mir leid, Papa.",
+   "sec": ""
+  },
+  {
+   "who": "lotte",
+   "text": "Ich hab deine ganzen Bahnhofsgeräusche überspielt.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa setzt sich zu ihr.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Aus dem winzigen Lautsprecher kommt seine eigene Stimme.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "„Achtung, hier spricht der Bahnhof.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Dann hört man ganz leise ein kleines Mädchen flüstern.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "„Das ist mein Papa.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Papa drückt auf Stopp.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Kannst du mir das noch mal vorspielen?“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Lotte spult zurück.",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "„Achtung, hier spricht der Bahnhof.“",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Ein bisschen weiter.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "„Das ist mein Papa.“",
+   "sec": ""
+  },
+  {
+   "who": "N",
+   "text": "Er lächelt.",
+   "sec": ""
+  },
+  {
+   "who": "papa",
+   "text": "„Genau die Stelle.“",
+   "sec": ""
+  }
+ ]
+}
