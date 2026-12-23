@@ -1,0 +1,1 @@
+../../packs/orte6/maler6.js
