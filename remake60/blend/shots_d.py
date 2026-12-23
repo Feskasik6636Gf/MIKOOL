@@ -65,6 +65,11 @@ def by_head(S,K,k=.68,hs=.98,hz=1.480,deck=.13):
         if o: S._c,S._v=o
         return (p.x,p.y,p.z-hz*k*KS-deck*KS)
     return pos
+def cam_az(S,f):
+    """where the camera of the frame looks, degrees"""
+    o=(S._c,S._v) if hasattr(S,'_v') else None; S.look(f); d=S._v[1]
+    if o: S._c,S._v=o
+    return math.degrees(math.atan2(d.x,d.y))
 def jar_at(S,j,K,o,near=.12,r=.075):
     """jar where the picture has it: K {f:(middle x, top of the lid y, width)}; stands a little nearer than the head of o"""
     H=max(v.co.z for q in [j]+list(j.children_recursive) if q.type=='MESH' for v in q.data.vertices); W=max(v.co.x for q in [j]+list(j.children_recursive) if q.type=='MESH' for v in q.data.vertices)*2
@@ -115,10 +120,10 @@ def s57(S):
     S.camera({1264:dict(P=lambda f:tuple(k.pt('head',(0,.05,0))),az=4,el=2,H=.92,at=(.79,.64),fov=33,roll=0),1274:dict(H=.80,at=(.785,.66)),1290:dict(H=.54,at=(.885,.60))}); S.meta={}; focus(S,lambda f:(.35,Y(f)-2.5,1),.35)
 def s58(S):
     street(S,lit=None,left=False); az=88; o=(-2.5,5.8); j,_=props.jar(S.col); j2=lambda f:(f-1291)/14
-    k,sc=ride(S,lambda f:P(pos=G(0,0,az,o),yaw=-34-az,eye='calm' if f<1300 else 'sad',mouth='frown',head=(2,0,curve({1291:-10,1300:-4,1307:8,1321:-10},f)))); k.facecam=.2
-    h=S.actor('hero',fn=lambda f:P(run(j2(f),stride=.70,lift=.30,lean=12),JAR,pos=G(curve({1291:2.35,1303:1.30,1312:.92,1321:.62},f),curve({1291:4.6,1303:3.0,1312:2.0,1321:1.3},f),az,o)[:2]+(curve({1291:.153,1300:.153,1304:0},f),),yaw=-38-az,hL=(.12,-.34,1.0),eL=(1,.5,-.4),hR=(-.28,-.24+.2*math.sin(f*.45),1.08),eye='calm',mouth='line')); hold(S,j,h,yaw=-az,k=.86)
-    S.actor('woman',fn=lambda f:P(run((f-1291)/18,stride=.5,lift=.2),pos=G(curve({1291:.9,1321:-1.9},f,True),5.2,az,o)[:2]+(.153,),yaw=-80-az,hL=(.1,-.36,1.0),hR=(-.1,-.36,1.0)))
-    S.camera({1291:dict(P=lambda f:tuple(k.pt('head',(0,.05,0))),az=az-2,el=4,H=.96,at=(.365,.49),fov=44,roll=0),1303:dict(H=1.02,at=(.395,.52),az=az),1321:dict(H=1.10,at=(.40,.54),az=az+2)}); S.meta={}; focus(S,lambda f:tuple(k.pt('head').lerp(h.pt('head'),curve({1291:0,1304:0,1312:.5,1321:.6},f))),1.0)
+    kp=by_head(S,{1292:(.357,.400,.171),1300:(.378,.422,.164),1308:(.380,.466,.152),1312:(.385,.476,.150),1316:(.383,.484,.147),1321:(.383,.489,.146)}); k,sc=ride(S,lambda f:P(pos=kp(f),yaw=-34-cam_az(S,f),eye='calm' if f<1300 else 'sad',mouth='frown',head=(2,0,curve({1291:-10,1300:-4,1307:8,1321:-10},f))),bar=.80); k.facecam=.2
+    h=S.actor('hero',fn=lambda f:P(run(j2(f),stride=.70,lift=.30,lean=12),JAR,pos=G(curve({1291:2.35,1303:1.30,1312:.92,1321:.62},f),curve({1291:4.6,1303:3.0,1312:2.0,1321:1.3},f),az,o)[:2]+(curve({1291:.153,1300:.153,1304:0},f),),yaw=-38-az,hL=(.12,-.34,1.0),eL=(1,.5,-.4),hR=(-.28,-.24+.2*math.sin(f*.45),1.08),eye='calm',mouth='line')); jar_at(S,j,{1291:(.815,.352,.037),1293:(.802,.355,.038),1300:(.763,.368,.043),1306:(.701,.437,.045),1312:(.672,.578,.053),1316:(.641,.61,.058),1320:(.588,.59,.063)},h,.62)
+    wp=by_head(S,{1291:(.470,.200,.062),1300:(.385,.345,.054),1308:(.277,.385,.052),1312:(.270,.430,.051),1316:(.263,.435,.050),1321:(.262,.485,.050)},.90,.80,1.465,0); S.actor('woman',fn=lambda f:P(run((f-1291)/18,stride=.5,lift=.2),pos=wp(f),yaw=-60-cam_az(S,f),hL=(.1,-.36,1.0),hR=(-.1,-.36,1.0)))
+    S.camera({1291:dict(P=G(0,0,az,o)[:2]+(1.0*KS,),az=az-2,el=4,H=.96,at=(.365,.49),fov=44,roll=0),1303:dict(H=1.02,at=(.395,.52),az=az),1321:dict(H=1.10,at=(.40,.54),az=az+2)}); S.meta={}; focus(S,lambda f:tuple(k.pt('head').lerp(h.pt('head'),curve({1291:0,1304:0,1312:.5,1321:.6},f))),1.0)
 def s59(S):
     street(S,lit=None,lampy=3.46); az=91; o=(-1.2,7.2); j,_=props.jar(S.col)
     KX=lambda f:curve({1322:-.10,1333:.35,1344:.72,1355:.98,1377:1.15},f); KD=lambda f:curve({1322:-1.5,1333:-.3,1344:.25,1377:.5},f)

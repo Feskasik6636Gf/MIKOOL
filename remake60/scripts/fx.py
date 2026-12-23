@@ -9,7 +9,7 @@ HAZE=np.array(PRE['haze_color'],np.float32); DUST=np.array(PRE['dust_color'],np.
 LOOK={int(k):v for k,v in json.load(open(ROOT+'/blend/look.json')).items()} if os.path.exists(ROOT+'/blend/look.json') else {}   # blur and colour measured per shot
 def ss(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def lerpk(K,f):
-    xs=[k for k,_ in K]; return float(np.interp(f,xs,[v for _,v in K]))
+    xs=[k for k,_ in K]; return tuple(float(np.interp(f,xs,v)) for v in zip(*[v for _,v in K])) if isinstance(K[0][1],tuple) else float(np.interp(f,xs,[v for _,v in K]))
 def noise(seed=3,n=1024):
     r=np.random.default_rng(seed); o=np.zeros((n,n),np.float32); a=1.
     for k in(6,12,24,48,96): o+=a*cv2.resize(np.pad(r.random((k,k),np.float32),((0,1),(0,1)),'wrap'),(n,n),interpolation=cv2.INTER_CUBIC); a*=.62
@@ -138,7 +138,7 @@ class Frame:
     def ring(s,f0,name):
         t=s.f-f0; p=s.P(name,f0)
         if p is None or not 0<=t<=2: return
-        r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.016*s.H))**2)*.95+np.exp(-(d/(.045*s.H))**2)*.45)*(1,.85,.0)[t])
+        r=(.29,.73,1.25)[t]*s.H; d=np.hypot(s.xx*s.H-p[0],s.yy*s.H-p[1])-r; s.add((255,250,240),(np.exp(-(d/(.026*s.H))**2)*.75+np.exp(-(d/(.070*s.H))**2)*.38)*(1,.85,.0)[t])
     def shards2d(s,f0,x0=.5):
         t=s.f-f0
         if not 0<=t<=9: return
@@ -156,8 +156,8 @@ class Frame:
             for i in range(11): k=(i+rg.random()*.6)/11; a=np.array((p[0]+(.02+.10*rg.random())*W,p[1]-(.02+.10*k)*H)); o.append((np.array([a,(W*(1.02),H*(-.10+.40*k))]),(5+9*rg.random())*H/1080,.42+.2*rg.random()))
             s.strokes(o,(150,128,214),mode='over')
         y=(.775,.715,.690)[t]+.010*np.cos((s.xx/s.xx.max()-.5)*3); d=s.yy-y; s.add((255,246,250),(np.exp(-(d/.006)**2)*.85+np.exp(-(d/.020)**2)*.35)*(1,.75,.45)[t]*(.55+.45*np.cos((s.xx/s.xx.max()-.45)*2.4)))
-    def whitefloor(s,k,y0=.76,th=(38,78)):
-        l=s.im.mean(2); s.over((250,250,246),k*ss(y0,.95,s.yy)*ss(*th,l)*(1-ss(60,120,s.im[...,0]-s.im[...,1])))
+    def whitefloor(s,k,y0=.76,th=(38,78),c=(250,250,246)):
+        l=s.im.mean(2); s.over(c,k*ss(y0,.95,s.yy)*ss(*th,l)*(1-ss(60,120,s.im[...,0]-s.im[...,1])))
     def floorwave(s,f0,name):
         t=s.f-f0; p=s.P(name,f0)
         if p is None or not 0<=t<=13: return
@@ -287,10 +287,11 @@ class Frame:
         for n in m.get('shine',[]): s.glow(n)
         if 'glow' in s.pts and 'shine' not in m: s.glow('glow')
         if 'spark' in m: s.spark(m['spark'])
-        if s.n==2 and f>=63: s.whitefloor(lerpk([(63,1),(64,.75),(65,.5),(70,.22),(77,0)],f),.80); s.sparks(s.P('hit') if 'hit' in s.pts else (.485*s.W,.40*s.H),max(0,f-63)+1,26,63,.16,.05,w=1.8)
+        if s.n==2: s.whitefloor(lerpk([(61,.80),(62,.85),(63,1),(64,.80),(65,.62),(67,.38),(70,.22),(77,.05)],f),.70,(38,78),lerpk([(61,(170,198,246)),(62,(186,206,246)),(63,(250,250,246)),(64,(214,214,240)),(65,(180,190,240)),(70,(130,150,235))],f))
+        if s.n==2 and f>=63: s.sparks(s.P('hit') if 'hit' in s.pts else (.485*s.W,.40*s.H),max(0,f-63)+1,26,63,.16,.05,w=1.8)
         if 'paledust' in m: 
             a,b=m['paledust']
-            if a<=f<=b: s.whitefloor(lerpk([(a,1),(943,1),(944,.45),(946,.25)],f),.70,(82,125)); s.shards2d(942,.52)
+            if a<=f<=b: s.whitefloor(lerpk([(a,1),(943,1),(944,.9),(946,.75)],f),.66,(62,92),lerpk([(943,(250,250,246)),(944,(216,220,244)),(946,(172,200,246))],f)); s.shards2d(942,.52)
         if 'flyoff' in m: s.flyoff(*m['flyoff'])
         if 'ringwave' in m: s.ring(*m['ringwave'])
         if 'burst' in m: s.burst(*m['burst'])

@@ -41,6 +41,12 @@ def tx(name,shade='#A89AC4',**k): return T('tx_'+name,'#FFFFFF',shade,tex=TEX+na
 def wheel(name,col,parent,c,r=.50,w=.30,side=1,hub='#9C98BC',ring=False,cap=True,rim=False):
     """rotating wheel, axis x; side = outward x direction. returns the object to spin around its local x"""
     m=Mesh(); tyre=T('tyre','#23203A','#8A84A8'); h=T('hub',hub,'#8E86B4'); d=T('hubdark','#4A4870','#8E86B4'); y=T('hubcap','#EDAE3C','#B08A94'); x=V((side,0,0)); q=V((0,0,0))
+    if ring:   # bus: tyre with deep steps, light rim, dark disc with ten holes and a toothed hub
+        e_=[emit('rb_'+c_,c_) for c_ in('#4A4A70','#1C2851','#0B0B1D','#8088C4','#4A4C70','#131028','#7E7EA2','#32314B','#9698B0')]; m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.07,r),(w/2-.02,r*.965),(w/2,r*.93)],tyre,48)
+        for i,(a_,b_,c_) in enumerate(((.93,.885,0),(.885,.79,1),(.79,.735,0),(.735,.68,2),(.68,.535,3),(.535,.20,4),(.20,.115,6),(.115,.0,7))): m.lathe(q,x,[(w/2+.002+.002*i,r*a_),(w/2+.0025+.002*i,r*max(b_,.002))],e_[c_],48)
+        for k in range(10):
+            a=k*math.pi/5; c0=x*(w/2+.0185)+V((0,math.cos(a),math.sin(a)))*r*.43; m.lathe(c0,x,[(0,r*.066),(.0005,.001)],e_[5],14); m.box(x*(w/2+.018)+V((0,math.cos(a+.3),math.sin(a+.3)))*r*.215,(.004,r*.042,r*.042),e_[8],Matrix.Rotation(a+.3,3,'X'))
+        o=m.obj(name,col,parent,.014); o.location=c; return o
     if rim:   # wide two-tone rim, light disc, amber cap
         e_=[emit('rm_'+c_,c_) for c_ in('#8F8EC4','#2A2A56','#A9A6D6','#DDD6F0','#232650','#F2A531')]; m.lathe(q,x,[(-w/2,r*.9),(-w/2+.03,r),(w/2-.04,r),(w/2,r*.94),(w/2,r*.62)],tyre,44)
         for i,(a_,b_) in enumerate(((.655,.55),(.55,.525),(.525,.44),(.44,.215),(.215,.135),(.135,.0))): m.lathe(q,x,[(w/2+.004+.003*i,r*a_),(w/2+.0045+.003*i,r*max(b_,.002))],e_[i],44)
@@ -76,7 +82,7 @@ def bus(col,name='bus'):
     for k in range(5): m.box((-.8+k*.4,fc(1)+.02,z1+.10),(.12,.10,.05),am)
     b=m.obj(name+'_body',col,e,.022); from arena import text
     t=text('A 7100',.17,emit('plate_t','#1C1A30'),col,(0,y0-.184,.70),(R(90),0,0)); t.parent=e
-    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.10),yw,.58),.62,.34,side=g,hub='#8F8DB4',cap=False).name for i,(g,yw) in enumerate(((1,-2.90),(-1,-2.90),(1,3.17),(-1,3.17)))]
+    e['w']=[wheel(f'{name}_w{i}',col,e,(g*(w-.10),yw,.58),.62,.34,side=g,hub='#8F8DB4',ring=True).name for i,(g,yw) in enumerate(((1,-2.90),(-1,-2.90),(1,3.17),(-1,3.17)))]
     for g in(1,-1):
         for yw in(-2.90,3.17):
             a=Mesh(); a.lathe((g*(w-.03),yw,.60),(g,0,0),[(0,.76),(.045,.76)],nv,32); a.obj(name+'_arch',col,e)

@@ -54,13 +54,13 @@ def s45(S):
     base(S,False,0); h=S.actor('hero',{926:P(HS,pos=(0,0,0),yaw=78,fR=(-.09,.10,0,0,-8),fL=(.09,-.12,.30,10,6),hip=(0,-.06,-.02)),928:P(fL=(.09,-.26,.22,-10,6),hip=(0,-.12,-.05)),930:P(fL=(.09,-.46,0,0,6),fR=(-.09,.10,0,0,-8),hip=(0,-.20,-.10)),932:P(hip=(0,-.24,-.12),fR=(-.09,.10,0,4,-8))},shadow=True)
     legs_only(h); S.on(lambda f:S.track('step',(.46,-.09,.02))); S.camera({926:dict(P=(0,0,.25),az=0,el=5,H=.80,at=(.44,.40),fov=27,roll=-2),930:dict(at=(.42,.36)),932:dict(at=(.42,.36))}); S.meta=dict(puffs=[(930,'step',.16)])
 def s46(S):
-    base(S,True,0,light=(-.45,-.66,.60)); S.cr.location=(1.75,1.5,0); S.cr.scale=(1.15,1.15,1.0); BL=(-.02,-.10,1.36)
+    base(S,True,0,light=(-.45,-.66,.60)); S.cr.location=(.95,1.2,-.05); S.cr.scale=(1.15,1.15,1.7); q_=props.Mesh(); q_.add([(1.36*math.cos(2*math.pi*k/40),1.36*math.sin(2*math.pi*k/40),.045) for k in range(40)],[list(range(40))],emit('cr_fill','#332F48')); q_.obj('cr_fill',S.col,S.cr,0); BL=(-.02,-.10,1.36)
     r=S.actor('rival',{933:P(RG,pos=(.22,-.7,0),yaw=-56,hR=(-.14,-.40,1.44),hL=(.06,-.40,1.56),eL=(1,.2,-.5),eR=(-1,.2,-.6),head=(4,0,-10),chest=(0,0,0),hip=(0,0,-.02),fL=(.14,.22,0,0,20),fR=(-.12,-.22,0,0,0)),940:P(chest=(0,0,4)),942:P(eye='wide',mouth='line',pos=(.42,-.6,.02),hR=(-.20,-.30,1.40),hL=(.44,.0,1.38),sL='open',chest=(4,0,0),hip=(0,.10,0),head=(-8,0,0)),943:P(pos=(.72,-.5,.06),hip=(0,.22,.0),chest=(26,0,0),pelvis=(14,0,0),hL=(.52,-.10,1.30),hR=(-.06,-.62,1.20),fL=(.14,-.05,0,0,20),fR=(-.12,-.36,0,-10,0)),944:P(pos=(2.6,.4,1.2),vis=False)})
     r.keys[945]=P(pos=(7,1,3),vis=False); 
     def rk(f): p=keyed(r.keys,f); p['vis']=f<=943; return p
     r.fn=rk
     h=S.actor('hero',{933:P(HS,pos=(-1.12,-.35,0),yaw=30,hip=(0,.0,-.22),pelvis=(0,-14,0),chest=(0,-20,8),head=(0,20,-6),hR=(-.66,.10,.84),eR=(-.3,.3,-1),hL=(.50,-.22,1.42),eL=(.6,.3,-1),fL=(.30,-.20,0,0,20),fR=(-.02,.24,0,20,-10)),936:P(hR=(-.65,.12,.84)),938:P(hip=(0,0,-.12),pelvis=(0,0,0),chest=(4,0,0),head=(0,0,0),hR=(-.36,-.10,1.16),hL=(.40,-.10,1.30),pos=(-1.0,-.35,0)),940:P(pos=(-1.0,-.35,0),yaw=62,hip=(0,-.16,-.16),chest=(16,0,26),pelvis=(6,0,10),head=(-10,0,-24),hR=(-.02,-.84,1.24),hL=(.24,.16,1.0),fL=(.10,-.42,0,0,6),fR=(-.10,.44,0,24,-14)),943:P(hR=(-.02,-.86,1.26)),946:P(hR=(-.02,-.86,1.26),pos=(-.98,-.35,0))})
-    glow(S,h,{933:.9,936:.8,938:1.1,940:.6,943:.3,946:0},pt=lambda a:a.palm('R',(0,.04,0)).translation+V((0,-.05,0)),col=ORG,r=.40,name='spark'); S.on(lambda f:S.track('hit',(.02,-.12,1.28)))
+    glow(S,h,{933:.9,936:.8,938:1.1,940:.6,943:.3,946:0},pt=lambda a:a.palm('R',(0,.04,0)).translation+V((0,-.05,0)),col=ORG,r=.40,name='spark'); S.on(lambda f:S.track('hit',tuple(h.palm('R',(0,.10,0)).translation)))
     S.camera({933:dict(P=(-.40,0,1.15),az=0,el=-5,H=2.55,at=(.45,.46),fov=25,roll=2),938:dict(at=(.45,.46),roll=1),940:dict(H=2.5,at=(.46,.44),roll=0),946:dict(H=2.55,at=(.46,.45),roll=0)})
     S.meta=dict(shake=[(940,.03,3)],haze=(940,),negative=941,ringwave=(942,'hit'),burst=(940,'hit'),paledust=(940,946),mb=(18,0,944,946),spark='fist',flyoff=(944,'hit'))
 def s47(S):

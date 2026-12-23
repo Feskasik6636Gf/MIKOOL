@@ -215,26 +215,30 @@ def shop():
     Image.fromarray(b.clip(0,255).astype('uint8')).save(O+'mk_tiles.png'); _sky('sky_shop',[(0,'#F48E9A'),(.4,'#FB9FA2'),(.7,'#FFB79C'),(1,'#FFD9A0')],[(0,'#F9A6A6'),(.5,'#FFC0AC'),(1,'#FFE0B4')],[(0,'#FFC0B0'),(.6,'#FFD2B4'),(1,'#FFE8C0')],[.54,.52,.52,.54],55)
     yy,xx=np.mgrid[-1:1:128j,-1:1:128j]; q=np.clip(1-np.sqrt(xx**2+yy**2),0,1); q=q*q*(3-2*q); o=np.zeros((128,128,4),'uint8'); o[...,:3]=H('#3A2140'); o[...,3]=(q.clip(0,1)**.7*225).astype('uint8'); Image.fromarray(o).save(O+'soft.png')
 def bus():
-    W,h=2400,620; im=Image.new('RGB',(W,h),H('#DC9A2A')); d=ImageDraw.Draw(im); nv=H('#1E1F40'); gl=H('#2A5468'); lt=H('#5E93AC')
-    d.rectangle((0,0,W,18),fill=H('#B9BAD8')); d.rectangle((0,18,W,312),fill=nv); d.rectangle((0,322,W,374),fill=H('#F3E8CF')); d.rectangle((0,374,W,398),fill=H('#B5402E')); d.rectangle((0,560,W,584),fill=nv)
+    W,h=2400,620; im=Image.new('RGB',(W,h),H('#CF8D2A')); d=ImageDraw.Draw(im); nv=H('#15172E'); gl=H('#2C5474'); lt=H('#6AA0D0')
+    d.rectangle((0,0,W,18),fill=H('#B9BAD8')); d.rectangle((0,18,W,312),fill=nv); d.rectangle((0,322,W,374),fill=H('#D2C9B0')); d.rectangle((0,374,W,398),fill=H('#A4493A')); d.rectangle((0,560,W,584),fill=nv)
     m=Image.new('L',(W,h),0); q=ImageDraw.Draw(m)
     xs=((360,620),(640,930),(950,1240),(1260,1550),(1826,2080),(2100,2340)); [q.rounded_rectangle((a,44,b,294),12,fill=255) for a,b in xs]
-    g=Image.new('RGB',(W,h),gl); e=ImageDraw.Draw(g)
-    for w_,c in((74,H('#3B6D84')),(38,lt)): e.line([(x,170+92*np.sin(x/118.)) for x in range(300,W,6)],fill=c,width=w_,joint='curve')
-    for x in(420,1010,1900): e.polygon([(x,300),(x+90,300),(x+190,40),(x+100,40)],fill=H('#7FB9CC'))
-    for a,b in xs: e.rectangle((a+14,60,b-14,72),fill=H('#E9F0C8'))
+    a=vgrad(W,h,[(0,'#2E5A80'),(.25,'#2C5678'),(.47,'#25405A'),(1,'#25405A')]); r=np.random.default_rng(3); yy,xx=np.mgrid[0:h,0:W]
+    for k in range(230):   # the crowd mirrored in the lower half of the glass
+        x,y=r.uniform(330,2360),r.uniform(150,290); rx,ry=r.uniform(5,13),r.uniform(8,24); o=np.hypot((xx[max(0,int(y-30)):int(y+30),max(0,int(x-16)):int(x+16)]-x)/rx,(yy[max(0,int(y-30)):int(y+30),max(0,int(x-16)):int(x+16)]-y)/ry)<1; a[max(0,int(y-30)):int(y+30),max(0,int(x-16)):int(x+16)][o]=H(('#38668E','#406A9C','#33608A')[k%3])
+    g=Image.fromarray(a.clip(0,255).astype('uint8')); e=ImageDraw.Draw(g)
+    for w_,c in((50,lt),): e.line([(x,170+92*np.sin(x/118.)) for x in range(300,W,6)],fill=c,width=w_,joint='curve')
+    for x in(420,1010,1900): e.polygon([(x,300),(x+90,300),(x+190,40),(x+100,40)],fill=H('#3E76A2'))
+    for a,b in xs: e.rectangle((a,104,b,112),fill=nv); e.polygon([(a+30,62),(b-24,82),(b-24,92),(a+30,72)],fill=H('#F0F7C4'))
     im.paste(g,(0,0),m)
     for x0,x1 in((46,318),(1572,1804)):
         d.rectangle((x0,30,x1,h-14),fill=nv); mid=(x0+x1)//2
-        for a,b in((x0+14,mid-6),(mid+6,x1-14)): d.rounded_rectangle((a,54,b,h-110),8,fill=gl); d.polygon([(a+8,h-130),(a+38,h-130),(b-6,120),(b-36,120)],fill=H('#437389')); d.rectangle((a,h-104,b,h-62),fill=H('#A9AECB'))
+        for a,b in((x0+14,mid-6),(mid+6,x1-14)): d.rounded_rectangle((a,54,b,h-110),8,fill=H('#20405A')); d.rounded_rectangle((a,h-260,b,h-110),8,fill=H('#1D3450')); d.line([(a+(b-a)*t_/10,300+46*np.sin(t_/10*2.2+(0 if a<mid-20 else 2.2))) for t_ in range(11)],fill=H('#3D6080'),width=48); d.rectangle((a,h-104,b,h-62),fill=H('#A9AECB'))
+        d.rounded_rectangle((mid-34,54,mid+44,170),20,fill=H('#C4FBF6')); d.rectangle((mid-6,30,mid+6,h-62),fill=nv)
         d.rectangle((x0+10,h-46,x1-10,h-26),fill=H('#FFC24E'))
     d.rectangle((400,40,640,128),fill=nv); d.text((520,86),'07',font=ImageFont.truetype(FB,84),fill=H('#F4B43C'),anchor='mm')
     d.rectangle((800,412,1500,548),fill=nv); d.text((1150,482),'CITY TRANSIT',font=ImageFont.truetype(FB,104),fill=H('#F7EBC8'),anchor='mm')
     for x in(770,1530): d.rectangle((x-4,420,x+4,540),fill=H('#8E5A1C'))
     for k in range(5): d.rectangle((2240,424+k*24,2360,434+k*24),fill=H('#7A4E1E'))
     im.save(O+'bus_side.png')
-    im=Image.new('RGB',(1000,1000),H('#E2A128')); d=ImageDraw.Draw(im); d.rectangle((40,20,960,130),fill=nv); d.text((500,78),'07 DOWNTOWN',font=ImageFont.truetype(FB,84),fill=H('#F7D98A'),anchor='mm'); d.rounded_rectangle((50,150,950,530),26,fill=nv); d.rounded_rectangle((70,168,490,512),16,fill=H('#2F6E86')); d.rounded_rectangle((510,168,930,512),16,fill=H('#2F6E86'))
-    for x in (70,510): d.polygon([(x+40,512),(x+170,512),(x+380,168),(x+250,168)],fill=H('#5BA0B4')); d.line((x+80,505,x+260,330),fill=nv,width=11)
+    im=Image.new('RGB',(1000,1000),H('#CF8D2A')); d=ImageDraw.Draw(im); d.rectangle((40,20,960,130),fill=nv); d.text((500,78),'07 DOWNTOWN',font=ImageFont.truetype(FB,84),fill=H('#F7D98A'),anchor='mm'); d.rounded_rectangle((50,150,950,530),26,fill=nv); d.rounded_rectangle((70,168,490,512),16,fill=H('#4680AC')); d.rounded_rectangle((510,168,930,512),16,fill=H('#4680AC'))
+    for x in (70,510): d.polygon([(x,320),(x+420,300),(x+420,372),(x,392)],fill=H('#6BA2CC')); d.line((x+80,505,x+230,350),fill=H('#1F2E5E'),width=12); d.line((x+205,420,x+262,300),fill=H('#1F2E5E'),width=24)
     im.save(O+'bus_front.png')
 def roads(): asphalt('road_night','#3A3560','#5A4A80',2); asphalt('road_day','#6A4A70','#9A6078',3); asphalt('walk_night','#6E6288','#7A6A90',4,streak=(40,40)); asphalt('walk_day','#94707E','#A87A86',6,streak=(40,40)); asphalt('metal','#5A6CAE','#6A78B8',9,streak=(3,60))
 def labels():
