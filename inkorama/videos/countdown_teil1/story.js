@@ -3,6 +3,9 @@ import {INK,clamp,lerp,ease,hash,noise} from '/studio/util.js';
 import cast from '/project/cast.js';
 import hero from '/project/hero.js';
 import {klasse,hof,props,overlays,inserts,M,keysFrom,merge,talk,run,shiver,arc,count,all} from '/project/world.js';
+import {orte,dinge} from '/project/orte.js';
+import {overlays2,inserts2} from '/project/zeichen.js';
+import szenen from '/project/szenen.js';
 
 // Herr Krüger: Pullunder und Perücke
 function vest(g,q){const t=q.shY-1,b=q.hipY+3.4;g.save();const P=new Path2D();P.moveTo(-9.6,t+.5);P.lineTo(-5.2,t-1.6);P.lineTo(0,t+9);P.lineTo(5.2,t-1.6);P.lineTo(9.6,t+.5);P.quadraticCurveTo(11.2,(t+b)/2,10.6,b);P.quadraticCurveTo(0,b+2.6,-10.6,b);P.quadraticCurveTo(-11.2,(t+b)/2,-9.6,t+.5);P.closePath();g.fillStyle='#a23a48';g.fill(P);g.save();g.clip(P);
@@ -19,7 +22,7 @@ export default function(vo){
   const L=i=>vo.lines[i].start, E=i=>vo.lines[i].end;
   const norm=s=>s.toLowerCase().replace(/[„“.,!?]/g,'');
   const W=(i,w)=>{const q=vo.lines[i].words.find(q=>norm(q[0]).startsWith(w));if(!q)throw Error(`Zeile ${i}: Wort ${w} fehlt`);return q[1];};
-  const END=L(45)-.02, KP=[0,-1.75], LH=.52;
+  const END=E(168)+1.25, KP=[0,-1.75], LH=.52;
   const mmss=(s)=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
   // Uhren
@@ -174,8 +177,16 @@ export default function(vo){
   shot('miau',W(44,'winziges')-.35,d=>{const m=W(44,'miauen')-(W(44,'winziges')-.35);return H({dof:1.5,cam:[{t:0,pos:[2.0,.95,-1.0],at:[2.5,.82,-2.1],fov:48,roll:-6},{t:.5,pos:[2.3,1.0,-1.1],at:[2.5,.92,-2.1],fov:42,roll:3,ease:'out'},{t:m,pos:[2.55,1.0,-1.2],at:[2.5,1.04,-2.1],fov:40,roll:-2},{t:m+.14,pos:[2.52,1.08,-1.32],at:[2.5,1.06,-2.1],fov:40,roll:2,ease:'out'},{t:d,pos:[2.5,1.08,-1.36],at:[2.5,1.06,-2.1],fov:40,roll:3}],shake:[{t:m,a:.02,d:.5}],
     props:[hedge(.035,30),{type:'cat',pos:[2.5,.3,-2.08],motion:M.cat(0,{s:1.15,meow:[[m,m+.5]]}),act:[{t:.22,pos:[2.5,.69,-2.08],pop:.32}]},{type:'leaves',id:'l2',args:[34],motion:M.burst([2.5,1.0,-2.0],.2,{v:1.5,up:2.2,g:1.2})}],actors:[],over:[{type:'lines',t:m,d:.5}],sfx:[{t:.2,n:'pop',g:1.6},{t:.2,n:'crunch'},{t:m,n:'sparkle',g:.7}]});});
 
+  // Kamera der ersten Minute beruhigen: kleinere Wege, weichere Schwenks
+  const ruhig=(cam)=>{const mid=n=>{const a=cam.map(k=>k[n]);return Array.isArray(a[0])?a[0].map((_,i)=>a.reduce((s,v)=>s+v[i],0)/a.length):a.reduce((s,v)=>s+(v??0),0)/a.length;},
+    weit=Math.max(...cam.map(k=>Math.hypot(...k.at.map((v,i)=>v-cam[0].at[i])))),f=weit>.75?.85:.55,m={pos:mid('pos'),at:mid('at'),fov:mid('fov')};
+    return cam.map(k=>({...k,pos:k.pos.map((v,i)=>lerp(m.pos[i],v,f)),at:k.at.map((v,i)=>lerp(m.at[i],v,weit>.75?1:f)),fov:lerp(m.fov,k.fov,.5),roll:(k.roll||0)*.5,ease:k.ease==='whip'?'io':k.ease}));};
+  const HOCH={leiter:.12,kabel:.12,hae:.08,motor:.14,los:.18,umklammert:.14};
+  S.forEach(s=>{const fn=s[2];s[2]=d=>{const q=fn(d);if(q.cam){q.cam=ruhig(q.cam);const v=HOCH[s[0]];if(v)q.cam.forEach(k=>{k.at=[k.at[0],k.at[1]+v,k.at[2]];k.pos=[k.pos[0],k.pos[1]+v*.4,k.pos[2]];});}if(q.hand)q.hand=Math.min(q.hand,1.3);(q.shake||[]).forEach(k=>k.a*=.7);(q.over||[]).forEach(o=>{if(o.type==='wipe'){o.x=(o.x??1)*.75;o.y=(o.y??0)*.75;}});return q;};});
+  szenen({L,E,W,shot,pupil,room,base,clock,motes,kru,lad,beam,fl,du,yst,mower,hedge,stop,vest,wigShape,wigOn,wigHand,hang,hug,WX,WZ,WY});
+
   // Schnitte genau auf Bilder legen, dann Länge je Shot ausrechnen
   const st=S.map(s=>Math.max(0,Math.floor(s[1]*25)/25-.002));
   const shots=S.map(([id,,fn],i)=>({id,start:st[i],...fn((i+1<S.length?st[i+1]:END)-st[i])}));
-  return {title:'Countdown 1', dur:END, lines:vo.lines, cast, sets:{klasse,hof}, props, overlays, inserts, shots};
+  return {title:'Countdown 1', dur:END, lines:vo.lines, cast, sets:{klasse,hof,...orte}, props:{...props,...dinge}, overlays:{...overlays,...overlays2}, inserts:{...inserts,...inserts2(cast)}, shots};
 }
