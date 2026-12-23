@@ -270,6 +270,21 @@ def car(col,color,name='car',k=1.0,back=True):
     for g in(1,-1):
         for y in(-1.25,1.25): m.lathe((g*(w-.10),y,.33),(g,0,0),[(-.1,.33),(.10,.33),(.11,.24),(.115,.10)],T('tyre','#23203A','#8A84A8'),20)
     m.obj(name+'_b',col,e); e.scale=(k,)*3; return e
+def lotcar(col,color,name='lotcar',seat=False):
+    """car of the night parking lot at its measured size: tail plate at y=0, long axis +Y, wheels on z=0"""
+    e=empty(name,col); m=Mesh(); b=T('car_'+color,color,'#8E80BC'); dk=emit('lc_dk','#17132E'); gl=emit('lc_gl','#1D3C56'); gs=emit('lc_gs','#2F6C96'); st=emit('lc_st','#3F6F90'); rd=emit('lc_red','#FF4938',1.05); og=emit('lc_og','#FFBE78',1.05); wh=emit('lc_wh','#FBFAF4'); L=5.4
+    m.box((0,L/2,.80),(3.0,L,1.12),b,bev=.17); m.box((0,L/2+.02,1.36),(2.84,L-.5,.12),b,bev=.03)
+    m.box((0,2.35,1.86),(2.70,3.3,.92),b,bev=.05); m.box((0,2.35,2.31),(2.80,3.44,.10),b,bev=.04)   # cabin and roof plate
+    y=.70-.012; m.quad((-1.13,y,1.46),(1.13,y,1.46),(1.13,y,2.16),(-1.13,y,2.16),gl)
+    for x,a,w,h in((-.45,24,.16,.5),(-.20,-18,.10,.34),(.30,26,.08,.42),(.46,24,.10,.5),(.70,-20,.07,.26),(.84,22,.12,.36)):   # brush strokes on the glass
+        c,s_=math.cos(R(a)),math.sin(R(a)); P=[(x+u*c+v*s_,y-.004,1.80-u*s_+v*c) for u,v in((-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2))]; m.quad(*[(q[0],q[1],min(2.15,max(1.47,q[2]))) for q in P],st)
+    if seat: Q=[(-.86+.30*math.cos(R(t)),y-.006,1.46+.27*math.sin(R(t))) for t in range(0,181,15)]; m.add(Q,[list(range(len(Q)))],emit('lc_seat','#7C4C50'))
+    for g in(1,-1):
+        X=g*(1.35+.012); m.quad((X,.95,1.46),(X,3.75,1.46),(X,3.75,2.18),(X,.95,2.18),gs); m.box((g*1.355,2.45,1.82),(.03,.13,.74),b)
+        for yy in(1.05,4.2): m.lathe((g*1.28,yy,.40),(g,0,0),[(-.12,.40),(.16,.40),(.17,.28),(.175,.10)],T('tyre','#23203A','#8A84A8'),20)
+        m.box((g*1.046,-.02,.911),(.85,.10,.24),rd); m.quad((g*1.046-.235,-.075,.845),(g*1.046+.235,-.075,.845),(g*1.046+.235,-.075,.925),(g*1.046-.235,-.075,.925),og)
+    m.box((0,-.005,.695),(2.34,.05,.19),dk); m.box((0,-.03,.31),(2.42,.12,.18),dk); m.box((0,-.05,.655),(.76,.06,.27),wh); [m.box((-.22+.11*i,-.085,.655),(.055,.008,.15),dk) for i in range(5)]
+    m.obj(name+'_b',col,e); return e
 def jar(col,name='jar',parent=None,h=.27,r=.088,split=True,market=False):
     """origin at the bottom centre; label faces -Y. returns (jar, lid)"""
     r=.0976 if market else r; e=empty(name,col); e.parent=parent; m=Mesh(); g1=T('jar_g','#9CCB3C' if market else '#74A04C','#8FA070',.0,thr=-.25); g2=emit('jar_hl','#DDF59A' if market else '#A9C47C'); lb=T('jar_lb','#F6EDC2','#C8B0B0',thr=-.5); gd=T('jar_gd','#4F7A3A','#8FA070')

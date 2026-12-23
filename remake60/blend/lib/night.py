@@ -9,7 +9,7 @@ FY=8.5; CURB=6.21; HT=(8.87,15.7,10.17,12.07,15.7,10.17,15.7,10.17,8.87)
 RW=(('SNPYN',),('ysPSY','PsNPN','yynpn'),('NNnnS',),('Ynnnn','ynsyp'),('nPnns','nsYpy','ynnNn'),('nYnsN',),('ypYns','sNyPy','nnpyn'),('ysynY',),('nysNp',))   # windows of every block, read from the picture where it shows them
 def cbox(m,p,s,kind,line=0):
     """block with its own light, middle and dark faces, so that tumbling pieces stay readable"""
-    c={'p':('#847EA6','#675F8E','#504979','#403A64'),'d':('#7A749C','#5E5784','#494271','#3B355C'),'#E58A34':('#F2B27C','#DD9054','#B66C40','#8E5238'),'#46B4DC':('#9AE4F2','#54B6D4','#3288AE','#28688E')}[kind]; e=[emit('cb_'+x,x) for x in c]; X,Y,Z=[q/2 for q in s]; v=[V(p)+V((a*X,b*Y,d*Z)) for a in(-1,1) for b in(-1,1) for d in(-1,1)]
+    c={'p':('#847EA6','#675F8E','#504979','#403A64'),'d':('#7A749C','#5E5784','#494271','#3B355C'),'#E58A34':('#F2B27C','#DD9054','#B66C40','#8E5238'),'#46B4DC':('#9AE4F2','#54B6D4','#3288AE','#28688E'),'#E0A850':('#F2C274','#DB9C46','#B98240','#8E6238')}[kind]; e=[emit('cb_'+x,x) for x in c]; X,Y,Z=[q/2 for q in s]; v=[V(p)+V((a*X,b*Y,d*Z)) for a in(-1,1) for b in(-1,1) for d in(-1,1)]
     for q,mt in(((0,4,5,1),e[1]),((6,2,3,7),e[1]),((1,5,7,3),e[0]),((0,2,6,4),e[3]),((2,0,1,3),e[2]),((4,6,7,5),e[2])): m.quad(*[v[t] for t in q],mt)
     if line:
         for g in(-1,1): z=Z*(line-.5)*1.4; a=V(p)+V((0,g*(Y+.004),z)); m.quad(a+V((-X,0,-.012)),a+V((X,0,-.012)),a+V((X,0,.012)),a+V((-X,0,.012)),e[3]); a=V(p)+V((g*(X+.004),0,z)); m.quad(a+V((0,-Y,-.012)),a+V((0,Y,-.012)),a+V((0,Y,.012)),a+V((0,-Y,.012)),e[3])
@@ -28,22 +28,23 @@ def build(walls=(1,1,1),stand=True,shops=True,lot=True,stop=True,front=()):
         for k in range(7):   # lamp poles with banners; strings of bulbs from pole to house
             x=-13.736-12.197*k; lamp(c,x,6.855); b=Mesh(); b.box((.13,.52,3.98),(.04,.84,1.74),emit('bnr','#B23A56')); b.box((.07,.50,4.86),(.05,.95,.05),emit('wireTrue','#2A2C54')); q=b.obj('banner',c); q.location=(x,6.855,.10)
             bulbs(c,(x-12.197,6.855,6.2),(x-6.1,FY-.5,6.85),.35,6,sq=True); bulbs(c,(x-6.1,FY-.5,6.85),(x,6.855,6.2),.35,6,sq=True)
-        for x in(-11.7,-23.4,-33.2,-55.0,-76.2): board(c,x,7.05)
+        for x in(-11.7,-33.2,-55.0,-76.2): board(c,x,7.05)
         for x in(-33.0,-50.45,-69.4,-82.5): hydrant(c,x,6.5)
         for x in(-16.2,-28.6,-38.4,-49.7,-60.6,-70.6): bench(c,x,FY-.95)
         for k,(x,y,w,h) in enumerate(((-112,22,14,44),(-118,2,18,60),(-110,-24,16,40),(-76,30,14,46),(-97,34,20,30))): tower(c,x,y,w,14,h,k%3)
         tlight(c,-17.17,6.0); tlight(c,-58.8,6.6)
     if shops: m=Mesh(); m.quad((-9.63,FY,0),(-9.63,FY+9.6,0),(-9.63,FY+9.6,13.5),(-9.63,FY,13.5),etx('brick_n'),((0,0),(1.92,0),(1.92,2.7),(0,2.7))); m.obj('mart_side',c,recalc=False)
     if lot:
-        A['cars']=[]
-        for i,(cc,cx,dy) in enumerate((('#5A6496',-6.89,0),('#23224A',-3.89,.06),('#C9923A',-.78,0),('#24409A',2.20,-.09),('#7C78AE',5.14,-.31),('#A62B4C',8.73,.22))):
-            o=props.car(c,cc,f'car{i}',k=1.25); o.location=(cx,8.72+dy,-.16); A['cars'].append(o)
-        for x0,x1,y,h,k in((-22,-3.4,30,17,1),(-3.4,3.1,30,46,0),(3.1,18.2,30.6,46,2),(18.6,23.4,36,24,1),(-22,-11.8,46,34,2),(41,49,40,40,0)): tower(c,(x0+x1)/2,y+6,x1-x0,12,h,f'l{k}',s=22)
-        for x,y,fc in((-2.1,6.35,(-.1,-1)),(6.9,5.75,(.9,-.45)),(20.3,6.2,(.8,-.6))): lamp(c,x,y,fc)
-        for x,y in((-1.75,6.3),(7.25,5.7)): m=Mesh(); m.box((0,0,0),(.05,.55,1.3),emit('bnr','#A8304C')); o=m.obj('banner',c); o.location=(x,y,2.95)
-        m=Mesh(); m.box((4,3.76,.004),(18,.07,.004),emit('ln_w','#A79CCB')); [m.box((x,6.2,.004),(.10,4.8,.004),emit('ln_o','#A8765E')) for x in(-5.4,-2.3,.7,3.7,6.8)]; m.obj('lotlines',c,recalc=False); far_crowd(c)
+        A['cars']=[]   # everything here is measured from the reference: cars, blocks with their windows, lamps, lines
+        for i,cc in enumerate(('#5A6496','#23224A','#C9923A','#24409A','#7C78AE','#A62B4C')): o=props.lotcar(c,cc,f'car{i}',seat=i in(1,2)); o.location=(-7.02+3.605*i,6.15,0); A['cars'].append(o)
+        mapped(c,4.6,13.9,23.4,14,40,5.8,1.73,2.15,2.45,('POOOO','PddPB','YYBPY','-B-dP','BBBY-'),1.18,1.55,seed=3)
+        mapped(c,-5.4,4.5,29.7,12,44,-4.25,1.79,1.85,2.52,('dPPPP','-dLdP','BPdPd','LBOPd','-PLOO','-dPPL'),1.2,1.6,seed=4)
+        mapped(c,-24,-3.3,20.7,8.5,30,-10.37,1.47,2.34,2.12,('PBOOY','-OBdP','YYdB-','-dOd-','-B-BB'),1.0,1.36,seed=5)
+        for x0,x1,y,h,k in((18.6,23.4,36,24,1),(41,49,40,40,0)): tower(c,(x0+x1)/2,y+6,x1-x0,12,h,f'l{k}',s=22)
+        for x in(-1.6,10.75,22.9): lamp(c,x,6.6); m=Mesh(); m.box((.13,.52,3.98),(.04,.84,1.74),emit('bnr','#B23A56')); m.box((.07,.50,4.86),(.05,.95,.05),emit('wireTrue','#2A2C54')); o=m.obj('banner',c); o.location=(x,6.6,.10)
+        m=Mesh(); m.box((2,4.35,.004),(20,.08,.004),emit('ln_w','#A79CCB')); [m.box((x,6.8,.004),(.10,4.8,.004),emit('ln_o','#9A8684')) for x in(-8.82,-5.21,-1.61,2.0,5.6,9.2)]; m.obj('lotlines',c,recalc=False); far_crowd(c)
     if stop: A['stop']=busstop(c)
-    A['walls']=[wall(c,x,i) if walls[i] else None for i,x in enumerate((13.4,6.26,3.18))]
+    A['walls']=[wall(c,x,i) if walls[i] else None for i,x in enumerate(WX)]
     if stand: A['stand']=grandstand(c)
     for x,y in front: bollard(c,x,y)
     sky(c); toon.set_light((-.35,-.75,.55),'#DCD2F6'); toon.set_fog('#2A2458',30,150,.45); return A
@@ -61,38 +62,43 @@ def far_crowd(c):
     o=arena.grid('ff9',[(38.5,0),(38.5,7.7)],emit('fas_w','#3E3868'),c,n=24,a0=38,a1=110); o.parent=g
     for a,w in((106,2.2),(98,1.2),(88,3.0),(74,4)): m=Mesh(); m.box((0,0,0),(w,.2,.24),emit('cyb','#57C4E8')); o=m.obj('ffl',c,g); t=math.radians(a); o.location=(38.3*math.cos(t),38.3*math.sin(t),7.4); o.rotation_euler[2]=t-math.pi/2
 def busstop(c):
-    """shelter 3.6 x 1.7 m, open to -Y, glass on the left breaks"""
-    e=empty('busstop',c); e.location=(-8.95,2.06,0); m=Mesh(); bl=T('bs_f','#1F4C86','#8E86C8'); lt=T('bs_l','#3F7FD0','#8E86C8'); cy=emit('bs_c','#8FF0FF',1.1); wd=T('bs_w','#8A5248','#9A84B0'); gl=T('bs_g','#2F78A8','#8E86C8')
-    X=2.11; F,K=-.715,.408; m.box((0,-.28,2.94),(2*X+.50,2.10,.10),lt,bev=.02); rb=emit('bs_r','#2B4FA6'); [m.box((-X-.15+k*.34,-.28,2.885),(.04,2.0,.04),rb) for k in range(14)]
-    for x in(-X,X): m.box((x,K-.03,1.45),(.12,.12,2.90),bl)
-    m.box((0,K+.03,1.47),(2*X,.05,2.72),gl); m.box((.30,K-.26,.66),(2*X-.9,.40,.09),wd); [m.box((x,K-.26,.31),(.09,.34,.62),bl) for x in(-.9,1.6)]
-    gs=emit('bs_gs','#4A7FB4'); [m.poly([(x,K-.002,.15),(x+.09,K-.002,.15),(x+.09-1.15,K-.002,2.80),(x-1.15,K-.002,2.80)],(0,-.004,0),gs) for x in(-.30,.75)]
-    w0,w1,z0,z1=.86,1.646,1.466,2.824; m.quad((w0,K-.010,z0),(w1,K-.010,z0),(w1,K-.010,z1),(w0,K-.010,z1),emit('bs_pw','#F6EBD8')); q=lambda u,v:(w0+u*(w1-w0),K-.020,z0+v*(z1-z0))
-    for (a,b,k) in(((.22,.80),(.92,.86),'#2F8F96'),((.22,.80),(.88,.70),'#C8433E'),((.22,.80),(.78,.58),'#2F6F96')): m.cyl(q(*a),q(*b),.018,emit('bs'+k,k),6)
-    for k in range(6): m.box(q(.60,.46-.055*k),(.57,.006,.031),emit('ps_ln','#2A1F48'))
-    m.quad((-1.72,K-.010,1.504),(-.781,K-.010,1.504),(-.781,K-.010,2.864),(-1.72,K-.010,2.864),emit('bs_or','#F6A42E')); m.box((-1.78,-1.36,2.98),(.66,.09,.09),cy); m.box((1.78,-1.36,2.90),(.66,.09,.09),cy); m.obj('bs_body',c,e); t=text('07',.77,emit('ps_ln','#2A1F48'),c,(-1.25,K-.022,2.19),(R(90),0,0)); t.parent=e
-    s=Mesh(); s.box((0,-1.35,3.38),(3.96,.14,.62),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e); t=text('07   BUS STOP',.585,emit('bs_t','#FFF2C0',1.1),c,(0,-1.428,3.37),(R(90),0,0)); t.parent=e
-    p,q_=V((-9.36,1.03,0)),V((-9.62,3.85,0)); d=(q_-p).normalized(); L=(q_-p).length; g=Mesh(); g.box((L/2,0,1.36),(L,.05,2.72),T('bs_g2','#2A6EA0','#8E86C8')); g.box((.04,0,1.36),(.10,.12,2.72),bl); [g.box((.95+.20*k,-.03,1.95),(.05,.012,.62),cy,Matrix.Rotation(R(-22),3,'Y')) for k in range(3)]; g.box((L/2,-.03,1.28),(L-.3,.012,.07),cy); A=g.obj('bs_glass',c); A.location=p; A.rotation_euler[2]=math.atan2(d.y,d.x); return {'e':e,'glass':A,'pane':(p,q_)}
-KEEP=(6,3,3)   # courses that stay standing in the rear part of the three walls
-def wall(c,x,i,h=6.12,th=.40,hole=(2.2,1.55)):
-    """concrete-plank wall across the street: front part y .36-4.4 flies apart, the rear part is a dark stub with a strip of orange lights at its end"""
-    e=empty(f'wall{i}',c); e.location=(x,0,0); rd=random.Random(20+i); band=('#E58A34','#46B4DC','#E58A34')[i]; wt=emit('wall_w','#FFF6DC'); dm=emit('wall_o','#F0A03C'); bz=.51; m=Mesh(); L=[]; nz=int(round(h/bz))
-    Y=[(.36,1.17),(1.17,1.98),(1.98,2.79),(2.79,3.60),(3.60,4.40),(4.80,5.60)]
-    if i==1: Y=[Y[0],Y[1],None,None,None,Y[5]]
-    for a,b in ((a,b) for a in range(6) if Y[a] for b in range(nz)):
-            y0,y1=Y[a]
-            p=V((0,(y0+y1)/2,(b+.5)*bz)); mt=band if b%3==0 and b else ('p' if (a+b)%3 else 'd'); by=y1-y0; stay=a==5 and b<=KEEP[i]; mt=band if stay and b==3 else mt
-            if stay: q=.06*(rd.random()-.5); cbox(m,p+V((.10*(rd.random()-.5),q,0)),(th+.10,by*.97,bz*.96),mt,0)
-            elif a<5 or i==0: L.append((p,mt,by))
-    dk=T('wall_k','#2C2650','#7A70A8'); m.box((0,6.5,h/2 if i==0 else 1.02),(th*.7,1.8,h if i==0 else 2.04),dk); m.box((0,7.65,h/2 if i==0 else 1.02),(.5,.30,h if i==0 else 2.04),T('wall_l','#8A84B8','#B0A4CC'))
-    for k in range(12 if i==0 else 4):
-        for g in(1,-1): z=.28+.50*k; X=g*(th*.35+.012); m.quad((X,7.28,z-.13),(X,7.44,z-.02),(X,7.44,z+.20),(X,7.28,z+.09),dm)
-    for g in(1,-1): m.box((g*(th*.35+.02),6.6,1.52),(.02,1.5,.11),emit('wall_ob','#F0923A'))
+    """shelter 4.9 x 2.1 m measured on the original, open to -Y, a glass partition in the middle breaks; origin: middle of the back wall on the ground"""
+    e=empty('busstop',c); e.location=(-9.80,4.39,0); m=Mesh(); bl=T('bs_f','#1B3E72','#8E86C8'); dk=T('bs_k','#1D2C5C','#8E86C8'); wd=T('bs_w','#8A5248','#9A84B0'); gl=T('bs_g','#22548A','#8E86C8'); gs=emit('bs_gs','#4A7FB4'); sd=T('bs_s','#3A7CA4','#8E86C8'); rf=T('bs_rf','#2A5096','#8E86C8'); cy=emit('bs_c','#8FF0FF',1.1); X=2.45
+    m.box((-.20,-.60,3.72),(6.12,2.90,.32),rf); rb=emit('bs_r','#2B4FA6'); [m.box((-3.0+k*.45,-.60,3.555),(.05,2.8,.03),rb) for k in range(13)]
+    m.box((0,.05,1.78),(2*X,.10,3.56),gl); m.box((X+.12,-.06,1.78),(.23,.22,3.56),dk); m.box((X+.24,.42,1.78),(.04,1.10,3.56),sd); m.box((-X-.05,-.06,1.78),(.12,.14,3.56),dk)
+    m.box((0,-.52,.88),(2*X-.02,.54,.17),wd); [m.box((x,-.50,.40),(.11,.42,.80),bl) for x in(-1.3,1.95)]
+    [m.poly([(x,-.004,.35),(x+.12,-.004,.35),(x+.12-1.45,-.004,3.5),(x-1.45,-.004,3.5)],(0,-.004,0),gs) for x in(-.75,.95)]; lt=emit('bs_lt','#3D7CA6'); m.poly([(1.35,-.002,.3),(2.33,-.002,.3),(2.33,-.002,3.5),(.95,-.002,3.5)],(0,-.004,0),lt)
+    w0,w1,z0,z1=1.27,2.27,1.22,3.06; m.quad((w0,-.014,z0),(w1,-.014,z0),(w1,-.014,z1),(w0,-.014,z1),emit('bs_pw','#F6EBD8')); q=lambda u,v:(w0+u*(w1-w0),-.024,z0+v*(z1-z0))
+    for (a,b,k) in(((.22,.80),(.92,.86),'#2F8F96'),((.22,.80),(.88,.70),'#C8433E'),((.22,.80),(.78,.58),'#2F6F96')): m.cyl(q(*a),q(*b),.024,emit('bs'+k,k),6)
+    for k in range(6): m.box(q(.60,.46-.055*k),(.73,.006,.042),emit('ps_ln','#2A1F48'))
+    m.quad((-2.21,-.014,1.22),(-.90,-.014,1.22),(-.90,-.014,3.12),(-2.21,-.014,3.12),emit('bs_or','#F6A42E')); m.box((-2.98,-1.99,3.49),(.46,.09,.10),cy); m.box((2.62,-1.99,3.49),(.46,.09,.10),cy); m.obj('bs_body',c,e); t=text('07',1.0,emit('ps_ln','#2A1F48'),c,(-1.555,-.03,2.18),(R(90),0,0)); t.parent=e
+    s=Mesh(); s.box((-.085,-2.055,3.825),(5.09,.14,.81),T('bs_sg','#2050B0','#8E86C8')); s.obj('bs_sign',c,e); t=text('07   BUS STOP',.93,emit('bs_t','#FFF2C0',1.1),c,(-.10,-2.133,3.815),(R(90),0,0)); t.parent=e
+    p,q_=V((-9.80,1.13,0)),V((-9.53,4.24,0)); d=(q_-p).normalized(); L=(q_-p).length; g=Mesh(); g.box((L/2,0,1.72),(L,.05,3.44),T('bs_g2','#25608F','#8E86C8')); g.box((.05,0,1.72),(.12,.14,3.44),dk); g.box((L/2+.1,-.028,3.13),(L-.35,.012,.42),emit('bs_g3','#3F6A9C'))
+    [g.box((.86+.235*k,-.035,2.23),(.075,.012,.80),cy,Matrix.Rotation(R(-31),3,'Y')) for k in range(3)]; g.box((1.43,-.035,1.565),(2.58,.012,.10),cy,Matrix.Rotation(R(-2.4),3,'Y')); A=g.obj('bs_glass',c); A.location=p; A.rotation_euler[2]=math.atan2(d.y,d.x)
+    return {'e':e,'glass':A,'pane':(p,q_)}
+KEEP=(6,3,3)   # courses that stay standing at the rear end of the three walls
+WX=(14.79,9.66,4.87)   # middle of the walls
+def wall(c,x,i,h=6.03,th=.41,hole=(2.2,1.55)):
+    """concrete-plank wall across the street: the part y .34-4.45 flies apart but for the lower courses of its last column; behind it a dark slab with a line of light"""
+    e=empty(f'wall{i}',c); e.location=(x,0,0); rd=random.Random(20+i); band=('#E58A34','#46B4DC','#E0A850')[i]; wt=emit('wall_w','#FFF6DC'); dm=emit('wall_o','#F0A03C'); ln=emit(f'wall_ln{i}',('#F4A04A','#66E6F6','#F8CC54')[i]); bz=.548; m=Mesh(); L=[]; nz=11; fl=(9,6,5)[i]
+    Y=[(.34,1.17),(1.17,1.99),(1.99,2.81),(2.81,3.80),(3.80,4.45)]
+    def cap(g,o,by): [g.box((o[0]+q*(th/2+.004),o[1],o[2]+w*bz/2),(.014,by,.028),ln) for q in(1,-1) for w in(1,-1)]
+    for a,b in ((a,b) for a in range(5) for b in range(nz)):
+            y0,y1=Y[a]; p=V((0,(y0+y1)/2,(b+.5)*bz)); mt=band if b%3==0 and b else ('p' if (a+b)%3 else 'd'); by=y1-y0
+            if a==4 and (b<=KEEP[i] or b==fl): cbox(m,p,(th,by*.99,bz*.985),mt,0); cap(m,p,by) if b==3 else None
+            else: L.append((p,mt,by,b%3==0 and b))
+    dk=T('wall_k','#3A3666','#7A70A8'); H=h if i==0 else 4.12; m.box((0,4.93,H/2),(th*.92,.92,H),dk)
+    for g in(1,-1): m.box((g*(th*.46+.012),4.91,1.98),(.02,.86,.11),ln); m.box((g*(th*.46+.012),4.91,H-.38),(.02,.86,.17),ln)
+    m.box((0,4.46,H-.38),(th*.92,.02,.17),ln)
+    if i==0:   # the first wall goes on to the back of the lot, with a gate of orange lights
+        m.box((0,7.6,2.3),(th*.7,4.5,4.6),T('wall_k0','#4A4478','#7A70A8')); [m.box((g*(th*.35+.012),7.5,1.98),(.02,4.2,.11),ln) for g in(1,-1)]
+        for k in range(12):
+            for g in(1,-1): z=.28+.50*k; X=g*(th*.46+.012); m.quad((X,5.12,z-.13),(X,5.30,z-.02),(X,5.30,z+.20),(X,5.12,z+.09),dm)
     m.obj(f'wall{i}_s',c,e,recalc=False); bl=[]
-    for k,(p,mt,by) in enumerate(L):
-        g=Mesh(); cbox(g,(0,0,0),(th*.98,by*.985,bz*.975),mt,.5 if k%3==0 else 0); o=g.obj(f'wall{i}_b{k}',c,e); o.location=p; o['r']=tuple(o.location); bl.append(o)
-    for z in(.72,1.79,2.86,3.93) if i else ():   # chevrons on the street end of the wall, they fly with their block
-        o=min(bl,key=lambda o:(o['r'][1]-.5)**2*9+(o['r'][2]-z)**2); g=Mesh(); dz=z-o['r'][2]; [g.box((-.02,0,dz+s_*.075),(.25,.02,.07),wt,Matrix.Rotation(R(-38*s_),3,'Y')) for s_ in(1,-1)]; w=g.obj(f'wall{i}_v',c,o); w.location=(0,-(Y[0][1]-Y[0][0])*.5-.012,0)
+    for k,(p,mt,by,bd) in enumerate(L):
+        g=Mesh(); cbox(g,(0,0,0),(th*.98,by*.985,bz*.975),mt,.5 if k%3==0 else 0); cap(g,(0,0,0),by*.97) if bd else None; o=g.obj(f'wall{i}_b{k}',c,e); o.location=p; o['r']=tuple(o.location); bl.append(o)
+    for z in(.82,1.92,3.01,4.11,5.21) if i else ():   # chevrons on the street end of the wall, they fly with their block
+        o=min(bl,key=lambda o:(o['r'][1]-.5)**2*9+(o['r'][2]-z)**2); g=Mesh(); dz=z-o['r'][2]; [g.box((-.02,0,dz+s_*.085),(.27,.02,.075),wt,Matrix.Rotation(R(-35*s_),3,'Y')) for s_ in(1,-1)]; w=g.obj(f'wall{i}_v',c,o); w.location=(0,-(Y[0][1]-Y[0][0])*.5-.012,0)
     return {'e':e,'x':x,'blocks':bl,'c':V((x,hole[0],hole[1]))}
 def burst(blocks,c0,t0,f0,f1,v=(-1.6,.4,1.4),spread=3.3,g=7.5,seed=1,origin=(0,0,0)):
     """ballistic debris in the parent's space; frame t0 = hit"""

@@ -104,5 +104,16 @@ def tower(col,x,y,w,d,h,k=0,yaw=0,s=26.0):
     """apartment block; footprint w x d, window texture tile s metres"""
     m=Mesh(); a,b=w/2,d/2; mt=etx(f'tower{k}'); u,v_,z=w/s,d/s,h/s
     m.quad((-a,-b,0),(a,-b,0),(a,-b,h),(-a,-b,h),mt,((0,0),(u,0),(u,z),(0,z))); m.quad((a,b,0),(-a,b,0),(-a,b,h),(a,b,h),mt,((0,0),(u,0),(u,z),(0,z))); m.quad((a,-b,0),(a,b,0),(a,b,h),(a,-b,h),mt,((.3,0),(.3+v_,0),(.3+v_,z),(.3,z))); m.quad((-a,b,0),(-a,-b,0),(-a,-b,h),(-a,b,h),mt,((.6,0),(.6+v_,0),(.6+v_,z),(.6,z))); m.box((0,0,h+.3),(w+.5,d+.5,.6),emit('tw_top','#1C1838')); o=m.obj('tower',col,recalc=False); o.location=(x,y,0); o.rotation_euler[2]=R(yaw); return o
+WC={'Y':'#FFE98F','O':'#FFB468','L':'#8DB4FF','B':'#3E4F92','P':'#5C4A84','d':'#46396E','-':'#2F2858','R':'#A8405E'}
+def mapped(col,x0,x1,y,depth,h,cx,px,cz,pz,rows,ww,wh,base='#2A2450',side='#3C3C7C',seed=1):
+    """block with its windows as they are in the reference: rows from the lowest up, letters of WC; rows and columns beyond the map are drawn at random"""
+    rd=random.Random(seed); m=Mesh(); bs=emit('tb_'+base,base); sd=emit('tb_'+side,side); m.quad((x0,y,0),(x1,y,0),(x1,y,h),(x0,y,h),bs)
+    for x in(x0,x1): m.quad((x,y,0),(x,y+depth,0),(x,y+depth,h),(x,y,h),sd)
+    m.quad((x0,y,h),(x1,y,h),(x1,y+depth,h),(x0,y+depth,h),bs); i0=math.ceil((x0+ww*.6-cx)/px); i1=math.floor((x1-ww*.6-cx)/px)
+    for j in range(int((h-cz)/pz)):
+        for i in range(i0,i1+1):
+            q=rows[j][i] if j<len(rows) and 0<=i<len(rows[j]) else rd.choices('YOLBPd-',(9,9,6,18,18,20,20))[0]; X,Z=cx+i*px,cz+j*pz
+            m.quad((X-ww/2,y-.03,Z-wh/2),(X+ww/2,y-.03,Z-wh/2),(X+ww/2,y-.03,Z+wh/2),(X-ww/2,y-.03,Z+wh/2),emit('tw_'+q,WC[q]))
+    return m.obj('tower_m',col,recalc=False)
 def plane(col,x0,y0,x1,y1,z,mat,name='plane'):
     me=bpy.data.meshes.new(name); me.from_pydata([(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)],[],[(0,1,2,3)]); me.materials.append(mat); o=bpy.data.objects.new(name,me); col.objects.link(o); return o

@@ -39,4 +39,4 @@ for n,k in C.items():
 import os; os.makedirs('blend/place',exist_ok=True)
 def q(j,f,n,k):   # pushed away from the camera by k and enlarged by the same: same picture, but the rival stands in front of the back panel
     e=np.array(C[n][str(f)]['eye']); p=e+(np.array([t['bx'+j],t['by'+j],0])-e)*k; return [round(float(v),4) for v in p]+[round(math.cos(t['br'+j]/2),5),0,0,round(math.sin(t['br'+j]/2),5)]
-json.dump({'busstop':dict(keys={'542':q('1',542,25,1.12),'549':q('2',549,25,1.12),'557':q('3',557,25,1.12)},scale=1.12)},open('blend/place/p25.json','w')); json.dump({'busstop':dict(keys={'674':q('4',674,32,1.25)},scale=1.25)},open('blend/place/p32.json','w'))
+# the bus stop is now built at its real size and place in blend/lib/night.py
