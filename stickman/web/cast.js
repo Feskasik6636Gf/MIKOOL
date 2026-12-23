@@ -115,19 +115,24 @@ function heroHead(F){const h=F.man,R=h.headr;const g=new T.SphereGeometry(R,96,7
   const b=F.bones.head;grp.position.set(0,h.heady-b.userData.r.y,0);b.add(grp);F.head=grp;F.headMat=mat;F.face=(n,l)=>{mat.uniforms.uTex.value=hface(n,l);};}
 // the object he always carries
 export function spoon(L=.165){const g=new T.Group(),m=toon(`c=mix(uC1,uC2,aa(abs(r.x+r.y*.4-.012)-.006));`,{c1:'#c9d0dc',c2:'#ffffff'});const b=new T.SphereGeometry(1,24,16);b.scale(.021,.030,.0075);b.translate(0,L-.03,0);const s=new T.CylinderGeometry(.0042,.0068,L-.05,10);s.translate(0,(L-.05)/2,0);g.add(solid(b,m,.003),solid(s,m,.003));return g;}
+// after the crash: plaster dust, scorched edges, shirt showing through tears; and nine hours of digging with bare hands
+const DUST=`float dn=noise(r.xy*vec2(13.,15.)+r.z*9.);c=mix(c,vec3(.72,.66,.62),aa(.68-dn));c=mix(c,INK,.5*ln(dn-.68,.02));`;
+P.suittorn=P.suit+`float tq=noise(r.xy*vec2(24.,10.)+vec2(4.,1.));c=mix(c,uC2,aa(.80-tq));c=mix(c,INK,ln(tq-.80,.03));`+DUST;
+P.slackd=P.slacks+DUST;P.whited=P.white+`float dn=noise(r.xy*vec2(12.,14.)+r.z*9.);c=mix(c,vec3(.70,.63,.60),.8*aa(.66-dn));c=mix(c,vec3(.72,.16,.15),aa(.86-noise(r.xy*vec2(40.,34.)+9.))*step(.33,abs(r.x)));`;
+P.skinb=P.skin+`float hb=noise(r.xy*vec2(60.,55.)+r.z*40.);float hx=smoothstep(.56,.68,abs(r.x));c=mix(c,vec3(.72,.13,.14),aa(mix(1.2,.42,hx)-hb));`;
 P.suitopen=P.suit.replace('c=mix(c,tc,aa(min(tie,kn))*open); c=mix(c,INK,ln(min(tie,kn),.0013)*open);','float skn=max(ax-.010-(b-(SY-.13))*.36,(SY-.13)-b); c=mix(c,uC3,aa(skn)*open); c=mix(c,INK,ln(skn,.0014)*open); float cl2=max(ax-.030-(b-(SY-.10))*.62,(SY-.10)-b); c=mix(c,INK,ln(cl2,.0011)*open*step(0.,skn));');
 if(P.suitopen===P.suit)console.error('suitopen');
 export async function makeHero(kind,o={}){
   const F=await loadFigure('hero_'+kind,(p,man)=>{const M=p.mat;
-    if(M==='skin')return toon(P.skin,{c1:SK.skin,ss:SK.ss});
+    if(M==='skin')return toon(o.blood?P.skinb:P.skin,{c1:SK.skin,ss:SK.ss});
     if(M==='shoe')return toon(P.shoe,kind==='kid'||kind==='hoodie'?{c1:'#2b3354',c2:'#f1ead9',c3:TEAL,hr:1,p:.078}:kind==='janitor'?{c1:'#4a3629',c2:'#1c1720',hr:0}:{c1:'#1d1b28',c2:'#0f0d17',hr:0});
     if(kind==='kid')return M==='top'?toon(P.kidtop,{c1:TEAL,c2:'#f3e9d2',c3:'#0c746f'}):toon(P.jeans,{c1:'#34406e',c2:'#7d8bb5',c3:'#d99a4e'});
     if(kind==='janitor')return M==='top'?toon(P.janitor,{c1:TEAL,c3:'#0a6f6b'}):M==='belt'?toon(P.belt,{c1:'#6b4526',c2:'#c78f55',c3:'#d9b24a'}):toon(P.work,{c1:'#2a3150',c2:'#3a4469'});
     if(kind==='hoodie')return M==='top'?toon(o.over?P.over:P.hoodie,{c1:TEAL,c2:o.over||'#0c746f',p:o.blazer?1:0}):toon(P.jeans,{c1:'#4a5a86',c2:'#8d9bc0',c3:'#d99a4e'});
-    if(kind==='shirt')return M==='top'?toon(P.white,{c1:'#f4f0e8',c2:'#1b1a24',c3:TEAL}):toon(P.slacks,{c1:'#23222f',p:.078});
+    if(kind==='shirt')return M==='top'?toon(o.blood?P.whited:P.white,{c1:'#f4f0e8',c2:'#1b1a24',c3:TEAL}):toon(o.blood?P.slackd:P.slacks,{c1:'#23222f',p:.078});
     if(kind==='robe'){const old=o.old;const nt=(()=>{const c=document.createElement('canvas');c.width=440;c.height=200;const g=c.getContext('2d');g.fillStyle='#fbf6e6';g.fillRect(0,0,440,200);g.fillStyle='#0d0a17';g.font='400 160px Anton';g.textAlign='center';g.fillText('4471',220,160);return tx(c);})();return M==='top'?toon(P.robe,{c1:old?'#cfc6b0':'#b9ad92',c2:old?'#a89f8a':'#8f8469',tex:nt,p:old?1:0}):M==='tee'?toon(P.plain,{c1:TEAL}):toon(P.slacks,{c1:old?'#c4bba4':'#ab9f84',p:.078});}
     const Z=o.suit||['#23222f','#f0ece4','#23222f'];
-    return {top:()=>toon(o.open?P.suitopen:P.suit,{c1:Z[0],c2:Z[1],c3:o.open?SK.skin:TEAL,hy:1.13,hr:.20,p:1}),shirt:()=>toon(P.plain,{c1:'#f0ece4'}),mask:()=>toon(P.mask,{c1:'#8f9bb0',c2:'#d9e2ee',hy:1.475}),legs:()=>toon(P.slacks,{c1:Z[2],p:.078})}[M]();});if(kind==='boss'&&o.nomask){F.parts.mask.visible=false;if(F.parts.mask.userData.inkMesh)F.parts.mask.userData.inkMesh.visible=false;}
+    return {top:()=>toon(o.open?P.suitopen:o.torn?P.suittorn:P.suit,{c1:Z[0],c2:Z[1],c3:o.open?SK.skin:TEAL,hy:1.13,hr:.20,p:1}),shirt:()=>toon(P.plain,{c1:'#f0ece4'}),mask:()=>toon(P.mask,{c1:'#8f9bb0',c2:'#d9e2ee',hy:1.475}),legs:()=>toon(o.torn?P.slackd:P.slacks,{c1:Z[2],p:.078})}[M]();});if(kind==='boss'&&o.nomask){F.parts.mask.visible=false;if(F.parts.mask.userData.inkMesh)F.parts.mask.userData.inkMesh.visible=false;}
   heroHead(F);const sp=spoon();sp.position.set(...(kind==='boss'?[.112,.012,.100]:[.082,.045,.098]));if(kind==='hoodie')sp.position.set(o.over?.112:.085,.050,.112);if(kind==='shirt')sp.position.set(.082,.045,.100);if(kind==='robe')sp.position.set(.090,.040,.118);sp.rotation.set(.10,0,-.12);
   const ch=F.bones.chest;sp.position.y+=kind==='boss'?1.0-1.02:.98-1.02+(kind==='kid'?.02:-.035);ch.add(sp);F.spoon=sp;return F;}
 /** cape made of a bowling lane curtain: burgundy, white pins, gold fringe */
