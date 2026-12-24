@@ -1,0 +1,105 @@
+name: krysha3d-render
+# Ролик в Blender (krysha3d/). Запуск: пуш, меняющий krysha3d/render.json.
+# Ассеты -> кадры кусками параллельно (Cycles) -> текст и звук -> ветка render-output (renders/<name>.mp4).
+on:
+  push:
+    paths: ['krysha3d/render.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BLENDER: blender-4.5.18-linux-x64
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      name: ${{ steps.p.outputs.name }}
+      res: ${{ steps.p.outputs.res }}
+      spp: ${{ steps.p.outputs.spp }}
+      n: ${{ steps.p.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open('krysha3d/render.json'))
+          a, b, n = int(r['from']), int(r['to']), int(r.get('jobs', 20))
+          step = -(-(b - a) // n)
+          print('matrix=' + json.dumps({'include': [{'i': i, 'a': s, 'b': min(b, s + step) - 1} for i, s in enumerate(range(a, b, step))]}))
+          for k in ('name', 'res', 'spp'): print(f'{k}={r[k]}')
+          print(f'n={b - a}')
+          PY
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: |
+            krysha3d/assets
+            blender.tar.xz
+          key: krysha3d-${{ hashFiles('krysha3d/scripts/fetch.py', 'krysha3d/scripts/objaverse_paths.json') }}
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          python3 krysha3d/scripts/fetch.py
+          curl -fsSL --retry 5 -o blender.tar.xz "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            krysha3d/assets
+            blender.tar.xz
+          key: krysha3d-${{ hashFiles('krysha3d/scripts/fetch.py', 'krysha3d/scripts/objaverse_paths.json') }}
+          fail-on-cache-miss: true
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 > /dev/null
+          tar xf blender.tar.xz && rm blender.tar.xz && nproc
+      - name: frames ${{ matrix.a }}-${{ matrix.b }}
+        run: |
+          cd krysha3d
+          ../$BLENDER/blender -b --python-exit-code 1 --python scripts/film.py -- --frames ${{ matrix.a }}-${{ matrix.b }} --res ${{ needs.plan.outputs.res }} --spp ${{ needs.plan.outputs.spp }} --out out/frames > log.txt 2>&1 || (tail -60 log.txt; exit 1)
+          grep "BUILD\|FRAME" log.txt
+          test $(ls out/frames | wc -l) -eq $(( ${{ matrix.b }} - ${{ matrix.a }} + 1 ))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.i }}
+          path: krysha3d/out/frames
+          retention-days: 3
+          compression-level: 0
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: krysha3d/out/frames, pattern: 'part-*', merge-multiple: true}
+      - name: text + sound
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q numpy pillow
+          cd krysha3d && ls out/frames | wc -l
+          python3 scripts/sound.py
+          python3 scripts/post.py --frames out/frames --audio audio/mix.wav --out out/video.mp4 --n ${{ needs.plan.outputs.n }}
+          ffmpeg -v error -y -framerate 30 -i out/frames/%04d.png -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p out/raw.mp4
+          ls -la out
+      - name: push to render-output
+        run: |
+          git config --global user.name "render-bot"; git config --global user.email "render-bot@users.noreply.github.com"
+          git clone --depth 1 --branch render-output "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out
+          mkdir -p out/renders && cp krysha3d/out/video.mp4 "out/renders/${{ needs.plan.outputs.name }}.mp4" && cp krysha3d/out/raw.mp4 "out/renders/${{ needs.plan.outputs.name }}_raw.mp4"
+          cd out && git add -A && git commit -qm "render ${{ needs.plan.outputs.name }} (${{ github.sha }})" && git push -q origin render-output
