@@ -44,7 +44,7 @@ ${LIB}
 float shadow(vec3 N){ vec4 s=uSunM*vec4(vW+N*.012,1.); vec3 q=s.xyz/s.w*.5+.5; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;
  float r=0.; for(int i=0;i<4;i++){vec2 o=(vec2(float(i%2),float(i/2))-.5)/vec2(textureSize(uSM,0)); r+=step(q.z-.0016,texture2D(uSM,q.xy+o).r);} return mix(1.,smoothstep(.35,.65,r*.25),uShadowOn);}
 void paint(in vec3 r,in vec3 n,inout vec3 c,inout vec3 s,inout float flat_){ ${paint} }
-void main(){ vec3 N=normalize(gl_FrontFacing?vN:-vN); vec3 c=uC1,s=uC1*uShadeTint; float fl=0.; s=vec3(-1.); paint(vR,vRN,c,s,fl); if(s.x<0.)s=c*uShadeTint;
+void main(){ vec3 N=normalize(gl_FrontFacing||dot(normalize(vN),normalize(cameraPosition-vW))>.3?vN:-vN); vec3 c=uC1,s=uC1*uShadeTint; float fl=0.; s=vec3(-1.); paint(vR,vRN,c,s,fl); if(s.x<0.)s=c*uShadeTint;
  float d=dot(N,uSun); float w=fwidth(d); float lit=smoothstep(.12-w,.12+w,d)*shadow(N); lit=mix(lit,1.,min(fl,1.));
  vec3 o=mix(s,c*uKey,lit); o*=mix(uAmb,vec3(1.),clamp(max(uGlow,fl-1.),0.,1.)); o=mix(o,uHaze,smoothstep(uHazeR.x,uHazeR.y,vZ)); gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
@@ -52,7 +52,7 @@ void main(){ vec3 N=normalize(gl_FrontFacing?vN:-vN); vec3 c=uC1,s=uC1*uShadeTin
 const OVS=`
 #include <common>
 #include <skinning_pars_vertex>
-uniform float uW; uniform vec2 uRes; varying float vZ;
+uniform float uW; uniform vec2 uRes; varying float vZ,vF;
 void main(){
  #include <skinbase_vertex>
  #include <beginnormal_vertex>
@@ -65,11 +65,11 @@ void main(){
  vec4 m=viewMatrix*modelMatrix*vec4(transformed,1.); vec4 c=projectionMatrix*m; vZ=-m.z;
  float px=uW*projectionMatrix[1][1]/c.w*uRes.y*.5; float k=uRes.y/1080.;
  m.xyz+=normalize(mat3(viewMatrix*modelMatrix)*objectNormal)*uW*clamp(px,1.2*k,6.*k)/px;
- m.xyz+=normalize(m.xyz)*uW*.12; gl_Position=projectionMatrix*m; }`;
+ vF=-dot(normalize(mat3(viewMatrix*modelMatrix)*objectNormal),normalize(m.xyz)); m.xyz+=normalize(m.xyz)*uW*.12; gl_Position=projectionMatrix*m; }`;
 export function toon(paint='',u={}){
   const C=x=>({value:new T.Color(x||'#888')});
   return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS(paint),side:T.DoubleSide,uniforms:{...common,uC1:C(u.c1),uC2:C(u.c2),uC3:C(u.c3),uSkinShade:C(u.ss),uTex:{value:u.tex||null},uHeadY:{value:u.hy||0},uHeadR:{value:u.hr||.2},uP:{value:u.p||0},uGlow:{value:u.glow||0},uS:{value:new T.Vector3(...(u.s||[1,1,1]))}}});}
-export function inkMat(w){return new T.ShaderMaterial({vertexShader:OVS,fragmentShader:`varying float vZ;uniform vec3 uHaze;uniform vec2 uHazeR;void main(){vec3 o=mix(vec3(.0040,.0030,.0086),uHaze,smoothstep(uHazeR.x,uHazeR.y,vZ)); gl_FragColor=vec4(o,1.);
+export function inkMat(w){return new T.ShaderMaterial({vertexShader:OVS,fragmentShader:`varying float vZ,vF;uniform vec3 uHaze;uniform vec2 uHazeR;void main(){if(vF>.35)discard; vec3 o=mix(vec3(.0040,.0030,.0086),uHaze,smoothstep(uHazeR.x,uHazeR.y,vZ)); gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`,side:T.BackSide,uniforms:{...common,uW:{value:w}}});}
 /** solid = toon mesh + ink hull */
