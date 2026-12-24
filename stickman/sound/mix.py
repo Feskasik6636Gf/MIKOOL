@@ -54,7 +54,7 @@ st=[s for s in S if s['scene']=='street'][0];amb(st['t0'],st['t1'],'2372',20,-6)
 cl=[s for s in S if s['scene']=='class' and s['t0']<33.3];amb(cl[0]['t0'],H['switch'],'2740',120,-19,lp=1600);amb(H['switch'],cl[-1]['t1'],'2740',300,-27,lp=700)
 # ---- helpers for the big blows: boom + body + crack on one frame, whoosh five frames earlier
 def blow(t,g,body,pan=0,name=''):
-    add(t,hit('1023',0,1.6,pitch=.8,lp=260),g,pan);add(t,body,g-2,pan);add(t,hit('1807',0,.25,hp=900),g-8,pan);add(t-5*F,hit('1797',0,.5),g-9,pan);log.append((round(t,3),name))
+    add(t,hit('1023',0,1.6,pitch=.8,lp=260),g,pan);(body is not None) and add(t,body,g-2,pan);add(t,hit('1807',0,.25,hp=900),g-8,pan);add(t-5*F,hit('1797',0,.5),g-9,pan);log.append((round(t,3),name))
 # lift
 add(H['stop'],hit('3061',0,.25),-9,-.35,name='stop button');d=H['doors'];add(d-.42,seg('1804',3,.42,fi=.08,fo=.03),-2,0,name='doors run');blow(d,-2,room(hit('0303',0,.9)),0,'lift doors slam');add(d+.16,hit('0303',2,.4,lp=1500),-14,.3,name='sign swings')
 # kitchen
