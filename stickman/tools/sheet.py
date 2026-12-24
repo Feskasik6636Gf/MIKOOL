@@ -13,6 +13,7 @@ def g(f):
     c=[x for x in seg if x[0]<=f<=x[1]]
     if not c:return None
     a,_,p=c[0];d=subprocess.run(['ffmpeg','-nostdin','-v','error','-ss',f'{(f-a+.2)/30:.4f}','-i',p,'-frames:v','1','-vf','scale=330:-1','-f','image2pipe','-c:v','ppm','-'],capture_output=True).stdout
+    if not d:return None
     i=Image.open(io.BytesIO(d)).convert('RGB');ImageDraw.Draw(i).text((4,2),str(f),fill='red');return i
 im=[i for i in ThreadPoolExecutor(4).map(g,F) if i]
 for k in range(0,len(im),30):
