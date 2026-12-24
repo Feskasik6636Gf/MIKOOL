@@ -1,8 +1,8 @@
 {
- "name": "krysha3d_end_v2",
- "from": 1430,
- "to": 1650,
- "jobs": 20,
+ "name": "krysha3d_liven_v2",
+ "from": 681,
+ "to": 717,
+ "jobs": 18,
  "res": 720,
  "spp": 32,
  "assemble": false

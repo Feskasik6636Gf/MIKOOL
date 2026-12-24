@@ -123,6 +123,15 @@ def water():
     m = bpy.data.materials.new('water'); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); o = N.new('ShaderNodeOutputMaterial'); mx = N.new('ShaderNodeMixShader'); t = N.new('ShaderNodeBsdfTransparent'); g = N.new('ShaderNodeBsdfGlossy'); f = N.new('ShaderNodeLayerWeight'); f.inputs[0].default_value = .42; t.inputs[0].default_value = (.80, .88, .96, 1); g.inputs[0].default_value = (.85, .93, 1, 1); g.inputs['Roughness'].default_value = .04; K.new(f.outputs['Facing'], mx.inputs[0]); K.new(t.outputs[0], mx.inputs[1]); K.new(g.outputs[0], mx.inputs[2]); K.new(mx.outputs[0], o.inputs[0]); return m
 
 
+def bead():
+    """капля на белой поверхности: почти прозрачная, без синего тона, со светлым краем — иначе блок кажется мокрым и пятнистым"""
+    m = water().copy(); m.name = 'bead'
+    for n in m.node_tree.nodes:
+        if n.type == 'BSDF_TRANSPARENT': n.inputs[0].default_value = (.97, .985, 1, 1)
+        if n.type == 'LAYER_WEIGHT': n.inputs[0].default_value = .16
+    return m
+
+
 class Drops:
     """брызги: баллистика из точек удара; at — точки (n,3), циклично"""
     def __init__(s, n, r=(.0012, .004), v=(.35, .9), life=.32, seed=0, name='drops', m=None):
