@@ -1,11 +1,11 @@
 #!/bin/bash
 # tools/join.sh <folder with seg_AAAAA_BBBBB.mp4> <out.mp4> — puts the pieces in order, checks that no picture is missing and lays sound/mix.flac under them.
-# Where two pieces cover the same pictures, the one in <folder>/fix wins (a re-drawn shot): every piece is cut to what is still needed, exactly by picture.
+# Where two pieces cover the same pictures, the one in <folder>/fix, then <folder>/fix2, wins (a re-drawn shot): every piece is cut to what is still needed, exactly by picture.
 set -e; D=$(realpath $1); O=$(realpath -m $2); cd "$(dirname "$0")/.."; T=${CUT:-$D/../cut}; mkdir -p $T; export CRF=${CRF:-20}; python3 - "$D" "$T" <<'P'
 import sys,glob,re,os,subprocess
 from concurrent.futures import ThreadPoolExecutor
 D,T=sys.argv[1:];own={}
-for lay in (glob.glob(D+'/seg_*.mp4'),glob.glob(D+'/fix/seg_*.mp4')):
+for lay in (glob.glob(D+'/seg_*.mp4'),glob.glob(D+'/fix/seg_*.mp4'),glob.glob(D+'/fix2/seg_*.mp4')):
     for f in sorted(lay):
         a,b=map(int,re.search(r'seg_(\d+)_(\d+)',f).groups())
         for i in range(a,b+1):own[i]=(f,a,b)
