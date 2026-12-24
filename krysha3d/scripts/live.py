@@ -18,8 +18,8 @@ def grade(x, v):
     """вытянуть тени, добавить объём, тени — в синий, как в 3D"""
     if v == 2:                                                       # струя — серый бетон, а не белая вода: света приглушить, синеву убрать
         x = np.clip((x ** .78 - .03) / .97, 0, 1); x = x * (1 - .26 * sm(.35, 1, x)); hi = sm(.30, .62, x.mean(-1, keepdims=True)); g = x.mean(-1, keepdims=True); x = x * (1 - .75 * hi) + g * np.array([1.005, 1.0, .985], np.float32) * .75 * hi
-    else: x = np.clip((x - .02) / .95, 0, 1) ** .94
-    x = x + (.08 if v == 2 else .16) * (x - .5) * 4 * x * (1 - x); l = (x @ np.array([.2126, .7152, .0722], np.float32))[..., None]; x = l + (x - l) * (1.12 if v == 2 else 1.10)
+    else: x = np.clip((x - .012) / .988, 0, 1); x = x * (1 - .13 * sm(.45, 1, x))
+    x = x + (.08 if v == 2 else .05) * (x - .5) * 4 * x * (1 - x); l = (x @ np.array([.2126, .7152, .0722], np.float32))[..., None]; x = l + (x - l) * (1.12 if v == 2 else 1.10)
     sh = (1 - sm(0, .55, l)) * (.55 if v == 2 else 1); return x * (1 - sh * np.array([.16, .07, -.10], np.float32)) + sh * np.array([.004, .010, .026], np.float32)
 
 
@@ -27,7 +27,8 @@ def live(q):
     d, out, f, v, s, i, n = q; a = Image.open(f'{d}/u{v}/{s + i:04d}.png').convert('RGB'); b = Image.open(f'{d}/f{v}/{s + i:04d}.png').convert('RGB')
     z = 1.015 + .085 * np.exp(-i / 1.7) + .045 * i / max(1, n)                                      # толчок на склейке и медленный наезд
     def fit(im): k = max(W / im.width, H / im.height) * z; w, h = W / k, H / k; x, y = (im.width - w) / 2, (im.height - h) / 2; return im.resize((W, H), Image.LANCZOS, box=(x, y, x + w, y + h))
-    x = .74 * np.asarray(fit(a), np.float32) + .26 * np.asarray(fit(b), np.float32); m = Image.fromarray(x.clip(0, 255).astype(np.uint8)); m = m.filter(ImageFilter.UnsharpMask(22, 14 if v == 2 else 20, 0)).filter(ImageFilter.UnsharpMask(1.3, 45, 2))
+    k = .74 if v == 2 else .60; x = k * np.asarray(fit(a), np.float32) + (1 - k) * np.asarray(fit(b), np.float32); m = Image.fromarray(x.clip(0, 255).astype(np.uint8)); y, cb, cr = m.convert('YCbCr').split(); m = Image.merge('YCbCr', (y, *(c.filter(ImageFilter.GaussianBlur(9)) for c in (cb, cr)))).convert('RGB')   # цветной шум телефона — убрать
+    m = m.filter(ImageFilter.UnsharpMask(22, 14 if v == 2 else 6, 0)).filter(ImageFilter.UnsharpMask(1.3, 45 if v == 2 else 28, 2))
     x = grade(np.asarray(m, np.float32) / 255, v); x = x * (1 + .30 * np.exp(-i / 1.3)); x += np.random.default_rng(f).normal(0, .010, (H, W, 1)).astype(np.float32); Image.fromarray((x.clip(0, 1) * 255 + .5).astype(np.uint8)).save(f'{out}/{new(f):04d}.png', compress_level=1); return f
 
 
