@@ -97,7 +97,13 @@ const ctx={...A,sets,cur:()=>cur,wd,place,E,K,beat,hit,big,act,pr,on,inHand,hw,b
 for(const c of (q.get('ch')||'a1,a2,a3,a4,a5,a6,a7,a8').split(','))(await import('./'+c+'.js')).default(ctx);
 shots.sort((a,b)=>a.t0-b.t0);shots.forEach((s,i)=>{s.n=i;s.t1=i+1<shots.length?shots[i+1].t0:END;});HITS.sort((a,b)=>a.t-b.t);
 export const shotAt=t=>{let i=0;while(i+1<shots.length&&shots[i+1].t0<=t+1e-6)i++;return i;};
-window.renderFrame=async f=>{const t=f/FPS,s=shots[shotAt(t)];for(const [,n] of s.b.cast)await person(n);O.setTransform(1,0,0,1,0,0);O.globalAlpha=1;window.CHK=null;if(!s.an||!s.ch){s.ch=1;stage(s.b,s.t0);aim(s,s.t0);if(!s.o?.keep)for(const q of [.35,.7,.97]){const tq=s.t0+(s.t1-s.t0)*q;s.hide=false;stage(s.b,tq);aim(s,tq);}}window.CHK=[];G.uTime.value=t;stage(s.b,t);const D=DRAWN.find(d=>f>=d.f&&f<d.f+2);aim(s,t);
+// places where a pose changes from one picture to the next inside a shot: the bodies are carried over in seven pictures instead
+const SOFT=[3375,4728,6021,6594,6639,7360,8326,12841,17712,17748,17784,17810,18019,18181,18417],SN=7;
+function stageSoft(b,t,f){const j=SOFT.find(j=>f>=j&&f<j+SN&&shotAt(j/FPS)===shotAt(t));if(j===undefined)return stage(b,t);
+  const each=(fn)=>{for(const [n,F] of Object.entries(cur.F))if(F.bones)for(const [k,o] of Object.entries(F.bones))fn(n+k,o);};
+  stage(b,(j-1)/FPS);const old={};each((k,o)=>old[k]=[o.quaternion.clone(),o.position.clone()]);stage(b,t);const u=(f-j+1)/(SN+1),e=u*u*(3-2*u);
+  each((k,o)=>{if(old[k]){o.quaternion.copy(old[k][0].slerp(o.quaternion,e));o.position.copy(old[k][1].lerp(o.position,e));}});scene.updateMatrixWorld(true);}
+window.renderFrame=async f=>{const t=f/FPS,s=shots[shotAt(t)];for(const [,n] of s.b.cast)await person(n);O.setTransform(1,0,0,1,0,0);O.globalAlpha=1;window.CHK=null;if(!s.an||!s.ch){s.ch=1;stage(s.b,s.t0);aim(s,s.t0);if(!s.o?.keep)for(const q of [.35,.7,.97]){const tq=s.t0+(s.t1-s.t0)*q;s.hide=false;stage(s.b,tq);aim(s,tq);}}window.CHK=[];G.uTime.value=t;stageSoft(s.b,t,f);const D=DRAWN.find(d=>f>=d.f&&f<d.f+2);aim(s,t);
   if(window.CHK.length&&!window.QUIET)console.warn('REACH',f,window.CHK.join(', '));const L=cur.L;SUN.dir.set(...L.sun).normalize();G.uKey.value.set(L.key);G.uShadeTint.value.setRGB(...L.shade);G.uHaze.value.set(L.haze);G.uHazeR.value.set(...L.hz);G.uAmb.value.set(L.amb);if(window.DRY)return;
   if(D){drawn(D,f-D.f);return;}R.shot(scene,cam);O.drawImage(R.domElement,0,0,W,H);for(const o of ovl)o();};
 window.LOST=()=>R.getContext().isContextLost();window.KILL=()=>R.getContext().getExtension('WEBGL_lose_context').loseContext();
