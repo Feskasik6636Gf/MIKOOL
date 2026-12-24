@@ -55,7 +55,7 @@ def lufs(x):
 L0,vp=lufs(vo);# nothing touches the voice before the master
 h=int(.02*SR);m=N//h;env=np.sqrt((vo[:m*h].reshape(m,h)**2).mean(1));act=(env>10**(-38/20)).astype(float)
 k=np.ones(9)/9;act=np.clip(np.convolve(act,k,'same')*1.6,0,1);duck=np.interp(np.arange(N),np.arange(m)*h,10**(-8*act/20))
-fx*=1.15;bed*=.95;mix=(fx+bed)*duck
+fx*=1.75;bed*=1.45;mix=(fx+bed)*duck
 # nothing under a spoken word may come nearer than 9 dB: look at 0.4 s windows and hold the effects down there
 W=int(.4*SR);w=np.ones(W)/W;pv=np.maximum(fftconvolve(vo**2,w,'same'),1e-12);pf=np.maximum(fftconvolve((mix**2).mean(0),w,'same'),1e-12)
 gap=10*np.log10(pv/pf);talk=np.interp(np.arange(N),np.arange(m)*h,act)>.6;red=np.where(talk,np.minimum(0,gap-9.5),0);from scipy.ndimage import minimum_filter1d
