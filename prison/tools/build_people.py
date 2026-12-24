@@ -118,6 +118,10 @@ class Fig:
     def weights(s,v,bones,blend):
         idx={n:i for i,n in enumerate(s.names)}
         D=np.stack([cone(v,s.B[b][1],s.B[b][2]+1e-6,0,0) for b in bones],1)
+        if getattr(s,'lat',0):   # the flank under a raised arm belongs to the trunk: away from the arm's own thickness the arm bones lose their pull
+            for i,b in enumerate(bones):
+                if b.startswith(('uarm','farm')):
+                    o_=s.B['uarm'+b[-1]][1]; ax=s.hand[b[-1]][1]; q=v-o_; per=np.linalg.norm(q-(q@ax)[:,None]*ax,axis=1); D[:,i]+=3*np.maximum(0,per-s.ar[0]*1.22)
         fing=[('hand' if not b[0] in 'ft' or b.startswith(('farm','foot','thigh')) else b[:2] if b[0]=='f' else 't') for b in bones]
         near=np.array(fing)[D.argmin(1)]; M=np.stack([(np.array(fing)=='hand')|(np.array(fing)==n) for n in near]) if len(v) else D>0
         D=np.where(M,D,9); bl=np.where(np.isin(near,['hand']),blend,min(blend,.024))
@@ -141,7 +145,7 @@ def armparts(s,start,bare=False):
     for sd,x in (('L',1),('R',-1)):
         wr,a,c,z,F=s.hand[sd]; sh=s.B['uarm'+sd][1]
         fn=lambda p,sd=sd,sh=sh,a=a:np.maximum(smin(s.arm(p,sd),s.handf(p,sd),.012),start-((p-sh)@a))
-        A=sh+a*start; Bp=wr+a*.2*s.hs; pad=.075
+        A=sh+a*start; Bp=wr+a*.2*s.hs; pad=max(.075,s.ar[0]*1.3+.015)
         lo=np.minimum(A,Bp)-pad; hi=np.maximum(A,Bp)+pad
         fb=[n for n in s.names if n.endswith(sd) and (n[0]=='t' and n[1].isdigit() or n[0]=='f' and n[1].isdigit())]
         s.add('arm'+sd,fn,lo,hi,.0025,['uarm'+sd,'farm'+sd,'hand'+sd]+fb,.03,'skin',.0045)

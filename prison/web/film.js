@@ -98,7 +98,7 @@ for(const c of (q.get('ch')||'a1,a2,a3,a4,a5,a6,a7,a8').split(','))(await import
 shots.sort((a,b)=>a.t0-b.t0);shots.forEach((s,i)=>{s.n=i;s.t1=i+1<shots.length?shots[i+1].t0:END;});HITS.sort((a,b)=>a.t-b.t);
 export const shotAt=t=>{let i=0;while(i+1<shots.length&&shots[i+1].t0<=t+1e-6)i++;return i;};
 // places where a pose changes from one picture to the next inside a shot: the bodies are carried over in seven pictures instead
-const SOFT=[3375,4728,6021,6594,6639,7360,8326,12841,17712,17748,17784,17810,18019,18181,20448],SN=7,EARLY=[18417,19140,19874];   // EARLY: the new pose has to be there on time (a blow), so the way to it is shown before
+const SOFT=[3375,4728,6021,6594,6639,7360,8326,12841,17712,17748,17784,17810,18019,18181,20448,22617,22668,23157,23193],SN=7,EARLY=[18417,19140,19874];   // EARLY: the new pose has to be there on time (a blow), so the way to it is shown before
 function stageSoft(b,t,f){const j=SOFT.find(j=>f>=j&&f<j+SN&&shotAt(j/FPS)===shotAt(t)),n=EARLY.find(j=>f<j&&f>=j-5&&shotAt(j/FPS)===shotAt(t));if(j===undefined&&n===undefined)return stage(b,t);
   const each=(fn)=>{for(const [n,F] of Object.entries(cur.F))if(F.bones){fn(n+'.root',F.root);for(const [k,o] of Object.entries(F.bones))fn(n+k,o);}};
   stage(b,(n?n:j-1)/FPS);const old={};each((k,o)=>old[k]=[o.quaternion.clone(),o.position.clone()]);stage(b,t);const u=n?(n-f)/6:(f-j+1)/(SN+1),e=u*u*(3-2*u);

@@ -96,7 +96,7 @@ def skintorso(s,end,lo):
     def f(p):
         d=s.trunk(p,0)
         for sd,x in (('L',1),('R',-1)):
-            sh=s.B['uarm'+sd][1]; d=smin(d,smin(s.arm(p,sd),cone(p,V(x*.10,s.shy-.02,0),sh,s.ar[0]*1.15,s.ar[0]*1.06),.03),.03); d=smax(d,(p-sh)@s.hand[sd][1]-end)
+            sh=s.B['uarm'+sd][1]; d=smin(d,smax(smin(s.arm(p,sd),cone(p,V(x*.10,s.shy-.02,0),sh,s.ar[0]*1.15,s.ar[0]*1.06),.03),(p-sh)@s.hand[sd][1]-end),.03)   # only the arm is cut off, never the trunk under it
         for x in (-1,1): d=smin(d,ell(p,(x*.105,1.40,.115),(.105,.070,.060)),.025) if s.shx>.25 else d
         return np.maximum(d,np.maximum(lo-p[...,1],p[...,1]-s.shy-.10))
     s.add('body',f,(-.56,lo-.02,-.23),(.56,s.shy+.12,.24),.0070,TOR,.045,'skin',.005)
@@ -107,7 +107,7 @@ def tank2(s,lo):
             if s.shx>.25: d=smin(d,ell(p,(x*.105,1.40,.118),(.126,.092,.080)),.025)
             d=smin(d,cone(p,V(x*.145,s.shy-.01,-.01),V(x*.105,s.shy+.045,-.01),.055,.045),.02); d=smax(d,-cone(p,V(x*(s.shx+.045),s.shy+.01,-.4),V(x*(s.shx+.045),s.shy+.01,.4),.140,.140),.006)
         d=smax(d,-ell(p,(0,s.shy+.10,.03),(.105,.150,.17))); return np.maximum(d,np.maximum(lo-p[...,1],p[...,1]-s.shy-.085))
-    s.add('top',f,(-.34,lo-.02,-.23),(.34,s.shy+.10,.25),.0068,TOR,.045,'top')
+    s.add('top',f,(-.34,lo-.02,-.23),(.34,s.shy+.10,.25),.0068,['hips','spine','chest','clavL','clavR'],.045,'top')
 def shirt2(s,end,lo,neckc,k=1.16,g=.018,collar=True,flare=.014):
     t=s.sleeves(g,end,k,.045); y=s.shy
     def f(p):
@@ -117,10 +117,10 @@ def shirt2(s,end,lo,neckc,k=1.16,g=.018,collar=True,flare=.014):
         return d
     m=.44+s.shx; s.add('top',f,(-m,lo-.04,-.30),(m,y+.12,.34),.0076,TOR,.040,'top')
 def abel(kind):
-    s=Fig(**ABEL); head2(s,dict(jw=.070,cw=.036,nose=(.010,.0175),nk=.088,ear=.9),(('hair',cropgrey),('beard',beard)))
-    if kind=='tank': skintorso(s,.16,1.34); tank2(s,.93); armparts(s,.145); trousers(s)
+    s=Fig(**ABEL); s.lat=kind!='suit'; head2(s,dict(jw=.070,cw=.036,nose=(.010,.0175),nk=.088,ear=.9),(('hair',cropgrey),('beard',beard)))
+    if kind=='tank': skintorso(s,.215,1.34); tank2(s,.93); armparts(s,.13); trousers(s)
     if kind=='bare':
-        skintorso(s,.16,.96); armparts(s,.145); leg=s.legs(0,.06,.92,1.0,0); s.add('bare',lambda p:np.maximum(leg(p),p[...,1]-.74),(-.30,.04,-.2),(.30,.76,.2),.007,LEG,.055,'skin',.005)
+        skintorso(s,.215,.96); armparts(s,.13); leg=s.legs(0,.06,.92,1.0,0); s.add('bare',lambda p:np.maximum(leg(p),p[...,1]-.74),(-.30,.04,-.2),(.30,.76,.2),.007,LEG,.055,'skin',.005)
         s.add('legs',s.legs(.030,.52,1.07,1.08,0),(-.34,.48,-.25),(.34,1.12,.25),.0075,LEG,.055,'legs')
     if kind=='suit':
         t=s.sleeves(.020,.575,1.10,.045)
@@ -161,7 +161,7 @@ def lou():
     shirt2(s,.19,.80,((0,1.53,.040),(.058,.080,.10)),k=1.24); trousers(s); shoes(s); armparts(s,.17); s.save('lou')
 def tiny():
     s=Fig(**{**ABEL,'headr':.128,'heady':1.80,'tr':[(a,b*1.13,c*1.18,d+.008) for a,b,c,d in ABEL['tr']],'ar':(.108,.086,.054)}); head2(s,dict(jw=.074,cw=.036,nose=(.006,.0165),nk=.094,ear=.8),(('mohawk',mohawk),))
-    skintorso(s,.16,1.34); tank2(s,.93); armparts(s,.145); trousers(s); shoes(s,.03); s.save('tiny')
+    s.lat=1; skintorso(s,.215,1.34); tank2(s,.93); armparts(s,.13); trousers(s); shoes(s,.03); s.save('tiny')
 def rosa(name,kind):
     G=dict(hipy=.86,waisty=.985,chesty=1.14,shy=1.325,shx=.155,necky=1.375,heady=1.560,headr=.132,ua=.265,fa=.235,ar=(.041,.034,.024),hipx=.080,th=.385,sn=.395,lr=(.080,.054,.040),hs=.90,fs=.98)
     tr=[(.74,.12,.10,-.004),(.86,.160,.116,-.006),(.985,.120,.090,0),(1.10,.132,.100,.008),(1.20,.140,.112,.016),(1.30,.136,.086,0),(1.355,.088,.066,-.006),(1.41,.050,.052,-.006),(1.48,.046,.048,-.006)]
