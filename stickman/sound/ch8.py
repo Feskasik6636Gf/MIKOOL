@@ -12,7 +12,7 @@ for i in range(3):add(797.7+i*.5,hit('1251',i,.3,lp=2500),-13,-.3+.2*i,name='he 
 blow(799.95,-4,room(hit('0193',0,.7,pitch=.55),.4),.1,'the beam goes in');add(800.0,seg('0616',.4,.9,pitch=.6,fi=.03,fo=.4),-9,.1)
 add(802.0,seg('0616',1.4,1.1,pitch=.5,fi=.3,fo=.1),-10,0,name='steel strains');blow(803.1,-3,room(hit('0303',0,1.0,pitch=.6),.5),0,'it lifts')
 add(804.9,hit('0193',1,.08,pitch=1.4),-16,.0);add(808.25,seg('1052',2,1.6,fi=.2,fo=.5),-11,0,name='water');add(811.15,seg('1052',7,1.0,fi=.1,fo=.4),-12,.1)
-for i,x in enumerate((817.15,817.33,817.45,817.70,817.88,818.0,818.12,818.36,818.55,818.66,818.78)):add(x,room(hit('0193',i%3,.22,pitch=(.85,1.2,1.05)[i%3]),.6),-3-(i%3),.5,name='a drum solo')
+for i,x in enumerate((817.15,817.33,817.45,817.70,817.88,818.0,818.12,818.36,818.55,818.66,818.78)):add(x,room(hit('0193',i%3,.22,pitch=(.85,1.2,1.05)[i%3],lp=8000),.6),-7-(i%3),.5,name='a drum solo')
 for i in range(5):add(819.15+i*.29,hit('0516',i%2,.25,pitch=.9+.07*i),-10,-.2+.1*i,name='he digs')
 add(822.6,seg('0616',2.0,1.0,pitch=.7,fi=.2,fo=.4),-15,.2,name='the wreck settles');add(824.4,seg('0616',.5,.6,pitch=1.1,fi=.1,fo=.3),-15,.1)
 for i in range(3):add(826.55+i*.3,hit('1251',i,.3),-12,.3-.1*i,name='he climbs in')

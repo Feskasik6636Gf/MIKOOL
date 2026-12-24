@@ -113,7 +113,7 @@ for p_ in sorted(glob.glob(here+'/ch*.py')):exec(open(p_).read())
 vo=dec(voice)[:N];vo[-240:]*=np.linspace(1,0,240)
 def lufs(x):
     import re;x=np.atleast_2d(x);x=np.vstack([x,x]) if len(x)==1 else x;p=subprocess.run(['ffmpeg','-hide_banner','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-af','ebur128=peak=true','-f','null','-'],input=x.T.astype(np.float32).tobytes(),capture_output=True).stderr.decode();return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',p)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS',p)[-1])
-L0,vp=lufs(vo);vo*=10**(-1.1/20)   # one plain level step so the peaks stay under -1.5 dB; nothing else touches the voice
+L0,vp=lufs(vo);vo*=10**(-1.3/20)   # one plain level step so the peaks stay under -1.5 dB; nothing else touches the voice
 h=int(.02*SR);m=N//h;env=np.sqrt((vo[:m*h].reshape(m,h)**2).mean(1));act=(env>10**(-38/20)).astype(float)
 k=np.ones(9)/9;act=np.clip(np.convolve(act,k,'same')*1.6,0,1);duck=np.interp(np.arange(N),np.arange(m)*h,10**(-8*act/20))
 fx*=1.15;bed*=.95;mix=(fx+bed)*duck
