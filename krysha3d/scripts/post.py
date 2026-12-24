@@ -3,6 +3,7 @@
 import argparse, os, subprocess, numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from cut import A, B, nt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FPS = 30; W, H = 1080, 1920; SS = 2
 OR, WH = (255, 122, 26), (255, 255, 255)
 F = lambda s: ImageFont.truetype(f'{ROOT}/fonts/InterDisplay-ExtraBold.otf', int(s * SS))
@@ -43,6 +44,9 @@ T = [
 PHONE = os.environ.get('PHONE', '')                       # номер на плашке; пусто — просто «ЗВОНИТЕ»
 BTN = 51.50
 eo = lambda t: 1 - (1 - min(1, max(0, t))) ** 4
+
+
+T = [(nt(a), nt(b), y, [([(x, nt(t0), c) for x, t0, c in ws], z) for ws, z in rows]) for a, b, y, rows in T if not (A - .1 < a and b < B + .2 and nt(b) - nt(a) < .3)]; BTN = nt(BTN)
 
 
 def word(txt, size, col):
