@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Звук ролика: голос + тёмный пульс + стройка (насос, струя, гранулы) + переходы. -> audio/mix.m4a (−14 LUFS)"""
 import os, subprocess, sys, numpy as np
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SFX = os.path.join(ROOT, 'sfx'); SR = 48000; DUR = 1366 / 30; N = int(DUR * SR); rng = np.random.default_rng(7); T = np.arange(N) / SR; db = lambda g: 10 ** (g / 20)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SFX = os.path.join(ROOT, 'sfx'); SR = 48000; DUR = 1561 / 30; N = int(DUR * SR); rng = np.random.default_rng(7); T = np.arange(N) / SR; db = lambda g: 10 ** (g / 20)
 
 
 def dec(p): return np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', p, '-f', 'f64le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, dtype=np.float64).copy()
@@ -30,7 +30,7 @@ def music():
     kt = np.arange(int(.32 * SR)) / SR; kick = np.sin(2 * np.pi * np.cumsum(48 + 110 * np.exp(-kt * 38)) / SR) * np.exp(-kt * 11); hat = band(int(.05 * SR), 6000, 16000, 3) * np.exp(-np.arange(int(.05 * SR)) / SR * 85); clap = band(int(.2 * SR), 900, 6000, 4) * np.exp(-np.arange(int(.2 * SR)) / SR * 24)
     for i in range(int(DUR / b) + 1):
         at = i * b; r, ch = prog[(i // 4) % 4]
-        full = 1.28 <= at < 14.4 or 18.9 <= at < 29.7 or 32.7 <= at < 40.7 or 41.8 <= at < 44.9; calm = not full and at > 14
+        full = 1.28 <= at < 14.4 or 18.9 <= at < 29.7 or 32.7 <= at < 40.7 or 41.8 <= at < 51.0; calm = not full and at > 14
         if full or (calm and i % 4 == 0): add(kick, at, .42 if full else .30)
         if at >= 3.7 and i % 2 and full: add(clap, at, .10 if at < 32.7 else .13)
         if at >= 32.7 and full: add(kick, at + b * .75, .16 if i % 4 == 3 else 0)
@@ -99,11 +99,13 @@ def rest(eng):
     put(S('woosh_long'), 38.52, -10, .3); [put(S('air', 0, None, .9), F(1163 + 20 * i), -16, (-1) ** i * .5) for i in range(3)]; [put(S('tick'), 38.8 + i * .125, -21, .2 * (-1) ** i) for i in range(10)]; bed(w1 / np.abs(w1).max() * seg(39.3, 40.3, .3, .3), -20); put(S('slam'), 40.06, -11)
     # ZB: финал
     put(S('sweep', 0, None, .8), 40.58, -11, -.3); put(S('big_hit', 0, 2.4), 40.92, -10); put(S('woosh_long', 0, None, .8), 41.35, -10); put(S('heavy_soft'), 42.04, -9); bed(band(N, 300, 1400, 71) * (1 + .5 * np.sin(T * 2.1)) * seg(40.8, DUR, .6, .6), -25); put(S('impact_soft'), 43.04, -9); put(S('big_hit', 0, 2.4, .9), 44.06, -13); put(S('triangle', 0, 1.4), 44.10, -20)
+    # ZC: образцы, рулетка, плашка
+    put(S('swoosh', 0, None, .9), 45.44, -12, .3); [(put(S('heavy_soft', 0, None, .8 + .12 * i), F(1375 + 6 * i), -7, -.4 + .4 * i), put(S('slam', 0, None, .9 + .1 * i), F(1375 + 6 * i), -14, -.4 + .4 * i), put(S('stones', 0, .5, 1.3), F(1376 + 6 * i), -20, -.4 + .4 * i)) for i in range(3)]; put(S('slide', 0, None, 1.3), F(1393), -13); [put(S('tick', 0, None, 1.7), F(1393) + .9 * (i / 26) ** 1.8, -21, -.4 + i * .03) for i in range(26)]; put(S('slam'), 47.32, -10); put(S('big_hit', 0, 2.0), 47.32, -13); put(S('pop_in'), 48.30, -8); put(S('triangle', 0, 1.6), 48.34, -19); put(S('impact_soft'), 48.32, -12); put(S('triangle', 0, 2.0, .8), 50.9, -20)
 
 
 def main():
     global buf
-    v = np.zeros(N); x = dec(f'{ROOT}/audio/voice.mp3')[:N]; v[:len(x)] = x; v /= np.abs(v).max()
+    v = np.zeros(N); x = dec(f'{ROOT}/audio/voice.mp3')[:N]; v[:len(x)] = x; p2 = f'{ROOT}/audio/voice2.mp3'; x2 = dec(p2) * (np.abs(x).max() / np.abs(dec(p2)).max()) if os.path.exists(p2) else np.zeros(1); a2 = int(45.62 * SR); e2 = min(N, a2 + len(x2)); v[a2:e2] += x2[:e2 - a2]; v /= np.abs(v).max()
     m = music()
     # ночь: ветер, далёкий город
     bed(band(N, 180, 700, 1) * (1 + .4 * np.sin(T * 1.1)) * seg(1.33, DUR, .3, .5), -27); bed(band(N, 40, 130, 2) * seg(1.33, DUR, .3, .5), -26)

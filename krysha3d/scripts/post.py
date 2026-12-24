@@ -37,8 +37,11 @@ T = [
     (36.40, 38.74, 200, [([('НИКОГДА', 36.58, WH)], 116), ([('НЕ ОБМАНЫВАЕМ', 37.18, OR)], 126), ([('НА ПЛОТНОСТИ', 37.86, WH)], 104)]),
     (38.86, 40.71, 230, [([('ОДИН РАЗ СДЕЛАЛ', 38.98, WH)], 100), ([('И ЗАБЫЛ', 40.04, OR)], 180)]),
     (40.86, 42.86, 250, [([('ПОЛИСТИРОЛБЕТОН', 40.90, WH)], 101), ([('НА КРЫШУ', 42.02, OR)], 172)]),
-    (43.00, 99, 250, [([('ТЁПЛЫЙ ВЕРХ —', 43.02, WH)], 116), ([('ТЁПЛЫЙ ДОМ', 44.06, OR)], 150)]),
+    (43.00, 45.52, 250, [([('ТЁПЛЫЙ ВЕРХ —', 43.02, WH)], 116), ([('ТЁПЛЫЙ ДОМ', 44.06, OR)], 150)]),
+    (45.58, 99, 215, [([('ПРИЕДЕМ НА ЗАМЕР', 45.70, WH)], 94), ([('ПОКАЖЕМ ОБРАЗЦЫ', 46.50, WH)], 94), ([('БЕСПЛАТНО', 47.32, OR)], 158)]),
 ]
+PHONE = os.environ.get('PHONE', '')                       # номер на плашке; пусто — просто «ЗВОНИТЕ»
+BTN = 48.30
 eo = lambda t: 1 - (1 - min(1, max(0, t))) ** 4
 
 
@@ -51,6 +54,18 @@ def get(txt, size, col):
     k = (txt, size, col)
     if k not in C: C[k] = word(*k)
     return C[k]
+
+
+def button(t):
+    """оранжевая плашка внизу: выпрыгивает, дышит, по ней пробегает блик"""
+    k = t - BTN; s = eo(k / .30) * (1 + .10 * np.exp(-k * 9) * np.sin(k * 26)) * (1 + .018 * np.sin(max(0, k - .5) * 5.2)); w, h = 880, 176; big = PHONE or 'ЗВОНИТЕ'; small = 'ЗВОНИТЕ — РАССКАЖЕМ ПОДРОБНЕЕ' if PHONE else 'РАССКАЖЕМ ПОДРОБНЕЕ'
+    L = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0)); B = Image.new('RGBA', (w * SS, h * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(B); d.rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), 46 * SS, fill=(*OR, 255)); x = int(((k * .55) % 1.6 - .3) * w * SS); g = Image.new('L', B.size, 0); ImageDraw.Draw(g).polygon([(x, 0), (x + 70 * SS, 0), (x + 10 * SS, h * SS), (x - 60 * SS, h * SS)], fill=90); q = np.array(B); g = np.asarray(g.filter(ImageFilter.GaussianBlur(9 * SS)), np.float32)[..., None] / 255; q[..., :3] = (q[..., :3] * (1 - g) + 255 * g).astype(np.uint8); B = Image.fromarray(q); d = ImageDraw.Draw(B)
+    z = 118
+    while F(z).getlength(big) > (w - 90) * SS: z -= 2
+    d.text((w * SS / 2, h * SS / 2), big, font=F(z), fill=(12, 16, 28, 255), anchor='mm'); B = B.resize((max(1, int(w * SS * s)), max(1, int(h * SS * s))), Image.LANCZOS); L.alpha_composite(B, (int((W * SS - B.width) / 2), int(1330 * SS - B.height / 2)))
+    a = eo((k - .35) / .35)
+    if k > .35: ImageDraw.Draw(L).text((W * SS / 2, (1478 + 26 * (1 - a)) * SS), small, font=F(46), fill=(255, 255, 255, int(255 * a)), anchor='mm')
+    return np.asarray(L.resize((W, H), Image.LANCZOS), np.float32) / 255
 
 
 def overlay(t):
@@ -75,6 +90,7 @@ def overlay(t):
             y += size * 1.04
         if sc != 1: nw, nh = int(W * SS / sc), int(H * SS / sc); cy = (y0 + y) / 2 * SS; L = L.crop((int((W * SS - nw) / 2), int(cy - cy / sc), int((W * SS - nw) / 2) + nw, int(cy - cy / sc) + nh))
         L = L.resize((W, H), Image.LANCZOS); A = np.asarray(L, np.float32) / 255
+    if t >= BTN: b = button(t); A = np.where(b[..., 3:] > A[..., 3:], b, A); hit = True
     return A if hit else None
 
 
