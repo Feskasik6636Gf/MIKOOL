@@ -96,15 +96,21 @@ export async function loadFigure(name,dress){
 const E=(a)=>new T.Quaternion().setFromEuler(new T.Euler(a?.[0]||0,a?.[1]||0,a?.[2]||0,'YXZ'));
 /** pose: {pos,yaw,scale,hips:[dx,dy,dz],hipsR,spine,chest,neck,head, arm{L,R}:{p|dir,fore,pole,along,palm,fing,thumb}, foot{L,R}:{p,yaw,pitch,pole}}  — targets in figure space */
 export function pose(F,P){const B=F.bones,W={};F.root.position.copy(P.pos||V(0,0,0));F.root.rotation.set(0,P.yaw||0,0);F.root.scale.setScalar(P.scale||1);
-  for(const k of ['armL','armR'])if(P[k]&&P[k].wp){F.root.updateMatrixWorld(true);P={...P,[k]:{...P[k],p:F.root.worldToLocal(V(...P[k].wp)).toArray()}};}   // a hand at a point of the world
+  F.root.updateMatrixWorld(true);
   const setW=(n,q)=>{const b=B[n],pw=W[b.parent.name]||q0;b.quaternion.copy(pw).invert().multiply(q);W[n]=q.clone();};
   const loc=(n,q)=>{const b=B[n];b.quaternion.copy(q);W[n]=(W[b.parent.name]||q0).clone().multiply(q);};
   B.hips.position.copy(B.hips.userData.p0).add(V(...(P.hips||[0,0,0])));loc('hips',E(P.hipsR));loc('spine',E(P.spine));loc('chest',E(P.chest));loc('neck',E(P.neck));loc('head',E(P.head));
   const wp=n=>{let v=V(0,0,0),b=B[n];const ch=[];while(b&&b.name){ch.push(b);b=b.parent;}v.set(0,0,0);for(const c of ch){v.applyQuaternion(c.quaternion).add(c.position);}return v;};F.wp=wp;
-  for(const s of ['L','R']){const x=s==='L'?1:-1,A=P['arm'+s]||{};loc('clav'+s,E(A.clav));
+  for(const s of ['L','R']){const x=s==='L'?1:-1,A={...(P['arm'+s]||{})};loc('clav'+s,E(A.clav));
     const sh=wp('uarm'+s),la=B['uarm'+s].userData.r.distanceTo(B['uarm'+s].userData.t),lb=B['farm'+s].userData.r.distanceTo(B['farm'+s].userData.t);
-    let d1,d2;const pole=A.pole?V(...A.pole):V(x*.35,-.25,-1);
-    if(A.p){let t=V(...A.p).sub(sh);let L=t.length();F.reach=F.reach||{};F.reach[s]=L/(la+lb);const Lc=Math.min(L,(la+lb)*.9995);const dn=t.clone().normalize();const ca=(la*la+Lc*Lc-lb*lb)/(2*la*Lc);const pp=pole.clone().addScaledVector(dn,-pole.dot(dn)).normalize();const el=dn.clone().multiplyScalar(la*ca).addScaledVector(pp,la*Math.sqrt(Math.max(0,1-ca*ca)));d1=el.clone().normalize();d2=dn.clone().multiplyScalar(Lc).sub(el).normalize();}
+    let d1,d2;
+    // one arm target in figure space, from the shoulder: p = figure space, rel = goes with the chest, wp = a point of the world; mix = on the way between two of them
+    const one=A=>{const q=A.rel?W.chest:q0,v=(a,d)=>V(...(a||d)).applyQuaternion(q);return{t:A.wp?F.root.worldToLocal(V(...A.wp)).sub(sh):A.rel?V(...A.p).applyQuaternion(q):V(...A.p).sub(sh),pole:v(A.pole,[x*.35,-.25,-1]),along:v(A.along,[0,-1,.2]),palm:v(A.palm,[-x,0,0]),fing:A.fing,fk:A.fk,thumb:A.thumb};};
+    const la_=(p,q,k)=>p.map((v,i)=>v+((q[i]??v)-v)*k),res=A=>{if(!A.mix)return one(A);const a=res(A.mix[0]),b=res(A.mix[1]),k=A.mix[2],lv=(p,q)=>p.clone().lerp(q,k),th=v=>[...(v||[0,.15,.2]),0].slice(0,4),fg=v=>v||[.35,.38,.42,.46];return{t:lv(a.t,b.t),pole:lv(a.pole,b.pole),along:lv(a.along,b.along),palm:lv(a.palm,b.palm),fing:la_(fg(a.fing),fg(b.fing),k),fk:la_(a.fk||[1,1,.7],b.fk||[1,1,.7],k),thumb:la_(th(a.thumb),th(b.thumb),k)};};
+    const M=A.mix||A.p||A.wp?res(A):null;
+    if(M){A.along=M.along.toArray();A.palm=M.palm.toArray();A.fing=M.fing;A.fk=M.fk;A.thumb=M.thumb;}
+    const pole=M?M.pole:A.pole?V(...A.pole):V(x*.35,-.25,-1);
+    if(M){let t=M.t;let L=t.length();F.reach=F.reach||{};F.reach[s]=L/(la+lb);const Lc=Math.min(L,(la+lb)*.9995);const dn=t.clone().normalize();const ca=(la*la+Lc*Lc-lb*lb)/(2*la*Lc);const pp=pole.clone().addScaledVector(dn,-pole.dot(dn)).normalize();const el=dn.clone().multiplyScalar(la*ca).addScaledVector(pp,la*Math.sqrt(Math.max(0,1-ca*ca)));d1=el.clone().normalize();d2=dn.clone().multiplyScalar(Lc).sub(el).normalize();}
     else{const cq=W.chest;d1=V(...(A.dir||[x*.30,-1,.02])).normalize();d2=V(...(A.fore||[x*.12,-1,.26])).normalize();if(!A.abs){d1.applyQuaternion(cq);d2.applyQuaternion(cq);}}
     const a0=V(x*.70711,-.70711,0),c0=V(-x*.70711,-.70711,0),z0=V(0,0,-1);const rf=frame(a0,z0).invert();let po=pole.clone();
     if(Math.abs(d1.dot(d2))<.999)po=d1.clone().sub(d2);

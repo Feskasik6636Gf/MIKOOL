@@ -1,7 +1,7 @@
 import {makeHero,makeMan,TEAL} from './rigs.js';
 const AB={skin:'#c98a60',ss:'#84505a',hair:['#3a3038','#6f6874'],beard:['#4a4048','#7d7683'],f:{iris:'#3b2418',brow:'#2b2028',bw:.075,eh:.088,wr:1,scar:1,my:-.50}};
 export const PEEPS={
- uni:()=>makeHero('uni'),tee:()=>makeHero('tee'),hood:()=>makeHero('hood',{sock:1}),fight:()=>makeHero('fight'),box:()=>makeHero('fight',{boxers:1}),
+ uni:()=>makeHero('uni',{sock:1}),tee:()=>makeHero('tee'),hood:()=>makeHero('hood',{sock:1}),fight:()=>makeHero('fight'),box:()=>makeHero('fight',{boxers:1}),
  suni:()=>makeHero('suni'),stee:()=>makeHero('stee'),sfight:()=>makeHero('sfight',{L:'ball',R:'ball',sweat:1}),free:()=>makeHero('stee',{jeans:'#4a5a86',L:'x',R:'x',oil:1}),coach:()=>makeHero('shood',{coach:1,L:'x',R:'x'}),
  abel:()=>makeMan('abel_tank',{...AB,top:['#f1ece0'],shoe:'#2b2a36'}),abelF:()=>makeMan('abel_bare',{...AB,legs:['#b3202f','#f3c14b','#f3c14b'],shoe:'#f1ece0',sole:'#b3202f'}),abelS:()=>makeMan('abel_suit',{...AB,hair:['#6a626c','#b0aab4'],beard:['#77707c','#bdb8c2'],top:['#3a4a7d','#f4f0e8','#b3202f'],legs:['#323f6c','#2b365c'],shoe:'#4a2c20'}),
  boone:()=>makeMan('boone',{skin:'#eab394',ss:'#ac7078',hair:['#6b3420','#9a5432'],on:['tash'],top:['#b9ad92','#8f8469'],num:'0001',f:{iris:'#4c6a4a',brow:'#5a2a1a',bw:.07,eh:.080,my:-.56}}),
@@ -14,6 +14,7 @@ export const PEEPS={
  tires:()=>makeMan('con',{skin:'#eab48e',ss:'#a8707a',hair:['#23202a','#45404c'],on:['crop','tash'],num:'0088',f:{iris:'#4c6a4a',bw:.075,mood:.5}}),
  guard:()=>makeMan('long',{skin:'#eebd98',ss:'#b27c80',hair:['#5b3326','#84503a'],on:['cap','crop'],paint:'guard',top:['#5f7aa6','#3a4a6d','#2b3354'],legs:['#3a4260','#2b3354'],shoe:'#1d1b28',f:{iris:'#5d5340'}}),
  guard2:()=>makeMan('long',{skin:'#a8704c',ss:'#6b444c',hair:['#23202a','#45404c'],on:['cap','crop','tash'],paint:'guard',top:['#5f7aa6','#3a4a6d','#2b3354'],legs:['#3a4260','#2b3354'],shoe:'#1d1b28',f:{iris:'#3b2418'}}),
+ judge:()=>makeMan('long',{skin:'#e8b796',ss:'#ab7478',hair:['#d9d4dc','#fbf8fb'],on:['slick'],paint:'guard0',top:['#23222f','#23222f','#fbf6ee'],legs:['#23222f','#23222f'],shoe:'#1d1b28',f:{iris:'#4c6a4a',brow:'#a8a2ac',wr:1,mood:.6,bw:.075}}),
  warden:()=>makeMan('long',{skin:'#f1bf9c',ss:'#b97f83',hair:['#c9c6cf','#efedf0'],on:['slick','tash'],paint:'suit',top:['#4a4a52','#f4f0e8','#5a7a58'],legs:['#4a4a52','#3a3a42'],shoe:'#2a1c18',f:{iris:'#4c6a8a',wr:1,mood:.4}}),
  reporter:()=>makeMan('long',{skin:'#f3cdb0',ss:'#bb8a90',hair:['#8a5232','#c08a4a'],on:['slick'],paint:'suit',top:['#7d6a4a','#efe9d8','#c8483c'],legs:['#5b5148','#4a4038'],shoe:'#4a2c20',f:{iris:'#4c7a4a',mouth:.6}}),
  owner:()=>makeMan('long',{skin:'#7b4c38',ss:'#4d2f38',hair:['#b9b4bc','#e4e0e8'],on:['crop','beard'],paint:'scrub',top:['#c8483c','#f3ead2'],legs:['#4a4a5e','#3a3a4a'],shoe:'#f1ece0',sole:'#c8483c',f:{iris:'#2b1a14',brow:'#a8a2ac',wr:1,mouth:.4}}),
