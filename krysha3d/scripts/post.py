@@ -3,7 +3,7 @@
 import argparse, os, subprocess, numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-from cut import A, B, nt
+from cut import A, B, F0, F1, TOTAL, nt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FPS = 30; W, H = 1080, 1920; SS = 2
 OR, WH = (255, 122, 26), (255, 255, 255)
 F = lambda s: ImageFont.truetype(f'{ROOT}/fonts/InterDisplay-ExtraBold.otf', int(s * SS))
@@ -39,10 +39,10 @@ T = [
     (38.86, 40.71, 230, [([('ОДИН РАЗ СДЕЛАЛ', 38.98, WH)], 100), ([('И ЗАБЫЛ', 40.04, OR)], 180)]),
     (40.86, 42.86, 250, [([('ПОЛИСТИРОЛБЕТОН', 40.90, WH)], 101), ([('НА КРЫШУ', 42.02, OR)], 172)]),
     (43.00, 45.52, 250, [([('ТЁПЛЫЙ ВЕРХ —', 43.02, WH)], 116), ([('ТЁПЛЫЙ ДОМ', 44.06, OR)], 150)]),
-    (45.58, 99, 215, [([('ПРИЕДЕМ', 45.70, WH), ('НА ЗАМЕР', 46.66, WH)], 94), ([('ПОКАЖЕМ', 47.90, WH), ('ОБРАЗЦЫ', 48.46, WH)], 94), ([('БЕСПЛАТНО', 50.36, OR)], 158)]),
+    (45.58, 99, 205, [([('ПРИЕДЕМ,', 45.70, WH)], 116), ([('ЗАМЕРИМ,', 46.66, OR)], 162), ([('ПОКАЖЕМ', 47.90, WH), ('ОБРАЗЦЫ', 48.46, WH)], 94)]),
 ]
 PHONE = os.environ.get('PHONE', '')                       # номер на плашке; пусто — просто «ЗВОНИТЕ»
-BTN = 51.50
+BTN = 51.50 - (F1 - F0)
 eo = lambda t: 1 - (1 - min(1, max(0, t))) ** 4
 
 
@@ -113,7 +113,7 @@ def work(q): return frame(Image.open(f'{q[0]}/{q[1]:04d}.png'), q[1] / FPS).toby
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--frames', default='out/frames'); p.add_argument('--audio'); p.add_argument('--out', default='out/video.mp4'); p.add_argument('--n', type=int, default=300); p.add_argument('--start', type=int, default=0); p.add_argument('--still', default=''); p.add_argument('--crf', default='15'); p.add_argument('--max', type=int, default=16, help='потолок битрейта, Мбит/с'); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('--frames', default='out/frames'); p.add_argument('--audio'); p.add_argument('--out', default='out/video.mp4'); p.add_argument('--n', type=int, default=TOTAL); p.add_argument('--start', type=int, default=0); p.add_argument('--still', default=''); p.add_argument('--crf', default='15'); p.add_argument('--max', type=int, default=16, help='потолок битрейта, Мбит/с'); a = p.parse_args()
     if a.still:
         for f in a.still.split(','): Image.fromarray(frame(Image.open(f'{a.frames}/{int(f):04d}.png'), int(f) / FPS)).save(f'{a.out}/{int(f):04d}.png')
     else:

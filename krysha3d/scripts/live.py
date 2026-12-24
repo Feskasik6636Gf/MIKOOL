@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Новый монтаж: живая съёмка + 3D → папка кадров 0000…1556.png для post.py.
+"""Новый монтаж: живая съёмка + 3D → папка кадров 0000….png для post.py.
 python3 scripts/live.py --d3 КАДРЫ_3D --live ПАПКА(f1,f2,u1,u2) --out ПАПКА [--only 0,40,…]
 f1/f2 — кадры двух видео заказчика, u1/u2 — они же после нейросети ×4 (Real-ESRGAN general-x4v3). Видео в репозитории нет."""
 import argparse, os, numpy as np

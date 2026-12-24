@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Звук ролика: голос + тёмный пульс + стройка (насос, струя, гранулы) + переходы. -> audio/mix.m4a (−14 LUFS)"""
 import os, subprocess, sys, numpy as np
-from cut import A as CA, B as CB, D as CD, TOTAL, nt, ot
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SFX = os.path.join(ROOT, 'sfx'); SR = 48000; DUR = 1650 / 30; N = int(DUR * SR); rng = np.random.default_rng(7); T = np.arange(N) / SR; db = lambda g: 10 ** (g / 20)
+from cut import A as CA, B as CB, D as CD, END, F0, F1, TOTAL, nt, ot
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SFX = os.path.join(ROOT, 'sfx'); SR = 48000; DUR = END / 30; N = int(DUR * SR); rng = np.random.default_rng(7); T = np.arange(N) / SR; db = lambda g: 10 ** (g / 20)
 
 
 def dec(p): return np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', p, '-f', 'f64le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, dtype=np.float64).copy()
@@ -36,7 +36,7 @@ def music():
     kt = np.arange(int(.32 * SR)) / SR; kick = np.sin(2 * np.pi * np.cumsum(48 + 110 * np.exp(-kt * 38)) / SR) * np.exp(-kt * 11); hat = band(int(.05 * SR), 6000, 16000, 3) * np.exp(-np.arange(int(.05 * SR)) / SR * 85); clap = band(int(.2 * SR), 900, 6000, 4) * np.exp(-np.arange(int(.2 * SR)) / SR * 24)
     for i in range(int(DUR / b) + 1):
         at = i * b; o = ot(at); r, ch = prog[(i // 4) % 4]
-        full = 1.28 <= o < 14.4 or 18.9 <= o < 29.7 or 32.7 <= o < 40.7 or 41.8 <= o < 53.9; calm = not full and o > 14
+        full = 1.28 <= o < 14.4 or 18.9 <= o < 29.7 or 32.7 <= o < 40.7 or 41.8 <= o < END / 30 - 1.1; calm = not full and o > 14
         if full or (calm and i % 4 == 0): add(kick, at, .42 if full else .30)
         if at >= 3.7 and i % 2 and full: add(clap, at, .10 if o < 32.7 else .13)
         if o >= 32.7 and full: add(kick, at + b * .75, .16 if i % 4 == 3 else 0)
@@ -102,12 +102,12 @@ def rest(eng):
     # ZB: финал
     put(S('sweep', 0, None, .8), 40.58, -11, -.3); put(S('big_hit', 0, 2.4), 40.92, -10); put(S('woosh_long', 0, None, .8), 41.35, -10); put(S('heavy_soft'), 42.04, -9); bed(band(N, 300, 1400, 71) * (1 + .5 * np.sin(T * 2.1)) * seg(40.8, DUR, .6, .6), -25); put(S('impact_soft'), 43.04, -9); put(S('big_hit', 0, 2.4, .9), 44.06, -13); put(S('triangle', 0, 1.4), 44.10, -20)
     # ZC: образцы, рулетка, плашка
-    put(S('swoosh', 0, None, .9), 45.44, -12, .3); [(put(S('heavy_soft', 0, None, .8 + .12 * i), F(1375 + 6 * i), -7, -.4 + .4 * i), put(S('slam', 0, None, .9 + .1 * i), F(1375 + 6 * i), -14, -.4 + .4 * i)) for i in range(3)]; put(S('slide', 0, None, 1.3), F(1393), -13); [put(S('tick', 0, None, 1.7), F(1393) + .9 * (i / 26) ** 1.8, -21, -.4 + i * .03) for i in range(26)]; put(S('air', 0, None, 1.2), F(1437), -12); put(S('woosh_long', 0, None, 1.1), F(1446), -17, .2); put(S('swoosh'), F(1502), -13); put(S('heavy_soft', 0, None, .85), F(1511), -6); put(S('slam'), F(1511), -9); put(S('big_hit', 0, 2.0), F(1511), -12); put(S('pop_in'), 51.50, -8); put(S('impact_soft'), 51.52, -11); put(S('triangle', 0, 1.6), 51.54, -19); [put(S('heavy_soft', 0, None, .9 + .12 * i), F(1553 + i), -11, -.4 + .4 * i) for i in range(3)]; put(S('swoosh', 0, None, .8), 52.9, -19, -.3); put(S('heavy_soft'), 54.0, -10); put(S('triangle', 0, 1.0, .8), 54.0, -18)
+    put(S('swoosh', 0, None, .9), 45.44, -12, .3); [(put(S('heavy_soft', 0, None, .8 + .12 * i), F(1375 + 6 * i), -7, -.4 + .4 * i), put(S('slam', 0, None, .9 + .1 * i), F(1375 + 6 * i), -14, -.4 + .4 * i)) for i in range(3)]; put(S('slide', 0, None, 1.3), F(1393), -13); [put(S('tick', 0, None, 1.7), F(1393) + .9 * (i / 26) ** 1.8, -21, -.4 + i * .03) for i in range(26)]; put(S('air', 0, None, 1.2), F(1437), -12); put(S('woosh_long', 0, None, 1.1), F(1446), -17, .2); put(S('swoosh'), F(1502), -13); put(S('heavy_soft', 0, None, .85), F(1511), -6); put(S('slam'), F(1511), -9); put(S('big_hit', 0, 2.0), F(1511), -12); z = 51.50 - (F1 - F0); put(S('pop_in'), z, -8); put(S('impact_soft'), z + .02, -11); put(S('triangle', 0, 1.6), z + .04, -19); [put(S('heavy_soft', 0, None, .9 + .12 * i), F(1553 + i), -11, -.4 + .4 * i) for i in range(3)]; put(S('swoosh', 0, None, .8), END / 30 - 2.1, -19, -.3); put(S('heavy_soft'), END / 30 - 1, -10); put(S('triangle', 0, 1.0, .8), END / 30 - 1, -18)
 
 
 def main():
     global buf, N, T, DUR
-    v = np.zeros(N); x = dec(f'{ROOT}/audio/voice.mp3')[:N]; v[:len(x)] = x; p2 = f'{ROOT}/audio/voice2.mp3'; x2 = dec(p2) * db(-1.7) if os.path.exists(p2) else np.zeros(1); a2 = int(45.62 * SR); e2 = min(N, a2 + len(x2)); v[a2:e2] += x2[:e2 - a2]; v /= np.abs(v).max(); v = snip(v)
+    v = np.zeros(N); x = dec(f'{ROOT}/audio/voice.mp3')[:N]; v[:len(x)] = x; p2 = f'{ROOT}/audio/voice2.mp3'; x2 = dec(p2) * db(-1.7) if os.path.exists(p2) else np.zeros(1); x2 = np.concatenate([x2[:int(F0 * SR)], x2[int(F1 * SR):]]); a2 = int(45.62 * SR); e2 = min(N, a2 + len(x2)); v[a2:e2] += x2[:e2 - a2]; v /= np.abs(v).max(); v = snip(v)
     # ночь: ветер, далёкий город
     bed(band(N, 180, 700, 1) * (1 + .4 * np.sin(T * 1.1)) * seg(1.33, DUR, .3, .5), -27); bed(band(N, 40, 130, 2) * seg(1.33, DUR, .3, .5), -26)
     # A: живая съёмка — без шума заливки (просьба заказчика), только удар титра
