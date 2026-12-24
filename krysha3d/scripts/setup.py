@@ -2,7 +2,7 @@ from common import *
 
 
 def render_setup(res=100, spp=64, threads=0, fog=None, exposure=0.0, bloom=.35, shutter=.20, fogcol=(.0095, .0215, .070)):
-    s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .02
+    s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .02 if spp >= 56 else .04
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 0
     c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True; r.use_persistent_data = True
     r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = 1080, 1920, res, FPS

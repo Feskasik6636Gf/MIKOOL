@@ -1,6 +1,6 @@
 name: krysha3d-render
 # Ролик в Blender (krysha3d/). Запуск: пуш, меняющий krysha3d/render.json.
-# Ассеты -> кадры кусками параллельно (Cycles) -> текст и звук -> ветка render-output (renders/<name>.mp4).
+# Ассеты -> кадры через один на всех раннерах, чтобы тяжёлые сцены делились поровну (Cycles) -> текст и звук -> ветка render-output (renders/<name>.mp4).
 on:
   push:
     paths: ['krysha3d/render.json']
@@ -29,8 +29,7 @@ jobs:
           import json
           r = json.load(open('krysha3d/render.json'))
           a, b, n = int(r['from']), int(r['to']), int(r.get('jobs', 20))
-          step = -(-(b - a) // n)
-          print('matrix=' + json.dumps({'include': [{'i': i, 'a': s, 'b': min(b, s + step) - 1} for i, s in enumerate(range(a, b, step))]}))
+          print('matrix=' + json.dumps({'include': [{'i': i, 'f': ','.join(map(str, range(a + i, b, n)))} for i in range(min(n, b - a))]}))
           for k in ('name', 'res', 'spp'): print(f'{k}={r[k]}')
           print(f'n={b - a}')
           PY
@@ -68,12 +67,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 > /dev/null
           tar xf blender.tar.xz && rm blender.tar.xz && nproc
-      - name: frames ${{ matrix.a }}-${{ matrix.b }}
+      - name: frames
         run: |
           cd krysha3d
-          ../$BLENDER/blender -b --python-exit-code 1 --python scripts/film.py -- --frames ${{ matrix.a }}-${{ matrix.b }} --res ${{ needs.plan.outputs.res }} --spp ${{ needs.plan.outputs.spp }} --out out/frames > log.txt 2>&1 || (tail -60 log.txt; exit 1)
+          ../$BLENDER/blender -b --python-exit-code 1 --python scripts/film.py -- --frames ${{ matrix.f }} --res ${{ needs.plan.outputs.res }} --spp ${{ needs.plan.outputs.spp }} --out out/frames > log.txt 2>&1 || (tail -60 log.txt; exit 1)
           grep "BUILD\|FRAME" log.txt
-          test $(ls out/frames | wc -l) -eq $(( ${{ matrix.b }} - ${{ matrix.a }} + 1 ))
+          test $(ls out/frames | wc -l) -eq $(echo ${{ matrix.f }} | tr ',' '\n' | wc -l)
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.i }}
