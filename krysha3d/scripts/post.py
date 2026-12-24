@@ -59,7 +59,7 @@ VIG = 1 - .34 * np.clip((xx / .5) ** 2 * .35 + ((yy - .5) / .5) ** 2 * .65, 0, 1
 
 
 def frame(im, t):
-    x = np.asarray(im.convert('RGB').resize((W, H), Image.LANCZOS) if im.size != (W, H) else im.convert('RGB'), np.float32) / 255; o = overlay(t); x = x * VIG[..., None]
+    x = np.asarray(im.convert('RGB').resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 55, 1)) if im.size != (W, H) else im.convert('RGB'), np.float32) / 255; o = overlay(t); x = x * VIG[..., None]
     if o is not None:
         a = o[..., 3:]; k = min(1, a.sum() / 60000); x = x * (1 - (1 - TOPD[..., None]) * k); s = Image.fromarray((o[..., 3] * 255).astype(np.uint8)); sh = np.asarray(s.filter(ImageFilter.GaussianBlur(16)), np.float32) / 255; x = x * (1 - .62 * np.clip(np.roll(sh, 8, 0), 0, 1)[..., None]); x = x * (1 - a) + o[..., :3] * a
     return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
