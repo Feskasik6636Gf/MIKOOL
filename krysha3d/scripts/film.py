@@ -3,7 +3,7 @@ import sys, os, time, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from house import *; from setup import *; from gear import *
 
-SHOTS = [('A', 0, 40), ('B', 40, 112), ('C', 112, 183), ('D', 183, 230), ('E', 230, 271), ('F', 271, 300)]
+SHOTS = [('A', 0, 40), ('B', 40, 112), ('C', 112, 183), ('D', 183, 230), ('E', 230, 271), ('F', 271, 326)]
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, (x - a) / (b - a))))
 ease = lambda a, b, x: 1 - (1 - min(1, max(0, (x - a) / (b - a)))) ** 3
 
@@ -150,17 +150,31 @@ def shot_house(k):
         for o in ob + rs + [c]: o.parent = e
         [setattr(bpy.data.objects[q].data, 'energy', bpy.data.objects[q].data.energy * g) for q, g in (('kf', .35), ('kr', .35), ('moon', .4))]; light('pk', 'AREA', (-1.8, -4.9, 9.4), 110, (.86, .92, 1), .9, (.2, -.7, 7.6)); light('pr', 'AREA', (3.4, 1.4, 9.2), 200, (.22, .44, 1), 1.0, (.2, -.7, 7.6)); light('po', 'AREA', (3.0, -3.4, 7.3), 14, (1, .5, .18), .7, (.2, -.7, 7.6))
         at = path([(271, (2.5, -4.3, 8.5), (.2, -.8, 7.0), 27, -.06), (284, (1.6, -4.6, 8.65), (.2, -.75, 7.6), 27, -.01), (300, (.75, -4.6, 8.5), (.2, -.7, 7.85), 28, .02)])
-        def up(f): q = ease(270, 293, f); e.location = (cx, cy, TOP - .2 + 1.18 * q); e.rotation_euler = (math.radians(9 * q), math.radians(-4 * q), math.radians(4 + 30 * q))
+        hp = box('hot', (cx - sx + .02, cy - sy + .02, TOP + .003), (cx + sx - .02, cy + sy - .02, TOP + .008), mat('hotm', (0, 0, 0), .9, emit=(1, .15, .008), es=0)); hp.hide_render = True; hl = light('hol', 'AREA', (cx, cy, TOP + .05), 0, (1, .36, .08), 1.1, (cx, cy, TOP + 3)); hl.data.shape = 'RECTANGLE'; hl.data.size, hl.data.size_y = 1.7, 1.1; hb = nodes(bpy.data.materials['hotm'])[1]; n = 900; g_ = np.random.default_rng(3); hu = g_.random((n, 3)); hv = g_.uniform(.5, 1.5, n); hr = g_.uniform(.0022, .0060, n); hc = cloud('hotp', proto_hot())
+        def hot(f):
+            k = sm(300, 307, f) * (1 - sm(314, 320, f)); hp.hide_render = k < .01; hb.inputs['Emission Strength'].default_value = 1.7 * k; hl.data.energy = 150 * k; z = (hu[:, 2] + hv * (f - 300) / 30 * 1.3) % 1; fill_cloud(hc, np.stack([cx + (hu[:, 0] - .5) * 1.9, cy + (hu[:, 1] - .5) * 1.25, TOP + .05 + z * 1.5], -1), hr * k * (1 - z))
+        def up(f):
+            hot(f) if f >= 300 else fill_cloud(hc, np.zeros((1, 3)), np.zeros(1)); pose(f)
+        def pose(f):
+            q = ease(270, 293, f) * (1 - sm(306, 317, f) ** 1.6); e.location = (cx, cy, TOP - .2 + 1.18 * q); e.rotation_euler = (math.radians(9 * q), math.radians(-4 * q), math.radians((4 if f < 300 else 4 * (1 - sm(306, 316, f))) + 30 * q))
     a, b = next((a, b) for n, a, b in SHOTS if n == k); cam = camera(28); bake(cam, at, a, b, dof); return cam, up, kw
+
+
+def proto_hot():
+    from lab import proto; return proto('HOTP', lambda b: bmesh.ops.create_icosphere(b, subdivisions=1, radius=1), mat('hotp', (0, 0, 0), .6, emit=(1, .32, .05), es=9))
+
+
+def shot_new(k, a, b):
+    import scenes2; at, up, kw, dof = scenes2.FN[k](); cam = camera(28); bake(cam, at, a, b, dof); return cam, up, kw
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('--frames'); p.add_argument('--res', type=int, default=100); p.add_argument('--spp', type=int, default=64); p.add_argument('--out', default='out/frames'); p.add_argument('--threads', type=int, default=0); p.add_argument('--ext', default='png'); a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     fr = []
     for q in a.frames.split(','): x, *y = q.split('-'); fr += range(int(x), int(y[0] if y else x) + 1)
-    os.makedirs(a.out, exist_ok=True); cur = None
+    import scenes2; SHOTS += scenes2.MORE; os.makedirs(a.out, exist_ok=True); cur = None
     for f in fr:
-        k = next(n for n, x, y in SHOTS if x <= f < y); t = time.time()
+        k, x, y = next(q for q in SHOTS if q[1] <= f < q[2]); t = time.time()
         if k != cur:
-            bpy.ops.wm.read_factory_settings(use_empty=True); cam, up, kw = shot_A() if k == 'A' else shot_house(k); render_setup(a.res, a.spp, a.threads, **kw); cur = k; print(f'BUILD {k} {time.time() - t:.1f}s', flush=True); t = time.time()
+            bpy.ops.wm.read_factory_settings(use_empty=True); cam, up, kw = shot_A() if k == 'A' else shot_house(k) if k in 'BCDEF' else shot_new(k, x, y); render_setup(a.res, a.spp, a.threads, **kw); cur = k; print(f'BUILD {k} {time.time() - t:.1f}s', flush=True); t = time.time()
         s = bpy.context.scene; s.frame_set(f); up(f); s.render.filepath = os.path.abspath(f'{a.out}/{f:04d}.png'); bpy.ops.render.render(write_still=True); print(f'FRAME {f} {k} {time.time() - t:.1f}s', flush=True)

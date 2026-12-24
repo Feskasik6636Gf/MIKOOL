@@ -10,6 +10,9 @@
 - «House of Kruglov» — duhazzz2015, https://sketchfab.com/3d-models/8310706a996044e7bc3d8dc29594e841 (CC BY)
 - «Nivelles House 9 [Belgium]» — Lost_Gecko, https://sketchfab.com/3d-models/9a6bbcb6da704592b368e29b87cac11d (CC BY)
 - «House 01» — Lora_o, https://sketchfab.com/3d-models/ed0f74e5e6e44f3680848c0986ef3247 (CC BY)
+- «House Mouse» — Jean-Christophe Sekinger, https://sketchfab.com/3d-models/b2737ba987794081bfb9cebc6aa6b55e (CC BY)
+- «Weighing Scale» — Shining Salt, https://sketchfab.com/3d-models/8a63a0b8a2894d73b724bf52f7e4f331 (CC BY)
+- «Old store scales» — sergeilihandristov, https://sketchfab.com/3d-models/c6705428fd774979bdfcd7da98da2b97 (CC BY)
 
 Остальное (техника, деревья, фонари, текстуры) — Poly Haven, CC0, авторов указывать не нужно.
 Шрифт Inter — SIL Open Font License.

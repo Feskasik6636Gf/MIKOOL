@@ -1,8 +1,13 @@
 {
- "name": "krysha3d_10s_v1",
- "from": 0,
- "to": 300,
- "jobs": 20,
- "res": 100,
- "spp": 56
+    "name": "krysha3d_full_v1",
+    "from": 300,
+    "to": 1366,
+    "jobs": 20,
+    "res": 720,
+    "spp": 32,
+    "hi": [
+        300,
+        326
+    ],
+    "base": "krysha3d_10s_v1_raw.mp4"
 }

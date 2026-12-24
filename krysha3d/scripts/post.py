@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Текст поверх кадров + звук -> mp4.  python3 scripts/post.py --frames out/frames --audio audio/mix.m4a --out out/video.mp4 [--n 300]"""
 import argparse, os, subprocess, numpy as np
+from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FPS = 30; W, H = 1080, 1920; SS = 2
 OR, WH = (255, 122, 26), (255, 255, 255)
@@ -13,7 +14,30 @@ T = [
     (5.02, 6.09, 250, [([('ПРЯМО', 5.04, WH)], 104), ([('НА КРЫШУ', 5.36, OR)], 162)]),
     (6.16, 7.65, 230, [([('ОДНИМ', 6.18, WH)], 92), ([('МОНОЛИТНЫМ', 6.60, OR)], 134), ([('СЛОЕМ', 7.22, WH)], 134)]),
     (7.72, 9.02, 270, [([('БЕЗ ЕДИНОГО', 7.74, WH)], 116), ([('ШВА', 8.50, OR)], 250)]),
-    (9.10, 99, 270, [([('ОДИН', 9.14, WH), ('СЛОЙ', 9.48, OR)], 170)]),
+    (9.10, 9.99, 270, [([('ОДИН', 9.14, WH), ('СЛОЙ', 9.48, OR)], 170)]),
+    (10.00, 10.84, 270, [([('И', 10.02, WH), ('УТЕПЛЕНИЕ', 10.14, OR)], 170)]),
+    (10.90, 12.17, 260, [([('И УКЛОН', 10.96, WH)], 116), ([('ДЛЯ ВОДЫ', 11.48, OR)], 172)]),
+    (12.22, 12.90, 290, [([('БЫСТРО', 12.26, OR)], 200)]),
+    (12.94, 14.44, 230, [([('ЧИСТО', 12.95, WH)], 170), ([('БЕЗ МЕШКОВ', 13.48, OR)], 150)]),
+    (14.48, 16.90, 230, [([('ВАТА', 14.52, WH)], 170), ([('НАМОКАЕТ', 15.40, OR)], 146), ([('И СЛЁЖИВАЕТСЯ', 16.08, OR)], 120)]),
+    (16.98, 18.74, 230, [([('ПЕНОПЛАСТ', 17.08, WH)], 128), ([('ГРЫЗУТ', 17.78, OR), ('МЫШИ', 18.22, OR)], 150)]),
+    (18.80, 20.07, 290, [([('ПОЛИСТИРОЛБЕТОН', 19.02, OR)], 104)]),
+    (20.12, 21.20, 260, [([('НЕ БОИТСЯ', 20.14, WH)], 116), ([('МОРОЗА', 20.70, OR)], 190)]),
+    (21.26, 22.67, 260, [([('НЕ ПОДДЕРЖИВАЕТ', 21.30, WH)], 98), ([('ГОРЕНИЕ', 22.10, OR)], 184)]),
+    (22.72, 23.87, 260, [([('НЕ ВПИТЫВАЕТ', 22.78, WH)], 110), ([('ВЛАГУ', 23.46, OR)], 200)]),
+    (23.92, 25.50, 260, [([('НЕ ПРИВЛЕКАЕТ', 24.02, WH)], 108), ([('ГРЫЗУНОВ', 24.78, OR)], 164)]),
+    (25.56, 26.30, 290, [([('ЛЁГКИЙ', 25.78, OR)], 200)]),
+    (26.36, 28.10, 250, [([('ПОЧТИ', 26.38, WH), ('НЕ', 26.76, WH), ('НАГРУЖАЕТ', 26.88, WH)], 100), ([('ПЕРЕКРЫТИЯ', 27.38, OR)], 146)]),
+    (28.18, 29.70, 260, [([('НЕ ПРОСЕДАЕТ', 28.38, WH)], 112), ([('С ГОДАМИ', 29.06, OR)], 172)]),
+    (29.80, 31.04, 260, [([('НО ВАЖНО,', 29.92, WH)], 116), ([('КАКОЙ', 30.58, OR)], 210)]),
+    (31.09, 32.77, 260, [([('ПОЛИСТИРОЛБЕТОН', 31.10, WH)], 101), ([('ВАМ ЗАЛЬЮТ', 31.96, OR)], 150)]),
+    (32.92, 34.37, 260, [([('МЫ ДЕЛАЕМ', 32.98, WH)], 112), ([('НАСТОЯЩИЙ', 33.58, OR)], 156)]),
+    (34.44, 35.24, 270, [([('БЕЗ', 34.52, WH)], 116), ([('ПЕСКА', 34.74, OR)], 210)]),
+    (35.29, 36.31, 270, [([('БЕЗ', 35.32, WH)], 116), ([('ПЕНОБЕТОНА', 35.56, OR)], 146)]),
+    (36.40, 38.74, 200, [([('НИКОГДА', 36.58, WH)], 116), ([('НЕ ОБМАНЫВАЕМ', 37.18, OR)], 126), ([('НА ПЛОТНОСТИ', 37.86, WH)], 104)]),
+    (38.86, 40.71, 230, [([('ОДИН РАЗ СДЕЛАЛ', 38.98, WH)], 100), ([('И ЗАБЫЛ', 40.04, OR)], 180)]),
+    (40.86, 42.86, 250, [([('ПОЛИСТИРОЛБЕТОН', 40.90, WH)], 101), ([('НА КРЫШУ', 42.02, OR)], 172)]),
+    (43.00, 99, 250, [([('ТЁПЛЫЙ ВЕРХ —', 43.02, WH)], 116), ([('ТЁПЛЫЙ ДОМ', 44.06, OR)], 150)]),
 ]
 eo = lambda t: 1 - (1 - min(1, max(0, t))) ** 4
 
@@ -33,7 +57,7 @@ def overlay(t):
     A = np.zeros((H, W, 4), np.float32); hit = False
     for a, b, y0, rows in T:
         if not a <= t < b: continue
-        out = min(1, max(0, (t - (b - .16)) / .16)) ** 2; y = y0; L = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0)); sc = 1 + .035 * (t - a)
+        out = min(1, max(0, (t - (b - .16)) / .16)) ** 2; y = y0; L = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0)); sc = 1 + .035 * min(t - a, 2.4)
         for ws, size in rows:
             fit = sum(get(x, size, c)[1] for x, _, c in ws) + size * .27 * SS * (len(ws) - 1); size *= min(1, 900 * SS / fit); gap = size * .27 * SS; tot = sum(get(x, size, c)[1] for x, _, c in ws) + gap * (len(ws) - 1); x = (W * SS - tot) / 2
             for txt, t0, col in ws:
@@ -65,12 +89,16 @@ def frame(im, t):
     return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
 
 
+def work(q): return frame(Image.open(f'{q[0]}/{q[1]:04d}.png'), q[1] / FPS).tobytes()
+
+
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--frames', default='out/frames'); p.add_argument('--audio'); p.add_argument('--out', default='out/video.mp4'); p.add_argument('--n', type=int, default=300); p.add_argument('--still', default=''); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('--frames', default='out/frames'); p.add_argument('--audio'); p.add_argument('--out', default='out/video.mp4'); p.add_argument('--n', type=int, default=300); p.add_argument('--start', type=int, default=0); p.add_argument('--still', default=''); a = p.parse_args()
     if a.still:
         for f in a.still.split(','): Image.fromarray(frame(Image.open(f'{a.frames}/{int(f):04d}.png'), int(f) / FPS)).save(f'{a.out}/{int(f):04d}.png')
     else:
-        c = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + (['-i', a.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] if a.audio else []) + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-t', f'{a.n / FPS:.3f}', a.out]
+        c = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + (['-ss', f'{a.start / FPS:.4f}', '-i', a.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] if a.audio else []) + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-t', f'{a.n / FPS:.3f}', a.out]
         q = subprocess.Popen(c, stdin=subprocess.PIPE)
-        for f in range(a.n): q.stdin.write(frame(Image.open(f'{a.frames}/{f:04d}.png'), f / FPS).tobytes())
+        with Pool(os.cpu_count()) as pl:
+            for b in pl.imap(work, [(a.frames, f) for f in range(a.start, a.start + a.n)], 2): q.stdin.write(b)
         q.stdin.close(); assert q.wait() == 0

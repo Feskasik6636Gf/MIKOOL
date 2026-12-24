@@ -21,6 +21,8 @@ jobs:
       res: ${{ steps.p.outputs.res }}
       spp: ${{ steps.p.outputs.spp }}
       n: ${{ steps.p.outputs.n }}
+      from: ${{ steps.p.outputs.from }}
+      base: ${{ steps.p.outputs.base }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -29,9 +31,11 @@ jobs:
           import json
           r = json.load(open('krysha3d/render.json'))
           a, b, n = int(r['from']), int(r['to']), int(r.get('jobs', 20))
-          print('matrix=' + json.dumps({'include': [{'i': i, 'f': ','.join(map(str, range(a + i, b, n)))} for i in range(min(n, b - a))]}))
+          # hi: [с, по) — кадры в полном размере (стык с уже готовым куском); base: готовый _raw.mp4, из которого берутся кадры 0..from
+          h = range(*r['hi']) if r.get('hi') else range(0); lo = [f for f in range(a, b) if f not in h]; J = lambda x: ','.join(map(str, x))
+          print('matrix=' + json.dumps({'include': [{'i': i, 'f': J(lo[i::n]), 'g': J(h[i::n])} for i in range(min(n, b - a))]}))
           for k in ('name', 'res', 'spp'): print(f'{k}={r[k]}')
-          print(f'n={b - a}')
+          print(f'n={b}'); print(f"from={a}"); print(f"base={r.get('base', '')}")
           PY
       - id: c
         uses: actions/cache@v4
@@ -70,14 +74,15 @@ jobs:
       - name: frames
         run: |
           cd krysha3d
-          ../$BLENDER/blender -b --python-exit-code 1 --python scripts/film.py -- --frames ${{ matrix.f }} --res ${{ needs.plan.outputs.res }} --spp ${{ needs.plan.outputs.spp }} --out out/frames > log.txt 2>&1 || (tail -60 log.txt; exit 1)
-          grep "BUILD\|FRAME" log.txt
-          test $(ls out/frames | wc -l) -eq $(echo ${{ matrix.f }} | tr ',' '\n' | wc -l)
+          run() { ../$BLENDER/blender -b --python-exit-code 1 --python scripts/film.py -- --frames $1 --res $2 --spp $3 --out out/frames > log.txt 2>&1 || (tail -60 log.txt; exit 1); grep "BUILD\|FRAME" log.txt; }
+          run ${{ matrix.f }} ${{ needs.plan.outputs.res }} ${{ needs.plan.outputs.spp }}
+          if [ -n "${{ matrix.g }}" ]; then run ${{ matrix.g }} 100 56; fi
+          test $(ls out/frames | wc -l) -eq $(echo ${{ matrix.f }},${{ matrix.g }} | tr ',' '\n' | grep -c .)
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.i }}
           path: krysha3d/out/frames
-          retention-days: 3
+          retention-days: 21
           compression-level: 0
 
   assemble:
@@ -91,14 +96,18 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q numpy pillow
+          if [ -n "${{ needs.plan.outputs.base }}" ]; then
+            git fetch -q --depth 1 origin render-output && git show "FETCH_HEAD:renders/${{ needs.plan.outputs.base }}" > base.mp4
+            ffmpeg -v error -i base.mp4 -frames:v ${{ needs.plan.outputs.from }} -start_number 0 krysha3d/out/frames/%04d.png
+          fi
           cd krysha3d && ls out/frames | wc -l
+          test $(ls out/frames | wc -l) -eq ${{ needs.plan.outputs.n }}
           python3 scripts/sound.py
           python3 scripts/post.py --frames out/frames --audio audio/mix.wav --out out/video.mp4 --n ${{ needs.plan.outputs.n }}
-          ffmpeg -v error -y -framerate 30 -i out/frames/%04d.png -c:v libx264 -preset slow -crf 9 -pix_fmt yuv444p out/raw.mp4
           ls -la out
       - name: push to render-output
         run: |
           git config --global user.name "render-bot"; git config --global user.email "render-bot@users.noreply.github.com"
           git clone --depth 1 --branch render-output "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out
-          mkdir -p out/renders && cp krysha3d/out/video.mp4 "out/renders/${{ needs.plan.outputs.name }}.mp4" && cp krysha3d/out/raw.mp4 "out/renders/${{ needs.plan.outputs.name }}_raw.mp4"
+          mkdir -p out/renders && cp krysha3d/out/video.mp4 "out/renders/${{ needs.plan.outputs.name }}.mp4"
           cd out && git add -A && git commit -qm "render ${{ needs.plan.outputs.name }} (${{ github.sha }})" && git push -q origin render-output

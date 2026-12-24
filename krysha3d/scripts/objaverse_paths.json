@@ -6,5 +6,8 @@
  "panelka": "glbs/000-075/dd400ed693cf416e940c5b8e3107205e.glb",
  "manor": "glbs/000-071/8310706a996044e7bc3d8dc29594e841.glb",
  "brick": "glbs/000-053/9a6bbcb6da704592b368e29b87cac11d.glb",
- "block": "glbs/000-029/ed0f74e5e6e44f3680848c0986ef3247.glb"
+ "block": "glbs/000-029/ed0f74e5e6e44f3680848c0986ef3247.glb",
+ "mouse": "glbs/000-129/b2737ba987794081bfb9cebc6aa6b55e.glb",
+ "balance": "glbs/000-003/8a63a0b8a2894d73b724bf52f7e4f331.glb",
+ "shopscale": "glbs/000-158/c6705428fd774979bdfcd7da98da2b97.glb"
 }
