@@ -63,10 +63,9 @@ def rest(eng):
     """10–55 c. Время ударов = кадры сцен из scenes2.py"""
     U = rng.uniform; F = lambda f: f / 30
     rain = lambda a, b, g: (bed(band(N, 1800, 11000, 21) * (.8 + .2 * band(N, 1, 9, 22)) * seg(a, b, .15, .10), g, -.2), bed(band(N, 900, 7000, 23) * seg(a, b, .15, .10), g - 2, .3), [put(S('plop', 0, None, U(1.1, 2.4)), U(a, b), -30 - U(0, 6), U(-.8, .8)) for _ in range(int((b - a) * 26))])
-    jet = lambda a, b, g: bed(band(N, 500, 5200, 6) * (.7 + .3 * band(N, 2, 14, 8)) * seg(a, b, .1, .08), g, .1)
     # F: тепло из-под плиты, пласт запирает его
     # H, I: быстро, чисто, без мешков
-    put(S('woosh_long'), 11.86, -10, -.3); jet(12.07, 12.93, -13); bed(eng * seg(12.2, 12.95, .05, .05), -23); put(S('impact_soft'), 12.26, -8)
+    put(S('woosh_long'), 11.86, -10, -.3); put(S('impact_soft'), 12.26, -8)
     put(S('sweep', 0, None, 1.15), 12.80, -11, -.4); put(S('pop_in'), 12.95, -14); [put(S('swoosh', 0, .4, U(1.0, 1.7)), F(404) + i * .062, -19 - U(0, 3), -.7 + i * .1) for i in range(15)]; [put(S('pop_up', 0, None, U(.5, .9)), F(404) + U(0, .85), -20 - U(0, 5), U(-.7, .7)) for _ in range(22)]; put(S('slam'), 13.50, -13); put(S('air'), 13.55, -11)
     # J: вата мокнет и садится
     put(S('slide', 0, None, .5), 14.36, -13); put(S('big_hit', 0, 2.2, .7), 14.50, -15); rain(14.62, 16.92, -20); put(S('big_hit', 0, 2.0, .45), 15.40, -11); [put(S('plop', 0, None, U(.35, .6)), U(15.5, 16.85), -18 - U(0, 6), U(-.4, .4)) for _ in range(14)]; put(S('creak', 0, None, .42), 16.05, -15); put(S('heavy_soft', 0, None, .6), 16.55, -12)
@@ -88,10 +87,10 @@ def rest(eng):
     # S: годы идут
     [put(S('air', 0, None, 1.1), F(844 + 16 * i) - .12, -14, (-1) ** i * .5) for i in range(3)]; [put(S('tick'), 28.15 + i * .125, -17 - 2 * (i % 2), .2 * (-1) ** i) for i in range(13)]; put(S('heavy_soft'), 29.08, -12)
     # T, U: а какой вам зальют?
-    put(S('big_hit', 0, 2.4, .6), 29.74, -11); jet(29.74, 31.08, -12); [put(S('plop', 0, None, U(.6, 1.2)), U(29.8, 31.0), -23 - U(0, 6), U(-.6, .6)) for _ in range(22)]; put(S('impact_soft'), 30.60, -9)
+    put(S('big_hit', 0, 2.4, .6), 29.74, -11); put(S('impact_soft'), 30.60, -9)
     put(S('heavy_soft', 0, None, .7), F(940), -5, -.4); put(S('stones', 0, None, .7), F(940), -15, -.4); put(S('slam', 0, None, .85), F(947), -8, .4); put(S('big_hit', 0, 1.8, .8), F(958), -14)
     # W: настоящий
-    put(S('rise', 0, .9, 1.2), 32.10, -16); put(S('big_hit', 0, 2.4), 32.80, -8); put(band(int(1.5 * SR), 1500, 9000, 12) * np.sin(np.linspace(0, np.pi, int(1.5 * SR))) ** 1.5, 32.85, -22); put(S('triangle', 0, 1.6), 33.60, -20); put(S('slam', 0, None, .8), 33.60, -10); put(S('heavy_soft'), 33.60, -9)
+    put(S('rise', 0, .9, 1.2), 32.10, -16); put(S('big_hit', 0, 2.4), 32.80, -8); put(S('triangle', 0, 1.6), 33.60, -20); put(S('slam', 0, None, .8), 33.60, -10); put(S('heavy_soft'), 33.60, -9)
     # X: песок сдуло
     put(S('air2'), 34.30, -17); sd = band(N, 2500, 12000, 61) * (.7 + .3 * band(N, 5, 25, 62)); bed(sd * seg(F(1039), 35.24, .08, .25), -13, .3); put(S('woosh_long'), F(1036), -8, .3); put(S('impact_soft'), 34.76, -8)
     # Y: пенобетон вдребезги
@@ -111,15 +110,15 @@ def main():
     v = np.zeros(N); x = dec(f'{ROOT}/audio/voice.mp3')[:N]; v[:len(x)] = x; p2 = f'{ROOT}/audio/voice2.mp3'; x2 = dec(p2) * db(-1.7) if os.path.exists(p2) else np.zeros(1); a2 = int(45.62 * SR); e2 = min(N, a2 + len(x2)); v[a2:e2] += x2[:e2 - a2]; v /= np.abs(v).max(); v = snip(v)
     # ночь: ветер, далёкий город
     bed(band(N, 180, 700, 1) * (1 + .4 * np.sin(T * 1.1)) * seg(1.33, DUR, .3, .5), -27); bed(band(N, 40, 130, 2) * seg(1.33, DUR, .3, .5), -26)
-    # A: живая густая струя, удар титра
-    put(S('rise', 0, .9, 1.5), 0, -19); put(S('big_hit', 0, 2.2), .12, -10); fl = band(N, 300, 3800, 6) * (.7 + .3 * band(N, 2, 14, 8)); bed(fl * seg(-.2, 1.36, .05, .08), -13, .1); bed(band(N, 60, 380, 9) * seg(-.2, 1.36, .05, .08), -13); [put(S('plop', 0, None, rng.uniform(.45, .8)), rng.uniform(.1, 1.2), -20 - rng.uniform(0, 6), rng.uniform(-.5, .5)) for _ in range(12)]
+    # A: живая съёмка — без шума заливки (просьба заказчика), только удар титра
+    put(S('rise', 0, .9, 1.5), 0, -19); put(S('big_hit', 0, 2.2), .12, -10);
     # B: пролёт к дому
     put(S('woosh_long'), 1.12, -11, -.3); put(S('impact_soft'), 2.30, -12); put(S('pop_in'), 1.62, -17); put(S('pop_in', 0, None, .9), 2.72, -16)
     # C: насос стучит, рукав пульсирует, взлёт камеры
-    eng = sum(np.sin(2 * np.pi * 27 * k * T + k) / k for k in range(1, 9)) * (.6 + .4 * np.sin(2 * np.pi * 13.5 * T)) + .5 * band(N, 200, 1800, 5) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 13.5 * T))); eng /= np.abs(eng).max(); bed(eng * seg(3.62, 5.25, .08, .4), -16, -.25); bed(eng * seg(1.4, 3.7, .5, .1), -33); bed(eng * seg(5.0, 7.7, .3, .1), -31)
+    eng = sum(np.sin(2 * np.pi * 27 * k * T + k) / k for k in range(1, 9)) * (.6 + .4 * np.sin(2 * np.pi * 13.5 * T)) + .5 * band(N, 200, 1800, 5) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 13.5 * T))); eng /= np.abs(eng).max(); bed(eng * seg(3.62, 5.08, .08, .12), -16, -.25); bed(eng * seg(1.4, 3.7, .5, .1), -33)
     put(S('sweep'), 3.58, -11, .3); put(S('heavy_soft'), 4.46, -11); [put(S('plop', 0, None, rng.uniform(.6, .8)), 3.8 + i * .3, -19, .3) for i in range(5)]; put(S('swoosh', 0, None, .75), 4.72, -10); put(S('air'), 4.75, -12); put(S('impact_soft'), 5.38, -9)
     # струя и гранулы
-    put(S('slam', 0, None, .85), 152 / 30, -12); bed(fl * seg(5.05, 6.14, .03, .08), -14, .1); bed(band(N, 60, 380, 19) * seg(5.05, 6.14, .03, .08), -14); [put(S('plop', 0, None, rng.uniform(.5, .9)), rng.uniform(5.1, 6.0), -21 - rng.uniform(0, 6), rng.uniform(-.5, .5)) for _ in range(12)]
+    put(S('slam', 0, None, .85), 152 / 30, -12);
     # D: масса разливается
     put(S('sweep', 0, None, .8), 5.98, -13, -.3); put(S('heavy_soft'), 6.60, -11); put(S('heavy_soft', 0, None, .85), 7.23, -10)
     # E: сетка швов вспыхивает и стирается лучом
