@@ -93,7 +93,7 @@ function drawn(D,i){const bg=['#1d2131','#d9cab0'][i],fg=['#d9cab0','#1d2131'][i
 // ---------- chapters ----------
 /** start of a word at or after a time */
 const wd=(x,a=0,end=0)=>{const k=words.find(q=>q[1]>=a-.02&&q[0].toLowerCase().replace(/[^a-z0-9$']/g,'')===x);if(!k)throw Error('word '+x+' after '+a);return k[1+end];};
-const ctx={...A,sets,wd,place,E,K,beat,hit,big,act,pr,on,inHand,hw,bw,headAt,puff,dust,star,ring,streak,dizzy,talk,M,T,V,G,toon,solid,put,P,W2,thing,words,ovl:f=>ovl.push(f),P3,O,W,H,pxm,people};
+const ctx={...A,sets,cur:()=>cur,wd,place,E,K,beat,hit,big,act,pr,on,inHand,hw,bw,headAt,puff,dust,star,ring,streak,dizzy,talk,M,T,V,G,toon,solid,put,P,W2,thing,words,ovl:f=>ovl.push(f),P3,O,W,H,pxm,people};
 for(const c of (q.get('ch')||'a1,a2,a3,a4,a5,a6,a7,a8').split(','))(await import('./'+c+'.js')).default(ctx);
 shots.sort((a,b)=>a.t0-b.t0);shots.forEach((s,i)=>{s.n=i;s.t1=i+1<shots.length?shots[i+1].t0:END;});HITS.sort((a,b)=>a.t-b.t);
 export const shotAt=t=>{let i=0;while(i+1<shots.length&&shots[i+1].t0<=t+1e-6)i++;return i;};
