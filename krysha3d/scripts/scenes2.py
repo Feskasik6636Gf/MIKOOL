@@ -116,7 +116,9 @@ def block_on(rz=.35, **k): b = make_block(**k); b.rotation_euler = (0, 0, rz); b
 def shot_L():
     G, _ = stage('dry', light_=dict(key=22, rim=60, org=12)); b = make_block(); sw = light('sw', 'AREA', (0, 0, 0), 0, (1, .95, .88), .14)
     def up(f): z = .62 * max(0, 1 - ((f - 562) / 7.0) ** 2) if f < 569 else .018 * max(0, math.sin((f - 569) / 3.2 * math.pi)) * (f < 572.2); b.location = C0 + V((0, 0, .1 + z)); b.rotation_euler = (.5 * z, -.8 * z, .30 + 1.6 * z - (f - 563) * .006); x = -.9 + 1.9 * sm(576, 600, f); sw.location = C0 + V((x, -.75, .62)); sw.rotation_euler = (C0 + V((0, 0, .1)) - sw.location).to_track_quat('-Z', 'Y').to_euler(); sw.data.energy = 3.2 * sm(574, 580, f)
-    return okeys((563, -36, 6, 1.30, (0, 0, .20), 29, -.12), (570, -24, 8, 1.10, (0, 0, .13), 30, -.04), (584, -2, 12, .98, (0, 0, .11), 31, 0), (603, 24, 14, .90, (0, 0, .10), 31, .04)), up, dict(KS, shutter=.3), (lambda f, p, t: (p - t).length - .12, 7)
+    cam = okeys((563, -36, 6, 1.30, (0, 0, .20), 29, -.12), (570, -24, 8, 1.10, (0, 0, .13), 30, -.04), (584, -2, 12, .98, (0, 0, .11), 31, 0), (603, 24, 14, .90, (0, 0, .10), 31, .04))
+    def at(f): q = cam(f).copy(); k = .016 * math.exp(-(f - 569) / 3.2) * math.sin((f - 569) * 2.1) if f >= 569 else 0; q[2] += k; q[5] += k * .7; return q
+    return at, up, dict(KS, shutter=.3), (lambda f, p, t: (p - t).length - .12, 7)
 
 
 # ---------------------------------------------------------------- мороз, огонь, вода, мышь
@@ -162,8 +164,8 @@ def shot_P():
 
 # ---------------------------------------------------------------- лёгкий: парит, весы, без просадки
 def shot_Q():
-    G, _ = stage('dry', light_=dict(key=22, rim=70, org=14)); b = make_block(); g = np.random.default_rng(2); n = 700; P = g.uniform((-.7, -.5, 0), (.7, .6, 1.2), (n, 3)); r = g.uniform(.0018, .0045, n); c = cloud('fl'); ln = g.uniform(.5, 1.3, n)
-    def up(f): t = (f - 766) / 24; z = .10 + .42 * ease(0, 1, t) + .012 * math.sin(f / 6); b.location = C0 + V((0, 0, z)); b.rotation_euler = (.30 * sm(0, 1, t), -.22 * sm(0, 1, t), .35 - 1.5 * t); Q = P.copy(); Q[:, 2] = (Q[:, 2] + ln * .8 * f / 30) % 1.2; k = np.hypot(Q[:, 0], Q[:, 1]) > .26; fill_cloud(c, np.array(C0) + Q, r * k)
+    G, _ = stage('dry', light_=dict(key=22, rim=70, org=14)); b = make_block(); 
+    def up(f): t = (f - 766) / 24; z = .10 + .42 * ease(0, 1, t) + .012 * math.sin(f / 6); b.location = C0 + V((0, 0, z)); b.rotation_euler = (.30 * sm(0, 1, t), -.22 * sm(0, 1, t), .35 - 1.5 * t);
     return okeys((766, -22, 6, 1.22, (0, 0, .18), 29, -.06), (790, 14, -4, 1.10, (0, 0, .46), 29, .05)), up, dict(KS, shutter=.3), (FL, 7)
 
 
@@ -206,11 +208,11 @@ def fake_block(sz=(.27, .24, .22)):
 
 
 def shot_U():
-    G, _ = stage('dry', light_=dict(key=20, rim=58, org=0)); a = make_block((.27, .24, .22), 6, True, .0062, 'RL'); b = fake_block(); xa, xb = .21, -.21; ba = ring_burst(C0 + V((xa, 0, 0)), 1500, .16, (.4, 1.8), (.2, 1.6), seed=1); gm = mat('grit', (.22, .225, .23), .9); bb = ring_burst(C0 + V((xb, 0, 0)), 1500, .16, (.3, 1.3), (.1, .9), (.0014, .0045), 2, pr=proto('GRIT', lambda q: bmesh.ops.create_icosphere(q, subdivisions=1, radius=1), gm, False))
+    G, _ = stage('dry', light_=dict(key=20, rim=58, org=0)); a = make_block((.27, .24, .22), 6, True, .0062, 'RL'); b = fake_block(); xa, xb = .21, -.21; gm = mat('grit', (.22, .225, .23), .9); bb = ring_burst(C0 + V((xb, 0, 0)), 1500, .16, (.3, 1.3), (.1, .9), (.0014, .0045), 2, pr=proto('GRIT', lambda q: bmesh.ops.create_icosphere(q, subdivisions=1, radius=1), gm, False))
     s1 = light('s1', 'SPOT', C0 + V((xa + .15, -.7, 1.5)), 0, (1, .80, .58), .06, C0 + V((xa, 0, .08)), spot_size=.42, spot_blend=.6); s2 = light('s2', 'SPOT', C0 + V((xb - .15, -.7, 1.5)), 0, (.72, .85, 1), .06, C0 + V((xb, 0, .08)), spot_size=.42, spot_blend=.6); dr = lambda f, t0: .8 * max(0, 1 - ((f - t0 + 8) / 8) ** 2) if f < t0 else 0
     def up(f):
         for o, x, t0, rz in ((b, xb, 940, -.28), (a, xa, 947, .28)): z = dr(f, t0) if f >= t0 - 8 else .8; o.location = C0 + V((x, 0, .11 + z)); o.rotation_euler = (z * .5, -z * .4, rz + z)
-        ba.set((f - 947) / 30); bb.set((f - 940) / 30); s2.data.energy = 90 * sm(938, 942, f) * (1 - .75 * sm(958, 970, f)); s1.data.energy = 110 * sm(945, 949, f) * (1 + .5 * sm(958, 970, f))
+        bb.set((f - 940) / 30); s2.data.energy = 90 * sm(938, 942, f) * (1 - .75 * sm(958, 970, f)); s1.data.energy = 110 * sm(945, 949, f) * (1 + .5 * sm(958, 970, f))
     return okeys((932, -26, 8, 1.50, (-.03, 0, .16), 30, -.07), (948, -10, 10, 1.40, (0, 0, .14), 30, -.01), (984, 18, 12, 1.26, (.02, 0, .13), 30, .05)), up, dict(KS, shutter=.3), (lambda f, p, t: (p - t).length - .1, 8)
 
 
@@ -241,14 +243,13 @@ def shot_Y():
 
 
 def shot_Z():
-    G, _ = stage('dry', light_=dict(key=22, rim=52, org=12)); e, _ = glb('shopscale'); e.scale = (1.0,) * 3; e.location = C0 + V((.08, 0, 0)); b = make_block((.17, .17, .17), 8, False, .0058, 'SB'); nd = []; pv = V((.1005, 0, .508)); br = ring_burst(C0 + V((-.04, 0, .14)), 420, .09, (.1, .7), (.1, .7), (.0014, .003), 5)
+    G, _ = stage('dry', light_=dict(key=22, rim=52, org=12)); e, _ = glb('shopscale'); e.scale = (1.0,) * 3; e.location = C0 + V((.08, 0, 0)); b = make_block((.17, .17, .17), 8, False, .0058, 'SB'); nd = []; pv = V((.1005, 0, .508))
     for o in e.children:
         if o.name.startswith(('Plane003', 'Plane004')): nd.append((o, o.matrix_basis.copy()))
     light('dl', 'AREA', C0 + V((.25, -.9, .75)), 6, (1, .95, .88), .25, C0 + V((.18, 0, .5))); noglare('dl', 'key')
     def up(f):
         t = (f - 1101) / 30; z = .5 * max(0, 1 - ((f - 1090) / 11) ** 2) if f < 1101 else 0; q = 0 if t < 0 else 1 - math.exp(-t * 4.2) * math.cos(t * 13); a = math.radians(88) * q - math.radians(2); dz = -.006 * min(1, max(0, q)); b.location = C0 + V((.08 - .118, 0, .141 + .085 + z + dz)); b.rotation_euler = (.3 * z, -.3 * z, .12 + z)
         for o, m in nd: o.matrix_basis = Matrix.Translation(pv) @ Matrix.Rotation(a, 4, 'Y') @ Matrix.Translation(-pv) @ m
-        br.set(t)
     return okeys((1090, -34, 9, 1.42, (.02, 0, .32), 30, -.07), (1106, -20, 9, 1.16, (.04, 0, .33), 30, -.01), (1130, -4, 7, 1.04, (.08, 0, .37), 30, .02), (1163, 26, 9, .92, (.08, 0, .40), 30, .06)), up, dict(KS, shutter=.25), (lambda f, p, t: (p - t).length - .06, 9)
 
 
@@ -277,7 +278,7 @@ def shot_ZC():
     """концовка: образцы на столе и рулетка — бесплатный замер"""
     G, _ = stage('dry', light_=dict(key=22, rim=60, org=26)); st = mat('steel', (.6, .62, .65), .25, 1)
     a = link(bpy.data.objects.new('SA', None)); q = [box('sc', (-.12, -.11, 0), (.12, .11, .075), pbr('sconc', 'concrete_floor_02', .7, (.8, .84, .92), .6), .004), box('sm', (-.121, -.111, .185), (.121, .111, .197), pbr('sbit', 'bitumen', .6, (.85, .9, 1), .5), .002)]; pb = make_block((.24, .22, .11), 11, False, .0060, 'SAb'); pb.location = (0, 0, .130); [setattr(o, 'parent', a) for o in q + [pb]]
-    b = make_block((.25, .23, .23), 12, True, .0066, 'SB'); c = make_block((.19, .18, .17), 13, True, .0046, 'SC'); it = [(a, -.315, 1375, 0, .20), (b, .0, 1381, .115, .10), (c, .285, 1387, .085, -.22)]; br = [ring_burst(C0 + V((x, 0, 0)), 520, .13, (.2, 1.3), (.15, 1.2), seed=i) for i, (_, x, _, _, _) in enumerate(it)]
+    b = make_block((.25, .23, .23), 12, True, .0066, 'SB'); c = make_block((.19, .18, .17), 13, True, .0046, 'SC'); it = [(a, -.315, 1375, 0, .20), (b, .0, 1381, .115, .10), (c, .285, 1387, .085, -.22)]
     # рулетка: лента выезжает вправо вдоль образцов; до корпуса она невидима
     x0, y0, L_ = -.40, -.30, .80; tp, _ = ph('measuring_tape_01'); tp.scale = (1.5,) * 3; tp.location = C0 + V((x0, y0, 0)); tp.rotation_euler = (0, 0, math.pi / 2)
     def masked(n, col, ro):
@@ -287,17 +288,16 @@ def shot_ZC():
     for o in ob: o.parent = T_
     gl, _ = ph('garden_gloves_01'); put(gl, C0 + V((.17, .44, 0)), 2.2, 1.0); lt = light('wb', 'AREA', C0 + V((.9, -1.2, .9)), 9, (1, .62, .30), .5, C0 + V((0, 0, .1))); s2 = Snow((-6, -.2, TOP + .2), (6, 4.4, TOP + 5), 3200, (.006, .014), .8, .4, 4)
     # «покажем образцы» — средний кусок поднимается и поворачивается вокруг себя, на «бесплатно» падает; на «звоните» всё подпрыгивает
-    b2 = ring_burst(C0, 900, .15, (.3, 1.7), (.3, 1.7), seed=21); b3 = [ring_burst(C0 + V((x, 0, 0)), 420, .13, (.2, 1.1), (.2, 1.1), seed=31 + i) for i, (_, x, _, _, _) in enumerate(it)]
     def up(f):
         for i, (o, x, t0, z0, rz) in enumerate(it):
-            z = .62 * max(0, 1 - ((f - t0 + 9) / 9) ** 2) if t0 - 9 <= f < t0 else (0 if f >= t0 else .9); hide(o, f < t0 - 9); br[i].set((f - t0) / 30); q = (f - 1544 - i) / 9; h = .20 * q * (1 - q) if 0 < q < 1 else 0; tx, ty, tz = z * .5 + h * 1.2, -z * .4 - h * (1.6 - 1.6 * i), rz + z; b3[i].set((f - 1553 - i) / 30)
+            z = .62 * max(0, 1 - ((f - t0 + 9) / 9) ** 2) if t0 - 9 <= f < t0 else (0 if f >= t0 else .9); hide(o, f < t0 - 9); q = (f - 1544 - i) / 9; h = .20 * q * (1 - q) if 0 < q < 1 else 0; tx, ty, tz = z * .5 + h * 1.2, -z * .4 - h * (1.6 - 1.6 * i), rz + z
             if i == 1 and 1437 < f < 1511: k = ease(1437, 1462, f); d = max(0, (f - 1503) / 8); h = (.165 * k + .010 * k * math.sin((f - 1437) * .13)) * (1 - d * d); tx += .16 * k * (1 - d) * math.sin((f - 1437) * .085); tz += 2 * math.pi * ease(1440, 1506, f)
             o.location = C0 + V((x, 0, z0 + z + h)); o.rotation_euler = (tx, ty, tz)
-        b2.set((f - 1511) / 30)
         k = ease(1393, 1420, f); T_.location = C0 + V((x0 + .035 + .74 * k, y0, .018)); T_.rotation_euler = (math.radians(38), 0, 0); s2.set(f / 30)
     cam = okeys((1366, -30, 9, 1.95, (.0, -.05, .20), 30, -.06), (1392, -16, 13, 1.72, (.0, -.06, .15), 30, -.02), (1470, 4, 15, 1.50, (-.01, -.06, .13), 30, .0), (1561, 24, 13, 1.54, (-.01, -.06, .13), 30, .03)); q0 = cam(1561); m0 = cam(1562) - q0; q1 = okeys((1650, 37, 11, 1.40, (.0, -.06, .115), 30, -.01), (1651, 37, 11, 1.40, (.0, -.06, .115), 30, -.01))(1650); m1 = (q1 - q0) / 89 * .55
     def at(f):                                              # после 1561 — плавный наезд к образцам с той же скорости
-        if f <= 1561: return cam(f)
+        f0 = f; kick = lambda t0, a: a * math.exp(-(f0 - t0) / 3.2) * math.sin((f0 - t0) * 2.1) if f0 >= t0 else 0
+        if f <= 1561: q = cam(f).copy(); k = sum(kick(*z) for z in ((1375, .008), (1381, .009), (1387, .007), (1511, .014), (1553, .009))); q[2] += k; q[5] += k * .7; return q
         t = min(1, (f - 1561) / 89); return (2 * t ** 3 - 3 * t * t + 1) * q0 + (t ** 3 - 2 * t * t + t) * 89 * m0 + (-2 * t ** 3 + 3 * t * t) * q1 + (t ** 3 - t * t) * 89 * m1 + max(0, f - 1650) * m1
     return at, up, dict(KS, shutter=.25), (lambda f, p, t: (p - t).length - .1, 9)
 

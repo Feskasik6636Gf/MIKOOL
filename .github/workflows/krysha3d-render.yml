@@ -33,7 +33,7 @@ jobs:
           r = json.load(open('krysha3d/render.json'))
           a, b, n = int(r['from']), int(r['to']), int(r.get('jobs', 20))
           # hi: [с, по) — кадры в полном размере (стык с уже готовым куском); base: готовый _raw.mp4, из которого берутся кадры 0..from
-          h = range(*r['hi']) if r.get('hi') else range(0); lo = [f for f in range(a, b) if f not in h]; J = lambda x: ','.join(map(str, x))
+          h = range(*r['hi']) if r.get('hi') else range(0); lo = [f for f in (sum([list(range(*q)) for q in r['ranges']], []) if r.get('ranges') else range(a, b)) if f not in h]; J = lambda x: ','.join(map(str, x))
           print('matrix=' + json.dumps({'include': [{'i': i, 'f': J(lo[i::n]), 'g': J(h[i::n])} for i in range(min(n, b - a))]}))
           for k in ('name', 'res', 'spp'): print(f'{k}={r[k]}')
           print(f'n={b}'); print(f"from={a}"); print(f"base={r.get('base', '')}"); print(f"asm={'no' if r.get('assemble') is False else 'yes'}")
