@@ -1,6 +1,6 @@
 """Сцены 10–45 с. Каждая функция возвращает (траектория камеры, up(f), настройки рендера, глубина резкости)"""
 from lab import *
-MORE = [('G', 326, 366), ('H', 366, 388), ('I', 388, 434), ('J', 434, 508), ('K', 508, 563), ('L', 563, 603), ('M', 603, 637), ('N', 637, 681), ('O', 681, 717), ('P', 717, 766), ('Q', 766, 790), ('R', 790, 844), ('S', 844, 892), ('T', 892, 932), ('U', 932, 984), ('W', 984, 1032), ('X', 1032, 1058), ('Y', 1058, 1090), ('Z', 1090, 1163), ('ZA', 1163, 1222), ('ZB', 1222, 1366)]
+MORE = [('G', 326, 366), ('H', 366, 388), ('I', 388, 434), ('J', 434, 508), ('K', 508, 563), ('L', 563, 603), ('M', 603, 637), ('N', 637, 681), ('O', 681, 717), ('P', 717, 766), ('Q', 766, 790), ('R', 790, 844), ('S', 844, 892), ('T', 892, 932), ('U', 932, 984), ('W', 984, 1032), ('X', 1032, 1058), ('Y', 1058, 1090), ('Z', 1090, 1163), ('ZA', 1163, 1222), ('ZB', 1222, 1366), ('ZC', 1366, 1561)]
 KW = dict(fog=(17, 80, .93), exposure=.75, bloom=.35); KS = dict(KW, exposure=.62); FL = lambda f, p, t: (p - t).length
 
 
@@ -271,6 +271,25 @@ def shot_ZB():
     G = world_house(False, True); M = G['mass']; M.set(M.h(99, None) + .0035 * M.n2); warm_house(2.6); ra = next(n for n in bpy.data.materials['asph'].node_tree.nodes if n.type == 'MATH' and n.operation == 'MULTIPLY_ADD'); ra.inputs[1].default_value = .22; g1 = Snow((-9, -20, 0), (9, 6, 14), 15000, (.009, .022), 1.0, .35, 3, .35); sm1, tn = flame('smoke', 3.2, .16, .75, .20, .1, 1.9, .8, True); sm1.location = (1.65, 2.85, TOP + 1.6); sm1.rotation_euler = (0, .28, 0); w = light('heat', 'AREA', (0, -9.5, .8), 0, (1, .55, .22), 5, (0, -4.5, 3.5)); lt = light('rs', 'AREA', (-1.5, -2.5, 8.2), 40, (.8, .88, 1), 1.2, (0, -.8, 6.75))
     def up(f): t = f / 30; g1.set(t); tn.default_value = t * .55; k = sm(1284, 1312, f); w.data.energy = 260 * k; lt.data.energy = 16 * (1 - sm(1240, 1262, f))
     return path([(1222, (-.9, -2.9, 7.10), (.7, .6, 6.95), 27, -.10), (1238, (-.3, -4.6, 7.9), (.5, -.2, 6.7), 27, -.03), (1258, (1.2, -10.6, 10.6), (.3, 0, 5.4), 26, .02), (1282, (6.4, -14.8, 7.4), (.2, -.6, 4.1), 26, .03), (1308, (8.4, -17.0, 3.0), (.3, -1, 3.9), 26, .01), (1366, (-2.6, -19.2, 1.6), (.0, -1, 4.05), 26, -.01)]), up, dict(KW, shutter=.2), None
+
+
+def shot_ZC():
+    """концовка: образцы на столе и рулетка — бесплатный замер"""
+    G, _ = stage('dry', light_=dict(key=22, rim=60, org=26)); st = mat('steel', (.6, .62, .65), .25, 1)
+    a = link(bpy.data.objects.new('SA', None)); q = [box('sc', (-.12, -.11, 0), (.12, .11, .075), pbr('sconc', 'concrete_floor_02', .7, (.8, .84, .92), .6), .004), box('sm', (-.121, -.111, .185), (.121, .111, .197), pbr('sbit', 'bitumen', .6, (.85, .9, 1), .5), .002)]; pb = make_block((.24, .22, .11), 11, False, .0060, 'SAb'); pb.location = (0, 0, .130); [setattr(o, 'parent', a) for o in q + [pb]]
+    b = make_block((.25, .23, .23), 12, True, .0066, 'SB'); c = make_block((.19, .18, .17), 13, True, .0046, 'SC'); it = [(a, -.315, 1375, 0, .20), (b, .0, 1381, .115, .10), (c, .285, 1387, .085, -.22)]; br = [ring_burst(C0 + V((x, 0, 0)), 520, .13, (.2, 1.3), (.15, 1.2), seed=i) for i, (_, x, _, _, _) in enumerate(it)]
+    # рулетка: лента выезжает вправо вдоль образцов; до корпуса она невидима
+    x0, y0, L_ = -.40, -.30, .80; tp, _ = ph('measuring_tape_01'); tp.scale = (1.5,) * 3; tp.location = C0 + V((x0, y0, 0)); tp.rotation_euler = (0, 0, math.pi / 2)
+    def masked(n, col, ro):
+        m = mat(n, col, ro); nt, bs = nodes(m); N, K = nt.nodes, nt.links; g = N.new('ShaderNodeNewGeometry'); sx = N.new('ShaderNodeSeparateXYZ'); K.new(g.outputs['Position'], sx.inputs[0]); gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; K.new(sx.outputs[0], gt.inputs[0]); gt.inputs[1].default_value = C0.x + x0 + .03; K.new(gt.outputs[0], bs.inputs['Alpha']); return m
+    ye, bk = masked('tapey', (.86, .56, .02), .35), masked('tapeb', (.01, .01, .012), .5); T_ = link(bpy.data.objects.new('TAPE', None)); w = .015; ob = [box('tb', (-L_, -w, 0), (0, w, .0008), ye), multi('tt', [((-L_ + i * .01 - .0005, w - (.017 if i % 5 == 0 else .009), .0009), (-L_ + i * .01 + .0005, w, .0013)) for i in range(2, 80)], bk), box('hk', (-.001, -w * .9, -.012), (.002, w * .9, .002), st)]
+    for i in range(1, 8): t = bpy.data.curves.new('num', 'FONT'); t.body = str(i * 10); t.size = .017; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.extrude = .0003; t.font = bpy.data.fonts.load(f'{ROOT}/fonts/Inter-Bold.otf', check_existing=True); t.materials.append(bk); o = link(bpy.data.objects.new('num', t)); o.location = (-L_ + i * .1, -.0065, .0012); ob.append(o)
+    for o in ob: o.parent = T_
+    gl, _ = ph('garden_gloves_01'); put(gl, C0 + V((.17, .44, 0)), 2.2, 1.0); lt = light('wb', 'AREA', C0 + V((.9, -1.2, .9)), 9, (1, .62, .30), .5, C0 + V((0, 0, .1))); s2 = Snow((-6, -.2, TOP + .2), (6, 4.4, TOP + 5), 3200, (.006, .014), .8, .4, 4)
+    def up(f):
+        for i, (o, x, t0, z0, rz) in enumerate(it): z = .62 * max(0, 1 - ((f - t0 + 9) / 9) ** 2) if t0 - 9 <= f < t0 else (0 if f >= t0 else .9); hide(o, f < t0 - 9); o.location = C0 + V((x, 0, z0 + z)); o.rotation_euler = (z * .5, -z * .4, rz + z); br[i].set((f - t0) / 30)
+        k = ease(1393, 1420, f); T_.location = C0 + V((x0 + .035 + .74 * k, y0, .018)); T_.rotation_euler = (math.radians(38), 0, 0); s2.set(f / 30)
+    return okeys((1366, -30, 9, 1.95, (.0, -.05, .20), 30, -.06), (1392, -16, 13, 1.72, (.0, -.06, .15), 30, -.02), (1470, 4, 15, 1.50, (-.01, -.06, .13), 30, .0), (1561, 24, 13, 1.54, (-.01, -.06, .13), 30, .03)), up, dict(KS, shutter=.25), (lambda f, p, t: (p - t).length - .1, 9)
 
 
 FN = {k: globals()['shot_' + k] for k, _, _ in MORE}

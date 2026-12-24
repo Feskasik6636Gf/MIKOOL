@@ -5,7 +5,7 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 H = {'User-Agent': 'video-build/1.0'}
 MODELS = '''street_lamp_01 street_lamp_02 tree_small_02 cement_bag wooden_ladder exterior_aircon_unit shrub_01 shrub_04 grass_medium_01
 portable_generator tool_cart trowel_01 garden_gloves_01 covered_car utility_box_01 flood_lights old_military_compressor wooden_bucket_01
-industrial_pastic_container potted_plant_04 metal_jerrycan propane_torch rusted_spade_01 wooden_crate_01'''.split()
+industrial_pastic_container potted_plant_04 metal_jerrycan propane_torch rusted_spade_01 wooden_crate_01 measuring_tape_01'''.split()
 TEX = '''white_plaster_rough_01 dark_planks brick_wall_10 concrete_floor_02 concrete_wall_008 asphalt_02 concrete_pavers_02 leafy_grass
 bitumen concrete_floor_worn_001 wood_floor_deck wood_planks rough_wood snow_02 damp_sand'''.split()
 OBJ_PATHS = json.load(open(os.path.join(os.path.dirname(__file__), 'objaverse_paths.json')))
