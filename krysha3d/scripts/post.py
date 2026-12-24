@@ -113,11 +113,11 @@ def work(q): return frame(Image.open(f'{q[0]}/{q[1]:04d}.png'), q[1] / FPS).toby
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--frames', default='out/frames'); p.add_argument('--audio'); p.add_argument('--out', default='out/video.mp4'); p.add_argument('--n', type=int, default=300); p.add_argument('--start', type=int, default=0); p.add_argument('--still', default=''); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('--frames', default='out/frames'); p.add_argument('--audio'); p.add_argument('--out', default='out/video.mp4'); p.add_argument('--n', type=int, default=300); p.add_argument('--start', type=int, default=0); p.add_argument('--still', default=''); p.add_argument('--crf', default='15'); p.add_argument('--max', type=int, default=16, help='потолок битрейта, Мбит/с'); a = p.parse_args()
     if a.still:
         for f in a.still.split(','): Image.fromarray(frame(Image.open(f'{a.frames}/{int(f):04d}.png'), int(f) / FPS)).save(f'{a.out}/{int(f):04d}.png')
     else:
-        c = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + (['-ss', f'{a.start / FPS:.4f}', '-i', a.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] if a.audio else []) + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-t', f'{a.n / FPS:.3f}', a.out]
+        c = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + (['-ss', f'{a.start / FPS:.4f}', '-i', a.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] if a.audio else []) + ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-maxrate', f'{a.max}M', '-bufsize', f'{2 * a.max}M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-t', f'{a.n / FPS:.3f}', a.out]
         q = subprocess.Popen(c, stdin=subprocess.PIPE)
         with Pool(os.cpu_count()) as pl:
             for b in pl.imap(work, [(a.frames, f) for f in range(a.start, a.start + a.n)], 2): q.stdin.write(b)
