@@ -4,7 +4,8 @@ export default c=>{const {T,V,E,K,O,W,H,P3,S,cl,mix,add,breathe,lp,place,hold,vi
 /** stand somewhere and breathe; o overrides any part of the pose */
 c.still=(f,t,p,yaw,o={},sc=1)=>{vis(f.root,true);const P=place(f,p,yaw,sc);f.pose({...P,...DOWN,chest:[breathe(t,p[0]*3+p[2]),0,0],...o});return P;};
 /** a hand at a point of the world */
-c.at=(f,s,p,o={})=>{const x=s==='L'?1:-1;return{['arm'+s]:{p:lp(f,p),pole:[x,-.7,-.2],along:[0,.2,1],palm:[0,-1,0],...REST,...o}};};
+// (resolved inside pose(), when the figure already stands where this frame wants it)
+c.at=(f,s,p,o={})=>{const x=s==='L'?1:-1;return{['arm'+s]:{wp:p,pole:[x,-.7,-.2],along:[0,.2,1],palm:[0,-1,0],...REST,...o}};};
 c.UP={armL:{dir:[.6,.7,.3],fore:[.25,1,.2],...OPEN},armR:{dir:[-.6,.7,.3],fore:[-.25,1,.2],...OPEN}};
 c.HIPS={armL:{p:[.20,.86,.04],pole:[1,.0,-.5],along:[-.5,-.6,.3],palm:[-1,0,0],...REST},armR:{p:[-.20,.86,.04],pole:[-1,.0,-.5],along:[.5,-.6,.3],palm:[1,0,0],...REST}};
 c.shrug=k=>({clavL:0,armL:{dir:mix([.24,-1,.05],[.55,-.7,.3],k),fore:mix([.10,-1,.25],[.9,.25,.5],k),along:mix([0,-1,.2],[1,.1,.4],k),palm:mix([-1,0,0],[0,1,.2],k),...OPEN},armR:{dir:mix([-.24,-1,.05],[-.55,-.7,.3],k),fore:mix([-.10,-1,.25],[-.9,.25,.5],k),along:mix([0,-1,.2],[-1,.1,.4],k),palm:mix([1,0,0],[0,1,.2],k),...OPEN}});

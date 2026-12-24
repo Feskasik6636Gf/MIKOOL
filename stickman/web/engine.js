@@ -96,6 +96,7 @@ export async function loadFigure(name,dress){
 const E=(a)=>new T.Quaternion().setFromEuler(new T.Euler(a?.[0]||0,a?.[1]||0,a?.[2]||0,'YXZ'));
 /** pose: {pos,yaw,scale,hips:[dx,dy,dz],hipsR,spine,chest,neck,head, arm{L,R}:{p|dir,fore,pole,along,palm,fing,thumb}, foot{L,R}:{p,yaw,pitch,pole}}  — targets in figure space */
 export function pose(F,P){const B=F.bones,W={};F.root.position.copy(P.pos||V(0,0,0));F.root.rotation.set(0,P.yaw||0,0);F.root.scale.setScalar(P.scale||1);
+  for(const k of ['armL','armR'])if(P[k]&&P[k].wp){F.root.updateMatrixWorld(true);P={...P,[k]:{...P[k],p:F.root.worldToLocal(V(...P[k].wp)).toArray()}};}   // a hand at a point of the world
   const setW=(n,q)=>{const b=B[n],pw=W[b.parent.name]||q0;b.quaternion.copy(pw).invert().multiply(q);W[n]=q.clone();};
   const loc=(n,q)=>{const b=B[n];b.quaternion.copy(q);W[n]=(W[b.parent.name]||q0).clone().multiply(q);};
   B.hips.position.copy(B.hips.userData.p0).add(V(...(P.hips||[0,0,0])));loc('hips',E(P.hipsR));loc('spine',E(P.spine));loc('chest',E(P.chest));loc('neck',E(P.neck));loc('head',E(P.head));

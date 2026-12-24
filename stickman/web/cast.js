@@ -7,15 +7,17 @@ const INK='#0d0a17';
 /** units: half a head, y up */
 export function heroFace(name,look=[0,0]){const c=cv(),g=c.getContext('2d');const X=x=>512+x*512,Y=y=>512-y*512,S=512;g.lineCap='round';
   const L=(x1,y1,x2,y2,w)=>{g.strokeStyle=INK;g.lineWidth=w*S;g.beginPath();g.moveTo(X(x1),Y(y1));g.lineTo(X(x2),Y(y2));g.stroke();};
-  const by={calm:0,bored:-.03,angry:-.03,wow:.09,worried:.03,blink:0,smile:.05}[name];
+  const by={calm:0,bored:-.03,angry:-.03,wow:.09,worried:.03,blink:0,smile:.05,laugh:.09}[name];
   for(const s of [-1,1]){const ex=s*.27+look[0],ey=.02+look[1];
     if(name==='wow'){g.fillStyle='#fff';g.strokeStyle=INK;g.lineWidth=.03*S;g.beginPath();g.ellipse(X(s*.27),Y(.03),.125*S,.155*S,0,0,7);g.fill();g.stroke();g.fillStyle=INK;g.beginPath();g.ellipse(X(ex),Y(.03+look[1]),.036*S,.046*S,0,0,7);g.fill();}
+    else if(name==='laugh'){g.strokeStyle=INK;g.lineWidth=.045*S;g.beginPath();g.moveTo(X(s*.27-.10),Y(-.02));g.quadraticCurveTo(X(s*.27),Y(.14),X(s*.27+.10),Y(-.02));g.stroke();}
     else if(name==='blink'){L(s*.27-.095,-.02,s*.27+.095,-.02,.04);}
     else{g.save();g.beginPath();const cut=name==='bored'?.45:name==='angry'?.14:0;const top=ey+.135-.27*cut;g.rect(0,Y(top),1024,1024);g.clip();g.fillStyle=INK;g.beginPath();g.ellipse(X(ex),Y(ey),.098*S,.135*S,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(X(ex-s*.03),Y(ey+(cut>.3?-.02:.055)),.035*S,0,7);g.fill();g.restore();
       if(cut)L(ex-.115,top,ex+.115,top,.036);}
     let a=0,b=0;if(name==='angry')a=-.09;if(name==='worried')a=.09;if(name==='smile')a=.0;L(s*.13+look[0]*.3,.255+by+a,s*.41+look[0]*.3,.255+by+b,.06);}
   g.strokeStyle=INK;g.lineWidth=.042*S;const mx=look[0]*.6;
   if(name==='wow'){g.fillStyle=INK;g.beginPath();g.ellipse(X(mx),Y(-.25),.05*S,.065*S,0,0,7);g.fill();}
+  else if(name==='laugh'){g.fillStyle=INK;g.beginPath();g.moveTo(X(-.15),Y(-.17));g.lineTo(X(.15),Y(-.17));g.quadraticCurveTo(X(.13),Y(-.40),X(0),Y(-.40));g.quadraticCurveTo(X(-.13),Y(-.40),X(-.15),Y(-.17));g.closePath();g.fill();}
   else{g.beginPath();const k={calm:0,bored:0,angry:.03,worried:.045,blink:0,smile:-.07}[name];g.moveTo(X(-.10+mx),Y(-.23-(k>0?k*.5:-k*-.3)));g.quadraticCurveTo(X(mx),Y(-.23+k),X(.10+mx),Y(-.23-(k>0?k*.5:-k*-.3)));g.stroke();}
   return tx(c);}
 export function humanFace(o){const c=cv(),g=c.getContext('2d');const X=x=>512+x*512,Y=y=>512-y*512,S=512;g.lineCap='round';g.lineJoin='round';const lk=o.look||[0,0];
