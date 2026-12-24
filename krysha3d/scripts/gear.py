@@ -65,34 +65,50 @@ class Nozzle:
         s.e.location = a; s.e.rotation_mode = 'QUATERNION'; s.e.rotation_quaternion = (V(b) - V(a)).to_track_quat('Z', 'Y'); return V(a) + (V(b) - V(a)).normalized() * .62
 
 
+def wet_bead():
+    """гранула, обмазанная цементом: серее сухой"""
+    o = bpy.data.objects.get('WBEAD')
+    if o: return o
+    o = bead_proto().copy(); o.data = o.data.copy(); o.name = 'WBEAD'; coll('PROTO').objects.link(o); m = bead_mat('bead_w', .9); e = next(n for n in m.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements; e[0].color = (.13, .14, .15, 1); e[1].color = (.62, .64, .66, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .8; o.data.materials.clear(); o.data.materials.append(m); return o
+
+
 class Stream:
-    """струя: ядро и летящие гранулы, брызги в точке падения"""
-    def __init__(s, n=9000):
-        me = bpy.data.meshes.new('core'); s.core = link(bpy.data.objects.new('core', me)); me.materials.append(psb_mix()); s.c = cloud('stream'); s.n = n; r = np.random.default_rng(1); s.u = r.random(n); s.a = r.uniform(0, 6.283, n); s.q = r.random(n) ** .5; s.z = r.uniform(.0035, .0085, n) * (1 + 1.2 * (r.random(n) > .96)); s.v = r.normal(size=(n, 3))
-    def set(s, p0, p1, t, T=.46):
-        p0, p1 = np.array(p0), np.array(p1); vz = (p1[2] - p0[2] + 4.905 * T * T) / T; vx = (p1[:2] - p0[:2]) / T
+    """густая масса из рукава: толстый комковатый жгут, гранулы сидят в цементе и не разлетаются"""
+    def __init__(s, n=15000):
+        me = bpy.data.meshes.new('core'); s.core = link(bpy.data.objects.new('core', me)); me.materials.append(psb_mix()); s.c = cloud('stream', wet_bead()); s.n = n; r = np.random.default_rng(1); s.u = r.random(n); s.a = r.uniform(0, 6.283, n); s.z = r.uniform(.0035, .0072, n); s.v = r.normal(size=(n, 3)); s.d = r.uniform(-.35, .55, n)
+    def set(s, p0, p1, t, T=.42):
+        p0, p1 = np.array(p0), np.array(p1); p1 = p1 - np.array((0, 0, .05)); vz = (p1[2] - p0[2] + 4.905 * T * T) / T; vx = (p1[:2] - p0[:2]) / T; m = 120
         def at(k): q = k * T; return np.stack([p0[0] + vx[0] * q, p0[1] + vx[1] * q, p0[2] + vz * q - 4.905 * q * q], -1)
-        k = np.linspace(0, 1, 90); nz = np.array([noise.noise(V((i * .21 - t * 11, 3.1, 0))) for i in range(90)]); sweep(s.core, at(k), (.040 + .030 * k) * (1 + .35 * nz), 16)
-        u = (s.u + t / T) % 1; C = at(u); r = (.040 + .058 * u) * s.q * 1.25; d = np.array([*(vx / np.linalg.norm(vx)), 0]); l = np.cross(d, (0, 0, 1)); P = C + (np.cos(s.a) * r)[:, None] * l + (np.sin(s.a) * r)[:, None] * np.array((0, 0, 1.0)); m = int(s.n * .22)
-        b = s.u[:m]; ph = (b + t * 2.6) % 1; w = s.v[:m] * np.array((1.1, 1.1, .4)); w[:, 2] = np.abs(w[:, 2]) + .9; h = ph * .42; P[:m] = p1 + w * h[:, None] - np.array((0, 0, 4.9)) * (h ** 2)[:, None]; P[:m, 2] = np.maximum(P[:m, 2], p1[2] + .004); fill_cloud(s.c, P, s.z, s.v * 3); return at
+        k = np.linspace(0, 1, m); ph = lambda f, o: np.array([noise.noise(V((i / m * f - t / T * f * .55, o, 0))) for i in range(m)]); wob = lambda o: ph(4.5, o) * .016 * k
+        rad = (.050 + .016 * k + .045 * np.clip((k - .82) / .18, 0, 1) ** 2) * (1 + .42 * np.abs(ph(7, 3.1)) * 2 - .16 + .22 * ph(17, 8.3)); P0 = at(k) + np.stack([wob(1.7), wob(5.2), 0 * k], -1); sweep(s.core, P0, rad, 28)
+        c = np.array(s.core.data.vertices[0].co) * 0; u = (s.u + t / T * .55) % 1; C = np.stack([np.interp(u, k, P0[:, i]) for i in range(3)], -1); R = np.interp(u, k, rad); Tn = np.stack([np.interp(u, k, np.gradient(P0, axis=0)[:, i]) for i in range(3)], -1); Tn /= np.linalg.norm(Tn, axis=1)[:, None]
+        l = np.cross(Tn, (0, 0, 1.0)); l /= np.linalg.norm(l, axis=1)[:, None]; w = np.cross(l, Tn); P = C + (np.cos(s.a) * (R + s.z * s.d))[:, None] * l + (np.sin(s.a) * (R + s.z * s.d))[:, None] * w; fill_cloud(s.c, P, s.z, s.v * 3); return at
 
 
 class Mass:
-    """полистиролбетон на крыше: фронт с языками, наплыв под струёй, комки, которые разглаживаются"""
-    def __init__(s, st=.035):
+    """полистиролбетон на крыше: густой, как каша. Крутой округлый край, комки, горка под рукавом, сзади уже разглажено"""
+    def __init__(s, st=.024):
         s.x = np.arange(X0 + .012, X1 - .01, st); s.y = np.arange(Y0 + .012, Y1 - .01, st); s.X, s.Y = np.meshgrid(s.x, s.y); s.o = grid_mesh('MASS', s.X, s.Y, psb_mix())
-        g = lambda f, o: np.array([[noise.noise(V((x * f, y * f, o))) for x in s.x[::3]] for y in s.y[::3]])
-        def up(a): a = np.stack([np.interp(s.x, s.x[::3], r) for r in a]); a = np.stack([np.interp(s.y, s.y[::3], c) for c in a.T], 1); return blur(a, 3)
-        s.n1, s.n2, s.n3 = up(g(1.3, 0)), up(g(4.5, 7)), up(g(9, 13)); s.ny = [np.array([noise.noise(V((y * f, 5.5 * f, 9))) for y in s.y]) for f in (.55, 1.7, 4.6)]
+        def g(f, o, k=3, b=2):
+            a = np.array([[noise.noise(V((x * f, y * f, o))) for x in s.x[::k]] for y in s.y[::k]]); a = np.stack([np.interp(s.x, s.x[::k], r) for r in a]); return blur(np.stack([np.interp(s.y, s.y[::k], c) for c in a.T], 1), b)
+        s.n1, s.n2, s.n3 = g(1.3, 0, 4, 3), g(4.5, 7), g(8.5, 13, 2, 1); s.lump = 1 - 2.6 * np.abs(g(3.1, 21)); s.lump2 = 1 - 2.6 * np.abs(g(7.3, 33, 2, 1)); s.ny = [np.array([noise.noise(V((y * f, 5.5 * f, 9))) for y in s.y]) for f in (.55, 1.7, 4.6)]
+        r = np.random.default_rng(12); s.gn = 0; s.gc = None; n = 190000; s.gu = r.random((n, 2)); s.gr = r.uniform(.0030, .0066, n); s.gv = r.normal(size=(n, 3)) * 3; s.gk = r.random(n)
     def h(s, xf, land=None, t=0.0, flat=False):
-        """xf — где сейчас фронт (идёт от -x к +x)"""
-        X, Y = s.X, s.Y; f = xf + .95 * s.ny[0] + .5 * s.ny[1] + .17 * s.ny[2]
-        if land is not None: f = f + .55 * np.exp(-((s.y - land[1]) / .75) ** 2)
-        d = f[:, None] - X + .10 * s.n2; k = np.clip(d, 0, None); H = H0 * np.sqrt(1 - np.exp(-k / .26)); fresh = np.exp(-k / 1.5) * (1 - np.exp(-k / .12)); H = H + fresh * (.045 * s.n1 + .034 * s.n2 + .022 * s.n3) + .004 * s.n1 * (k > 0) * (1 - np.exp(-k / .3))
-        if land is not None: r = np.hypot(X - land[0], Y - land[1]); H = H + (.13 * np.exp(-(r / .30) ** 2) + .012 * np.cos(r * 34 - t * 26) * np.exp(-(r / .42) ** 2)) * (1 + .6 * s.n2)
+        """xf — где сейчас край (идёт от -x к +x)"""
+        X, Y = s.X, s.Y; f = xf + .45 * s.ny[0] + .30 * s.ny[1] + .14 * s.ny[2]
+        if land is not None: f = f + .35 * np.exp(-((s.y - land[1]) / .8) ** 2)
+        d = f[:, None] - X + .085 * s.lump + .045 * s.lump2; k = np.clip(d, 0, None)
+        if land is not None: r = np.hypot(X - land[0], Y - land[1]) + .06 * s.lump; k = np.maximum(k, np.clip(.62 - r, 0, None))
+        H = H0 * (1 - np.exp(-k / .055)) ** .55; fresh = np.exp(-(k / 1.15) ** 2) * (1 - np.exp(-k / .05)); H = H + fresh * (.050 * s.lump + .030 * s.lump2 + .018 * s.n3) + .004 * s.n1 * (k > 0) * (1 - np.exp(-k / .3))
+        if land is not None: H = H + .17 * np.exp(-(r / .33) ** 2) * (1 + .35 * s.lump + .25 * s.lump2)
         return np.where(H > .004, H, -.02)
     def set(s, H, base=TOP): set_heights(s.o, s.X, s.Y, H + base); s.H = H
     def at(s, x, y): return float(s.H[np.clip(int((y - s.y[0]) / (s.y[1] - s.y[0])), 0, len(s.y) - 1), np.clip(int((x - s.x[0]) / (s.x[1] - s.x[0])), 0, len(s.x) - 1)])
+    def beads(s, c, w=(3.0, 2.6), base=TOP):
+        """настоящие гранулы, утопленные в поверхности вокруг точки c"""
+        if s.gc is None: s.gc = cloud('mbead', wet_bead())
+        st = s.x[1] - s.x[0]; P = np.stack([c[0] + (s.gu[:, 0] * 2 - 1) * w[0], c[1] + (s.gu[:, 1] * 2 - 1) * w[1]], -1); i = (P[:, 0] - s.x[0]) / st; j = (P[:, 1] - s.y[0]) / st; ok = (s.gk < np.exp(-(np.hypot((P[:, 0] - c[0]) / w[0], (P[:, 1] - c[1]) / w[1]) / .62) ** 2) * 1.3) & (i > 1) & (j > 1) & (i < len(s.x) - 2) & (j < len(s.y) - 2); i, j, P, r, v = i[ok], j[ok], P[ok], s.gr[ok], s.gv[ok]; a, b = i.astype(int), j.astype(int); u, w_ = i - a, j - b
+        z = (s.H[b, a] * (1 - u) + s.H[b, a + 1] * u) * (1 - w_) + (s.H[b + 1, a] * (1 - u) + s.H[b + 1, a + 1] * u) * w_; q = z > .03; fill_cloud(s.gc, np.stack([P[q, 0], P[q, 1], z[q] + base + r[q] * .15], -1), r[q], v[q])
 
 
 def blur(a, n):

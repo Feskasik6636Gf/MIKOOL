@@ -157,8 +157,7 @@ def psb_mix(name='psb_wet', wet=True, dots=115.0):
     gr = N.new('ShaderNodeValToRGB'); K.new(n1.outputs[0], gr.inputs[0]); g = gr.color_ramp.elements; g[0].position = .3; g[1].position = .7
     g[0].color = (.075, .082, .094, 1) if wet else (.17, .18, .195, 1); g[1].color = (.20, .213, .23, 1) if wet else (.30, .31, .325, 1)
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; K.new(cr.outputs[0], mx.inputs[0]); K.new(gr.outputs[0], mx.inputs[6]); K.new(bc.outputs[0], mx.inputs[7]); K.new(mx.outputs[2], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = .5 if wet else .85
-    if wet: b.inputs['Coat Weight'].default_value = .25; b.inputs['Coat Roughness'].default_value = .3
+    b.inputs['Roughness'].default_value = .82 if wet else .88                # матовая: блеск делает массу похожей на воду
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .7; bp.inputs['Distance'].default_value = .004; K.new(cr.outputs[0], bp.inputs['Height'])
     if wet:                                                              # крупная зернистость и комки свежей массы
         n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 17; n2.inputs['Detail'].default_value = 7; n2.inputs['Roughness'].default_value = .62; K.new(tc.outputs['Object'], n2.inputs[0]); b2 = N.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = .55; b2.inputs['Distance'].default_value = .03; K.new(n2.outputs[0], b2.inputs['Height']); K.new(b2.outputs[0], bp.inputs['Normal'])

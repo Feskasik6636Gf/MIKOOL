@@ -63,7 +63,7 @@ def shot_H():
     tip, l = st(366); d = V((l[0] - tip.x, l[1] - tip.y, 0)).normalized(); s = V((d.y, -d.x, 0)); s = s if s.y < 0 else -s; w = V((4.35, .75, TOP + 1.5)); L_ = V((*l, TOP + .3))
     light('hb', 'AREA', L_ + V((-1.0, 2.2, 1.5)), 120, (.3, .52, 1), 1, L_); light('hk', 'AREA', w + s * 2.2 + V((0, 0, 1.0)), 55, (1, .92, .82), .6, tip)
     c0 = (w + L_) / 2; at = path([(366, c0 + s * 4.6 - d * 1.6 + V((0, 0, .75)), c0 - d * .55 + V((0, 0, -.25)), 25, .08), (377, c0 + s * 4.1 - d * .2 + V((0, 0, .55)), c0 - d * .55 + V((0, 0, -.25)), 25, .0), (388, c0 + s * 3.7 + d * 1.2 + V((0, 0, .80)), c0 - d * .45 + V((0, 0, -.25)), 25, -.07)])
-    def up(f): tip, l = st(f); H = M.h(-2.6 + (f - 366) * .20, l, f / 30); M.set(H); G['sr'].set(tip, (*l, TOP + M.at(*l)), f / 30)
+    def up(f): tip, l = st(f); H = M.h(l[0] - .30 + (f - 366) * .012, l, f / 30); M.set(H); M.beads(l); G['sr'].set(tip, (*l, TOP + M.at(*l)), f / 30)
     return at, up, dict(KW, shutter=.15), None
 
 
@@ -114,8 +114,8 @@ def shot_K():
 # ---------------------------------------------------------------- 19–20 c: кусок полистиролбетона
 def block_on(rz=.35, **k): b = make_block(**k); b.rotation_euler = (0, 0, rz); b.location = C0 + V((0, 0, .1)); return b
 def shot_L():
-    G, _ = stage('dry', light_=dict(key=22, rim=60, org=12)); b = make_block(); br = ring_burst(C0, 2600, .20, (.5, 2.6), (.2, 2.2), sx=1.1, sy=.8); sw = light('sw', 'AREA', (0, 0, 0), 0, (1, .95, .88), .14)
-    def up(f): z = .62 * max(0, 1 - ((f - 562) / 7.0) ** 2) if f < 569 else .018 * max(0, math.sin((f - 569) / 3.2 * math.pi)) * (f < 572.2); b.location = C0 + V((0, 0, .1 + z)); b.rotation_euler = (.5 * z, -.8 * z, .30 + 1.6 * z - (f - 563) * .006); br.set((f - 569) / 30 * .85); x = -.9 + 1.9 * sm(576, 600, f); sw.location = C0 + V((x, -.75, .62)); sw.rotation_euler = (C0 + V((0, 0, .1)) - sw.location).to_track_quat('-Z', 'Y').to_euler(); sw.data.energy = 3.2 * sm(574, 580, f)
+    G, _ = stage('dry', light_=dict(key=22, rim=60, org=12)); b = make_block(); sw = light('sw', 'AREA', (0, 0, 0), 0, (1, .95, .88), .14)
+    def up(f): z = .62 * max(0, 1 - ((f - 562) / 7.0) ** 2) if f < 569 else .018 * max(0, math.sin((f - 569) / 3.2 * math.pi)) * (f < 572.2); b.location = C0 + V((0, 0, .1 + z)); b.rotation_euler = (.5 * z, -.8 * z, .30 + 1.6 * z - (f - 563) * .006); x = -.9 + 1.9 * sm(576, 600, f); sw.location = C0 + V((x, -.75, .62)); sw.rotation_euler = (C0 + V((0, 0, .1)) - sw.location).to_track_quat('-Z', 'Y').to_euler(); sw.data.energy = 3.2 * sm(574, 580, f)
     return okeys((563, -36, 6, 1.30, (0, 0, .20), 29, -.12), (570, -24, 8, 1.10, (0, 0, .13), 30, -.04), (584, -2, 12, .98, (0, 0, .11), 31, 0), (603, 24, 14, .90, (0, 0, .10), 31, .04)), up, dict(KS, shutter=.3), (lambda f, p, t: (p - t).length - .12, 7)
 
 
@@ -193,7 +193,7 @@ def shot_S():
 def shot_T():
     from film import world_house, land_of, path
     G = world_house(True, False); M = G['mass']; tip, l = land_of(G, 892); light('tb', 'AREA', (l[0] - 1.6, l[1] + 2.4, 8.7), 150, (.3, .52, 1), 1, (*l, 6.8)); light('to', 'AREA', (l[0] + 2.0, l[1] - 1.8, 7.6), 24, (1, .55, .2), .5, (*l, 6.7))
-    def up(f): tip, l = land_of(G, f); H = M.h(l[0] + .15 + (f - 892) * .020, l, f / 30); M.set(H); G['sr'].set(tip, (*l, TOP + M.at(*l)), f / 30)
+    def up(f): tip, l = land_of(G, f); H = M.h(l[0] + .10 + (f - 892) * .010, l, f / 30); M.set(H); M.beads(l); G['sr'].set(tip, (*l, TOP + M.at(*l)), f / 30)
     x, y = l; return path([(892, (x + 1.9, y - 3.0, 7.75), (x + .55, y, 7.0), 25, .08), (912, (x + 1.2, y - 3.0, 7.9), (x + .40, y, 6.92), 25, .0), (932, (x + .4, y - 2.8, 8.1), (x + .2, y, 6.82), 26, -.05)]), up, dict(KW, shutter=.14), None
 
 
