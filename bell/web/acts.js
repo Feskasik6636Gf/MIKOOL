@@ -18,7 +18,7 @@ export const cheer=(t=0,s=0)=>({hips:[0,.03*Math.abs(Math.sin(t*8+s)),0],head:[-
 export const HIPS=S(x=>({p:[x*.225,.83,.03],along:[-x*.5,-.6,.3],palm:[-x,0,0],pole:[x,0,-.5],...REST}));
 export const crossed={armL:{p:[-.09,1.02,.25],along:[-1,.12,.05],palm:[0,-.2,-1],pole:[1,-.8,0],...REST},armR:{p:[.10,.95,.27],along:[1,.1,0],palm:[0,-.2,-1],pole:[-1,-.8,0],...REST}};
 export const shrug=k=>S(x=>({p:mix([x*.265,.665,.05],[x*.40,.98,.22],k),along:mix([x*.05,-1,.18],[x,.15,.4],k),palm:mix([-x,0,.1],[0,1,.1],k),pole:[x*.3,-1,-.4],...OPEN}));
-export const chin=hand('R',[-.05,1.24,.27],[.2,.95,-.1],[.3,0,-1],POINT,[-.4,-1,0]);
+export const chin=hand('R',[-.05,1.24,.27],[.2,.95,-.1],[.3,0,-1],GRIP,[-.4,-1,0]);
 export const lap=S(x=>({p:[x*.11,.80,.27],along:[-x*.3,-.2,1],palm:[0,-1,0],pole:[x,-.3,-.6],...REST}));
 export const belly=S(x=>({p:[x*.10,.92,.22],along:[-x,.1,.2],palm:[0,0,-1],pole:[x,-.4,-.3],...REST}));
 export const nose=S(x=>({p:[x*.055,1.40,.26],along:[-x*.3,1,-.1],palm:[-x*.3,0,-1],pole:[x,-.6,0],...REST}));
