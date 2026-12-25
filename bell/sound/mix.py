@@ -7,7 +7,7 @@ def smooth(x,k):return oaconvolve(x.astype(np.float64),k.astype(np.float64),'sam
 def power(x):return np.maximum(uniform_filter1d((x.astype(np.float64)**2 if x.ndim==1 else (x.astype(np.float64)**2).mean(0)),W),1e-12)
 raw,voice,sj=sys.argv[1:4];SR=48000;D=float(json.load(open(sj))['shots'][-1]['t1']);N=int(D*SR);here=os.path.dirname(os.path.abspath(__file__))
 def dec(f,ch=1):
-    a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-t','330','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32);return a.reshape(-1,ch).T if ch>1 else a
+    a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-t','330' if f!=voice else '100000','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32);return a.reshape(-1,ch).T if ch>1 else a
 J=json.load(open(sj));H=J['hits'];S=J['shots'];used={}
 _c={}
 def src(n):
@@ -54,7 +54,7 @@ def wd(w,a=0):
     raise SystemExit(f'word {w} after {a}')
 exec(open(here+'/cues.py').read())
 # ---- balance
-vo=dec(voice);vo=np.pad(vo,(0,max(0,N-len(vo))))[:N];vo[-240:]*=np.linspace(1,0,240)
+vo=dec(voice);assert len(vo)>N-SR,'the voice is cut short: %.1f s of %.1f'%(len(vo)/SR,D);vo=np.pad(vo,(0,max(0,N-len(vo))))[:N];vo[-240:]*=np.linspace(1,0,240)
 def lufs(x):
     import re;x=np.atleast_2d(x);x=np.vstack([x,x]) if len(x)==1 else x;p=subprocess.run(['ffmpeg','-hide_banner','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-af','ebur128=peak=true','-f','null','-'],input=x.T.astype(np.float32).tobytes(),capture_output=True).stderr.decode();return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',p)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS',p)[-1])
 L0,vp=lufs(vo);# nothing touches the voice before the master
