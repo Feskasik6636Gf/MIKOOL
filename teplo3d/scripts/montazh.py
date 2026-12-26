@@ -67,7 +67,7 @@ def captions(L, t):
 
 def pill(L, x, y, txt, fill, fg, z=46, s=1., line=None):
     """плашка: середина в пикселях 1080×1920"""
-    if s <= .02: return
+    if s <= .30: return
     f = F(z * s * SS); w = f.getlength(txt) + 50 * s * SS; h = z * 1.62 * s * SS; x = min(max(x * SS, w / 2 + 36 * SS), W * SS - w / 2 - 36 * SS); y *= SS; d = ImageDraw.Draw(L); d.rounded_rectangle((x - w / 2, y - h / 2, x + w / 2, y + h / 2), h / 2, fill=fill, outline=line, width=int(4 * SS)); d.text((x, y), txt, font=f, fill=fg, anchor='mm')
 
 
