@@ -8,7 +8,17 @@ YR0 = -12.5                                                          # ось у
 class DomN(Dom):
     """дом без диорамы: двор общий, посёлок"""
     def outside(s): pass
-    def show_crew(s, on): [hide(o, not on) for o in (s.wk.e, s.nz.e, s.hs.o, s.bd, s.st)]   # свет рабочего — в noch.py
+    def show_crew(s, on): [hide(o, not on) for o in (s.wk.e, s.nz.e, s.hs.o, s.bd, s.st, *([s.gr, s.ku] if hasattr(s, 'gr') else []))]   # свет рабочего — в noch.py
+    def gustota(s):
+        """густая масса с шариками: серая колбаса, облепленная гранулами, и горка под ней — чтобы не было похоже на воду"""
+        c = pbr('t_cem', 'concrete_wall_008', .5, (.62, .60, .57), .9, .6, .4); bpy.data.objects.remove(s.st, do_unlink=True); s.st = grid_mesh('strm', 40, 22, c); s.ku = grid_mesh('kucha', 30, 14, c); s.gr = cloud('GRAN'); q = np.random.default_rng(8); s.gq = q.random((900, 5)); s.kq = q.random((420, 5))
+    def stream(s, tip, d, land, t):
+        p0, p2 = np.array(tip), np.array(land); p1 = p0 + np.array(d) * .26; tn = np.array(V(p2 - p0).normalized()); e1 = np.cross(tn, (0, 0, 1.)); e1 /= np.linalg.norm(e1) + 1e-9; e2 = np.cross(tn, e1); C = lambda u: (1 - u) ** 2 * p0 + 2 * u * (1 - u) * p1 + u * u * p2
+        rad = lambda u, a: .050 + .012 * sm(0, .15, u) + .050 * sm(.70, 1, u) + .009 * np.sin(a * 3 + u * 9 - t * 9) * np.sin(u * 23 - t * 17) + .007 * np.sin(a * 5 - u * 31 + t * 23)
+        U, A_ = np.meshgrid(np.linspace(0, 1, 40), np.linspace(0, 2 * np.pi, 22), indexing='ij'); u = U[..., None]; r = rad(U, A_)[..., None]; setg(s.st, C(u) + r * (np.cos(A_)[..., None] * e1 + np.sin(A_)[..., None] * e2))
+        g = s.gq; u = (g[:, 0] + t * 1.15) % 1; a = g[:, 1] * 2 * np.pi + u * 1.2; u_ = u[:, None]; r = rad(u, a)[:, None] * (.93 + .10 * g[:, 2:3]); P = C(u_) + r * (np.cos(a)[:, None] * e1 + np.sin(a)[:, None] * e2); S1 = .0075 + .0085 * g[:, 3]
+        H, Rk = .17, .36; hz = lambda q, a: H * np.clip(1 - q ** 2, 0, 1) ** 1.3 * (1 + .10 * np.sin(a * 4 + t * 5) * q); rr = lambda a: Rk * (1 + .10 * np.sin(a * 3 + 1) + .05 * np.sin(a * 7 + t * 4)); Q, B = np.meshgrid(np.linspace(0, 1, 14), np.linspace(0, 2 * np.pi, 30)); z0 = p2[2] + .035; setg(s.ku, np.stack([p2[0] + np.cos(B) * Q * rr(B), p2[1] + np.sin(B) * Q * rr(B), z0 - .03 + hz(Q, B)], -1))
+        k = s.kq; q = ((k[:, 0] + t * .55) % 1) ** .6; b = k[:, 1] * 2 * np.pi; K_ = np.stack([p2[0] + np.cos(b) * q * rr(b), p2[1] + np.sin(b) * q * rr(b), z0 - .03 + hz(q, b)], -1); S2 = (.008 + .009 * k[:, 3]) * np.clip((1 - q) * 6, 0, 1); fill_cloud(s.gr, np.concatenate([P, K_]), np.concatenate([S1, S2])); return tip, land
 
 
 def wave_window(name, es):
@@ -23,7 +33,7 @@ WC = (0., 60., 0.)                                                   # отку�
 
 class Selo:
     def __init__(s, inside=True):
-        col, FS, A, B = [bpy.data.collections.new(n) for n in ('HOUSE', 'HF', 'HA', 'HB')]; pre = set(bpy.data.objects); s.d = d = DomN(inside); p2 = set(bpy.data.objects); s.f = Fasad(d, False); fs = set(bpy.data.objects) - p2; cr = {d.nz.e, *d.nz.e.children_recursive, d.wk.e, *d.wk.e.children_recursive, d.hs.o, d.bd, d.st, d.psb}; d.setroof(1, 0, 0, 0); s.f.roof(1, 0, 0, 0); s.f.open(0); d.fill(1); d.heat(0, 0); d.show_crew(False)
+        col, FS, A, B = [bpy.data.collections.new(n) for n in ('HOUSE', 'HF', 'HA', 'HB')]; pre = set(bpy.data.objects); s.d = d = DomN(inside); d.gustota(); p2 = set(bpy.data.objects); s.f = Fasad(d, False); fs = set(bpy.data.objects) - p2; cr = {d.nz.e, *d.nz.e.children_recursive, d.wk.e, *d.wk.e.children_recursive, d.hs.o, d.bd, d.st, d.gr, d.ku, d.psb}; d.setroof(1, 0, 0, 0); s.f.roof(1, 0, 0, 0); s.f.open(0); d.fill(1); d.heat(0, 0); d.show_crew(False)
         lights = [o for o in bpy.data.objects if o.type == 'LIGHT']; [bpy.data.objects.remove(o, do_unlink=True) for o in lights]; wool = {w for w, _ in d.wool}
         for o in set(bpy.data.objects) - pre:
             if o.name.startswith(('ICIC', 'DRIP', 'FLAKE')) or not o.users_scene: continue
