@@ -170,7 +170,7 @@ if __name__ == '__main__':
     if a.still:
         for f in a.still.split(','): Image.fromarray(frame(a.frames, int(f), M[int(f)])).save(f'{a.out}/{int(f):04d}.jpg', quality=92)
     else:
-        A, B = int(a.a), int(a.b); c = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + (['-ss', f'{A / FPS:.4f}', '-i', a.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] if a.audio else []) + ['-c:v', 'libx264', '-preset', 'medium', '-crf', a.crf, '-maxrate', f'{a.max}M', '-bufsize', f'{2 * int(a.max)}M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-t', f'{(B - A) / FPS:.3f}', a.out]; q = subprocess.Popen(c, stdin=subprocess.PIPE)
+        A, B = int(a.a), int(a.b); c = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + (['-ss', f'{A / FPS:.4f}', '-i', a.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '320k'] if a.audio else []) + ['-c:v', 'libx264', '-preset', 'medium', '-crf', a.crf, '-maxrate', f'{a.max}M', '-bufsize', f'{2 * int(a.max)}M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', '-t', f'{(B - A) / FPS:.3f}', a.out]; q = subprocess.Popen(c, stdin=subprocess.PIPE)
         with Pool(os.cpu_count()) as pl:
             for b in pl.imap(work, [(a.frames, f, M[f]) for f in range(A, B)], 2): q.stdin.write(b)
         q.stdin.close(); assert q.wait() == 0
