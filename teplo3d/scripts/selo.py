@@ -41,6 +41,7 @@ class Selo:
         k = Komnata(); s.k = k; s.KT, s.KH = bpy.data.collections.new('KT'), bpy.data.collections.new('KH'); T_ = {k.od['teplo'], *k.W, *[c for o in k.W for c in o.children_recursive]}; H_ = {k.od['holod'], *k.H, *[c for o in k.H for c in o.children_recursive]}
         for o in list(k.o): [c.objects.unlink(o) for c in list(o.users_collection) if not c.name.startswith('PROTO')]
         for c, q in ((s.KT, T_), (s.KH, H_)): [c.objects.link(o) for o in [*k.kr, *q]]; [setattr(o, 'hide_render', False) for o in q]
+        for o in [q for q in s.col.objects if q.name.startswith('modern_ceiling_lamp_01') and q.type == 'EMPTY' and q.location.z > F2 + .5 and q.location.x < 0]: [bpy.data.objects.remove(q, do_unlink=True) for q in [*o.children_recursive, o]]   # люстра над кроватью: света нет, горит свеча
         for o in list(s.col.objects):
             if o.name.split('.')[0] in ('b1', 'b2', 'b3', 'b4', 'pil'): bpy.data.objects.remove(o, do_unlink=True)
         for o in s.FS.objects:
@@ -54,13 +55,14 @@ class Selo:
         path = sum(np.exp(-((X - hx + 1.05) / .55) ** 4) * sm(.2, -.4, Y) * sm(-9.6, -8.8, Y) for hx in (-HX, HX)); n = .22 * fbm(X, Y, .35, 2) + .12 * fbm(X, Y, 1.5, 7); return -.42 + n * (1 - road * .8) * (1 - path * .6) - .10 * road + .42 * berm * (.6 + .6 * fbm(X, Y, .9, 4)) * (1 - path) - .14 * path + .10 * near, road
 
     def zemlya(s):
-        m = s.d.m; x = np.r_[np.linspace(-95, -22, 40)[:-1], np.linspace(-22, 22, 190), np.linspace(22, 95, 40)[1:]]; y = np.r_[np.linspace(-46, -19, 22)[:-1], np.linspace(-19, 1, 96), np.linspace(1, 110, 60)[1:]]; X, Y = np.meshgrid(x, y, indexing='ij'); Z, road = s.hz(X, Y); g = pbr('t_snowg', 'snow_02', 3.2, (1.05, 1.16, 1.34), .55, .8, .15); nt = g.node_tree; N, K = nt.nodes, nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'road'; mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; c = b.inputs['Base Color']; K.new(at.outputs['Fac'], mx.inputs[0]); K.new(c.links[0].from_socket, mx.inputs[6]); mx.inputs[7].default_value = (.33, .38, .46, 1); K.new(mx.outputs[2], c)
+        m = s.d.m; x = np.r_[np.linspace(-340, -95, 26)[:-1], np.linspace(-95, -22, 40)[:-1], np.linspace(-22, 22, 190), np.linspace(22, 95, 40)[1:], np.linspace(95, 340, 26)[1:]]; y = np.r_[np.linspace(-46, -19, 22)[:-1], np.linspace(-19, 1, 96), np.linspace(1, 110, 60)[1:], np.linspace(110, 215, 24)[1:]]; X, Y = np.meshgrid(x, y, indexing='ij'); Z, road = s.hz(X, Y); Z = Z + sm(70, 200, Y) * (9 + 22 * fbm(X, Y, .018, 31, 4)); g = pbr('t_snowg', 'snow_02', 3.2, (1.05, 1.16, 1.34), .55, .8, .15); nt = g.node_tree; N, K = nt.nodes, nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'road'; mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; c = b.inputs['Base Color']; K.new(at.outputs['Fac'], mx.inputs[0]); K.new(c.links[0].from_socket, mx.inputs[6]); mx.inputs[7].default_value = (.33, .38, .46, 1); K.new(mx.outputs[2], c)
         # колеи
         tr = sum(np.exp(-((np.abs(Y - YR0 - q) - .78) / .16) ** 2) for q in (-1.25, 1.25)); o = grid_mesh('zem', *X.shape, g); setg(o, np.stack([X, Y, Z - .05 * tr * road], -1)); attr(o, 'road', road * (.35 + .65 * np.clip(tr, 0, 1))); s.zem = o
         # ёлки
         f, sz = own(ph, 'fir_sapling', lambda n: n == FIR); k = 4.6 / sz[2]; snowy(f, .85, .10); q = np.random.default_rng(3); P = [(0, 11.5), (.8, 15.5), (-12.6, 6.5), (13.0, 7.5), (-15, 13), (16, 15), (-30, 9), (32, 8), (-52, 6), (53, 7), (-5, 21), (14, 21), (-24, 23), (36, 24), (-12, 42), (7, 44), (27, 46), (-32, 45)]; first = 1
         for x, y in P:
             for j in range(2): a = (x, y, float(s.hz(np.array([x * 1.]), np.array([y * 1.]))[0][0]) - .1); (put if first else dup)(f, a, q.uniform(0, 6), k * q.uniform(.75, 1.35) * (.8 if j else 1)); first = 0
+        for _ in range(110): x, y = q.uniform(-125, 125), q.uniform(56, 118); z = float(s.hz(np.array([x]), np.array([y]))[0][0] + sm(70, 200, y) * (9 + 22 * fbm(np.array([x]), np.array([y]), .018, 31, 4)[0])); dup(f, (x, y, z - .15), q.uniform(0, 6), k * q.uniform(1.2, 2.3))      # лес у подножия
 
     def ulica(s):
         """столбы с проводами и фонари вдоль улицы"""

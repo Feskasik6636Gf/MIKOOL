@@ -7,6 +7,7 @@ from selo import *
 from detskaya import Komnata, TX
 from kotly import Kotly
 from kadr import setup, look
+from fasad import cloudless
 from lab import Snow
 from plan import *
 S_ = lambda a, b, t: float(sm(a, b, t))
@@ -17,7 +18,7 @@ class Sneg(Snow):
     """снег; storm 0..1 — метель: быстрее, косо, штрихами"""
     def go(s, t, storm=0.):
         d = s.hi - s.lo; P = s.p * d; vz, vx = s.sp * (1 + 2.2 * storm), .5 + 11 * storm; T = t if not storm else t
-        P[:, 2] = (P[:, 2] - T * vz * s.k) % d[2]; P[:, 0] = (P[:, 0] + T * vx * s.k + .06 * np.sin(t * 2.1 + s.f[:, 0])) % d[0]; P[:, 1] = (P[:, 1] + .06 * np.sin(t * 1.7 + s.f[:, 1]) + storm * T * 1.5) % d[1]; P += s.lo; q = camd(P); r = np.minimum(s.r, .0028 * q) * (q > .8); R = s.R + t * 1.5; S = np.stack([r, r, r], -1)
+        P[:, 2] = (P[:, 2] - T * vz * s.k) % d[2]; P[:, 0] = (P[:, 0] + T * vx * s.k + .06 * np.sin(t * 2.1 + s.f[:, 0])) % d[0]; P[:, 1] = (P[:, 1] + .06 * np.sin(t * 1.7 + s.f[:, 1]) + storm * T * 1.5) % d[1]; P += s.lo; q = camd(P); r = np.minimum(s.r, .0028 * q) * np.clip((q - 2) / 3, 0, 1); R = s.R + t * 1.5; S = np.stack([r, r, r], -1)
         if storm: R = np.zeros_like(s.R); R[:, 1] = math.atan2(vz, vx); S[:, 0] *= 1 + 10 * storm; S[:, 1:] *= 1 - .45 * storm
         fill_cloud(s.c, P, S, R)
 
@@ -62,22 +63,22 @@ class Film:
         return q
     def extra(s, q):
         """свет внутри разрезанных домов и стрелки для тепловизора"""
-        L = lambda n, *a: (lambda l: (setattr(l, 'visible_camera', False), l)[1])(light(n, *a)); q.la = L('va', 'AREA', (-HX - 1.8, .9, C2 - .35), 0, (.40, .60, 1), 1.2, (-HX - 2.0, 1.9, F2 + .3)); q.lb = L('vb', 'AREA', (HX - 1.9, .7, C2 - .35), 0, (1, .60, .28), 1.0, (HX - 2.0, 2.4, F2 + .4)); q.lb2 = L('vb2', 'POINT', (HX - .75, 3.0, F2 + .95), 0, (1, .52, .18), .05); q.ea = L('ea', 'POINT', (-HX, 1.2, ZR - 1.0), 0, (.55, .74, 1), .5); q.eb = L('eb', 'POINT', (HX, 1.2, ZR - 1.0), 0, (.80, .86, 1), .5); q.lf = L('lf', 'AREA', (0, -9, 6.5), 0, (.40, .58, 1), 5., (0, 2, 2.5)); q.lo = L('lo', 'AREA', (HX - 1.9, -.75, F2 + 1.5), 0, (1, .50, .16), .9, (HX - 2.4, -8, -.4)); q.wk = L('wk', 'AREA', (HX + 1.35, .8, ZR - 1.70), 0, (1, .82, .58), .55, (HX - 1.0, 1.4, JT))
+        L = lambda n, *a: (lambda l: (setattr(l, 'visible_camera', False), l)[1])(light(n, *a)); q.la = L('va', 'AREA', (-HX - 1.8, .9, C2 - .35), 0, (.40, .60, 1), 1.2, (-HX - 2.0, 1.9, F2 + .3)); q.lb = L('vb', 'AREA', (HX - 1.9, .7, C2 - .35), 0, (1, .60, .28), 1.0, (HX - 2.0, 2.4, F2 + .4)); q.lb2 = L('vb2', 'POINT', (HX - .70, 3.02, F2 + .86), 0, (1, .52, .18), .05); q.sv = [cyl('sv1', (HX - .70, 3.05, F2 + .55), (HX - .70, 3.05, F2 + .575), .075, mat('s_br', (.70, .46, .16), .3, 1), .085), cyl('sv2', (HX - .70, 3.05, F2 + .57), (HX - .70, 3.05, F2 + .73), .024, mat('s_wx', (.92, .84, .66), .5, emit=(1, .42, .10), es=.6)), cloudless(HX - .70, 3.05, F2 + .775, .017, mat('s_fl', (1, .7, .3), .5, emit=(1, .52, .13), es=30))]; q.sv[2].scale = (.8, .8, 2.1); q.sv[2].visible_shadow = False; q.ea = L('ea', 'POINT', (-HX, 1.2, ZR - 1.0), 0, (.55, .74, 1), .5); q.eb = L('eb', 'POINT', (HX, 1.2, ZR - 1.0), 0, (.80, .86, 1), .5); q.lf = L('lf', 'AREA', (0, -9, 6.5), 0, (.40, .58, 1), 5., (0, 2, 2.5)); q.lo = L('lo', 'AREA', (HX - 1.9, -.75, F2 + 1.5), 0, (1, .50, .16), .9, (HX - 2.4, -8, -.4)); q.wk = L('wk', 'AREA', (HX + 1.35, .8, ZR - 1.70), 0, (1, .82, .58), .55, (HX - 1.0, 1.4, JT))
         q.ar = link(bpy.data.objects.new('ARH', bpy.data.meshes.new('ARH'))); q.ar['TA'] = q.ar['TB'] = .98; q.ar['TG'] = q.ar['TS'] = 0.; q.ar.hide_render = True; q.am = flat('a_hot', (1, .045, .004), 1., 1.5, 'a')
     def set(s, t, therm=False, open_=False):
         n = shot_of(t); st = SHOTS[n][2]; q = s.use(st); camera_at(s.cam, t); bpy.context.view_layer.update(); c = bpy.context.scene
         if st == 'komn':
             c.view_settings.exposure = .8; warm = n == 'teplo' and not open_
-            hh = S_(7.62, 8.50, t) if t < 11 else 1 + 2 * S_(11.10, 11.85, t); gr = 21 - 6.5 * S_(8.75, 10.75, t) - 6 * S_(11.1, 11.9, t); fr = .15 + .35 * S_(8.6, 10.8, t) + .40 * S_(11.1, 11.9, t); q.set(warm, t, 21.5 if warm else gr, 3.0 if warm else hh, fr); return
+            hh = S_(7.62, 8.50, t) if t < 11 else 1 + 2 * S_(11.10, 11.85, t); gr = 21 - 5 * S_(8.75, 10.75, t) - 6 * S_(11.1, 11.9, t); fr = .15 + .35 * S_(8.6, 10.8, t) + .40 * S_(11.1, 11.9, t); q.set(warm, t, 21.5 if warm else gr, 3.0 if warm else hh, fr); return
         if st == 'kotly': c.view_settings.exposure = .8; k = 1 - S_(6.12, 6.34, t); k *= 1 if t < 6.12 else (.55 + .45 * (math.sin(t * 95) > -.2)); q.set(t, k); return
         c.view_settings.exposure = .55; q.teplo(therm); q.dark(150 * S_(2.70, 3.75, t) ** 1.25 if t < 4 else 400); storm = S_(31.3, 31.9, t) * (1 - .75 * S_(33.3, 34.6, t)) if t > 31 else 0; [x.go(t, round(storm, 3)) for x in q.sn]; [hide(x.c, therm) for x in q.sn]
-        [hide(e, open_) for e in q.zf]; on = 1. if open_ else 0.; sv = 3.6 * S_(29, 30, t) if t > 25 else 0.; [e.__setitem__('svecha', sv * (1 + .10 * math.sin(t * 11) + .07 * math.sin(t * 19))) for e in q.b]; [e.update_tag() for e in q.b]
-        q.la.data.energy = 26 * on; q.lb.data.energy = 42 * on; q.lb2.data.energy = 14 * on * (1 + .08 * math.sin(t * 13)); q.ea.data.energy = 90 * on; q.eb.data.energy = 170 * on; q.lf.data.energy = 520 * on; q.lo.data.energy = 60 * min(1, sv / 3.6) * (not open_) * (1 + .10 * math.sin(t * 11)); d = q.d; pour = open_ and 27.30 <= t < 29.05; d.show_crew(pour); q.wk.data.energy = 330 * S_(27.2, 27.5, t) * (1 - S_(29.0, 29.5, t)) if open_ else 0
+        [hide(e, open_) for e in q.zf]; [hide(e, not open_ or therm) for e in q.sv]; q.sv[2].scale[2] = 2.1 + .25 * math.sin(t * 12); on = 1. if open_ else 0.; sv = 3.6 * S_(29, 30, t) if t > 25 else 0.; [e.__setitem__('svecha', sv * (1 + .10 * math.sin(t * 11) + .07 * math.sin(t * 19))) for e in q.b]; [e.update_tag() for e in q.b]
+        q.la.data.energy = 26 * on; q.lb.data.energy = 42 * on; q.lb2.data.energy = 14 * on * (1 + .08 * math.sin(t * 13)); q.ea.data.energy = 90 * on; q.eb.data.energy = 170 * on; q.lf.data.energy = 520 * on; q.lo.data.energy = 60 * min(1, sv / 3.6) * (not open_) * (1 + .10 * math.sin(t * 11)); d = q.d; pour = open_ and 27.30 <= t < 29.05; d.show_crew(pour); q.wk.data.energy = 210 * S_(27.2, 27.5, t) * (1 - S_(29.0, 29.5, t)) if open_ else 0
         d.fill(.30 + .70 * S_(27.45, 28.95, t) if pour else 1)
         if pour: d.pour(t, (-.15 + 1.2 * S_(27.45, 28.9, t), 1.75, .30), math.radians(-112), 0., -1); d.bd.hide_render = True; d.st.hide_render = t > 28.85
         if therm:
             a = S_(20.4, 20.9, t) * (1 - S_(24.9, 25.3, t)); P = []
-            for i in range(12): sd = 1 if i % 2 else -1; v = 1.0 + (i * .61 % 1) * 3.8; y = .1 + (i * .377 % 1) * 6.4; p = slope(sd, v, y, .34); ln = .5; h = ((t * .60 + i * .29) % 1) * (1 + ln); k = min(1, h / ln) * min(1, (1 + ln - h) / (ln * .6)) * a; f = lambda u, p=p, i=i: (-HX + float(p[0]) + .12 * math.sin(u * 6 + i), float(p[1]), float(p[2]) + u * 2.3); (k > .05) and P.append((f, min(h, 1), ln, .085 * k, 1.))
+            for i in range(20): sd = 1 if i % 2 else -1; v = 1.0 + (i * .61 % 1) * 3.8; y = .1 + (i * .377 % 1) * 6.4; p = slope(sd, v, y, .34); ln = .5; h = ((t * .60 + i * .29) % 1) * (1 + ln); k = min(1, h / ln) * min(1, (1 + ln - h) / (ln * .6)) * a; f = lambda u, p=p, i=i: (-HX + float(p[0]) + .12 * math.sin(u * 6 + i), float(p[1]), float(p[2]) + u * 3.3); (k > .05) and P.append((f, min(h, 1), ln, .135 * k, 1.))
             d.arr(q.ar, P, q.am); q.ar['TA'] = q.ar['TB'] = .98
         else: q.ar.hide_render = True
 

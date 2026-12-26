@@ -128,14 +128,15 @@ def labels(L, t, n, M):
     if n in ('chas', 'holod'): pill(L, W * .5, 112, 'ДОМ 1', *D1, 44, 1.)
     if n == 'teplo': pill(L, W * .5, 112, 'ДОМ 2', *D2, 44, pop(13.66))
     if n in ('chas', 'holod'):
-        c = 21 - 6.5 * sm(8.75, 10.75, t) - 6 * sm(11.1, 11.9, t); k = pop(8.86, 11.05) if n == 'chas' else pop(12.10, 13.52); pill(L, W * .5, 1600 if n != 'chas' else 1560, f'В КОМНАТЕ +{c:.0f}°', (10, 14, 28, 225), (*(CY if c < 17 else WH), 255), 64, k, (*CY, 255))
-    if n == 'teplo': pill(L, W * .5, 1600, 'В КОМНАТЕ +21°', (10, 14, 28, 225), (*OR, 255), 64, pop(13.95, 16.93), (*OR, 255))
+        c = 21 - 5 * sm(8.75, 10.75, t) - 6 * sm(11.1, 11.9, t); k = pop(8.86, 11.05) if n == 'chas' else pop(12.10, 13.52); pill(L, W * .5, 1600 if n != 'chas' else 1560, f'В КОМНАТЕ +{c:.0f}°', (10, 14, 28, 225), (*(CY if c < 18.5 else WH), 255), 64, k, (*CY, 255))
+    if n == 'teplo': pill(L, W * .5, 1600, 'В КОМНАТЕ +20°', (10, 14, 28, 225), (*OR, 255), 64, pop(13.95, 16.93), (*OR, 255))
     if n in ('vopros', 'teplovizor'):
         k = sm(17.80, 18.05, t); k > 0 and hud(L, t, k)
-        if t >= 18.98: spot(L, M['rA'], '−5°', (255, 214, 90), pop(19.30, 22.60)); spot(L, M['rB'], '−18°', CY, pop(22.75, 25.30))
+        if t >= 18.98: spot(L, M['rA'], '−5°', (255, 214, 90), pop(19.30, 22.60)); spot(L, M['rB'], '−18°', CY, pop(22.75, 25.30)); pill(L, *P('wB'), 'ВНУТРИ +20°', (10, 14, 28, 225), (*OR, 255), 56, pop(24.10, 25.30), (*OR, 255))
     if n == 'razrez' and t < 27.2:
-        for k, t0, c, x in (('tA', 25.62, D1, 'ДОМ 1'), ('tB', 25.72, D2, 'ДОМ 2')): x0, y0 = P(k); pill(L, x0, y0 - 10, x, *c, 48, pop(t0, 26.95))
-    if n == 'razrez' and t > 29.0: pill(L, W * .5, 1500, 'НОЧЬ. БЕЗ ОТОПЛЕНИЯ. +21°', (10, 14, 28, 225), (*OR, 255), 50, pop(30.62, 31.40), (*OR, 255))
+        for k, t0, c, x in (('tA', 25.62, D1, 'ДОМ 1'), ('tB', 25.72, D2, 'ДОМ 2')): x0, y0 = P(k); pill(L, x0, y0 - 10, x, *c, 48, pop(t0, 26.55))
+    if n == 'razrez' and 27.3 < t < 29.0: pill(L, W * .5, 1600, 'ТАК ЕГО ЗАЛИВАЛИ', (10, 14, 28, 225), (255, 255, 255, 255), 50, pop(27.36, 28.98), (*OR, 255))
+    if n == 'razrez' and t > 29.0: pill(L, W * .5, 1500, 'БЕЗ ОТОПЛЕНИЯ: +20°', (10, 14, 28, 225), (*OR, 255), 50, pop(30.62, 31.40), (*OR, 255))
 
 
 def line_mix(a, b, m, e):
@@ -155,6 +156,8 @@ def frame(d, f, M):
         k = sm(0, 1, (t - W_OPEN[0]) / (W_OPEN[1] - W_OPEN[0])); y = .84 - .58 * k; m = np.clip((PALY - y) / .006 + .5, 0, 1)[..., None]; e = (np.exp(-((PALY - y) / .0035) ** 2) + .30 * np.exp(-((PALY - y) / .022) ** 2))[..., None] * np.array([1, .52, .14]) * (1 - sm(.85, 1, (t - W_OPEN[0]) / (W_OPEN[1] - W_OPEN[0]))) * sm(0, .12, (t - W_OPEN[0]) / (W_OPEN[1] - W_OPEN[0])); x = line_mix(x, grade(load(d, f, '_b'), t, n), m, e)
     dt = t - SHOTS['razrez'][0]
     if -.001 <= dt < .12: x = x + (1 - dt / .12) * .55
+    for t0, k in ((27.30, .50), (29.05, .35)):       # вспышка: заглянули в прошлое и вернулись
+        dt = t - t0; x = x + k * np.exp(-abs(dt) / (.035 if dt < 0 else .09)) * np.array([1, .90, .74], np.float32) if -.12 < dt < .4 else x
     x = x * VIG; L = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0)); labels(L, t, n, M); lb = L.copy() if 0 else L; captions(L, t); button(L, t); o = np.asarray(L.resize((W, H), Image.BOX), np.float32) / 255; a = o[..., 3:]; k = min(1, a[:900].sum() / 60000); x = x * (1 - (1 - TOPD) * k); sh = np.asarray(Image.fromarray((o[..., 3] * 255).astype(np.uint8)).resize((W // 2, H // 2)).filter(ImageFilter.GaussianBlur(8)).resize((W, H)), np.float32) / 255; x = x * (1 - .60 * np.clip(np.roll(sh, 8, 0), 0, 1)[..., None]); x = x * (1 - a) + o[..., :3] * a
     return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
 
