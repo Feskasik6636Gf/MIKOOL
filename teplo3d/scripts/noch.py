@@ -1,6 +1,6 @@
 """Ролик «Два дома. Одна ночь».
 blender -b --python scripts/noch.py -- --frames 0,30 | 0:1215:30 --res 720 --spp 16 --out ПАПКА
-Кадры NNNN.png; на вытеснениях ещё NNNN_b.png (второе состояние), вид тепловизора — серый NNNN_t.png (палитра в post2.py).
+Кадры NNNN.png; на вытеснениях ещё NNNN_b.png (второе состояние: холодная комната / дом в разрезе), вид тепловизора — серый NNNN_t.png (палитра в post2.py).
 Время — по словам озвучки audio/noch.mp3."""
 import argparse, sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from selo import *
@@ -67,7 +67,7 @@ class Film:
     def set(s, t, therm=False, open_=False):
         n = shot_of(t); st = SHOTS[n][2]; q = s.use(st); camera_at(s.cam, t); bpy.context.view_layer.update(); c = bpy.context.scene
         if st == 'komn':
-            c.view_settings.exposure = .8; warm = n == 'teplo'
+            c.view_settings.exposure = .8; warm = n == 'teplo' and not open_
             hh = S_(7.62, 8.50, t) if t < 11 else 1 + 2 * S_(11.10, 11.85, t); gr = 21 - 6.5 * S_(8.75, 10.75, t) - 6 * S_(11.1, 11.9, t); fr = .15 + .35 * S_(8.6, 10.8, t) + .40 * S_(11.1, 11.9, t); q.set(warm, t, 21.5 if warm else gr, 3.0 if warm else hh, fr); return
         if st == 'kotly': c.view_settings.exposure = .8; k = 1 - S_(6.12, 6.34, t); k *= 1 if t < 6.12 else (.55 + .45 * (math.sin(t * 95) > -.2)); q.set(t, k); return
         c.view_settings.exposure = .55; q.teplo(therm); q.dark(150 * S_(2.70, 3.75, t) ** 1.25 if t < 4 else 400); storm = S_(31.3, 31.9, t) * (1 - .75 * S_(33.3, 34.6, t)) if t > 31 else 0; [x.go(t, round(storm, 3)) for x in q.sn]; [hide(x.c, therm) for x in q.sn]

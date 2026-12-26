@@ -1,4 +1,4 @@
 assets/
 out/
-audio/mix.*
+audio/mix*
 __pycache__/

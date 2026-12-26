@@ -1,0 +1,79 @@
+name: teplo3d-render
+# Ролик «Два дома. Одна ночь» (teplo3d/). Запуск: пуш, меняющий teplo3d/render.json.
+# Ассеты -> кадры через один на всех раннерах (Cycles) -> артефакты noch-*. Титры, звук и номер телефона накладываются отдельно: scripts/montazh.py.
+on:
+  push:
+    paths: ['teplo3d/render.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BLENDER: blender-4.5.18-linux-x64
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      res: ${{ steps.p.outputs.res }}
+      spp: ${{ steps.p.outputs.spp }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          sys.path.insert(0, 'teplo3d/scripts'); from plan import N, passes
+          r = json.load(open('teplo3d/render.json')); n = int(r.get('jobs', 20)); F = [f for f in (sum([list(range(*q)) for q in r['ranges']], []) if r.get('ranges') else range(N))]
+          L = [F[i::n] for i in range(n)]; print('matrix=' + json.dumps({'include': [{'i': i, 'f': ','.join(map(str, l)), 'n': sum(len(passes(f)) for f in l)} for i, l in enumerate(L) if l]}))
+          for k in ('res', 'spp'): print(f'{k}={r[k]}')
+          PY
+      - id: c
+        uses: actions/cache@v4
+        with:
+          path: |
+            krysha3d/assets
+            teplo3d/assets
+            blender.tar.xz
+          key: teplo3d-${{ hashFiles('krysha3d/scripts/fetch.py', 'krysha3d/scripts/objaverse_paths.json', 'teplo3d/scripts/fetch.py', 'teplo3d/scripts/objaverse_paths.json') }}
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          python3 krysha3d/scripts/fetch.py && python3 teplo3d/scripts/fetch.py
+          curl -fsSL --retry 5 -o blender.tar.xz "https://download.blender.org/release/Blender4.5/$BLENDER.tar.xz"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            krysha3d/assets
+            teplo3d/assets
+            blender.tar.xz
+          key: teplo3d-${{ hashFiles('krysha3d/scripts/fetch.py', 'krysha3d/scripts/objaverse_paths.json', 'teplo3d/scripts/fetch.py', 'teplo3d/scripts/objaverse_paths.json') }}
+          fail-on-cache-miss: true
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 > /dev/null
+          tar xf blender.tar.xz && rm blender.tar.xz && nproc
+      - name: frames
+        run: |
+          cd teplo3d
+          ../$BLENDER/blender -b --factory-startup --python-exit-code 1 --python scripts/noch.py -- --frames ${{ matrix.f }} --res ${{ needs.plan.outputs.res }} --spp ${{ needs.plan.outputs.spp }} --out out/frames > log.txt 2>&1 || (tail -60 log.txt; exit 1)
+          grep "^FRAME" log.txt; test $(ls out/frames | wc -l) -eq ${{ matrix.n }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noch-${{ matrix.i }}
+          path: teplo3d/out/frames
+          retention-days: 14
+          compression-level: 0
