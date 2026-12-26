@@ -10,7 +10,7 @@ def gh(X, Y): d = np.maximum(np.abs(X) - W2, 0) + np.maximum(YF - Y, 0); return 
 
 
 class Fasad:
-    def __init__(s, d):
+    def __init__(s, d, yard=True):
         s.d = d; m = d.m; s.h = {}; s.snow = {}
         warm = mat('t_win2', (1, .72, .40), .1, emit=(1, .56, .22), es=1.7); fr = mat('t_fr', (.90, .92, .95), .4); door = pbr('t_door', 'plywood', .9, (.62, .20, .10), .25)
         for sd in (-1, 1):
@@ -21,7 +21,7 @@ class Fasad:
                 for c, e in zip(zs, zs[1:]):
                     if any(o[0] < (a + b) / 2 < o[1] and o[2] < (c + e) / 2 < o[3] for o in ops): continue
                     x = X(a, b); bx.append(((x[0], YF, c), (x[1], -.012, e)))
-            multi('fw', bx, m['plas']); x = X(0, W2 + .06); box('ff', (x[0], YF - .05, -1.35), (x[1], -.012, -.02), m['conc']); g = [(0, JT), (sd * W2, JT), (sd * (W2 - .22), ZB - .1), (0, ZR - .06)]; prism('fgab', g if sd > 0 else g[::-1], YF, -.012, m['ply'])
+            multi('fw', bx, m['plas']); x = X(0, W2 + .06); box('ff', (x[0], YF - .05, -1.35), (x[1], -.012, -.02), m['conc']); g = [(0, JT), (sd * W2, JT), (sd * (W2 - .22), ZB - .1), (0, ZR - .06)]; prism('fgab', g if sd > 0 else g[::-1], YF, -.012, old(pbr, 't_gabp', 'dark_planks', 1.5, (1.5, 1.15, .85), .5))
             for a, b, c, e in ops:
                 x = X(a, b)
                 if c == 0: box('dr', (x[0] + .06, YF + .10, 0), (x[1] - .06, YF + .16, e - .06), door, .01); multi('drf', [((x[0], YF + .06, 0), (x[0] + .07, YF + .2, e)), ((x[1] - .07, YF + .06, 0), (x[1], YF + .2, e)), ((x[0], YF + .06, e - .07), (x[1], YF + .2, e))], fr, .008); box('drg', (x[0] + .30, YF + .085, 1.25), (x[1] - .30, YF + .1, 1.85), warm); box('step', (x[0] - .25, YF - .95, -.30), (x[1] + .25, YF, -.03), m['conc'], .02); box('stsn', (x[0] - .23, YF - .92, -.04), (x[1] + .23, YF - .02, .03), m['snow'], .03); box('koz', (x[0] - .25, YF - .85, e + .22), (x[1] + .25, YF, e + .30), m['tin'], .01); box('kozs', (x[0] - .24, YF - .84, e + .30), (x[1] + .24, YF, e + .42), m['snow'], .05); continue
@@ -34,14 +34,15 @@ class Fasad:
             nv = 84; v = np.r_[-.04, np.linspace(-.04, LS + .02, nv)]; y = np.r_[YR - .06, np.linspace(YR - .05, 0, 12)]; YY, VV = np.meshgrid(y, v, indexing='ij'); o = grid_mesh('snow', *YY.shape, snowmat()); s.snow[sd] = (o, YY, VV, fbm(YY, VV, .75, 11 + sd, 4), fbm(YY, VV, 2.3, 21 + sd, 3)); x = X(0, .20); c = [(0, ZR - .10), (sd * .20, ZR - .10), (sd * .20, ZR - .04), (0, ZR + .12)]; prism('cap', c, YR, -.002, m['tile'])
             rs = prism('rsn', [(0, ZR - .2), (sd * .42, ZR - .20), (sd * .30, ZR + .14), (sd * .10, ZR + .33), (0, ZR + .33)], YR, .0, m['snow']); s.h.setdefault('rs', []).append(rs)
             # двор: снег, земля, дорожка
-            n = 44; Xg, Yg = np.meshgrid(np.linspace(0, 6.6, n), np.linspace(YG, 0, n), indexing='ij'); H_ = gh(sd * Xg, Yg); path_ = np.exp(-((Xg - 1.05) / .55) ** 4) * (sd < 0); H_ = H_ - .10 * path_; gr = grid_mesh('gr', n, n, m['snow']); setg(gr, np.stack([sd * Xg, Yg, H_], -1)); k = n
-            def wallz(P, name, mt, z0, z1): j = len(P); mesh(name, [(*p[:2], a) for p, a in zip(P, z0)] + [(*p[:2], b) for p, b in zip(P, z1)], [(i, i + 1, i + 1 + j, i + j) for i in range(j - 1)], mt)
-            for P, zt in (([(sd * x, YG) for x in Xg[:, 0]], H_[:, 0]), ([(sd * 6.6, y) for y in Yg[-1]], H_[-1]), ([(0, y) for y in Yg[0]], H_[0])): lo = np.array([-1.72 + .12 * noise.noise(V((p[0] * .8, p[1] * .8, 6))) for p in P]); wallz(P, 'sf', m['snow'], zt - .16, zt + .005); wallz(P, 'so', m['soil'], lo, zt - .15)
-            if sd > 0:                                                # снеговик
-                g_ = -.26; [setattr(bpy.data.objects.new('x', None), 'hide_render', True)]
-                def ball(z, r, x=4.9, y=-1.7): return cloudless(x, y, z, r, m['snow'])
-                ball(g_ + .42, .48); ball(g_ + 1.05, .34); ball(g_ + 1.53, .24); cyl('nos', (4.88, -1.93, g_ + 1.54), (4.80, -2.25, g_ + 1.50), .045, mat('t_car', (.95, .28, .02), .6), .004, 12); bl = mat('t_blk', (.01, .01, .012), .4)
-                [cloudless(4.9 + a, -1.7 + b, g_ + c, r, bl) for a, b, c, r in ((-.10, -.215, 1.61, .030), (.07, -.225, 1.61, .030), (-.02, -.33, 1.15, .030), (-.02, -.345, 1.0, .030))]; cyl('ved', (4.9, -1.7, g_ + 1.70), (4.93, -1.68, g_ + 2.02), .20, mat('t_ved', (.85, .22, .03), .4), .15, 20); cyl('ruk', (4.62, -1.7, g_ + 1.12), (4.16, -1.85, g_ + 1.55), .018, m['wood'], .010, 8); cyl('ruk2', (5.18, -1.7, g_ + 1.12), (5.62, -1.8, g_ + 1.5), .018, m['wood'], .010, 8)
+            if yard:
+                n = 44; Xg, Yg = np.meshgrid(np.linspace(0, 6.6, n), np.linspace(YG, 0, n), indexing='ij'); H_ = gh(sd * Xg, Yg); path_ = np.exp(-((Xg - 1.05) / .55) ** 4) * (sd < 0); H_ = H_ - .10 * path_; gr = grid_mesh('gr', n, n, m['snow']); setg(gr, np.stack([sd * Xg, Yg, H_], -1)); k = n
+                def wallz(P, name, mt, z0, z1): j = len(P); mesh(name, [(*p[:2], a) for p, a in zip(P, z0)] + [(*p[:2], b) for p, b in zip(P, z1)], [(i, i + 1, i + 1 + j, i + j) for i in range(j - 1)], mt)
+                for P, zt in (([(sd * x, YG) for x in Xg[:, 0]], H_[:, 0]), ([(sd * 6.6, y) for y in Yg[-1]], H_[-1]), ([(0, y) for y in Yg[0]], H_[0])): lo = np.array([-1.72 + .12 * noise.noise(V((p[0] * .8, p[1] * .8, 6))) for p in P]); wallz(P, 'sf', m['snow'], zt - .16, zt + .005); wallz(P, 'so', m['soil'], lo, zt - .15)
+                if sd > 0:                                                # снеговик
+                    g_ = -.26; [setattr(bpy.data.objects.new('x', None), 'hide_render', True)]
+                    def ball(z, r, x=4.9, y=-1.7): return cloudless(x, y, z, r, m['snow'])
+                    ball(g_ + .42, .48); ball(g_ + 1.05, .34); ball(g_ + 1.53, .24); cyl('nos', (4.88, -1.93, g_ + 1.54), (4.80, -2.25, g_ + 1.50), .045, mat('t_car', (.95, .28, .02), .6), .004, 12); bl = mat('t_blk', (.01, .01, .012), .4)
+                    [cloudless(4.9 + a, -1.7 + b, g_ + c, r, bl) for a, b, c, r in ((-.10, -.215, 1.61, .030), (.07, -.225, 1.61, .030), (-.02, -.33, 1.15, .030), (-.02, -.345, 1.0, .030))]; cyl('ved', (4.9, -1.7, g_ + 1.70), (4.93, -1.68, g_ + 2.02), .20, mat('t_ved', (.85, .22, .03), .4), .15, 20); cyl('ruk', (4.62, -1.7, g_ + 1.12), (4.16, -1.85, g_ + 1.55), .018, m['wood'], .010, 8); cyl('ruk2', (5.18, -1.7, g_ + 1.12), (5.62, -1.8, g_ + 1.5), .018, m['wood'], .010, 8)
             e = link(bpy.data.objects.new('HALF', None)); [setattr(o, 'parent', e) for o in set(bpy.data.objects) - pre if o.parent is None and o is not e]; s.h[sd] = e
         # сосульки на переднем свесе — в общем облаке не раздвинуть, поэтому свои
         g = np.random.default_rng(18); s.ic = {}
