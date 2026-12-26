@@ -95,10 +95,12 @@ def effects():
     put(fx, S('big_hit', 2., .8), 25.32, -11); put(fx, S('slide', None, .75), W_OPEN[0], -11); n = int(.65 * SR); put(fx, band(n, 700, 5000, 15) * np.sin(np.linspace(0, np.pi, n)), W_OPEN[0], -18); put(fx, S('slam', None, .75), W_OPEN[1], -11); put(fx, S('woosh_long', None, .9), 26.45, -11, .3)
     # заливка: насос глухо, масса ложится шлепками
     e = sum(np.sin(2 * np.pi * 24 * k * T + k) / k for k in range(1, 8)) * (.6 + .4 * np.sin(2 * np.pi * 6 * T)); e /= np.abs(e).max(); bed(e * seg(27.2, 29.05, .25, .35), -21, .2); sd = band(N, 900, 5200, 16) * (.6 + .4 * band(N, 5, 22, 17)); bed(sd * seg(27.35, 29.02, .15, .2), -20); [put(fx, S('plop', None, U(.38, .62)), at, -17 - U(0, 5), U(-.2, .4)) for at in np.arange(27.45, 28.95, .13)]; put(fx, S('heavy_soft', None, .7), 28.44, -10)
+    put(fx, S('swoosh', None, 1.05), 27.16, -14, .3); put(fx, S('impact_soft', None, .8), 27.30, -12);
     put(fx, S('swoosh', None, .7), 29.05, -14, -.3); put(fx, S('impact_soft'), 29.44, -13); put(fx, S('triangle', 1.6, .9), 30.62, -27)
     # метель
     bz = band(N, 260, 1700, 21) * (1 + .6 * np.sin(T * 4.3)) + .55 * band(N, 1500, 5200, 22) * (1 + .7 * np.sin(T * 6.7 + 1)); bz /= np.abs(bz).max(); bed(bz * (seg(31.35, 33.5, .25, .4) + .30 * seg(33.3, 36.5, .3, 1.5)), -10); t = T; wh = np.sin(2 * np.pi * np.cumsum(620 + 170 * np.sin(t * 2.3) + 60 * np.sin(t * 5.1)) / SR) * (.5 + .5 * np.sin(t * 1.9)); bed(wh * seg(31.5, 33.4, .5, .4), -30, .4); riser(32.0, 33.48, -14); put(fx, S('woosh_long', None, .8), 31.24, -10)
     # вопрос и концовка
+    put(fx, S('woosh_long', None, .75), 33.22, -11, -.2); put(fx, S('woosh_long', None, .85), 35.0, -16, .3)
     put(fx, S('slam', None, .7), 33.52, -13); put(fx, S('slam', None, .8), 34.56, -13); put(fx, S('big_hit', 2.2, .75), 35.98, -9); put(fx, S('swoosh'), 37.08, -13); put(fx, S('pop_in'), 37.45, -9); put(fx, S('impact_soft'), 37.47, -11); put(fx, S('triangle', 1.6), 37.49, -20)
 
 
