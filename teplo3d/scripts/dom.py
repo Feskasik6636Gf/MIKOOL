@@ -143,10 +143,10 @@ class Dom:
     def crew(s):
         s.wk, s.nz, s.hs = old(Worker), Nozzle(), Hose('hose'); s.st = grid_mesh('strm', 26, 15, s.m['psb']); s.bd = multi('bord', [((-.1, y, JT), (3.3, y + .24, JT + .035)) for y in (1.55, 1.82, 2.09)], s.m['wood'], .004); s.show_crew(False)
     def show_crew(s, on): [hide(o, not on) for o in (s.wk.e, s.nz.e, s.hs.o, s.bd, s.st)]; s.wl.data.energy = 300 if on else 0
-    def pour(s, t, loc=(.62, 1.95, 0), rz=math.radians(172), tw=0.):
+    def pour(s, t, loc=(.62, 1.95, 0), rz=math.radians(172), tw=0., sd=1):
         """рабочий ведёт сопло, густая масса падает короткой толстой колбасой — не вода"""
-        s.wk.pose((loc[0], loc[1], JT + .035), rz, tw + .20 * math.sin(t * 1.7), .06); a, b = s.wk.w(HAND_L), s.wk.w(HAND_R); d = (b - a).normalized(); d.z -= .95; d.normalize(); tip = s.nz.set(b - d * .12, b + d); back = a - d * .35; h = V((d.x, d.y, 0)).normalized()
-        s.hs.set([V((2.0, 7.3, JT + .10)), V((2.3, 6.3, JT + .08)), V((1.9, 5.2, JT + .08)), V((2.25, 4.0, JT + .10)), V((loc[0] + .95, loc[1] + .75, JT + .22)), back + V((.16, .20, -.22)), back, a, a.lerp(b, .5), b], t); land = V((tip.x + h.x * .38, tip.y + h.y * .38, C2 + .30)); return s.stream(tip, d, land, t)
+        s.wk.pose((loc[0], loc[1], JT + .035 + loc[2] * .55), rz, tw + .20 * math.sin(t * 1.7), .06); a, b = s.wk.w(HAND_L), s.wk.w(HAND_R); d = (b - a).normalized(); d.z -= .95; d.normalize(); tip = s.nz.set(b - d * .12, b + d); back = a - d * .35; h = V((d.x, d.y, 0)).normalized()
+        s.hs.set([V((2.0, 7.3, JT + .10)), V((2.3, 6.3, JT + .08)), V((1.9, 5.2, JT + .08)), V((2.25, 4.0, JT + .10)), V((loc[0] + .95 * sd, loc[1] + .75, JT + .22 + loc[2] * .5)), back + V((.16 * sd, .20, -.22)), back, a, a.lerp(b, .5), b], t); land = V((tip.x + h.x * .38, tip.y + h.y * .38, C2 + .30)); return s.stream(tip, d, land, t)
     def stream(s, tip, d, land, t):
         U, A_ = np.meshgrid(np.linspace(0, 1, 26), np.linspace(0, 2 * np.pi, 15), indexing='ij'); p0, p2 = np.array(tip), np.array(land); p1 = p0 + np.array(d) * .30; u = U[..., None]; C = (1 - u) ** 2 * p0 + 2 * u * (1 - u) * p1 + u * u * p2; tn = np.array(V(p2 - p0).normalized()); e1 = np.cross(tn, (0, 0, 1.)); e1 /= np.linalg.norm(e1) + 1e-9; e2 = np.cross(tn, e1)
         r = .040 + .055 * sm(.55, 1, U) + .016 * np.sin(U * 21 - t * 26 + np.sin(A_ * 2) * .8) + .010 * np.sin(A_ * 3 + U * 13 - t * 19); setg(s.st, C + r[..., None] * (np.cos(A_)[..., None] * e1 + np.sin(A_)[..., None] * e2)); return tip, land
@@ -181,7 +181,7 @@ class Dom:
         s.rl = [light('room', 'AREA', (x, 1.7, z - .42), 70, (1, .60, .30), .9) for x, z in ((-1.6, C1), (1.9, C1), (-1.7, C2), (1.75, C2))]
         for l in s.rl: l.visible_camera = False
         s.al = light('atl', 'AREA', (0, 2.2, JT + .5), 0, (1, .34, .08), 3.4); s.al.rotation_euler = (math.pi, 0, 0); s.al.visible_camera = False; s.ab = light('abl', 'POINT', (0, 1.4, ZR - 1.0), 40, (.72, .84, 1), .5)
-        s.wl = light('work', 'AREA', (2.3, .9, ZR - 1.75), 0, (1, .84, .64), .9, (-1.2, 1.4, JT)); s.wl.visible_camera = False
+        s.wl = light('work', 'AREA', (1.35, .8, ZR - 1.70), 0, (1, .84, .64), .55, (-1.2, 1.4, JT)); s.wl.visible_camera = False
         light('sun', 'SUN', (0, 0, 30), 3.6, (.86, .92, 1.0), .10).rotation_euler = (math.radians(44), math.radians(16), math.radians(24)); light('rim', 'SUN', (0, 0, 30), 1.6, (.42, .62, 1), .2).rotation_euler = (math.radians(-55), math.radians(25), 0)
 
     # ---------------------------------------------------------------- состояние
@@ -191,7 +191,7 @@ class Dom:
         """paths: список (функция u->(x,y,z), голова u, длина, толщина, прозрачность). Плоская широкая стрелка с хвостом"""
         VV, FF, AA = [], [], []
         for fn, hd, ln, w, al in paths:
-            n = 16; us = np.linspace(hd - ln, hd, n); P = np.array([fn(u) for u in us]); tn = np.gradient(P, axis=0); tn /= np.linalg.norm(tn, axis=1)[:, None] + 1e-9; side = np.cross(tn, (0, 1, 0)); side /= np.linalg.norm(side, axis=1)[:, None] + 1e-9; ww = w * (.35 + .65 * np.linspace(0, 1, n)); b = len(VV); yy = np.array([0, .05, 0])
+            n = 16; us = np.linspace(hd - ln, hd, n); P = np.array([fn(u) for u in us], float); assert np.isfinite(P).all(), 'стрелка: не число'; tn = np.gradient(P, axis=0); tn /= np.linalg.norm(tn, axis=1)[:, None] + 1e-9; side = np.cross(tn, (0, 1, 0)); side /= np.linalg.norm(side, axis=1)[:, None] + 1e-9; ww = w * (.35 + .65 * np.linspace(0, 1, n)); b = len(VV); yy = np.array([0, .05, 0])
             for i in range(n): VV += [tuple(P[i] - side[i] * ww[i]), tuple(P[i] - yy * .8), tuple(P[i] + side[i] * ww[i])]; AA += [al * min(1, (i / n) * 1.7)] * 3
             for i in range(n - 1): a = b + i * 3; FF += [(a, a + 1, a + 4, a + 3), (a + 1, a + 2, a + 5, a + 4)]
             c = len(VV); t = tn[-1]; sd = side[-1]; q = P[-1]; VV += [tuple(q - sd * w * 2.6 - t * w * .3), tuple(q + t * w * 4.2), tuple(q + sd * w * 2.6 - t * w * .3), tuple(q + t * w * .7 - yy * 1.4)]; AA += [al] * 4; FF += [(c, c + 3, c + 1), (c + 3, c + 2, c + 1), (c, c + 2, c + 3)]
